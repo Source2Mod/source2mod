@@ -1,0 +1,164 @@
+// Source2Mod common phrases: Greek phrases (el). The English text and the #format lines are in ../common.phrases.txt.
+"Phrases"
+{
+	"Yes"
+	{
+		"el"		"Ναι"
+	}
+	"No"
+	{
+		"el"		"Όχι"
+	}
+	"Back"
+	{
+		"el"		"Πίσω"
+	}
+	"Next"
+	{
+		"el"		"Επόμενο"
+	}
+	"Previous"
+	{
+		"el"		"Προηγούμενο"
+	}
+	"Exit"
+	{
+		"el"		"Έξοδος"
+	}
+	"_s"
+	{
+		"el"		"{1}"
+	}
+	"No matching client"
+	{
+		"el"		"Δεν βρέθηκε παίκτης που να ταιριάζει."
+	}
+	"No matching clients"
+	{
+		"el"		"Δεν βρέθηκαν παίκτες που να ταιριάζουν."
+	}
+	"More than one client matched"
+	{
+		"el"		"Περισσότεροι από ένας παίκτες ταιριάζουν με το δοσμένο μοτίβο."
+	}
+	"Player no longer available"
+	{
+		"el"		"Ο παίκτης που επέλεξες δεν είναι πλέον διαθέσιμος."
+	}
+	"Unable to target"
+	{
+		"el"		"Δεν μπορείς να στοχεύσεις αυτόν τον παίκτη."
+	}
+	"Cannot target bot"
+	{
+		"el"		"Αυτή η εντολή δεν μπορεί να εκτελεστεί σε bot."
+	}
+	"Target must be alive"
+	{
+		"el"		"Αυτή η εντολή μπορεί να χρησιμοποιηθεί μόνο σε ζωντανούς παίκτες."
+	}
+	"Target must be dead"
+	{
+		"el"		"Αυτή η εντολή μπορεί να χρησιμοποιηθεί μόνο σε νεκρούς παίκτες."
+	}
+	"Target is not in game"
+	{
+		"el"		"Ο παίκτης δεν έχει μπει ακόμα πλήρως στο παιχνίδι."
+	}
+	"all players"
+	{
+		"el"		"όλοι οι παίκτες"
+	}
+	"all alive players"
+	{
+		"el"		"όλοι οι ζωντανοί παίκτες"
+	}
+	"all dead players"
+	{
+		"el"		"όλοι οι νεκροί παίκτες"
+	}
+	"all humans"
+	{
+		"el"		"όλοι οι άνθρωποι"
+	}
+	"all bots"
+	{
+		"el"		"όλα τα bots"
+	}
+	"all spectators"
+	{
+		"el"		"όλοι οι θεατές"
+	}
+	"all terrorists"
+	{
+		"el"		"όλοι οι τρομοκράτες"
+	}
+	"all counter-terrorists"
+	{
+		"el"		"όλοι οι αντιτρομοκράτες"
+	}
+	"all but yourself"
+	{
+		"el"		"όλοι εκτός από εσένα"
+	}
+	"yourself"
+	{
+		"el"		"ο εαυτός σου"
+	}
+	"the target you aim at"
+	{
+		"el"		"ο στόχος που σημαδεύεις"
+	}
+	"Vote Count"
+	{
+		"el"		"Ψήφοι: {1}/{2}"
+	}
+	"Vote in Progress"
+	{
+		"el"		"Μια ψηφοφορία είναι ήδη σε εξέλιξη."
+	}
+	"Vote Delay Seconds"
+	{
+		"el"		"Πρέπει να περιμένεις {1} δευτερόλεπτα πριν ξεκινήσεις νέα ψηφοφορία."
+	}
+	"Vote Delay Minutes"
+	{
+		"el"		"Πρέπει να περιμένεις {1} λεπτά πριν ξεκινήσεις νέα ψηφοφορία."
+	}
+	"Vote Failed"
+	{
+		"el"		"Η ψηφοφορία απέτυχε. Απαιτείται {1}% των ψήφων. (Ελήφθη {2}% από {3} ψήφους)"
+	}
+	"Vote Successful"
+	{
+		"el"		"Η ψηφοφορία πέτυχε. (Ελήφθη {1}% από {2} ψήφους)"
+	}
+	"Cancelled Vote"
+	{
+		"el"		"Η ψηφοφορία ακυρώθηκε."
+	}
+	"Vote Select"
+	{
+		"el"		"{1} ψήφισε {2}."
+	}
+	"Unknown command"
+	{
+		"el"		"Άγνωστη εντολή: {1}"
+	}
+	"Invalid Amount"
+	{
+		"el"		"Μη έγκυρη ποσότητα."
+	}
+	"Unable to find cvar"
+	{
+		"el"		"Δεν βρέθηκε το cvar: {1}"
+	}
+	"No Access"
+	{
+		"el"		"Δεν έχεις πρόσβαση σε αυτή την εντολή."
+	}
+	"Usage"
+	{
+		"el"		"Χρήση"
+	}
+}

@@ -1,0 +1,28 @@
+// Source2Mod core phrases: Japanese phrases (jp). The English text and the #format lines are in ../core.phrases.txt.
+"Phrases"
+{
+	"Back"
+	{
+		"jp"		"戻る"
+	}
+	"Next"
+	{
+		"jp"		"次へ"
+	}
+	"Previous"
+	{
+		"jp"		"前へ"
+	}
+	"Exit"
+	{
+		"jp"		"終了"
+	}
+	"Vote Count"
+	{
+		"jp"		"投票数: {1}/{2}"
+	}
+	"No Vote"
+	{
+		"jp"		"投票しない"
+	}
+}

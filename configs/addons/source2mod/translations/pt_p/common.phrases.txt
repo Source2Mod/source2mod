@@ -1,0 +1,164 @@
+// Source2Mod common phrases: European Portuguese phrases (pt_p). The English text and the #format lines are in ../common.phrases.txt.
+"Phrases"
+{
+	"Yes"
+	{
+		"pt_p"		"Sim"
+	}
+	"No"
+	{
+		"pt_p"		"Não"
+	}
+	"Back"
+	{
+		"pt_p"		"Voltar"
+	}
+	"Next"
+	{
+		"pt_p"		"Seguinte"
+	}
+	"Previous"
+	{
+		"pt_p"		"Anterior"
+	}
+	"Exit"
+	{
+		"pt_p"		"Sair"
+	}
+	"_s"
+	{
+		"pt_p"		"{1}"
+	}
+	"No matching client"
+	{
+		"pt_p"		"Não foi encontrado nenhum jogador correspondente."
+	}
+	"No matching clients"
+	{
+		"pt_p"		"Não foram encontrados jogadores correspondentes."
+	}
+	"More than one client matched"
+	{
+		"pt_p"		"Mais do que um jogador corresponde ao padrão indicado."
+	}
+	"Player no longer available"
+	{
+		"pt_p"		"O jogador selecionado já não está disponível."
+	}
+	"Unable to target"
+	{
+		"pt_p"		"Não podes selecionar este jogador."
+	}
+	"Cannot target bot"
+	{
+		"pt_p"		"Não é possível usar este comando num bot."
+	}
+	"Target must be alive"
+	{
+		"pt_p"		"Este comando só pode ser usado em jogadores vivos."
+	}
+	"Target must be dead"
+	{
+		"pt_p"		"Este comando só pode ser usado em jogadores mortos."
+	}
+	"Target is not in game"
+	{
+		"pt_p"		"O jogador ainda não entrou totalmente no jogo."
+	}
+	"all players"
+	{
+		"pt_p"		"todos os jogadores"
+	}
+	"all alive players"
+	{
+		"pt_p"		"todos os jogadores vivos"
+	}
+	"all dead players"
+	{
+		"pt_p"		"todos os jogadores mortos"
+	}
+	"all humans"
+	{
+		"pt_p"		"todos os humanos"
+	}
+	"all bots"
+	{
+		"pt_p"		"todos os bots"
+	}
+	"all spectators"
+	{
+		"pt_p"		"todos os espectadores"
+	}
+	"all terrorists"
+	{
+		"pt_p"		"todos os terroristas"
+	}
+	"all counter-terrorists"
+	{
+		"pt_p"		"todos os contraterroristas"
+	}
+	"all but yourself"
+	{
+		"pt_p"		"todos exceto tu"
+	}
+	"yourself"
+	{
+		"pt_p"		"ti próprio"
+	}
+	"the target you aim at"
+	{
+		"pt_p"		"o alvo para onde estás a apontar"
+	}
+	"Vote Count"
+	{
+		"pt_p"		"Votos: {1}/{2}"
+	}
+	"Vote in Progress"
+	{
+		"pt_p"		"Já está a decorrer uma votação."
+	}
+	"Vote Delay Seconds"
+	{
+		"pt_p"		"Tens de esperar {1} segundos antes de iniciar outra votação."
+	}
+	"Vote Delay Minutes"
+	{
+		"pt_p"		"Tens de esperar {1} minutos antes de iniciar outra votação."
+	}
+	"Vote Failed"
+	{
+		"pt_p"		"A votação falhou. São necessários {1}% dos votos. (Recebeu {2}% de {3} votos)"
+	}
+	"Vote Successful"
+	{
+		"pt_p"		"Votação bem-sucedida. (Recebeu {1}% de {2} votos)"
+	}
+	"Cancelled Vote"
+	{
+		"pt_p"		"Votação cancelada."
+	}
+	"Vote Select"
+	{
+		"pt_p"		"{1} votou em {2}."
+	}
+	"Unknown command"
+	{
+		"pt_p"		"Comando desconhecido: {1}"
+	}
+	"Invalid Amount"
+	{
+		"pt_p"		"Quantidade inválida."
+	}
+	"Unable to find cvar"
+	{
+		"pt_p"		"Não foi possível encontrar a cvar: {1}"
+	}
+	"No Access"
+	{
+		"pt_p"		"Não tens acesso a este comando."
+	}
+	"Usage"
+	{
+		"pt_p"		"Utilização"
+	}
+}

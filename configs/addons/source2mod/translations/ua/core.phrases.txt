@@ -1,0 +1,28 @@
+// Source2Mod core: Ukrainian phrases (ua). The English text and the #format lines are in ../core.phrases.txt.
+"Phrases"
+{
+	"Back"
+	{
+		"ua"		"Назад"
+	}
+	"Next"
+	{
+		"ua"		"Далі"
+	}
+	"Previous"
+	{
+		"ua"		"Попередня"
+	}
+	"Exit"
+	{
+		"ua"		"Вихід"
+	}
+	"Vote Count"
+	{
+		"ua"		"Голоси: {1}/{2}"
+	}
+	"No Vote"
+	{
+		"ua"		"Не голосувати"
+	}
+}

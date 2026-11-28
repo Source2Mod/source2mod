@@ -1,0 +1,28 @@
+// Source2Mod core: Slovak phrases (sk). The English text and the #format lines are in ../core.phrases.txt.
+"Phrases"
+{
+	"Back"
+	{
+		"sk"		"Späť"
+	}
+	"Next"
+	{
+		"sk"		"Ďalej"
+	}
+	"Previous"
+	{
+		"sk"		"Predchádzajúca"
+	}
+	"Exit"
+	{
+		"sk"		"Koniec"
+	}
+	"Vote Count"
+	{
+		"sk"		"Hlasy: {1}/{2}"
+	}
+	"No Vote"
+	{
+		"sk"		"Nehlasovať"
+	}
+}

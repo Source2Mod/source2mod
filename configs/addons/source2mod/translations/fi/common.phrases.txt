@@ -1,0 +1,164 @@
+// Source2Mod common phrases: Finnish phrases (fi). The English text and the #format lines are in ../common.phrases.txt.
+"Phrases"
+{
+	"Yes"
+	{
+		"fi"		"Kyllä"
+	}
+	"No"
+	{
+		"fi"		"Ei"
+	}
+	"Back"
+	{
+		"fi"		"Takaisin"
+	}
+	"Next"
+	{
+		"fi"		"Seuraava"
+	}
+	"Previous"
+	{
+		"fi"		"Edellinen"
+	}
+	"Exit"
+	{
+		"fi"		"Poistu"
+	}
+	"_s"
+	{
+		"fi"		"{1}"
+	}
+	"No matching client"
+	{
+		"fi"		"Vastaavaa pelaajaa ei löytynyt."
+	}
+	"No matching clients"
+	{
+		"fi"		"Vastaavia pelaajia ei löytynyt."
+	}
+	"More than one client matched"
+	{
+		"fi"		"Useampi kuin yksi pelaaja vastasi annettua hakua."
+	}
+	"Player no longer available"
+	{
+		"fi"		"Valitsemasi pelaaja ei ole enää saatavilla."
+	}
+	"Unable to target"
+	{
+		"fi"		"Et voi kohdistaa tähän pelaajaan."
+	}
+	"Cannot target bot"
+	{
+		"fi"		"Tätä komentoa ei voi käyttää bottiin."
+	}
+	"Target must be alive"
+	{
+		"fi"		"Tätä komentoa voi käyttää vain eläviin pelaajiin."
+	}
+	"Target must be dead"
+	{
+		"fi"		"Tätä komentoa voi käyttää vain kuolleisiin pelaajiin."
+	}
+	"Target is not in game"
+	{
+		"fi"		"Annettu pelaaja ei ole vielä kokonaan pelissä."
+	}
+	"all players"
+	{
+		"fi"		"kaikki pelaajat"
+	}
+	"all alive players"
+	{
+		"fi"		"kaikki elävät pelaajat"
+	}
+	"all dead players"
+	{
+		"fi"		"kaikki kuolleet pelaajat"
+	}
+	"all humans"
+	{
+		"fi"		"kaikki ihmispelaajat"
+	}
+	"all bots"
+	{
+		"fi"		"kaikki botit"
+	}
+	"all spectators"
+	{
+		"fi"		"kaikki katsojat"
+	}
+	"all terrorists"
+	{
+		"fi"		"kaikki terroristit"
+	}
+	"all counter-terrorists"
+	{
+		"fi"		"kaikki terrorisminvastaiset"
+	}
+	"all but yourself"
+	{
+		"fi"		"kaikki paitsi sinä itse"
+	}
+	"yourself"
+	{
+		"fi"		"sinä itse"
+	}
+	"the target you aim at"
+	{
+		"fi"		"kohde, johon tähtäät"
+	}
+	"Vote Count"
+	{
+		"fi"		"Ääniä: {1}/{2}"
+	}
+	"Vote in Progress"
+	{
+		"fi"		"Äänestys on jo käynnissä."
+	}
+	"Vote Delay Seconds"
+	{
+		"fi"		"Sinun täytyy odottaa {1} sekuntia ennen uuden äänestyksen aloittamista."
+	}
+	"Vote Delay Minutes"
+	{
+		"fi"		"Sinun täytyy odottaa {1} minuuttia ennen uuden äänestyksen aloittamista."
+	}
+	"Vote Failed"
+	{
+		"fi"		"Äänestys epäonnistui. Vaaditaan {1}% äänistä. (Saatiin {2}% {3} äänestä)"
+	}
+	"Vote Successful"
+	{
+		"fi"		"Äänestys onnistui. (Saatiin {1}% {2} äänestä)"
+	}
+	"Cancelled Vote"
+	{
+		"fi"		"Äänestys peruttiin."
+	}
+	"Vote Select"
+	{
+		"fi"		"{1} äänesti: {2}."
+	}
+	"Unknown command"
+	{
+		"fi"		"Tuntematon komento: {1}"
+	}
+	"Invalid Amount"
+	{
+		"fi"		"Virheellinen määrä."
+	}
+	"Unable to find cvar"
+	{
+		"fi"		"Cvaria ei löytynyt: {1}"
+	}
+	"No Access"
+	{
+		"fi"		"Sinulla ei ole oikeutta tähän komentoon."
+	}
+	"Usage"
+	{
+		"fi"		"Käyttö"
+	}
+}

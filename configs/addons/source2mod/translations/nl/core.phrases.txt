@@ -1,0 +1,28 @@
+// Source2Mod core: Dutch phrases (nl). The English text and the #format lines are in ../core.phrases.txt.
+"Phrases"
+{
+	"Back"
+	{
+		"nl"		"Terug"
+	}
+	"Next"
+	{
+		"nl"		"Volgende"
+	}
+	"Previous"
+	{
+		"nl"		"Vorige"
+	}
+	"Exit"
+	{
+		"nl"		"Afsluiten"
+	}
+	"Vote Count"
+	{
+		"nl"		"Stemmen: {1}/{2}"
+	}
+	"No Vote"
+	{
+		"nl"		"Geen stem"
+	}
+}

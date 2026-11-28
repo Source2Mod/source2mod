@@ -1,0 +1,28 @@
+// Source2Mod core: Danish phrases (da). The English text and the #format lines are in ../core.phrases.txt.
+"Phrases"
+{
+	"Back"
+	{
+		"da"		"Tilbage"
+	}
+	"Next"
+	{
+		"da"		"Næste"
+	}
+	"Previous"
+	{
+		"da"		"Forrige"
+	}
+	"Exit"
+	{
+		"da"		"Afslut"
+	}
+	"Vote Count"
+	{
+		"da"		"Stemmer: {1}/{2}"
+	}
+	"No Vote"
+	{
+		"da"		"Ingen stemme"
+	}
+}

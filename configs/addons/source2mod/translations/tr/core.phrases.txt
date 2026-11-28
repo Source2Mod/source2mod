@@ -1,0 +1,28 @@
+// Source2Mod core phrases: Turkish phrases (tr). The English text and the #format lines are in ../core.phrases.txt.
+"Phrases"
+{
+	"Back"
+	{
+		"tr"		"Geri"
+	}
+	"Next"
+	{
+		"tr"		"İleri"
+	}
+	"Previous"
+	{
+		"tr"		"Önceki"
+	}
+	"Exit"
+	{
+		"tr"		"Çıkış"
+	}
+	"Vote Count"
+	{
+		"tr"		"Oylar: {1}/{2}"
+	}
+	"No Vote"
+	{
+		"tr"		"Oy yok"
+	}
+}

@@ -1,0 +1,28 @@
+// Source2Mod core: Swedish phrases (sv). The English text and the #format lines are in ../core.phrases.txt.
+"Phrases"
+{
+	"Back"
+	{
+		"sv"		"Tillbaka"
+	}
+	"Next"
+	{
+		"sv"		"Nästa"
+	}
+	"Previous"
+	{
+		"sv"		"Föregående"
+	}
+	"Exit"
+	{
+		"sv"		"Avsluta"
+	}
+	"Vote Count"
+	{
+		"sv"		"Röster: {1}/{2}"
+	}
+	"No Vote"
+	{
+		"sv"		"Ingen röst"
+	}
+}

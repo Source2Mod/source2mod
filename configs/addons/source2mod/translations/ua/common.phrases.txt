@@ -1,0 +1,164 @@
+// Source2Mod common phrases: Ukrainian phrases (ua). The English text and the #format lines are in ../common.phrases.txt.
+"Phrases"
+{
+	"Yes"
+	{
+		"ua"		"Так"
+	}
+	"No"
+	{
+		"ua"		"Ні"
+	}
+	"Back"
+	{
+		"ua"		"Назад"
+	}
+	"Next"
+	{
+		"ua"		"Далі"
+	}
+	"Previous"
+	{
+		"ua"		"Попередня"
+	}
+	"Exit"
+	{
+		"ua"		"Вихід"
+	}
+	"_s"
+	{
+		"ua"		"{1}"
+	}
+	"No matching client"
+	{
+		"ua"		"Відповідного гравця не знайдено."
+	}
+	"No matching clients"
+	{
+		"ua"		"Відповідних гравців не знайдено."
+	}
+	"More than one client matched"
+	{
+		"ua"		"Під вказаний шаблон підходить більше одного гравця."
+	}
+	"Player no longer available"
+	{
+		"ua"		"Вибраний гравець більше недоступний."
+	}
+	"Unable to target"
+	{
+		"ua"		"Ти не можеш вибрати цього гравця ціллю."
+	}
+	"Cannot target bot"
+	{
+		"ua"		"Цю команду не можна застосувати до бота."
+	}
+	"Target must be alive"
+	{
+		"ua"		"Цю команду можна застосовувати лише до живих гравців."
+	}
+	"Target must be dead"
+	{
+		"ua"		"Цю команду можна застосовувати лише до мертвих гравців."
+	}
+	"Target is not in game"
+	{
+		"ua"		"Цей гравець ще не повністю увійшов у гру."
+	}
+	"all players"
+	{
+		"ua"		"усіх гравців"
+	}
+	"all alive players"
+	{
+		"ua"		"усіх живих гравців"
+	}
+	"all dead players"
+	{
+		"ua"		"усіх мертвих гравців"
+	}
+	"all humans"
+	{
+		"ua"		"усіх людей"
+	}
+	"all bots"
+	{
+		"ua"		"усіх ботів"
+	}
+	"all spectators"
+	{
+		"ua"		"усіх глядачів"
+	}
+	"all terrorists"
+	{
+		"ua"		"усіх терористів"
+	}
+	"all counter-terrorists"
+	{
+		"ua"		"усіх контртерористів"
+	}
+	"all but yourself"
+	{
+		"ua"		"усіх, крім себе"
+	}
+	"yourself"
+	{
+		"ua"		"себе"
+	}
+	"the target you aim at"
+	{
+		"ua"		"ціль під прицілом"
+	}
+	"Vote Count"
+	{
+		"ua"		"Голоси: {1}/{2}"
+	}
+	"Vote in Progress"
+	{
+		"ua"		"Голосування вже триває."
+	}
+	"Vote Delay Seconds"
+	{
+		"ua"		"Зачекай {1} с, перш ніж починати нове голосування."
+	}
+	"Vote Delay Minutes"
+	{
+		"ua"		"Зачекай {1} хв, перш ніж починати нове голосування."
+	}
+	"Vote Failed"
+	{
+		"ua"		"Голосування не пройшло. Потрібно {1}% голосів. (Отримано {2}% з {3} голосів)"
+	}
+	"Vote Successful"
+	{
+		"ua"		"Голосування пройшло. (Отримано {1}% з {2} голосів)"
+	}
+	"Cancelled Vote"
+	{
+		"ua"		"Голосування скасовано."
+	}
+	"Vote Select"
+	{
+		"ua"		"{1} проголосував за {2}."
+	}
+	"Unknown command"
+	{
+		"ua"		"Невідома команда: {1}"
+	}
+	"Invalid Amount"
+	{
+		"ua"		"Неправильне значення."
+	}
+	"Unable to find cvar"
+	{
+		"ua"		"Cvar не знайдено: {1}"
+	}
+	"No Access"
+	{
+		"ua"		"У тебе немає доступу до цієї команди."
+	}
+	"Usage"
+	{
+		"ua"		"Використання"
+	}
+}

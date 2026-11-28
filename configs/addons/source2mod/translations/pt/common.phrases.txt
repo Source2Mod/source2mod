@@ -1,0 +1,164 @@
+// Source2Mod common phrases: Brazilian Portuguese phrases (pt). The English text and the #format lines are in ../common.phrases.txt.
+"Phrases"
+{
+	"Yes"
+	{
+		"pt"		"Sim"
+	}
+	"No"
+	{
+		"pt"		"Não"
+	}
+	"Back"
+	{
+		"pt"		"Voltar"
+	}
+	"Next"
+	{
+		"pt"		"Próximo"
+	}
+	"Previous"
+	{
+		"pt"		"Anterior"
+	}
+	"Exit"
+	{
+		"pt"		"Sair"
+	}
+	"_s"
+	{
+		"pt"		"{1}"
+	}
+	"No matching client"
+	{
+		"pt"		"Nenhum jogador correspondente foi encontrado."
+	}
+	"No matching clients"
+	{
+		"pt"		"Nenhum jogador correspondente encontrado."
+	}
+	"More than one client matched"
+	{
+		"pt"		"Mais de um jogador corresponde ao padrão informado."
+	}
+	"Player no longer available"
+	{
+		"pt"		"O jogador selecionado não está mais disponível."
+	}
+	"Unable to target"
+	{
+		"pt"		"Você não pode selecionar este jogador."
+	}
+	"Cannot target bot"
+	{
+		"pt"		"Não é possível usar este comando em um bot."
+	}
+	"Target must be alive"
+	{
+		"pt"		"Este comando só pode ser usado em jogadores vivos."
+	}
+	"Target must be dead"
+	{
+		"pt"		"Este comando só pode ser usado em jogadores mortos."
+	}
+	"Target is not in game"
+	{
+		"pt"		"O jogador ainda não entrou totalmente no jogo."
+	}
+	"all players"
+	{
+		"pt"		"todos os jogadores"
+	}
+	"all alive players"
+	{
+		"pt"		"todos os jogadores vivos"
+	}
+	"all dead players"
+	{
+		"pt"		"todos os jogadores mortos"
+	}
+	"all humans"
+	{
+		"pt"		"todos os humanos"
+	}
+	"all bots"
+	{
+		"pt"		"todos os bots"
+	}
+	"all spectators"
+	{
+		"pt"		"todos os espectadores"
+	}
+	"all terrorists"
+	{
+		"pt"		"todos os terroristas"
+	}
+	"all counter-terrorists"
+	{
+		"pt"		"todos os contraterroristas"
+	}
+	"all but yourself"
+	{
+		"pt"		"todos menos você"
+	}
+	"yourself"
+	{
+		"pt"		"você mesmo"
+	}
+	"the target you aim at"
+	{
+		"pt"		"o alvo que você está mirando"
+	}
+	"Vote Count"
+	{
+		"pt"		"Votos: {1}/{2}"
+	}
+	"Vote in Progress"
+	{
+		"pt"		"Já há uma votação em andamento."
+	}
+	"Vote Delay Seconds"
+	{
+		"pt"		"Você precisa esperar {1} segundos antes de iniciar outra votação."
+	}
+	"Vote Delay Minutes"
+	{
+		"pt"		"Você precisa esperar {1} minutos antes de iniciar outra votação."
+	}
+	"Vote Failed"
+	{
+		"pt"		"A votação falhou. {1}% dos votos necessários. (Recebeu {2}% de {3} votos)"
+	}
+	"Vote Successful"
+	{
+		"pt"		"Votação bem-sucedida. (Recebeu {1}% de {2} votos)"
+	}
+	"Cancelled Vote"
+	{
+		"pt"		"Votação cancelada."
+	}
+	"Vote Select"
+	{
+		"pt"		"{1} votou em {2}."
+	}
+	"Unknown command"
+	{
+		"pt"		"Comando desconhecido: {1}"
+	}
+	"Invalid Amount"
+	{
+		"pt"		"Quantidade inválida."
+	}
+	"Unable to find cvar"
+	{
+		"pt"		"Não foi possível encontrar a cvar: {1}"
+	}
+	"No Access"
+	{
+		"pt"		"Você não tem acesso a este comando."
+	}
+	"Usage"
+	{
+		"pt"		"Uso"
+	}
+}

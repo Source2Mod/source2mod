@@ -1,0 +1,164 @@
+// Source2Mod common phrases: Lithuanian phrases (lt). The English text and the #format lines are in ../common.phrases.txt.
+"Phrases"
+{
+	"Yes"
+	{
+		"lt"		"Taip"
+	}
+	"No"
+	{
+		"lt"		"Ne"
+	}
+	"Back"
+	{
+		"lt"		"Atgal"
+	}
+	"Next"
+	{
+		"lt"		"Kitas"
+	}
+	"Previous"
+	{
+		"lt"		"Ankstesnis"
+	}
+	"Exit"
+	{
+		"lt"		"Išeiti"
+	}
+	"_s"
+	{
+		"lt"		"{1}"
+	}
+	"No matching client"
+	{
+		"lt"		"Atitinkančio žaidėjo nerasta."
+	}
+	"No matching clients"
+	{
+		"lt"		"Atitinkančių žaidėjų nerasta."
+	}
+	"More than one client matched"
+	{
+		"lt"		"Nurodytą šabloną atitinka daugiau nei vienas žaidėjas."
+	}
+	"Player no longer available"
+	{
+		"lt"		"Pasirinktas žaidėjas nebepasiekiamas."
+	}
+	"Unable to target"
+	{
+		"lt"		"Negali taikyti šiam žaidėjui."
+	}
+	"Cannot target bot"
+	{
+		"lt"		"Šios komandos negalima naudoti botui."
+	}
+	"Target must be alive"
+	{
+		"lt"		"Šią komandą galima naudoti tik gyviems žaidėjams."
+	}
+	"Target must be dead"
+	{
+		"lt"		"Šią komandą galima naudoti tik mirusiems žaidėjams."
+	}
+	"Target is not in game"
+	{
+		"lt"		"Žaidėjas dar nėra visiškai prisijungęs prie žaidimo."
+	}
+	"all players"
+	{
+		"lt"		"visi žaidėjai"
+	}
+	"all alive players"
+	{
+		"lt"		"visi gyvi žaidėjai"
+	}
+	"all dead players"
+	{
+		"lt"		"visi mirę žaidėjai"
+	}
+	"all humans"
+	{
+		"lt"		"visi žmonės"
+	}
+	"all bots"
+	{
+		"lt"		"visi botai"
+	}
+	"all spectators"
+	{
+		"lt"		"visi stebėtojai"
+	}
+	"all terrorists"
+	{
+		"lt"		"visi teroristai"
+	}
+	"all counter-terrorists"
+	{
+		"lt"		"visi antiteroristai"
+	}
+	"all but yourself"
+	{
+		"lt"		"visi, išskyrus tave"
+	}
+	"yourself"
+	{
+		"lt"		"tu pats"
+	}
+	"the target you aim at"
+	{
+		"lt"		"taikinys, į kurį nusitaikei"
+	}
+	"Vote Count"
+	{
+		"lt"		"Balsai: {1}/{2}"
+	}
+	"Vote in Progress"
+	{
+		"lt"		"Balsavimas jau vyksta."
+	}
+	"Vote Delay Seconds"
+	{
+		"lt"		"Prieš pradėdamas kitą balsavimą turi palaukti {1} sek."
+	}
+	"Vote Delay Minutes"
+	{
+		"lt"		"Prieš pradėdamas kitą balsavimą turi palaukti {1} min."
+	}
+	"Vote Failed"
+	{
+		"lt"		"Balsavimas nepavyko. Reikia {1}% balsų. (Gauta {2}% iš {3} balsų)"
+	}
+	"Vote Successful"
+	{
+		"lt"		"Balsavimas pavyko. (Gauta {1}% iš {2} balsų)"
+	}
+	"Cancelled Vote"
+	{
+		"lt"		"Balsavimas atšauktas."
+	}
+	"Vote Select"
+	{
+		"lt"		"{1} balsavo už {2}."
+	}
+	"Unknown command"
+	{
+		"lt"		"Nežinoma komanda: {1}"
+	}
+	"Invalid Amount"
+	{
+		"lt"		"Netinkamas kiekis."
+	}
+	"Unable to find cvar"
+	{
+		"lt"		"Nepavyko rasti cvar: {1}"
+	}
+	"No Access"
+	{
+		"lt"		"Neturi prieigos prie šios komandos."
+	}
+	"Usage"
+	{
+		"lt"		"Naudojimas"
+	}
+}

@@ -1,0 +1,28 @@
+// Source2Mod core phrases: Lithuanian phrases (lt). The English text and the #format lines are in ../core.phrases.txt.
+"Phrases"
+{
+	"Back"
+	{
+		"lt"		"Atgal"
+	}
+	"Next"
+	{
+		"lt"		"Kitas"
+	}
+	"Previous"
+	{
+		"lt"		"Ankstesnis"
+	}
+	"Exit"
+	{
+		"lt"		"Išeiti"
+	}
+	"Vote Count"
+	{
+		"lt"		"Balsai: {1}/{2}"
+	}
+	"No Vote"
+	{
+		"lt"		"Nebalsuoti"
+	}
+}

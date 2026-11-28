@@ -1,0 +1,164 @@
+// Source2Mod common phrases: Simplified Chinese phrases (chi). The English text and the #format lines are in ../common.phrases.txt.
+"Phrases"
+{
+	"Yes"
+	{
+		"chi"		"是"
+	}
+	"No"
+	{
+		"chi"		"否"
+	}
+	"Back"
+	{
+		"chi"		"返回"
+	}
+	"Next"
+	{
+		"chi"		"下一页"
+	}
+	"Previous"
+	{
+		"chi"		"上一页"
+	}
+	"Exit"
+	{
+		"chi"		"退出"
+	}
+	"_s"
+	{
+		"chi"		"{1}"
+	}
+	"No matching client"
+	{
+		"chi"		"未找到匹配的客户端。"
+	}
+	"No matching clients"
+	{
+		"chi"		"未找到匹配的客户端。"
+	}
+	"More than one client matched"
+	{
+		"chi"		"有多个客户端符合给定的条件。"
+	}
+	"Player no longer available"
+	{
+		"chi"		"你选择的玩家已不在服务器上。"
+	}
+	"Unable to target"
+	{
+		"chi"		"你不能以该玩家为目标。"
+	}
+	"Cannot target bot"
+	{
+		"chi"		"不能对机器人执行此命令。"
+	}
+	"Target must be alive"
+	{
+		"chi"		"此命令只能对存活的玩家使用。"
+	}
+	"Target must be dead"
+	{
+		"chi"		"此命令只能对死亡的玩家使用。"
+	}
+	"Target is not in game"
+	{
+		"chi"		"该玩家尚未完全进入游戏。"
+	}
+	"all players"
+	{
+		"chi"		"所有玩家"
+	}
+	"all alive players"
+	{
+		"chi"		"所有存活玩家"
+	}
+	"all dead players"
+	{
+		"chi"		"所有死亡玩家"
+	}
+	"all humans"
+	{
+		"chi"		"所有真人玩家"
+	}
+	"all bots"
+	{
+		"chi"		"所有机器人"
+	}
+	"all spectators"
+	{
+		"chi"		"所有观察者"
+	}
+	"all terrorists"
+	{
+		"chi"		"所有恐怖分子"
+	}
+	"all counter-terrorists"
+	{
+		"chi"		"所有反恐精英"
+	}
+	"all but yourself"
+	{
+		"chi"		"除你以外的所有人"
+	}
+	"yourself"
+	{
+		"chi"		"你自己"
+	}
+	"the target you aim at"
+	{
+		"chi"		"你瞄准的目标"
+	}
+	"Vote Count"
+	{
+		"chi"		"票数：{1}/{2}"
+	}
+	"Vote in Progress"
+	{
+		"chi"		"已有投票正在进行中。"
+	}
+	"Vote Delay Seconds"
+	{
+		"chi"		"你必须等待 {1} 秒才能发起新的投票。"
+	}
+	"Vote Delay Minutes"
+	{
+		"chi"		"你必须等待 {1} 分钟才能发起新的投票。"
+	}
+	"Vote Failed"
+	{
+		"chi"		"投票失败。需要 {1}% 的票数。（在 {3} 票中获得 {2}%）"
+	}
+	"Vote Successful"
+	{
+		"chi"		"投票成功。（在 {2} 票中获得 {1}%）"
+	}
+	"Cancelled Vote"
+	{
+		"chi"		"已取消投票。"
+	}
+	"Vote Select"
+	{
+		"chi"		"{1} 投票给了 {2}。"
+	}
+	"Unknown command"
+	{
+		"chi"		"未知命令：{1}"
+	}
+	"Invalid Amount"
+	{
+		"chi"		"无效的数值。"
+	}
+	"Unable to find cvar"
+	{
+		"chi"		"找不到 cvar：{1}"
+	}
+	"No Access"
+	{
+		"chi"		"你没有权限使用此命令。"
+	}
+	"Usage"
+	{
+		"chi"		"用法"
+	}
+}

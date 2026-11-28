@@ -1,0 +1,28 @@
+// Source2Mod core phrases: Italian phrases (it). The English text and the #format lines are in ../core.phrases.txt.
+"Phrases"
+{
+	"Back"
+	{
+		"it"		"Indietro"
+	}
+	"Next"
+	{
+		"it"		"Avanti"
+	}
+	"Previous"
+	{
+		"it"		"Precedente"
+	}
+	"Exit"
+	{
+		"it"		"Esci"
+	}
+	"Vote Count"
+	{
+		"it"		"Voti: {1}/{2}"
+	}
+	"No Vote"
+	{
+		"it"		"Nessun voto"
+	}
+}

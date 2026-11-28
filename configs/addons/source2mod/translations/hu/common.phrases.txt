@@ -1,0 +1,164 @@
+// Source2Mod common phrases: Hungarian phrases (hu). The English text and the #format lines are in ../common.phrases.txt.
+"Phrases"
+{
+	"Yes"
+	{
+		"hu"		"Igen"
+	}
+	"No"
+	{
+		"hu"		"Nem"
+	}
+	"Back"
+	{
+		"hu"		"Vissza"
+	}
+	"Next"
+	{
+		"hu"		"Következő"
+	}
+	"Previous"
+	{
+		"hu"		"Előző"
+	}
+	"Exit"
+	{
+		"hu"		"Kilépés"
+	}
+	"_s"
+	{
+		"hu"		"{1}"
+	}
+	"No matching client"
+	{
+		"hu"		"Nem található megfelelő játékos."
+	}
+	"No matching clients"
+	{
+		"hu"		"Nem találhatók megfelelő játékosok."
+	}
+	"More than one client matched"
+	{
+		"hu"		"Több játékos is megfelel a megadott mintának."
+	}
+	"Player no longer available"
+	{
+		"hu"		"A kiválasztott játékos már nem elérhető."
+	}
+	"Unable to target"
+	{
+		"hu"		"Ezt a játékost nem választhatod célpontnak."
+	}
+	"Cannot target bot"
+	{
+		"hu"		"Ez a parancs nem használható boton."
+	}
+	"Target must be alive"
+	{
+		"hu"		"Ez a parancs csak élő játékosokon használható."
+	}
+	"Target must be dead"
+	{
+		"hu"		"Ez a parancs csak halott játékosokon használható."
+	}
+	"Target is not in game"
+	{
+		"hu"		"A megadott játékos még nem lépett be teljesen a játékba."
+	}
+	"all players"
+	{
+		"hu"		"minden játékos"
+	}
+	"all alive players"
+	{
+		"hu"		"minden élő játékos"
+	}
+	"all dead players"
+	{
+		"hu"		"minden halott játékos"
+	}
+	"all humans"
+	{
+		"hu"		"minden emberi játékos"
+	}
+	"all bots"
+	{
+		"hu"		"minden bot"
+	}
+	"all spectators"
+	{
+		"hu"		"minden néző"
+	}
+	"all terrorists"
+	{
+		"hu"		"minden terrorista"
+	}
+	"all counter-terrorists"
+	{
+		"hu"		"minden terrorelhárító"
+	}
+	"all but yourself"
+	{
+		"hu"		"mindenki rajtad kívül"
+	}
+	"yourself"
+	{
+		"hu"		"saját magad"
+	}
+	"the target you aim at"
+	{
+		"hu"		"a célpont, amire célzol"
+	}
+	"Vote Count"
+	{
+		"hu"		"Szavazatok: {1}/{2}"
+	}
+	"Vote in Progress"
+	{
+		"hu"		"Már folyamatban van egy szavazás."
+	}
+	"Vote Delay Seconds"
+	{
+		"hu"		"Várnod kell {1} másodpercet, mielőtt új szavazást indítasz."
+	}
+	"Vote Delay Minutes"
+	{
+		"hu"		"Várnod kell {1} percet, mielőtt új szavazást indítasz."
+	}
+	"Vote Failed"
+	{
+		"hu"		"A szavazás sikertelen. {1}% szükséges. ({2}% a(z) {3} szavazatból)"
+	}
+	"Vote Successful"
+	{
+		"hu"		"A szavazás sikeres. ({1}% a(z) {2} szavazatból)"
+	}
+	"Cancelled Vote"
+	{
+		"hu"		"A szavazás megszakítva."
+	}
+	"Vote Select"
+	{
+		"hu"		"{1} erre szavazott: {2}."
+	}
+	"Unknown command"
+	{
+		"hu"		"Ismeretlen parancs: {1}"
+	}
+	"Invalid Amount"
+	{
+		"hu"		"Érvénytelen mennyiség."
+	}
+	"Unable to find cvar"
+	{
+		"hu"		"Nem található cvar: {1}"
+	}
+	"No Access"
+	{
+		"hu"		"Nincs hozzáférésed ehhez a parancshoz."
+	}
+	"Usage"
+	{
+		"hu"		"Használat"
+	}
+}

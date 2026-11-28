@@ -1,0 +1,28 @@
+// Source2Mod core: Finnish phrases (fi). The English text and the #format lines are in ../core.phrases.txt.
+"Phrases"
+{
+	"Back"
+	{
+		"fi"		"Takaisin"
+	}
+	"Next"
+	{
+		"fi"		"Seuraava"
+	}
+	"Previous"
+	{
+		"fi"		"Edellinen"
+	}
+	"Exit"
+	{
+		"fi"		"Poistu"
+	}
+	"Vote Count"
+	{
+		"fi"		"Ääniä: {1}/{2}"
+	}
+	"No Vote"
+	{
+		"fi"		"Ei ääntä"
+	}
+}

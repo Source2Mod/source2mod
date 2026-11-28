@@ -1,0 +1,28 @@
+// Source2Mod core phrases: Greek phrases (el). The English text and the #format lines are in ../core.phrases.txt.
+"Phrases"
+{
+	"Back"
+	{
+		"el"		"Πίσω"
+	}
+	"Next"
+	{
+		"el"		"Επόμενο"
+	}
+	"Previous"
+	{
+		"el"		"Προηγούμενο"
+	}
+	"Exit"
+	{
+		"el"		"Έξοδος"
+	}
+	"Vote Count"
+	{
+		"el"		"Ψήφοι: {1}/{2}"
+	}
+	"No Vote"
+	{
+		"el"		"Χωρίς ψήφο"
+	}
+}

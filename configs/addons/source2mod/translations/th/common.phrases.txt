@@ -1,0 +1,164 @@
+// Source2Mod common phrases: Thai phrases (th). The English text and the #format lines are in ../common.phrases.txt.
+"Phrases"
+{
+	"Yes"
+	{
+		"th"		"ใช่"
+	}
+	"No"
+	{
+		"th"		"ไม่"
+	}
+	"Back"
+	{
+		"th"		"กลับ"
+	}
+	"Next"
+	{
+		"th"		"ถัดไป"
+	}
+	"Previous"
+	{
+		"th"		"ก่อนหน้า"
+	}
+	"Exit"
+	{
+		"th"		"ออก"
+	}
+	"_s"
+	{
+		"th"		"{1}"
+	}
+	"No matching client"
+	{
+		"th"		"ไม่พบไคลเอนต์ที่ตรงกัน"
+	}
+	"No matching clients"
+	{
+		"th"		"ไม่พบไคลเอนต์ที่ตรงกัน"
+	}
+	"More than one client matched"
+	{
+		"th"		"มีไคลเอนต์มากกว่าหนึ่งรายที่ตรงกับรูปแบบที่ระบุ"
+	}
+	"Player no longer available"
+	{
+		"th"		"ผู้เล่นที่คุณเลือกไม่อยู่แล้ว"
+	}
+	"Unable to target"
+	{
+		"th"		"คุณไม่สามารถเลือกผู้เล่นนี้เป็นเป้าหมายได้"
+	}
+	"Cannot target bot"
+	{
+		"th"		"ไม่สามารถใช้คำสั่งนี้กับบอทได้"
+	}
+	"Target must be alive"
+	{
+		"th"		"คำสั่งนี้ใช้ได้กับผู้เล่นที่ยังมีชีวิตอยู่เท่านั้น"
+	}
+	"Target must be dead"
+	{
+		"th"		"คำสั่งนี้ใช้ได้กับผู้เล่นที่ตายแล้วเท่านั้น"
+	}
+	"Target is not in game"
+	{
+		"th"		"ผู้เล่นที่ระบุยังเข้าเกมไม่สมบูรณ์"
+	}
+	"all players"
+	{
+		"th"		"ผู้เล่นทั้งหมด"
+	}
+	"all alive players"
+	{
+		"th"		"ผู้เล่นที่ยังมีชีวิตทั้งหมด"
+	}
+	"all dead players"
+	{
+		"th"		"ผู้เล่นที่ตายแล้วทั้งหมด"
+	}
+	"all humans"
+	{
+		"th"		"ผู้เล่นที่เป็นคนทั้งหมด"
+	}
+	"all bots"
+	{
+		"th"		"บอททั้งหมด"
+	}
+	"all spectators"
+	{
+		"th"		"ผู้ชมทั้งหมด"
+	}
+	"all terrorists"
+	{
+		"th"		"ผู้ก่อการร้ายทั้งหมด"
+	}
+	"all counter-terrorists"
+	{
+		"th"		"ฝ่ายต่อต้านการก่อการร้ายทั้งหมด"
+	}
+	"all but yourself"
+	{
+		"th"		"ทุกคนยกเว้นตัวคุณเอง"
+	}
+	"yourself"
+	{
+		"th"		"ตัวคุณเอง"
+	}
+	"the target you aim at"
+	{
+		"th"		"เป้าหมายที่คุณเล็งอยู่"
+	}
+	"Vote Count"
+	{
+		"th"		"โหวต: {1}/{2}"
+	}
+	"Vote in Progress"
+	{
+		"th"		"มีการโหวตกำลังดำเนินอยู่แล้ว"
+	}
+	"Vote Delay Seconds"
+	{
+		"th"		"คุณต้องรอ {1} วินาทีก่อนเริ่มการโหวตครั้งใหม่"
+	}
+	"Vote Delay Minutes"
+	{
+		"th"		"คุณต้องรอ {1} นาทีก่อนเริ่มการโหวตครั้งใหม่"
+	}
+	"Vote Failed"
+	{
+		"th"		"การโหวตไม่ผ่าน ต้องการ {1}% (ได้รับ {2}% จาก {3} โหวต)"
+	}
+	"Vote Successful"
+	{
+		"th"		"การโหวตผ่าน (ได้รับ {1}% จาก {2} โหวต)"
+	}
+	"Cancelled Vote"
+	{
+		"th"		"ยกเลิกการโหวตแล้ว"
+	}
+	"Vote Select"
+	{
+		"th"		"{1} โหวตให้ {2}"
+	}
+	"Unknown command"
+	{
+		"th"		"คำสั่งที่ไม่รู้จัก: {1}"
+	}
+	"Invalid Amount"
+	{
+		"th"		"จำนวนไม่ถูกต้อง"
+	}
+	"Unable to find cvar"
+	{
+		"th"		"ไม่พบ cvar: {1}"
+	}
+	"No Access"
+	{
+		"th"		"คุณไม่มีสิทธิ์ใช้คำสั่งนี้"
+	}
+	"Usage"
+	{
+		"th"		"วิธีใช้"
+	}
+}

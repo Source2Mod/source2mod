@@ -1,0 +1,28 @@
+// Source2Mod core: Czech phrases (cze). The English text and the #format lines are in ../core.phrases.txt.
+"Phrases"
+{
+	"Back"
+	{
+		"cze"		"Zpět"
+	}
+	"Next"
+	{
+		"cze"		"Další"
+	}
+	"Previous"
+	{
+		"cze"		"Předchozí"
+	}
+	"Exit"
+	{
+		"cze"		"Konec"
+	}
+	"Vote Count"
+	{
+		"cze"		"Hlasy: {1}/{2}"
+	}
+	"No Vote"
+	{
+		"cze"		"Nehlasovat"
+	}
+}

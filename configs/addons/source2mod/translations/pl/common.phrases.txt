@@ -1,0 +1,164 @@
+// Source2Mod common phrases: Polish phrases (pl). The English text and the #format lines are in ../common.phrases.txt.
+"Phrases"
+{
+	"Yes"
+	{
+		"pl"		"Tak"
+	}
+	"No"
+	{
+		"pl"		"Nie"
+	}
+	"Back"
+	{
+		"pl"		"Wstecz"
+	}
+	"Next"
+	{
+		"pl"		"Dalej"
+	}
+	"Previous"
+	{
+		"pl"		"Poprzednia"
+	}
+	"Exit"
+	{
+		"pl"		"Wyjście"
+	}
+	"_s"
+	{
+		"pl"		"{1}"
+	}
+	"No matching client"
+	{
+		"pl"		"Nie znaleziono pasującego gracza."
+	}
+	"No matching clients"
+	{
+		"pl"		"Nie znaleziono pasujących graczy."
+	}
+	"More than one client matched"
+	{
+		"pl"		"Do podanego wzorca pasuje więcej niż jeden gracz."
+	}
+	"Player no longer available"
+	{
+		"pl"		"Wybrany gracz nie jest już dostępny."
+	}
+	"Unable to target"
+	{
+		"pl"		"Nie możesz wybrać tego gracza jako celu."
+	}
+	"Cannot target bot"
+	{
+		"pl"		"Tej komendy nie można użyć na bocie."
+	}
+	"Target must be alive"
+	{
+		"pl"		"Tej komendy można używać tylko na żywych graczach."
+	}
+	"Target must be dead"
+	{
+		"pl"		"Tej komendy można używać tylko na martwych graczach."
+	}
+	"Target is not in game"
+	{
+		"pl"		"Ten gracz nie jest jeszcze w pełni w grze."
+	}
+	"all players"
+	{
+		"pl"		"wszystkich graczy"
+	}
+	"all alive players"
+	{
+		"pl"		"wszystkich żywych graczy"
+	}
+	"all dead players"
+	{
+		"pl"		"wszystkich martwych graczy"
+	}
+	"all humans"
+	{
+		"pl"		"wszystkich ludzi"
+	}
+	"all bots"
+	{
+		"pl"		"wszystkie boty"
+	}
+	"all spectators"
+	{
+		"pl"		"wszystkich widzów"
+	}
+	"all terrorists"
+	{
+		"pl"		"wszystkich terrorystów"
+	}
+	"all counter-terrorists"
+	{
+		"pl"		"wszystkich antyterrorystów"
+	}
+	"all but yourself"
+	{
+		"pl"		"wszystkich oprócz siebie"
+	}
+	"yourself"
+	{
+		"pl"		"siebie"
+	}
+	"the target you aim at"
+	{
+		"pl"		"cel, w który celujesz"
+	}
+	"Vote Count"
+	{
+		"pl"		"Głosy: {1}/{2}"
+	}
+	"Vote in Progress"
+	{
+		"pl"		"Głosowanie już trwa."
+	}
+	"Vote Delay Seconds"
+	{
+		"pl"		"Musisz odczekać {1} s przed rozpoczęciem kolejnego głosowania."
+	}
+	"Vote Delay Minutes"
+	{
+		"pl"		"Musisz odczekać {1} min przed rozpoczęciem kolejnego głosowania."
+	}
+	"Vote Failed"
+	{
+		"pl"		"Głosowanie nie powiodło się. Wymagane {1}% głosów. (Otrzymano {2}% z {3} głosów)"
+	}
+	"Vote Successful"
+	{
+		"pl"		"Głosowanie zakończone sukcesem. (Otrzymano {1}% z {2} głosów)"
+	}
+	"Cancelled Vote"
+	{
+		"pl"		"Anulowano głosowanie."
+	}
+	"Vote Select"
+	{
+		"pl"		"{1} zagłosował na {2}."
+	}
+	"Unknown command"
+	{
+		"pl"		"Nieznana komenda: {1}"
+	}
+	"Invalid Amount"
+	{
+		"pl"		"Nieprawidłowa wartość."
+	}
+	"Unable to find cvar"
+	{
+		"pl"		"Nie znaleziono cvara: {1}"
+	}
+	"No Access"
+	{
+		"pl"		"Nie masz dostępu do tej komendy."
+	}
+	"Usage"
+	{
+		"pl"		"Użycie"
+	}
+}

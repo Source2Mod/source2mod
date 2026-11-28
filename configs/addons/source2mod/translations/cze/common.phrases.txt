@@ -1,0 +1,164 @@
+// Source2Mod common phrases: Czech phrases (cze). The English text and the #format lines are in ../common.phrases.txt.
+"Phrases"
+{
+	"Yes"
+	{
+		"cze"		"Ano"
+	}
+	"No"
+	{
+		"cze"		"Ne"
+	}
+	"Back"
+	{
+		"cze"		"Zpět"
+	}
+	"Next"
+	{
+		"cze"		"Další"
+	}
+	"Previous"
+	{
+		"cze"		"Předchozí"
+	}
+	"Exit"
+	{
+		"cze"		"Konec"
+	}
+	"_s"
+	{
+		"cze"		"{1}"
+	}
+	"No matching client"
+	{
+		"cze"		"Nebyl nalezen žádný odpovídající hráč."
+	}
+	"No matching clients"
+	{
+		"cze"		"Nebyli nalezeni žádní odpovídající hráči."
+	}
+	"More than one client matched"
+	{
+		"cze"		"Zadanému vzoru odpovídá více než jeden hráč."
+	}
+	"Player no longer available"
+	{
+		"cze"		"Vybraný hráč už není dostupný."
+	}
+	"Unable to target"
+	{
+		"cze"		"Tohoto hráče nemůžeš zvolit za cíl."
+	}
+	"Cannot target bot"
+	{
+		"cze"		"Tento příkaz nejde použít na bota."
+	}
+	"Target must be alive"
+	{
+		"cze"		"Tento příkaz jde použít jen na živé hráče."
+	}
+	"Target must be dead"
+	{
+		"cze"		"Tento příkaz jde použít jen na mrtvé hráče."
+	}
+	"Target is not in game"
+	{
+		"cze"		"Tento hráč ještě není plně ve hře."
+	}
+	"all players"
+	{
+		"cze"		"všechny hráče"
+	}
+	"all alive players"
+	{
+		"cze"		"všechny živé hráče"
+	}
+	"all dead players"
+	{
+		"cze"		"všechny mrtvé hráče"
+	}
+	"all humans"
+	{
+		"cze"		"všechny lidi"
+	}
+	"all bots"
+	{
+		"cze"		"všechny boty"
+	}
+	"all spectators"
+	{
+		"cze"		"všechny diváky"
+	}
+	"all terrorists"
+	{
+		"cze"		"všechny teroristy"
+	}
+	"all counter-terrorists"
+	{
+		"cze"		"všechny protiteroristy"
+	}
+	"all but yourself"
+	{
+		"cze"		"všechny kromě sebe"
+	}
+	"yourself"
+	{
+		"cze"		"sebe"
+	}
+	"the target you aim at"
+	{
+		"cze"		"cíl, na který míříš"
+	}
+	"Vote Count"
+	{
+		"cze"		"Hlasy: {1}/{2}"
+	}
+	"Vote in Progress"
+	{
+		"cze"		"Hlasování už probíhá."
+	}
+	"Vote Delay Seconds"
+	{
+		"cze"		"Před dalším hlasováním musíš počkat {1} s."
+	}
+	"Vote Delay Minutes"
+	{
+		"cze"		"Před dalším hlasováním musíš počkat {1} min."
+	}
+	"Vote Failed"
+	{
+		"cze"		"Hlasování neprošlo. Je potřeba {1}% hlasů. (Získáno {2}% z {3} hlasů)"
+	}
+	"Vote Successful"
+	{
+		"cze"		"Hlasování prošlo. (Získáno {1}% z {2} hlasů)"
+	}
+	"Cancelled Vote"
+	{
+		"cze"		"Hlasování bylo zrušeno."
+	}
+	"Vote Select"
+	{
+		"cze"		"{1} hlasoval pro {2}."
+	}
+	"Unknown command"
+	{
+		"cze"		"Neznámý příkaz: {1}"
+	}
+	"Invalid Amount"
+	{
+		"cze"		"Neplatná hodnota."
+	}
+	"Unable to find cvar"
+	{
+		"cze"		"Cvar nebyl nalezen: {1}"
+	}
+	"No Access"
+	{
+		"cze"		"K tomuto příkazu nemáš přístup."
+	}
+	"Usage"
+	{
+		"cze"		"Použití"
+	}
+}

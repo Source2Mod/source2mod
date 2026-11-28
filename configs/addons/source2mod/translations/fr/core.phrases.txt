@@ -1,0 +1,28 @@
+// Source2Mod core phrases: French phrases (fr). The English text and the #format lines are in ../core.phrases.txt.
+"Phrases"
+{
+	"Back"
+	{
+		"fr"		"Retour"
+	}
+	"Next"
+	{
+		"fr"		"Suivant"
+	}
+	"Previous"
+	{
+		"fr"		"Précédent"
+	}
+	"Exit"
+	{
+		"fr"		"Quitter"
+	}
+	"Vote Count"
+	{
+		"fr"		"Votes : {1}/{2}"
+	}
+	"No Vote"
+	{
+		"fr"		"Pas de vote"
+	}
+}

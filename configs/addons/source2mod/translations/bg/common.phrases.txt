@@ -1,0 +1,164 @@
+// Source2Mod common phrases: Bulgarian phrases (bg). The English text and the #format lines are in ../common.phrases.txt.
+"Phrases"
+{
+	"Yes"
+	{
+		"bg"		"Да"
+	}
+	"No"
+	{
+		"bg"		"Не"
+	}
+	"Back"
+	{
+		"bg"		"Назад"
+	}
+	"Next"
+	{
+		"bg"		"Напред"
+	}
+	"Previous"
+	{
+		"bg"		"Предишна"
+	}
+	"Exit"
+	{
+		"bg"		"Изход"
+	}
+	"_s"
+	{
+		"bg"		"{1}"
+	}
+	"No matching client"
+	{
+		"bg"		"Не е намерен подходящ играч."
+	}
+	"No matching clients"
+	{
+		"bg"		"Не са намерени подходящи играчи."
+	}
+	"More than one client matched"
+	{
+		"bg"		"На зададения шаблон отговаря повече от един играч."
+	}
+	"Player no longer available"
+	{
+		"bg"		"Избраният играч вече не е на разположение."
+	}
+	"Unable to target"
+	{
+		"bg"		"Не можеш да избереш този играч за цел."
+	}
+	"Cannot target bot"
+	{
+		"bg"		"Тази команда не може да се използва върху бот."
+	}
+	"Target must be alive"
+	{
+		"bg"		"Тази команда може да се използва само върху живи играчи."
+	}
+	"Target must be dead"
+	{
+		"bg"		"Тази команда може да се използва само върху мъртви играчи."
+	}
+	"Target is not in game"
+	{
+		"bg"		"Този играч все още не е влязъл напълно в играта."
+	}
+	"all players"
+	{
+		"bg"		"всички играчи"
+	}
+	"all alive players"
+	{
+		"bg"		"всички живи играчи"
+	}
+	"all dead players"
+	{
+		"bg"		"всички мъртви играчи"
+	}
+	"all humans"
+	{
+		"bg"		"всички хора"
+	}
+	"all bots"
+	{
+		"bg"		"всички ботове"
+	}
+	"all spectators"
+	{
+		"bg"		"всички зрители"
+	}
+	"all terrorists"
+	{
+		"bg"		"всички терористи"
+	}
+	"all counter-terrorists"
+	{
+		"bg"		"всички антитерористи"
+	}
+	"all but yourself"
+	{
+		"bg"		"всички освен себе си"
+	}
+	"yourself"
+	{
+		"bg"		"себе си"
+	}
+	"the target you aim at"
+	{
+		"bg"		"целта, към която се целиш"
+	}
+	"Vote Count"
+	{
+		"bg"		"Гласове: {1}/{2}"
+	}
+	"Vote in Progress"
+	{
+		"bg"		"Вече тече гласуване."
+	}
+	"Vote Delay Seconds"
+	{
+		"bg"		"Трябва да изчакаш {1} сек., преди да започнеш ново гласуване."
+	}
+	"Vote Delay Minutes"
+	{
+		"bg"		"Трябва да изчакаш {1} мин., преди да започнеш ново гласуване."
+	}
+	"Vote Failed"
+	{
+		"bg"		"Гласуването е неуспешно. Нужни са {1}% от гласовете. (Получени {2}% от {3} гласа)"
+	}
+	"Vote Successful"
+	{
+		"bg"		"Гласуването е успешно. (Получени {1}% от {2} гласа)"
+	}
+	"Cancelled Vote"
+	{
+		"bg"		"Гласуването е отменено."
+	}
+	"Vote Select"
+	{
+		"bg"		"{1} гласува за {2}."
+	}
+	"Unknown command"
+	{
+		"bg"		"Непозната команда: {1}"
+	}
+	"Invalid Amount"
+	{
+		"bg"		"Невалидна стойност."
+	}
+	"Unable to find cvar"
+	{
+		"bg"		"Cvar не е намерен: {1}"
+	}
+	"No Access"
+	{
+		"bg"		"Нямаш достъп до тази команда."
+	}
+	"Usage"
+	{
+		"bg"		"Употреба"
+	}
+}

@@ -1,0 +1,164 @@
+// Source2Mod common phrases: Romanian phrases (ro). The English text and the #format lines are in ../common.phrases.txt.
+"Phrases"
+{
+	"Yes"
+	{
+		"ro"		"Da"
+	}
+	"No"
+	{
+		"ro"		"Nu"
+	}
+	"Back"
+	{
+		"ro"		"Înapoi"
+	}
+	"Next"
+	{
+		"ro"		"Înainte"
+	}
+	"Previous"
+	{
+		"ro"		"Anterior"
+	}
+	"Exit"
+	{
+		"ro"		"Ieșire"
+	}
+	"_s"
+	{
+		"ro"		"{1}"
+	}
+	"No matching client"
+	{
+		"ro"		"Nu a fost găsit niciun jucător potrivit."
+	}
+	"No matching clients"
+	{
+		"ro"		"Nu au fost găsiți jucători potriviți."
+	}
+	"More than one client matched"
+	{
+		"ro"		"Mai mult de un jucător se potrivește cu modelul dat."
+	}
+	"Player no longer available"
+	{
+		"ro"		"Jucătorul selectat nu mai este disponibil."
+	}
+	"Unable to target"
+	{
+		"ro"		"Nu poți viza acest jucător."
+	}
+	"Cannot target bot"
+	{
+		"ro"		"Această comandă nu poate fi folosită pe un bot."
+	}
+	"Target must be alive"
+	{
+		"ro"		"Această comandă poate fi folosită doar pe jucători în viață."
+	}
+	"Target must be dead"
+	{
+		"ro"		"Această comandă poate fi folosită doar pe jucători morți."
+	}
+	"Target is not in game"
+	{
+		"ro"		"Acest jucător nu a intrat încă complet în joc."
+	}
+	"all players"
+	{
+		"ro"		"toți jucătorii"
+	}
+	"all alive players"
+	{
+		"ro"		"toți jucătorii în viață"
+	}
+	"all dead players"
+	{
+		"ro"		"toți jucătorii morți"
+	}
+	"all humans"
+	{
+		"ro"		"toți oamenii"
+	}
+	"all bots"
+	{
+		"ro"		"toți boții"
+	}
+	"all spectators"
+	{
+		"ro"		"toți spectatorii"
+	}
+	"all terrorists"
+	{
+		"ro"		"toți teroriștii"
+	}
+	"all counter-terrorists"
+	{
+		"ro"		"toți anti-teroriștii"
+	}
+	"all but yourself"
+	{
+		"ro"		"toți în afară de tine"
+	}
+	"yourself"
+	{
+		"ro"		"pe tine"
+	}
+	"the target you aim at"
+	{
+		"ro"		"ținta la care țintești"
+	}
+	"Vote Count"
+	{
+		"ro"		"Voturi: {1}/{2}"
+	}
+	"Vote in Progress"
+	{
+		"ro"		"Un vot este deja în desfășurare."
+	}
+	"Vote Delay Seconds"
+	{
+		"ro"		"Trebuie să aștepți {1} secunde înainte de a porni alt vot."
+	}
+	"Vote Delay Minutes"
+	{
+		"ro"		"Trebuie să aștepți {1} minute înainte de a porni alt vot."
+	}
+	"Vote Failed"
+	{
+		"ro"		"Votul a eșuat. Este nevoie de {1}% din voturi. (S-au primit {2}% din {3} voturi)"
+	}
+	"Vote Successful"
+	{
+		"ro"		"Vot reușit. (S-au primit {1}% din {2} voturi)"
+	}
+	"Cancelled Vote"
+	{
+		"ro"		"Votul a fost anulat."
+	}
+	"Vote Select"
+	{
+		"ro"		"{1} a votat pentru {2}."
+	}
+	"Unknown command"
+	{
+		"ro"		"Comandă necunoscută: {1}"
+	}
+	"Invalid Amount"
+	{
+		"ro"		"Valoare invalidă."
+	}
+	"Unable to find cvar"
+	{
+		"ro"		"Cvar-ul nu a fost găsit: {1}"
+	}
+	"No Access"
+	{
+		"ro"		"Nu ai acces la această comandă."
+	}
+	"Usage"
+	{
+		"ro"		"Utilizare"
+	}
+}

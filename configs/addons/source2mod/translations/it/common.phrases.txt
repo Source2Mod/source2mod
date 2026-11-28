@@ -1,0 +1,164 @@
+// Source2Mod common phrases: Italian phrases (it). The English text and the #format lines are in ../common.phrases.txt.
+"Phrases"
+{
+	"Yes"
+	{
+		"it"		"Sì"
+	}
+	"No"
+	{
+		"it"		"No"
+	}
+	"Back"
+	{
+		"it"		"Indietro"
+	}
+	"Next"
+	{
+		"it"		"Avanti"
+	}
+	"Previous"
+	{
+		"it"		"Precedente"
+	}
+	"Exit"
+	{
+		"it"		"Esci"
+	}
+	"_s"
+	{
+		"it"		"{1}"
+	}
+	"No matching client"
+	{
+		"it"		"Nessun giocatore corrispondente trovato."
+	}
+	"No matching clients"
+	{
+		"it"		"Non è stato trovato nessun giocatore corrispondente."
+	}
+	"More than one client matched"
+	{
+		"it"		"Più di un giocatore corrisponde al criterio indicato."
+	}
+	"Player no longer available"
+	{
+		"it"		"Il giocatore selezionato non è più disponibile."
+	}
+	"Unable to target"
+	{
+		"it"		"Non puoi selezionare questo giocatore."
+	}
+	"Cannot target bot"
+	{
+		"it"		"Impossibile usare questo comando su un bot."
+	}
+	"Target must be alive"
+	{
+		"it"		"Questo comando può essere usato solo su giocatori vivi."
+	}
+	"Target must be dead"
+	{
+		"it"		"Questo comando può essere usato solo su giocatori morti."
+	}
+	"Target is not in game"
+	{
+		"it"		"Il giocatore non è ancora completamente in gioco."
+	}
+	"all players"
+	{
+		"it"		"tutti i giocatori"
+	}
+	"all alive players"
+	{
+		"it"		"tutti i giocatori vivi"
+	}
+	"all dead players"
+	{
+		"it"		"tutti i giocatori morti"
+	}
+	"all humans"
+	{
+		"it"		"tutti gli umani"
+	}
+	"all bots"
+	{
+		"it"		"tutti i bot"
+	}
+	"all spectators"
+	{
+		"it"		"tutti gli spettatori"
+	}
+	"all terrorists"
+	{
+		"it"		"tutti i terroristi"
+	}
+	"all counter-terrorists"
+	{
+		"it"		"tutti gli antiterroristi"
+	}
+	"all but yourself"
+	{
+		"it"		"tutti tranne te"
+	}
+	"yourself"
+	{
+		"it"		"te stesso"
+	}
+	"the target you aim at"
+	{
+		"it"		"il bersaglio che stai mirando"
+	}
+	"Vote Count"
+	{
+		"it"		"Voti: {1}/{2}"
+	}
+	"Vote in Progress"
+	{
+		"it"		"È già in corso una votazione."
+	}
+	"Vote Delay Seconds"
+	{
+		"it"		"Devi attendere {1} secondi prima di avviare un'altra votazione."
+	}
+	"Vote Delay Minutes"
+	{
+		"it"		"Devi attendere {1} minuti prima di avviare un'altra votazione."
+	}
+	"Vote Failed"
+	{
+		"it"		"Votazione fallita. Richiesto il {1}% dei voti. (Ricevuto il {2}% di {3} voti)"
+	}
+	"Vote Successful"
+	{
+		"it"		"Votazione riuscita. (Ricevuto il {1}% di {2} voti)"
+	}
+	"Cancelled Vote"
+	{
+		"it"		"Votazione annullata."
+	}
+	"Vote Select"
+	{
+		"it"		"{1} ha votato per {2}."
+	}
+	"Unknown command"
+	{
+		"it"		"Comando sconosciuto: {1}"
+	}
+	"Invalid Amount"
+	{
+		"it"		"Quantità non valida."
+	}
+	"Unable to find cvar"
+	{
+		"it"		"Impossibile trovare la cvar: {1}"
+	}
+	"No Access"
+	{
+		"it"		"Non hai accesso a questo comando."
+	}
+	"Usage"
+	{
+		"it"		"Utilizzo"
+	}
+}

@@ -1,0 +1,164 @@
+// Source2Mod common phrases: German phrases (de). The English text and the #format lines are in ../common.phrases.txt.
+"Phrases"
+{
+	"Yes"
+	{
+		"de"		"Ja"
+	}
+	"No"
+	{
+		"de"		"Nein"
+	}
+	"Back"
+	{
+		"de"		"Zurück"
+	}
+	"Next"
+	{
+		"de"		"Weiter"
+	}
+	"Previous"
+	{
+		"de"		"Vorherige"
+	}
+	"Exit"
+	{
+		"de"		"Verlassen"
+	}
+	"_s"
+	{
+		"de"		"{1}"
+	}
+	"No matching client"
+	{
+		"de"		"Kein passender Spieler gefunden."
+	}
+	"No matching clients"
+	{
+		"de"		"Keine passenden Spieler gefunden."
+	}
+	"More than one client matched"
+	{
+		"de"		"Mehr als ein Spieler passt auf das angegebene Muster."
+	}
+	"Player no longer available"
+	{
+		"de"		"Der ausgewählte Spieler ist nicht mehr verfügbar."
+	}
+	"Unable to target"
+	{
+		"de"		"Du kannst diesen Spieler nicht auswählen."
+	}
+	"Cannot target bot"
+	{
+		"de"		"Dieser Befehl kann nicht auf einen Bot angewendet werden."
+	}
+	"Target must be alive"
+	{
+		"de"		"Dieser Befehl kann nur bei lebenden Spielern verwendet werden."
+	}
+	"Target must be dead"
+	{
+		"de"		"Dieser Befehl kann nur bei toten Spielern verwendet werden."
+	}
+	"Target is not in game"
+	{
+		"de"		"Der Spieler ist noch nicht vollständig im Spiel."
+	}
+	"all players"
+	{
+		"de"		"alle Spieler"
+	}
+	"all alive players"
+	{
+		"de"		"alle lebenden Spieler"
+	}
+	"all dead players"
+	{
+		"de"		"alle toten Spieler"
+	}
+	"all humans"
+	{
+		"de"		"alle Menschen"
+	}
+	"all bots"
+	{
+		"de"		"alle Bots"
+	}
+	"all spectators"
+	{
+		"de"		"alle Zuschauer"
+	}
+	"all terrorists"
+	{
+		"de"		"alle Terroristen"
+	}
+	"all counter-terrorists"
+	{
+		"de"		"alle Anti-Terroristen"
+	}
+	"all but yourself"
+	{
+		"de"		"alle außer dir"
+	}
+	"yourself"
+	{
+		"de"		"dich selbst"
+	}
+	"the target you aim at"
+	{
+		"de"		"das Ziel, auf das du zielst"
+	}
+	"Vote Count"
+	{
+		"de"		"Stimmen: {1}/{2}"
+	}
+	"Vote in Progress"
+	{
+		"de"		"Es läuft bereits eine Abstimmung."
+	}
+	"Vote Delay Seconds"
+	{
+		"de"		"Du musst {1} Sekunden warten, bevor du eine weitere Abstimmung startest."
+	}
+	"Vote Delay Minutes"
+	{
+		"de"		"Du musst {1} Minuten warten, bevor du eine weitere Abstimmung startest."
+	}
+	"Vote Failed"
+	{
+		"de"		"Abstimmung fehlgeschlagen. {1}% der Stimmen benötigt. ({2}% von {3} Stimmen erhalten)"
+	}
+	"Vote Successful"
+	{
+		"de"		"Abstimmung erfolgreich. ({1}% von {2} Stimmen erhalten)"
+	}
+	"Cancelled Vote"
+	{
+		"de"		"Abstimmung abgebrochen."
+	}
+	"Vote Select"
+	{
+		"de"		"{1} hat für {2} gestimmt."
+	}
+	"Unknown command"
+	{
+		"de"		"Unbekannter Befehl: {1}"
+	}
+	"Invalid Amount"
+	{
+		"de"		"Ungültige Menge."
+	}
+	"Unable to find cvar"
+	{
+		"de"		"Cvar nicht gefunden: {1}"
+	}
+	"No Access"
+	{
+		"de"		"Du hast keinen Zugriff auf diesen Befehl."
+	}
+	"Usage"
+	{
+		"de"		"Verwendung"
+	}
+}

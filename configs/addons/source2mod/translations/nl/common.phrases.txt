@@ -1,0 +1,164 @@
+// Source2Mod common phrases: Dutch phrases (nl). The English text and the #format lines are in ../common.phrases.txt.
+"Phrases"
+{
+	"Yes"
+	{
+		"nl"		"Ja"
+	}
+	"No"
+	{
+		"nl"		"Nee"
+	}
+	"Back"
+	{
+		"nl"		"Terug"
+	}
+	"Next"
+	{
+		"nl"		"Volgende"
+	}
+	"Previous"
+	{
+		"nl"		"Vorige"
+	}
+	"Exit"
+	{
+		"nl"		"Afsluiten"
+	}
+	"_s"
+	{
+		"nl"		"{1}"
+	}
+	"No matching client"
+	{
+		"nl"		"Geen overeenkomende speler gevonden."
+	}
+	"No matching clients"
+	{
+		"nl"		"Geen overeenkomende spelers gevonden."
+	}
+	"More than one client matched"
+	{
+		"nl"		"Meer dan één speler komt overeen met het opgegeven patroon."
+	}
+	"Player no longer available"
+	{
+		"nl"		"De geselecteerde speler is niet meer beschikbaar."
+	}
+	"Unable to target"
+	{
+		"nl"		"Je kunt deze speler niet als doel kiezen."
+	}
+	"Cannot target bot"
+	{
+		"nl"		"Deze opdracht kan niet op een bot worden uitgevoerd."
+	}
+	"Target must be alive"
+	{
+		"nl"		"Deze opdracht kan alleen op levende spelers worden gebruikt."
+	}
+	"Target must be dead"
+	{
+		"nl"		"Deze opdracht kan alleen op dode spelers worden gebruikt."
+	}
+	"Target is not in game"
+	{
+		"nl"		"De opgegeven speler is nog niet volledig in het spel."
+	}
+	"all players"
+	{
+		"nl"		"alle spelers"
+	}
+	"all alive players"
+	{
+		"nl"		"alle levende spelers"
+	}
+	"all dead players"
+	{
+		"nl"		"alle dode spelers"
+	}
+	"all humans"
+	{
+		"nl"		"alle menselijke spelers"
+	}
+	"all bots"
+	{
+		"nl"		"alle bots"
+	}
+	"all spectators"
+	{
+		"nl"		"alle toeschouwers"
+	}
+	"all terrorists"
+	{
+		"nl"		"alle terroristen"
+	}
+	"all counter-terrorists"
+	{
+		"nl"		"alle antiterroristen"
+	}
+	"all but yourself"
+	{
+		"nl"		"iedereen behalve jezelf"
+	}
+	"yourself"
+	{
+		"nl"		"jezelf"
+	}
+	"the target you aim at"
+	{
+		"nl"		"het doel waarop je richt"
+	}
+	"Vote Count"
+	{
+		"nl"		"Stemmen: {1}/{2}"
+	}
+	"Vote in Progress"
+	{
+		"nl"		"Er is al een stemming bezig."
+	}
+	"Vote Delay Seconds"
+	{
+		"nl"		"Je moet {1} seconden wachten voordat je een nieuwe stemming start."
+	}
+	"Vote Delay Minutes"
+	{
+		"nl"		"Je moet {1} minuten wachten voordat je een nieuwe stemming start."
+	}
+	"Vote Failed"
+	{
+		"nl"		"Stemming mislukt. {1}% van de stemmen vereist. ({2}% van {3} stemmen ontvangen)"
+	}
+	"Vote Successful"
+	{
+		"nl"		"Stemming geslaagd. ({1}% van {2} stemmen ontvangen)"
+	}
+	"Cancelled Vote"
+	{
+		"nl"		"De stemming is geannuleerd."
+	}
+	"Vote Select"
+	{
+		"nl"		"{1} stemde op {2}."
+	}
+	"Unknown command"
+	{
+		"nl"		"Onbekende opdracht: {1}"
+	}
+	"Invalid Amount"
+	{
+		"nl"		"Ongeldig aantal."
+	}
+	"Unable to find cvar"
+	{
+		"nl"		"Kan cvar niet vinden: {1}"
+	}
+	"No Access"
+	{
+		"nl"		"Je hebt geen toegang tot deze opdracht."
+	}
+	"Usage"
+	{
+		"nl"		"Gebruik"
+	}
+}

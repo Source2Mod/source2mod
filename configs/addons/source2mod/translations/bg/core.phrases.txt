@@ -1,0 +1,28 @@
+// Source2Mod core: Bulgarian phrases (bg). The English text and the #format lines are in ../core.phrases.txt.
+"Phrases"
+{
+	"Back"
+	{
+		"bg"		"Назад"
+	}
+	"Next"
+	{
+		"bg"		"Напред"
+	}
+	"Previous"
+	{
+		"bg"		"Предишна"
+	}
+	"Exit"
+	{
+		"bg"		"Изход"
+	}
+	"Vote Count"
+	{
+		"bg"		"Гласове: {1}/{2}"
+	}
+	"No Vote"
+	{
+		"bg"		"Без глас"
+	}
+}

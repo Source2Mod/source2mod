@@ -1,0 +1,28 @@
+// Source2Mod core: Norwegian phrases (no). The English text and the #format lines are in ../core.phrases.txt.
+"Phrases"
+{
+	"Back"
+	{
+		"no"		"Tilbake"
+	}
+	"Next"
+	{
+		"no"		"Neste"
+	}
+	"Previous"
+	{
+		"no"		"Forrige"
+	}
+	"Exit"
+	{
+		"no"		"Avslutt"
+	}
+	"Vote Count"
+	{
+		"no"		"Stemmer: {1}/{2}"
+	}
+	"No Vote"
+	{
+		"no"		"Ingen stemme"
+	}
+}

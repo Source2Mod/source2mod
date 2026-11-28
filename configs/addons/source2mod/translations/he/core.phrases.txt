@@ -1,0 +1,28 @@
+// Source2Mod core phrases: Hebrew phrases (he). The English text and the #format lines are in ../core.phrases.txt.
+"Phrases"
+{
+	"Back"
+	{
+		"he"		"חזור"
+	}
+	"Next"
+	{
+		"he"		"הבא"
+	}
+	"Previous"
+	{
+		"he"		"הקודם"
+	}
+	"Exit"
+	{
+		"he"		"יציאה"
+	}
+	"Vote Count"
+	{
+		"he"		"הצבעות: {1}/{2}"
+	}
+	"No Vote"
+	{
+		"he"		"ללא הצבעה"
+	}
+}

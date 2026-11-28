@@ -1,0 +1,28 @@
+// Source2Mod core phrases: German phrases (de). The English text and the #format lines are in ../core.phrases.txt.
+"Phrases"
+{
+	"Back"
+	{
+		"de"		"Zurück"
+	}
+	"Next"
+	{
+		"de"		"Weiter"
+	}
+	"Previous"
+	{
+		"de"		"Vorherige"
+	}
+	"Exit"
+	{
+		"de"		"Verlassen"
+	}
+	"Vote Count"
+	{
+		"de"		"Stimmen: {1}/{2}"
+	}
+	"No Vote"
+	{
+		"de"		"Keine Stimme"
+	}
+}

@@ -1,0 +1,28 @@
+// Source2Mod core: Hungarian phrases (hu). The English text and the #format lines are in ../core.phrases.txt.
+"Phrases"
+{
+	"Back"
+	{
+		"hu"		"Vissza"
+	}
+	"Next"
+	{
+		"hu"		"Következő"
+	}
+	"Previous"
+	{
+		"hu"		"Előző"
+	}
+	"Exit"
+	{
+		"hu"		"Kilépés"
+	}
+	"Vote Count"
+	{
+		"hu"		"Szavazatok: {1}/{2}"
+	}
+	"No Vote"
+	{
+		"hu"		"Nincs szavazat"
+	}
+}

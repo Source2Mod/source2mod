@@ -1,0 +1,164 @@
+// Source2Mod common phrases: Norwegian phrases (no). The English text and the #format lines are in ../common.phrases.txt.
+"Phrases"
+{
+	"Yes"
+	{
+		"no"		"Ja"
+	}
+	"No"
+	{
+		"no"		"Nei"
+	}
+	"Back"
+	{
+		"no"		"Tilbake"
+	}
+	"Next"
+	{
+		"no"		"Neste"
+	}
+	"Previous"
+	{
+		"no"		"Forrige"
+	}
+	"Exit"
+	{
+		"no"		"Avslutt"
+	}
+	"_s"
+	{
+		"no"		"{1}"
+	}
+	"No matching client"
+	{
+		"no"		"Fant ingen samsvarende spiller."
+	}
+	"No matching clients"
+	{
+		"no"		"Fant ingen samsvarende spillere."
+	}
+	"More than one client matched"
+	{
+		"no"		"Mer enn én spiller samsvarte med det angitte mønsteret."
+	}
+	"Player no longer available"
+	{
+		"no"		"Den valgte spilleren er ikke lenger tilgjengelig."
+	}
+	"Unable to target"
+	{
+		"no"		"Du kan ikke velge denne spilleren som mål."
+	}
+	"Cannot target bot"
+	{
+		"no"		"Denne kommandoen kan ikke utføres på en bot."
+	}
+	"Target must be alive"
+	{
+		"no"		"Denne kommandoen kan bare brukes på levende spillere."
+	}
+	"Target must be dead"
+	{
+		"no"		"Denne kommandoen kan bare brukes på døde spillere."
+	}
+	"Target is not in game"
+	{
+		"no"		"Den angitte spilleren er ikke helt i spillet ennå."
+	}
+	"all players"
+	{
+		"no"		"alle spillere"
+	}
+	"all alive players"
+	{
+		"no"		"alle levende spillere"
+	}
+	"all dead players"
+	{
+		"no"		"alle døde spillere"
+	}
+	"all humans"
+	{
+		"no"		"alle menneskelige spillere"
+	}
+	"all bots"
+	{
+		"no"		"alle botter"
+	}
+	"all spectators"
+	{
+		"no"		"alle tilskuere"
+	}
+	"all terrorists"
+	{
+		"no"		"alle terrorister"
+	}
+	"all counter-terrorists"
+	{
+		"no"		"alle antiterrorister"
+	}
+	"all but yourself"
+	{
+		"no"		"alle unntatt deg selv"
+	}
+	"yourself"
+	{
+		"no"		"deg selv"
+	}
+	"the target you aim at"
+	{
+		"no"		"målet du sikter på"
+	}
+	"Vote Count"
+	{
+		"no"		"Stemmer: {1}/{2}"
+	}
+	"Vote in Progress"
+	{
+		"no"		"En avstemning pågår allerede."
+	}
+	"Vote Delay Seconds"
+	{
+		"no"		"Du må vente {1} sekunder før du kan starte en ny avstemning."
+	}
+	"Vote Delay Minutes"
+	{
+		"no"		"Du må vente {1} minutter før du kan starte en ny avstemning."
+	}
+	"Vote Failed"
+	{
+		"no"		"Avstemningen mislyktes. {1}% av stemmene kreves. (Fikk {2}% av {3} stemmer)"
+	}
+	"Vote Successful"
+	{
+		"no"		"Avstemningen lyktes. (Fikk {1}% av {2} stemmer)"
+	}
+	"Cancelled Vote"
+	{
+		"no"		"Avstemningen er avbrutt."
+	}
+	"Vote Select"
+	{
+		"no"		"{1} stemte på {2}."
+	}
+	"Unknown command"
+	{
+		"no"		"Ukjent kommando: {1}"
+	}
+	"Invalid Amount"
+	{
+		"no"		"Ugyldig antall."
+	}
+	"Unable to find cvar"
+	{
+		"no"		"Fant ikke cvar: {1}"
+	}
+	"No Access"
+	{
+		"no"		"Du har ikke tilgang til denne kommandoen."
+	}
+	"Usage"
+	{
+		"no"		"Bruk"
+	}
+}

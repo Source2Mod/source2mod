@@ -1,0 +1,164 @@
+// Source2Mod common phrases: Swedish phrases (sv). The English text and the #format lines are in ../common.phrases.txt.
+"Phrases"
+{
+	"Yes"
+	{
+		"sv"		"Ja"
+	}
+	"No"
+	{
+		"sv"		"Nej"
+	}
+	"Back"
+	{
+		"sv"		"Tillbaka"
+	}
+	"Next"
+	{
+		"sv"		"Nästa"
+	}
+	"Previous"
+	{
+		"sv"		"Föregående"
+	}
+	"Exit"
+	{
+		"sv"		"Avsluta"
+	}
+	"_s"
+	{
+		"sv"		"{1}"
+	}
+	"No matching client"
+	{
+		"sv"		"Ingen matchande spelare hittades."
+	}
+	"No matching clients"
+	{
+		"sv"		"Inga matchande spelare hittades."
+	}
+	"More than one client matched"
+	{
+		"sv"		"Mer än en spelare matchade det angivna mönstret."
+	}
+	"Player no longer available"
+	{
+		"sv"		"Den valda spelaren är inte längre tillgänglig."
+	}
+	"Unable to target"
+	{
+		"sv"		"Du kan inte välja den här spelaren som mål."
+	}
+	"Cannot target bot"
+	{
+		"sv"		"Det här kommandot kan inte användas på en bot."
+	}
+	"Target must be alive"
+	{
+		"sv"		"Det här kommandot kan bara användas på levande spelare."
+	}
+	"Target must be dead"
+	{
+		"sv"		"Det här kommandot kan bara användas på döda spelare."
+	}
+	"Target is not in game"
+	{
+		"sv"		"Den angivna spelaren är inte helt inne i spelet än."
+	}
+	"all players"
+	{
+		"sv"		"alla spelare"
+	}
+	"all alive players"
+	{
+		"sv"		"alla levande spelare"
+	}
+	"all dead players"
+	{
+		"sv"		"alla döda spelare"
+	}
+	"all humans"
+	{
+		"sv"		"alla mänskliga spelare"
+	}
+	"all bots"
+	{
+		"sv"		"alla bottar"
+	}
+	"all spectators"
+	{
+		"sv"		"alla åskådare"
+	}
+	"all terrorists"
+	{
+		"sv"		"alla terrorister"
+	}
+	"all counter-terrorists"
+	{
+		"sv"		"alla antiterrorister"
+	}
+	"all but yourself"
+	{
+		"sv"		"alla utom dig själv"
+	}
+	"yourself"
+	{
+		"sv"		"dig själv"
+	}
+	"the target you aim at"
+	{
+		"sv"		"målet du siktar på"
+	}
+	"Vote Count"
+	{
+		"sv"		"Röster: {1}/{2}"
+	}
+	"Vote in Progress"
+	{
+		"sv"		"En omröstning pågår redan."
+	}
+	"Vote Delay Seconds"
+	{
+		"sv"		"Du måste vänta {1} sekunder innan du kan starta en ny omröstning."
+	}
+	"Vote Delay Minutes"
+	{
+		"sv"		"Du måste vänta {1} minuter innan du kan starta en ny omröstning."
+	}
+	"Vote Failed"
+	{
+		"sv"		"Omröstningen misslyckades. {1}% av rösterna krävs. (Fick {2}% av {3} röster)"
+	}
+	"Vote Successful"
+	{
+		"sv"		"Omröstningen lyckades. (Fick {1}% av {2} röster)"
+	}
+	"Cancelled Vote"
+	{
+		"sv"		"Omröstningen avbröts."
+	}
+	"Vote Select"
+	{
+		"sv"		"{1} röstade på {2}."
+	}
+	"Unknown command"
+	{
+		"sv"		"Okänt kommando: {1}"
+	}
+	"Invalid Amount"
+	{
+		"sv"		"Ogiltigt antal."
+	}
+	"Unable to find cvar"
+	{
+		"sv"		"Kunde inte hitta cvar: {1}"
+	}
+	"No Access"
+	{
+		"sv"		"Du har inte åtkomst till det här kommandot."
+	}
+	"Usage"
+	{
+		"sv"		"Användning"
+	}
+}

@@ -1,0 +1,28 @@
+// Source2Mod core phrases: Vietnamese phrases (vi). The English text and the #format lines are in ../core.phrases.txt.
+"Phrases"
+{
+	"Back"
+	{
+		"vi"		"Quay lại"
+	}
+	"Next"
+	{
+		"vi"		"Tiếp"
+	}
+	"Previous"
+	{
+		"vi"		"Trước"
+	}
+	"Exit"
+	{
+		"vi"		"Thoát"
+	}
+	"Vote Count"
+	{
+		"vi"		"Phiếu bầu: {1}/{2}"
+	}
+	"No Vote"
+	{
+		"vi"		"Không bầu"
+	}
+}

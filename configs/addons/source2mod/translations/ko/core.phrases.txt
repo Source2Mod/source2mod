@@ -1,0 +1,28 @@
+// Source2Mod core phrases: Korean phrases (ko). The English text and the #format lines are in ../core.phrases.txt.
+"Phrases"
+{
+	"Back"
+	{
+		"ko"		"뒤로"
+	}
+	"Next"
+	{
+		"ko"		"다음"
+	}
+	"Previous"
+	{
+		"ko"		"이전"
+	}
+	"Exit"
+	{
+		"ko"		"나가기"
+	}
+	"Vote Count"
+	{
+		"ko"		"투표: {1}/{2}"
+	}
+	"No Vote"
+	{
+		"ko"		"투표 안 함"
+	}
+}

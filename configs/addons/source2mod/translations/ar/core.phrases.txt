@@ -1,0 +1,28 @@
+// Source2Mod core phrases: Arabic phrases (ar). The English text and the #format lines are in ../core.phrases.txt.
+"Phrases"
+{
+	"Back"
+	{
+		"ar"		"رجوع"
+	}
+	"Next"
+	{
+		"ar"		"التالي"
+	}
+	"Previous"
+	{
+		"ar"		"السابق"
+	}
+	"Exit"
+	{
+		"ar"		"خروج"
+	}
+	"Vote Count"
+	{
+		"ar"		"الأصوات: {1}/{2}"
+	}
+	"No Vote"
+	{
+		"ar"		"بدون تصويت"
+	}
+}

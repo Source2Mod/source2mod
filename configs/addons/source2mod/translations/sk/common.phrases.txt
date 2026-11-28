@@ -1,0 +1,164 @@
+// Source2Mod common phrases: Slovak phrases (sk). The English text and the #format lines are in ../common.phrases.txt.
+"Phrases"
+{
+	"Yes"
+	{
+		"sk"		"Áno"
+	}
+	"No"
+	{
+		"sk"		"Nie"
+	}
+	"Back"
+	{
+		"sk"		"Späť"
+	}
+	"Next"
+	{
+		"sk"		"Ďalej"
+	}
+	"Previous"
+	{
+		"sk"		"Predchádzajúca"
+	}
+	"Exit"
+	{
+		"sk"		"Koniec"
+	}
+	"_s"
+	{
+		"sk"		"{1}"
+	}
+	"No matching client"
+	{
+		"sk"		"Nenašiel sa žiadny zodpovedajúci hráč."
+	}
+	"No matching clients"
+	{
+		"sk"		"Nenašli sa žiadni zodpovedajúci hráči."
+	}
+	"More than one client matched"
+	{
+		"sk"		"Zadanému vzoru zodpovedá viac ako jeden hráč."
+	}
+	"Player no longer available"
+	{
+		"sk"		"Vybraný hráč už nie je dostupný."
+	}
+	"Unable to target"
+	{
+		"sk"		"Tohto hráča nemôžeš zvoliť za cieľ."
+	}
+	"Cannot target bot"
+	{
+		"sk"		"Tento príkaz nejde použiť na bota."
+	}
+	"Target must be alive"
+	{
+		"sk"		"Tento príkaz sa dá použiť len na živých hráčov."
+	}
+	"Target must be dead"
+	{
+		"sk"		"Tento príkaz sa dá použiť len na mŕtvych hráčov."
+	}
+	"Target is not in game"
+	{
+		"sk"		"Tento hráč ešte nie je úplne v hre."
+	}
+	"all players"
+	{
+		"sk"		"všetkých hráčov"
+	}
+	"all alive players"
+	{
+		"sk"		"všetkých živých hráčov"
+	}
+	"all dead players"
+	{
+		"sk"		"všetkých mŕtvych hráčov"
+	}
+	"all humans"
+	{
+		"sk"		"všetkých ľudí"
+	}
+	"all bots"
+	{
+		"sk"		"všetkých botov"
+	}
+	"all spectators"
+	{
+		"sk"		"všetkých divákov"
+	}
+	"all terrorists"
+	{
+		"sk"		"všetkých teroristov"
+	}
+	"all counter-terrorists"
+	{
+		"sk"		"všetkých protiteroristov"
+	}
+	"all but yourself"
+	{
+		"sk"		"všetkých okrem seba"
+	}
+	"yourself"
+	{
+		"sk"		"seba"
+	}
+	"the target you aim at"
+	{
+		"sk"		"cieľ, na ktorý mieriš"
+	}
+	"Vote Count"
+	{
+		"sk"		"Hlasy: {1}/{2}"
+	}
+	"Vote in Progress"
+	{
+		"sk"		"Hlasovanie už prebieha."
+	}
+	"Vote Delay Seconds"
+	{
+		"sk"		"Pred ďalším hlasovaním musíš počkať {1} s."
+	}
+	"Vote Delay Minutes"
+	{
+		"sk"		"Pred ďalším hlasovaním musíš počkať {1} min."
+	}
+	"Vote Failed"
+	{
+		"sk"		"Hlasovanie neprešlo. Treba {1}% hlasov. (Získaných {2}% z {3} hlasov)"
+	}
+	"Vote Successful"
+	{
+		"sk"		"Hlasovanie prešlo. (Získaných {1}% z {2} hlasov)"
+	}
+	"Cancelled Vote"
+	{
+		"sk"		"Hlasovanie bolo zrušené."
+	}
+	"Vote Select"
+	{
+		"sk"		"{1} hlasoval za {2}."
+	}
+	"Unknown command"
+	{
+		"sk"		"Neznámy príkaz: {1}"
+	}
+	"Invalid Amount"
+	{
+		"sk"		"Neplatná hodnota."
+	}
+	"Unable to find cvar"
+	{
+		"sk"		"Cvar sa nenašiel: {1}"
+	}
+	"No Access"
+	{
+		"sk"		"K tomuto príkazu nemáš prístup."
+	}
+	"Usage"
+	{
+		"sk"		"Použitie"
+	}
+}

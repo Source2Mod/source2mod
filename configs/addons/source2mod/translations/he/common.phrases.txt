@@ -1,0 +1,164 @@
+// Source2Mod common phrases: Hebrew phrases (he). The English text and the #format lines are in ../common.phrases.txt.
+"Phrases"
+{
+	"Yes"
+	{
+		"he"		"כן"
+	}
+	"No"
+	{
+		"he"		"לא"
+	}
+	"Back"
+	{
+		"he"		"חזור"
+	}
+	"Next"
+	{
+		"he"		"הבא"
+	}
+	"Previous"
+	{
+		"he"		"הקודם"
+	}
+	"Exit"
+	{
+		"he"		"יציאה"
+	}
+	"_s"
+	{
+		"he"		"{1}"
+	}
+	"No matching client"
+	{
+		"he"		"לא נמצא שחקן תואם."
+	}
+	"No matching clients"
+	{
+		"he"		"לא נמצאו שחקנים תואמים."
+	}
+	"More than one client matched"
+	{
+		"he"		"יותר משחקן אחד תואם לתבנית שניתנה."
+	}
+	"Player no longer available"
+	{
+		"he"		"השחקן שבחרת כבר לא זמין."
+	}
+	"Unable to target"
+	{
+		"he"		"אינך יכול לבחור בשחקן זה כמטרה."
+	}
+	"Cannot target bot"
+	{
+		"he"		"לא ניתן לבצע פקודה זו על בוט."
+	}
+	"Target must be alive"
+	{
+		"he"		"ניתן להשתמש בפקודה זו רק על שחקנים חיים."
+	}
+	"Target must be dead"
+	{
+		"he"		"ניתן להשתמש בפקודה זו רק על שחקנים מתים."
+	}
+	"Target is not in game"
+	{
+		"he"		"השחקן עדיין לא נכנס למשחק במלואו."
+	}
+	"all players"
+	{
+		"he"		"כל השחקנים"
+	}
+	"all alive players"
+	{
+		"he"		"כל השחקנים החיים"
+	}
+	"all dead players"
+	{
+		"he"		"כל השחקנים המתים"
+	}
+	"all humans"
+	{
+		"he"		"כל השחקנים האנושיים"
+	}
+	"all bots"
+	{
+		"he"		"כל הבוטים"
+	}
+	"all spectators"
+	{
+		"he"		"כל הצופים"
+	}
+	"all terrorists"
+	{
+		"he"		"כל הטרוריסטים"
+	}
+	"all counter-terrorists"
+	{
+		"he"		"כל הלוחמים בטרור"
+	}
+	"all but yourself"
+	{
+		"he"		"כולם חוץ ממך"
+	}
+	"yourself"
+	{
+		"he"		"עצמך"
+	}
+	"the target you aim at"
+	{
+		"he"		"המטרה שאתה מכוון אליה"
+	}
+	"Vote Count"
+	{
+		"he"		"הצבעות: {1}/{2}"
+	}
+	"Vote in Progress"
+	{
+		"he"		"כבר מתקיימת הצבעה."
+	}
+	"Vote Delay Seconds"
+	{
+		"he"		"עליך להמתין {1} שניות לפני שתתחיל הצבעה נוספת."
+	}
+	"Vote Delay Minutes"
+	{
+		"he"		"עליך להמתין {1} דקות לפני שתתחיל הצבעה נוספת."
+	}
+	"Vote Failed"
+	{
+		"he"		"ההצבעה נכשלה. נדרשים {1}% מהקולות. (התקבלו {2}% מתוך {3} קולות)"
+	}
+	"Vote Successful"
+	{
+		"he"		"ההצבעה הצליחה. (התקבלו {1}% מתוך {2} קולות)"
+	}
+	"Cancelled Vote"
+	{
+		"he"		"ההצבעה בוטלה."
+	}
+	"Vote Select"
+	{
+		"he"		"{1} הצביע עבור {2}."
+	}
+	"Unknown command"
+	{
+		"he"		"פקודה לא מוכרת: {1}"
+	}
+	"Invalid Amount"
+	{
+		"he"		"כמות לא חוקית."
+	}
+	"Unable to find cvar"
+	{
+		"he"		"לא נמצא cvar: {1}"
+	}
+	"No Access"
+	{
+		"he"		"אין לך גישה לפקודה זו."
+	}
+	"Usage"
+	{
+		"he"		"שימוש"
+	}
+}

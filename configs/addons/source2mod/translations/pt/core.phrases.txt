@@ -1,0 +1,28 @@
+// Source2Mod core phrases: Brazilian Portuguese phrases (pt). The English text and the #format lines are in ../core.phrases.txt.
+"Phrases"
+{
+	"Back"
+	{
+		"pt"		"Voltar"
+	}
+	"Next"
+	{
+		"pt"		"Próximo"
+	}
+	"Previous"
+	{
+		"pt"		"Anterior"
+	}
+	"Exit"
+	{
+		"pt"		"Sair"
+	}
+	"Vote Count"
+	{
+		"pt"		"Votos: {1}/{2}"
+	}
+	"No Vote"
+	{
+		"pt"		"Sem voto"
+	}
+}

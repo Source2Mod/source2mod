@@ -1,0 +1,164 @@
+// Source2Mod common phrases: Vietnamese phrases (vi). The English text and the #format lines are in ../common.phrases.txt.
+"Phrases"
+{
+	"Yes"
+	{
+		"vi"		"Có"
+	}
+	"No"
+	{
+		"vi"		"Không"
+	}
+	"Back"
+	{
+		"vi"		"Quay lại"
+	}
+	"Next"
+	{
+		"vi"		"Tiếp"
+	}
+	"Previous"
+	{
+		"vi"		"Trước"
+	}
+	"Exit"
+	{
+		"vi"		"Thoát"
+	}
+	"_s"
+	{
+		"vi"		"{1}"
+	}
+	"No matching client"
+	{
+		"vi"		"Không tìm thấy người chơi nào phù hợp."
+	}
+	"No matching clients"
+	{
+		"vi"		"Không tìm thấy người chơi nào phù hợp."
+	}
+	"More than one client matched"
+	{
+		"vi"		"Có nhiều hơn một người chơi khớp với mẫu đã nhập."
+	}
+	"Player no longer available"
+	{
+		"vi"		"Người chơi bạn chọn không còn trên server."
+	}
+	"Unable to target"
+	{
+		"vi"		"Bạn không thể chọn người chơi này làm mục tiêu."
+	}
+	"Cannot target bot"
+	{
+		"vi"		"Không thể dùng lệnh này với bot."
+	}
+	"Target must be alive"
+	{
+		"vi"		"Lệnh này chỉ dùng được với người chơi còn sống."
+	}
+	"Target must be dead"
+	{
+		"vi"		"Lệnh này chỉ dùng được với người chơi đã chết."
+	}
+	"Target is not in game"
+	{
+		"vi"		"Người chơi này chưa vào game hoàn toàn."
+	}
+	"all players"
+	{
+		"vi"		"tất cả người chơi"
+	}
+	"all alive players"
+	{
+		"vi"		"tất cả người chơi còn sống"
+	}
+	"all dead players"
+	{
+		"vi"		"tất cả người chơi đã chết"
+	}
+	"all humans"
+	{
+		"vi"		"tất cả người chơi thật"
+	}
+	"all bots"
+	{
+		"vi"		"tất cả bot"
+	}
+	"all spectators"
+	{
+		"vi"		"tất cả khán giả"
+	}
+	"all terrorists"
+	{
+		"vi"		"tất cả khủng bố"
+	}
+	"all counter-terrorists"
+	{
+		"vi"		"tất cả chống khủng bố"
+	}
+	"all but yourself"
+	{
+		"vi"		"tất cả trừ bạn"
+	}
+	"yourself"
+	{
+		"vi"		"bản thân bạn"
+	}
+	"the target you aim at"
+	{
+		"vi"		"mục tiêu bạn đang ngắm"
+	}
+	"Vote Count"
+	{
+		"vi"		"Phiếu bầu: {1}/{2}"
+	}
+	"Vote in Progress"
+	{
+		"vi"		"Đang có một cuộc bỏ phiếu diễn ra."
+	}
+	"Vote Delay Seconds"
+	{
+		"vi"		"Bạn phải chờ {1} giây trước khi bắt đầu cuộc bỏ phiếu khác."
+	}
+	"Vote Delay Minutes"
+	{
+		"vi"		"Bạn phải chờ {1} phút trước khi bắt đầu cuộc bỏ phiếu khác."
+	}
+	"Vote Failed"
+	{
+		"vi"		"Bỏ phiếu thất bại. Cần {1}% số phiếu. (Nhận được {2}% trên {3} phiếu)"
+	}
+	"Vote Successful"
+	{
+		"vi"		"Bỏ phiếu thành công. (Nhận được {1}% trên {2} phiếu)"
+	}
+	"Cancelled Vote"
+	{
+		"vi"		"Đã hủy cuộc bỏ phiếu."
+	}
+	"Vote Select"
+	{
+		"vi"		"{1} đã bầu cho {2}."
+	}
+	"Unknown command"
+	{
+		"vi"		"Lệnh không xác định: {1}"
+	}
+	"Invalid Amount"
+	{
+		"vi"		"Số lượng không hợp lệ."
+	}
+	"Unable to find cvar"
+	{
+		"vi"		"Không tìm thấy cvar: {1}"
+	}
+	"No Access"
+	{
+		"vi"		"Bạn không có quyền dùng lệnh này."
+	}
+	"Usage"
+	{
+		"vi"		"Cách dùng"
+	}
+}

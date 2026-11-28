@@ -1,0 +1,164 @@
+// Source2Mod common phrases: Russian phrases (ru). The English text and the #format lines are in ../common.phrases.txt.
+"Phrases"
+{
+	"Yes"
+	{
+		"ru"		"Да"
+	}
+	"No"
+	{
+		"ru"		"Нет"
+	}
+	"Back"
+	{
+		"ru"		"Назад"
+	}
+	"Next"
+	{
+		"ru"		"Далее"
+	}
+	"Previous"
+	{
+		"ru"		"Предыдущая"
+	}
+	"Exit"
+	{
+		"ru"		"Выход"
+	}
+	"_s"
+	{
+		"ru"		"{1}"
+	}
+	"No matching client"
+	{
+		"ru"		"Подходящий игрок не найден."
+	}
+	"No matching clients"
+	{
+		"ru"		"Подходящие игроки не найдены."
+	}
+	"More than one client matched"
+	{
+		"ru"		"Под указанный шаблон подходит больше одного игрока."
+	}
+	"Player no longer available"
+	{
+		"ru"		"Выбранный игрок больше недоступен."
+	}
+	"Unable to target"
+	{
+		"ru"		"Ты не можешь выбрать этого игрока целью."
+	}
+	"Cannot target bot"
+	{
+		"ru"		"Эту команду нельзя применить к боту."
+	}
+	"Target must be alive"
+	{
+		"ru"		"Эту команду можно применять только к живым игрокам."
+	}
+	"Target must be dead"
+	{
+		"ru"		"Эту команду можно применять только к мёртвым игрокам."
+	}
+	"Target is not in game"
+	{
+		"ru"		"Этот игрок ещё не полностью вошёл в игру."
+	}
+	"all players"
+	{
+		"ru"		"всех игроков"
+	}
+	"all alive players"
+	{
+		"ru"		"всех живых игроков"
+	}
+	"all dead players"
+	{
+		"ru"		"всех мёртвых игроков"
+	}
+	"all humans"
+	{
+		"ru"		"всех людей"
+	}
+	"all bots"
+	{
+		"ru"		"всех ботов"
+	}
+	"all spectators"
+	{
+		"ru"		"всех зрителей"
+	}
+	"all terrorists"
+	{
+		"ru"		"всех террористов"
+	}
+	"all counter-terrorists"
+	{
+		"ru"		"всех контртеррористов"
+	}
+	"all but yourself"
+	{
+		"ru"		"всех, кроме себя"
+	}
+	"yourself"
+	{
+		"ru"		"себя"
+	}
+	"the target you aim at"
+	{
+		"ru"		"цель под прицелом"
+	}
+	"Vote Count"
+	{
+		"ru"		"Голоса: {1}/{2}"
+	}
+	"Vote in Progress"
+	{
+		"ru"		"Голосование уже идёт."
+	}
+	"Vote Delay Seconds"
+	{
+		"ru"		"Подожди {1} сек., прежде чем начинать новое голосование."
+	}
+	"Vote Delay Minutes"
+	{
+		"ru"		"Подожди {1} мин., прежде чем начинать новое голосование."
+	}
+	"Vote Failed"
+	{
+		"ru"		"Голосование не прошло. Нужно {1}% голосов. (Получено {2}% из {3} голосов)"
+	}
+	"Vote Successful"
+	{
+		"ru"		"Голосование прошло. (Получено {1}% из {2} голосов)"
+	}
+	"Cancelled Vote"
+	{
+		"ru"		"Голосование отменено."
+	}
+	"Vote Select"
+	{
+		"ru"		"{1} проголосовал за {2}."
+	}
+	"Unknown command"
+	{
+		"ru"		"Неизвестная команда: {1}"
+	}
+	"Invalid Amount"
+	{
+		"ru"		"Неверное значение."
+	}
+	"Unable to find cvar"
+	{
+		"ru"		"Cvar не найден: {1}"
+	}
+	"No Access"
+	{
+		"ru"		"У тебя нет доступа к этой команде."
+	}
+	"Usage"
+	{
+		"ru"		"Использование"
+	}
+}

@@ -1,0 +1,28 @@
+// Source2Mod core: Romanian phrases (ro). The English text and the #format lines are in ../core.phrases.txt.
+"Phrases"
+{
+	"Back"
+	{
+		"ro"		"Înapoi"
+	}
+	"Next"
+	{
+		"ro"		"Înainte"
+	}
+	"Previous"
+	{
+		"ro"		"Anterior"
+	}
+	"Exit"
+	{
+		"ro"		"Ieșire"
+	}
+	"Vote Count"
+	{
+		"ro"		"Voturi: {1}/{2}"
+	}
+	"No Vote"
+	{
+		"ro"		"Fără vot"
+	}
+}

@@ -1,0 +1,28 @@
+// Source2Mod core phrases: Thai phrases (th). The English text and the #format lines are in ../core.phrases.txt.
+"Phrases"
+{
+	"Back"
+	{
+		"th"		"กลับ"
+	}
+	"Next"
+	{
+		"th"		"ถัดไป"
+	}
+	"Previous"
+	{
+		"th"		"ก่อนหน้า"
+	}
+	"Exit"
+	{
+		"th"		"ออก"
+	}
+	"Vote Count"
+	{
+		"th"		"โหวต: {1}/{2}"
+	}
+	"No Vote"
+	{
+		"th"		"ไม่โหวต"
+	}
+}

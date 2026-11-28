@@ -1,0 +1,28 @@
+// Source2Mod core: Russian phrases (ru). The English text and the #format lines are in ../core.phrases.txt.
+"Phrases"
+{
+	"Back"
+	{
+		"ru"		"Назад"
+	}
+	"Next"
+	{
+		"ru"		"Далее"
+	}
+	"Previous"
+	{
+		"ru"		"Предыдущая"
+	}
+	"Exit"
+	{
+		"ru"		"Выход"
+	}
+	"Vote Count"
+	{
+		"ru"		"Голоса: {1}/{2}"
+	}
+	"No Vote"
+	{
+		"ru"		"Не голосовать"
+	}
+}

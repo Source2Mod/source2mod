@@ -1,0 +1,164 @@
+// Source2Mod common phrases: Turkish phrases (tr). The English text and the #format lines are in ../common.phrases.txt.
+"Phrases"
+{
+	"Yes"
+	{
+		"tr"		"Evet"
+	}
+	"No"
+	{
+		"tr"		"Hayır"
+	}
+	"Back"
+	{
+		"tr"		"Geri"
+	}
+	"Next"
+	{
+		"tr"		"İleri"
+	}
+	"Previous"
+	{
+		"tr"		"Önceki"
+	}
+	"Exit"
+	{
+		"tr"		"Çıkış"
+	}
+	"_s"
+	{
+		"tr"		"{1}"
+	}
+	"No matching client"
+	{
+		"tr"		"Eşleşen oyuncu bulunamadı."
+	}
+	"No matching clients"
+	{
+		"tr"		"Eşleşen oyuncu bulunamadı."
+	}
+	"More than one client matched"
+	{
+		"tr"		"Verilen kalıpla birden fazla oyuncu eşleşti."
+	}
+	"Player no longer available"
+	{
+		"tr"		"Seçtiğin oyuncu artık mevcut değil."
+	}
+	"Unable to target"
+	{
+		"tr"		"Bu oyuncuyu hedef alamazsın."
+	}
+	"Cannot target bot"
+	{
+		"tr"		"Bu komut bir bot üzerinde kullanılamaz."
+	}
+	"Target must be alive"
+	{
+		"tr"		"Bu komut yalnızca canlı oyuncular üzerinde kullanılabilir."
+	}
+	"Target must be dead"
+	{
+		"tr"		"Bu komut yalnızca ölü oyuncular üzerinde kullanılabilir."
+	}
+	"Target is not in game"
+	{
+		"tr"		"Bu oyuncu henüz tam olarak oyuna girmedi."
+	}
+	"all players"
+	{
+		"tr"		"tüm oyuncular"
+	}
+	"all alive players"
+	{
+		"tr"		"tüm canlı oyuncular"
+	}
+	"all dead players"
+	{
+		"tr"		"tüm ölü oyuncular"
+	}
+	"all humans"
+	{
+		"tr"		"tüm insanlar"
+	}
+	"all bots"
+	{
+		"tr"		"tüm botlar"
+	}
+	"all spectators"
+	{
+		"tr"		"tüm izleyiciler"
+	}
+	"all terrorists"
+	{
+		"tr"		"tüm teröristler"
+	}
+	"all counter-terrorists"
+	{
+		"tr"		"tüm anti-teröristler"
+	}
+	"all but yourself"
+	{
+		"tr"		"sen hariç herkes"
+	}
+	"yourself"
+	{
+		"tr"		"kendin"
+	}
+	"the target you aim at"
+	{
+		"tr"		"nişan aldığın hedef"
+	}
+	"Vote Count"
+	{
+		"tr"		"Oylar: {1}/{2}"
+	}
+	"Vote in Progress"
+	{
+		"tr"		"Zaten bir oylama sürüyor."
+	}
+	"Vote Delay Seconds"
+	{
+		"tr"		"Yeni bir oylama başlatmadan önce {1} saniye beklemelisin."
+	}
+	"Vote Delay Minutes"
+	{
+		"tr"		"Yeni bir oylama başlatmadan önce {1} dakika beklemelisin."
+	}
+	"Vote Failed"
+	{
+		"tr"		"Oylama başarısız. %{1} oy gerekli. ({3} oydan %{2} alındı)"
+	}
+	"Vote Successful"
+	{
+		"tr"		"Oylama başarılı. ({2} oydan %{1} alındı)"
+	}
+	"Cancelled Vote"
+	{
+		"tr"		"Oylama iptal edildi."
+	}
+	"Vote Select"
+	{
+		"tr"		"{1}, {2} için oy verdi."
+	}
+	"Unknown command"
+	{
+		"tr"		"Bilinmeyen komut: {1}"
+	}
+	"Invalid Amount"
+	{
+		"tr"		"Geçersiz miktar."
+	}
+	"Unable to find cvar"
+	{
+		"tr"		"Cvar bulunamadı: {1}"
+	}
+	"No Access"
+	{
+		"tr"		"Bu komuta erişimin yok."
+	}
+	"Usage"
+	{
+		"tr"		"Kullanım"
+	}
+}

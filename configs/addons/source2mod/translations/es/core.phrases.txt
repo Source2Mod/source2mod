@@ -1,0 +1,28 @@
+// Source2Mod core phrases: Spanish phrases (es). The English text and the #format lines are in ../core.phrases.txt.
+"Phrases"
+{
+	"Back"
+	{
+		"es"		"Atrás"
+	}
+	"Next"
+	{
+		"es"		"Siguiente"
+	}
+	"Previous"
+	{
+		"es"		"Anterior"
+	}
+	"Exit"
+	{
+		"es"		"Salir"
+	}
+	"Vote Count"
+	{
+		"es"		"Votos: {1}/{2}"
+	}
+	"No Vote"
+	{
+		"es"		"Sin voto"
+	}
+}

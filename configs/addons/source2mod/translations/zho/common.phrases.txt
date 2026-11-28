@@ -1,0 +1,164 @@
+// Source2Mod common phrases: Traditional Chinese phrases (zho). The English text and the #format lines are in ../common.phrases.txt.
+"Phrases"
+{
+	"Yes"
+	{
+		"zho"		"是"
+	}
+	"No"
+	{
+		"zho"		"否"
+	}
+	"Back"
+	{
+		"zho"		"返回"
+	}
+	"Next"
+	{
+		"zho"		"下一頁"
+	}
+	"Previous"
+	{
+		"zho"		"上一頁"
+	}
+	"Exit"
+	{
+		"zho"		"離開"
+	}
+	"_s"
+	{
+		"zho"		"{1}"
+	}
+	"No matching client"
+	{
+		"zho"		"找不到符合的用戶端。"
+	}
+	"No matching clients"
+	{
+		"zho"		"找不到符合的用戶端。"
+	}
+	"More than one client matched"
+	{
+		"zho"		"有多個用戶端符合指定的條件。"
+	}
+	"Player no longer available"
+	{
+		"zho"		"你選擇的玩家已不在伺服器上。"
+	}
+	"Unable to target"
+	{
+		"zho"		"你無法以此玩家為目標。"
+	}
+	"Cannot target bot"
+	{
+		"zho"		"無法對機器人執行此指令。"
+	}
+	"Target must be alive"
+	{
+		"zho"		"此指令只能對存活的玩家使用。"
+	}
+	"Target must be dead"
+	{
+		"zho"		"此指令只能對死亡的玩家使用。"
+	}
+	"Target is not in game"
+	{
+		"zho"		"該玩家尚未完全進入遊戲。"
+	}
+	"all players"
+	{
+		"zho"		"所有玩家"
+	}
+	"all alive players"
+	{
+		"zho"		"所有存活玩家"
+	}
+	"all dead players"
+	{
+		"zho"		"所有死亡玩家"
+	}
+	"all humans"
+	{
+		"zho"		"所有真人玩家"
+	}
+	"all bots"
+	{
+		"zho"		"所有機器人"
+	}
+	"all spectators"
+	{
+		"zho"		"所有觀察者"
+	}
+	"all terrorists"
+	{
+		"zho"		"所有恐怖份子"
+	}
+	"all counter-terrorists"
+	{
+		"zho"		"所有反恐小組"
+	}
+	"all but yourself"
+	{
+		"zho"		"除你以外的所有人"
+	}
+	"yourself"
+	{
+		"zho"		"你自己"
+	}
+	"the target you aim at"
+	{
+		"zho"		"你瞄準的目標"
+	}
+	"Vote Count"
+	{
+		"zho"		"票數：{1}/{2}"
+	}
+	"Vote in Progress"
+	{
+		"zho"		"已有投票正在進行中。"
+	}
+	"Vote Delay Seconds"
+	{
+		"zho"		"你必須等待 {1} 秒才能發起新的投票。"
+	}
+	"Vote Delay Minutes"
+	{
+		"zho"		"你必須等待 {1} 分鐘才能發起新的投票。"
+	}
+	"Vote Failed"
+	{
+		"zho"		"投票失敗。需要 {1}% 的票數。（在 {3} 票中獲得 {2}%）"
+	}
+	"Vote Successful"
+	{
+		"zho"		"投票成功。（在 {2} 票中獲得 {1}%）"
+	}
+	"Cancelled Vote"
+	{
+		"zho"		"已取消投票。"
+	}
+	"Vote Select"
+	{
+		"zho"		"{1} 投票給了 {2}。"
+	}
+	"Unknown command"
+	{
+		"zho"		"未知指令：{1}"
+	}
+	"Invalid Amount"
+	{
+		"zho"		"無效的數值。"
+	}
+	"Unable to find cvar"
+	{
+		"zho"		"找不到 cvar：{1}"
+	}
+	"No Access"
+	{
+		"zho"		"你沒有權限使用此指令。"
+	}
+	"Usage"
+	{
+		"zho"		"用法"
+	}
+}

@@ -1,0 +1,28 @@
+// Source2Mod core phrases: Simplified Chinese phrases (chi). The English text and the #format lines are in ../core.phrases.txt.
+"Phrases"
+{
+	"Back"
+	{
+		"chi"		"返回"
+	}
+	"Next"
+	{
+		"chi"		"下一页"
+	}
+	"Previous"
+	{
+		"chi"		"上一页"
+	}
+	"Exit"
+	{
+		"chi"		"退出"
+	}
+	"Vote Count"
+	{
+		"chi"		"票数：{1}/{2}"
+	}
+	"No Vote"
+	{
+		"chi"		"不投票"
+	}
+}

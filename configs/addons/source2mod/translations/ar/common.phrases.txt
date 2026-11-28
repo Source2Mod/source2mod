@@ -1,0 +1,164 @@
+// Source2Mod common phrases: Arabic phrases (ar). The English text and the #format lines are in ../common.phrases.txt.
+"Phrases"
+{
+	"Yes"
+	{
+		"ar"		"نعم"
+	}
+	"No"
+	{
+		"ar"		"لا"
+	}
+	"Back"
+	{
+		"ar"		"رجوع"
+	}
+	"Next"
+	{
+		"ar"		"التالي"
+	}
+	"Previous"
+	{
+		"ar"		"السابق"
+	}
+	"Exit"
+	{
+		"ar"		"خروج"
+	}
+	"_s"
+	{
+		"ar"		"{1}"
+	}
+	"No matching client"
+	{
+		"ar"		"لم يتم العثور على لاعب مطابق."
+	}
+	"No matching clients"
+	{
+		"ar"		"لم يتم العثور على لاعبين مطابقين."
+	}
+	"More than one client matched"
+	{
+		"ar"		"أكثر من لاعب واحد يطابق النمط المحدد."
+	}
+	"Player no longer available"
+	{
+		"ar"		"اللاعب الذي اخترته لم يعد متاحًا."
+	}
+	"Unable to target"
+	{
+		"ar"		"لا يمكنك استهداف هذا اللاعب."
+	}
+	"Cannot target bot"
+	{
+		"ar"		"لا يمكن تنفيذ هذا الأمر على بوت."
+	}
+	"Target must be alive"
+	{
+		"ar"		"يمكن استخدام هذا الأمر على اللاعبين الأحياء فقط."
+	}
+	"Target must be dead"
+	{
+		"ar"		"يمكن استخدام هذا الأمر على اللاعبين الموتى فقط."
+	}
+	"Target is not in game"
+	{
+		"ar"		"هذا اللاعب لم يدخل اللعبة بالكامل بعد."
+	}
+	"all players"
+	{
+		"ar"		"جميع اللاعبين"
+	}
+	"all alive players"
+	{
+		"ar"		"جميع اللاعبين الأحياء"
+	}
+	"all dead players"
+	{
+		"ar"		"جميع اللاعبين الموتى"
+	}
+	"all humans"
+	{
+		"ar"		"جميع البشر"
+	}
+	"all bots"
+	{
+		"ar"		"جميع البوتات"
+	}
+	"all spectators"
+	{
+		"ar"		"جميع المشاهدين"
+	}
+	"all terrorists"
+	{
+		"ar"		"جميع الإرهابيين"
+	}
+	"all counter-terrorists"
+	{
+		"ar"		"جميع مكافحي الإرهاب"
+	}
+	"all but yourself"
+	{
+		"ar"		"الجميع ما عداك"
+	}
+	"yourself"
+	{
+		"ar"		"نفسك"
+	}
+	"the target you aim at"
+	{
+		"ar"		"الهدف الذي تصوّب عليه"
+	}
+	"Vote Count"
+	{
+		"ar"		"الأصوات: {1}/{2}"
+	}
+	"Vote in Progress"
+	{
+		"ar"		"هناك تصويت جارٍ بالفعل."
+	}
+	"Vote Delay Seconds"
+	{
+		"ar"		"يجب أن تنتظر {1} ثانية قبل بدء تصويت آخر."
+	}
+	"Vote Delay Minutes"
+	{
+		"ar"		"يجب أن تنتظر {1} دقيقة قبل بدء تصويت آخر."
+	}
+	"Vote Failed"
+	{
+		"ar"		"فشل التصويت. المطلوب {1}% من الأصوات. (تم الحصول على {2}% من {3} صوت)"
+	}
+	"Vote Successful"
+	{
+		"ar"		"نجح التصويت. (تم الحصول على {1}% من {2} صوت)"
+	}
+	"Cancelled Vote"
+	{
+		"ar"		"تم إلغاء التصويت."
+	}
+	"Vote Select"
+	{
+		"ar"		"{1} صوّت لـ {2}."
+	}
+	"Unknown command"
+	{
+		"ar"		"أمر غير معروف: {1}"
+	}
+	"Invalid Amount"
+	{
+		"ar"		"كمية غير صالحة."
+	}
+	"Unable to find cvar"
+	{
+		"ar"		"تعذّر العثور على cvar: {1}"
+	}
+	"No Access"
+	{
+		"ar"		"ليس لديك صلاحية لاستخدام هذا الأمر."
+	}
+	"Usage"
+	{
+		"ar"		"الاستخدام"
+	}
+}

@@ -1,0 +1,164 @@
+// Source2Mod common phrases: Japanese phrases (jp). The English text and the #format lines are in ../common.phrases.txt.
+"Phrases"
+{
+	"Yes"
+	{
+		"jp"		"はい"
+	}
+	"No"
+	{
+		"jp"		"いいえ"
+	}
+	"Back"
+	{
+		"jp"		"戻る"
+	}
+	"Next"
+	{
+		"jp"		"次へ"
+	}
+	"Previous"
+	{
+		"jp"		"前へ"
+	}
+	"Exit"
+	{
+		"jp"		"終了"
+	}
+	"_s"
+	{
+		"jp"		"{1}"
+	}
+	"No matching client"
+	{
+		"jp"		"一致するクライアントが見つかりませんでした。"
+	}
+	"No matching clients"
+	{
+		"jp"		"一致するクライアントが見つかりませんでした。"
+	}
+	"More than one client matched"
+	{
+		"jp"		"指定したパターンに複数のクライアントが一致しました。"
+	}
+	"Player no longer available"
+	{
+		"jp"		"選択したプレイヤーはもう存在しません。"
+	}
+	"Unable to target"
+	{
+		"jp"		"このプレイヤーは対象にできません。"
+	}
+	"Cannot target bot"
+	{
+		"jp"		"このコマンドはBOTには使用できません。"
+	}
+	"Target must be alive"
+	{
+		"jp"		"このコマンドは生存しているプレイヤーにのみ使用できます。"
+	}
+	"Target must be dead"
+	{
+		"jp"		"このコマンドは死亡しているプレイヤーにのみ使用できます。"
+	}
+	"Target is not in game"
+	{
+		"jp"		"指定したプレイヤーはまだ完全にゲームに参加していません。"
+	}
+	"all players"
+	{
+		"jp"		"全プレイヤー"
+	}
+	"all alive players"
+	{
+		"jp"		"生存している全プレイヤー"
+	}
+	"all dead players"
+	{
+		"jp"		"死亡している全プレイヤー"
+	}
+	"all humans"
+	{
+		"jp"		"全人間プレイヤー"
+	}
+	"all bots"
+	{
+		"jp"		"全BOT"
+	}
+	"all spectators"
+	{
+		"jp"		"全観戦者"
+	}
+	"all terrorists"
+	{
+		"jp"		"全テロリスト"
+	}
+	"all counter-terrorists"
+	{
+		"jp"		"全カウンターテロリスト"
+	}
+	"all but yourself"
+	{
+		"jp"		"自分以外の全員"
+	}
+	"yourself"
+	{
+		"jp"		"自分"
+	}
+	"the target you aim at"
+	{
+		"jp"		"照準を合わせている対象"
+	}
+	"Vote Count"
+	{
+		"jp"		"投票数: {1}/{2}"
+	}
+	"Vote in Progress"
+	{
+		"jp"		"すでに投票が進行中です。"
+	}
+	"Vote Delay Seconds"
+	{
+		"jp"		"次の投票を開始するには{1}秒待つ必要があります。"
+	}
+	"Vote Delay Minutes"
+	{
+		"jp"		"次の投票を開始するには{1}分待つ必要があります。"
+	}
+	"Vote Failed"
+	{
+		"jp"		"投票は否決されました。{1}%の賛成が必要です。({3}票中{2}%を獲得)"
+	}
+	"Vote Successful"
+	{
+		"jp"		"投票は可決されました。({2}票中{1}%を獲得)"
+	}
+	"Cancelled Vote"
+	{
+		"jp"		"投票を中止しました。"
+	}
+	"Vote Select"
+	{
+		"jp"		"{1}が{2}に投票しました。"
+	}
+	"Unknown command"
+	{
+		"jp"		"不明なコマンド: {1}"
+	}
+	"Invalid Amount"
+	{
+		"jp"		"無効な数値です。"
+	}
+	"Unable to find cvar"
+	{
+		"jp"		"cvarが見つかりません: {1}"
+	}
+	"No Access"
+	{
+		"jp"		"このコマンドへのアクセス権がありません。"
+	}
+	"Usage"
+	{
+		"jp"		"使い方"
+	}
+}

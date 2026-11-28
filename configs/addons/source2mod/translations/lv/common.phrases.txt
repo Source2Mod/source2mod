@@ -1,0 +1,164 @@
+// Source2Mod common phrases: Latvian phrases (lv). The English text and the #format lines are in ../common.phrases.txt.
+"Phrases"
+{
+	"Yes"
+	{
+		"lv"		"Jā"
+	}
+	"No"
+	{
+		"lv"		"Nē"
+	}
+	"Back"
+	{
+		"lv"		"Atpakaļ"
+	}
+	"Next"
+	{
+		"lv"		"Tālāk"
+	}
+	"Previous"
+	{
+		"lv"		"Iepriekšējā"
+	}
+	"Exit"
+	{
+		"lv"		"Iziet"
+	}
+	"_s"
+	{
+		"lv"		"{1}"
+	}
+	"No matching client"
+	{
+		"lv"		"Atbilstošs spēlētājs netika atrasts."
+	}
+	"No matching clients"
+	{
+		"lv"		"Atbilstoši spēlētāji netika atrasti."
+	}
+	"More than one client matched"
+	{
+		"lv"		"Norādītajam paraugam atbilst vairāk nekā viens spēlētājs."
+	}
+	"Player no longer available"
+	{
+		"lv"		"Izvēlētais spēlētājs vairs nav pieejams."
+	}
+	"Unable to target"
+	{
+		"lv"		"Tu nevari izvēlēties šo spēlētāju."
+	}
+	"Cannot target bot"
+	{
+		"lv"		"Šo komandu nevar izmantot botam."
+	}
+	"Target must be alive"
+	{
+		"lv"		"Šo komandu var izmantot tikai dzīviem spēlētājiem."
+	}
+	"Target must be dead"
+	{
+		"lv"		"Šo komandu var izmantot tikai mirušiem spēlētājiem."
+	}
+	"Target is not in game"
+	{
+		"lv"		"Spēlētājs vēl nav pilnībā ienācis spēlē."
+	}
+	"all players"
+	{
+		"lv"		"visi spēlētāji"
+	}
+	"all alive players"
+	{
+		"lv"		"visi dzīvie spēlētāji"
+	}
+	"all dead players"
+	{
+		"lv"		"visi mirušie spēlētāji"
+	}
+	"all humans"
+	{
+		"lv"		"visi cilvēki"
+	}
+	"all bots"
+	{
+		"lv"		"visi boti"
+	}
+	"all spectators"
+	{
+		"lv"		"visi skatītāji"
+	}
+	"all terrorists"
+	{
+		"lv"		"visi teroristi"
+	}
+	"all counter-terrorists"
+	{
+		"lv"		"visi pretteroristi"
+	}
+	"all but yourself"
+	{
+		"lv"		"visi, izņemot tevi"
+	}
+	"yourself"
+	{
+		"lv"		"tu pats"
+	}
+	"the target you aim at"
+	{
+		"lv"		"mērķis, uz kuru tēmē"
+	}
+	"Vote Count"
+	{
+		"lv"		"Balsis: {1}/{2}"
+	}
+	"Vote in Progress"
+	{
+		"lv"		"Balsošana jau notiek."
+	}
+	"Vote Delay Seconds"
+	{
+		"lv"		"Pirms jaunas balsošanas jāpagaida {1} sekundes."
+	}
+	"Vote Delay Minutes"
+	{
+		"lv"		"Pirms jaunas balsošanas jāpagaida {1} minūtes."
+	}
+	"Vote Failed"
+	{
+		"lv"		"Balsošana neizdevās. Nepieciešami {1}% balsu. (Saņemti {2}% no {3} balsīm)"
+	}
+	"Vote Successful"
+	{
+		"lv"		"Balsošana izdevās. (Saņemti {1}% no {2} balsīm)"
+	}
+	"Cancelled Vote"
+	{
+		"lv"		"Balsošana atcelta."
+	}
+	"Vote Select"
+	{
+		"lv"		"{1} nobalsoja par {2}."
+	}
+	"Unknown command"
+	{
+		"lv"		"Nezināma komanda: {1}"
+	}
+	"Invalid Amount"
+	{
+		"lv"		"Nederīgs daudzums."
+	}
+	"Unable to find cvar"
+	{
+		"lv"		"Neizdevās atrast cvar: {1}"
+	}
+	"No Access"
+	{
+		"lv"		"Tev nav piekļuves šai komandai."
+	}
+	"Usage"
+	{
+		"lv"		"Lietojums"
+	}
+}
