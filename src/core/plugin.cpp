@@ -83,7 +83,7 @@
 #define BUILD_TIMESTAMP __DATE__ " " __TIME__
 
 Source2ModCore g_Source2ModCore;
-PLUGIN_EXPOSE(Source2Mod, g_Source2ModCore);
+PLUGIN_EXPOSE(PLUGIN_NAME, g_Source2ModCore);
 
 bool Source2ModCore::Load(PluginId id, ISmmAPI* ismm, char* error, size_t maxlen, bool late)
 {
