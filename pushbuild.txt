@@ -65,3 +65,4 @@ Plugins load in alphabetical order, upper and lower case alike (anti_dlc, AntiCh
 custom_hud_layout name tables capped at 4096 names / 32 KiB each (SDK 9a22775): a plugin that makes up a class per value gets one log line instead of an engine FATAL in PackEntity.
 CS2 1.42.0.1: a new ISource2Server virtual (s2sdk#128) moved GameFrame and the SteamAPI hooks one slot; the old gamedata index hooked ApplyGameSettings and crashed every map start. SetDialogVariableString (Linux) and GetNavMeshData (Windows) signatures fixed.
 Plugin API 14 (g_iPluginId), the rest of the SourcePawn parity natives, the ServerHibernationUpdate hook point, SourcePawnHotReloadEnabled / NativeHotReloadEnabled in core.json.
+Chat listeners (RegisterChatListener) answer chat triggers only: a listener on a name the engine has, such as exec, no longer runs for the console or for the engine running it itself (every cfg at start).
