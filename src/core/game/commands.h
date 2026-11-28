@@ -121,7 +121,10 @@ namespace commands {
 
     private:
         // The three names a chat command / ConCommand listens on.
-        static void AddAliases(PluginId owner, Source2ModHookId id, const char* pchName, const ChatHandler& handler, const char* pchPermission, bool chatOnly);
+        static void AddAliases(PluginId owner, Source2ModHookId id, const char* pchName, const ChatHandler& handler, const char* pchPermission, bool chatOnly,
+                               const std::vector<std::string>& consoleAliases = {});
+        // A console alias (sm_<name>, s2m_<name>) on a free name; false when it is taken.
+        static bool ClaimConsoleAlias(PluginId owner, const std::string& alias);
         static bool RemoveAliases(PluginId owner, const char* pchName, const ChatHandler& handler);
     };
 

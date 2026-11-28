@@ -685,6 +685,7 @@ namespace commands {
         commandsManager.RegisterConCommand(0, "source2mod", HandleSource2ModCommand);
         commandsManager.RegisterConCommand(0, "s2m", HandleSource2ModCommand);
         // What SourceMod admins type out of habit; CS2 has no SourceMod to clash with.
+        commandsManager.RegisterConCommand(0, "sourcemod", HandleSource2ModCommand);
         commandsManager.RegisterConCommand(0, "sm", HandleSource2ModCommand);
 
         commandsManager.RegisterConCommand(0, "1", HandleMenuCommand);
@@ -816,7 +817,78 @@ namespace commands {
         return result;
     }
 
-    void CommandsManager::AddAliases(PluginId owner, Source2ModHookId id, const char* pchName, const ChatHandler& handler, const char* pchPermission, bool chatOnly)
+    /*
+     * A command named with one of the core's own prefixes -- sm_kick,
+     * s2m_kick, source2mod_kick, sourcemod_kick, the names of the core's own
+     * command (s2m, sm, ...) -- is typed in chat without it, as SourceMod's
+     * and Swiftly's are: "!kick" runs sm_kick. The console keeps the full
+     * name: there "kick" stays whatever it is (the engine's, here). The chat
+     * name is lowercase, as the chat path looks names up.
+     */
+    static std::string ChatNameOf(const char* pchName)
+    {
+        static const char* const prefixes[] = { "sm_", "s2m_", "source2mod_", "sourcemod_" };
+        const std::string name = pchName ? pchName : "";
+        for (const char* prefix : prefixes)
+        {
+            const size_t n = std::strlen(prefix);
+            if (name.size() <= n)
+                continue;
+            bool match = true;
+            for (size_t i = 0; i < n && match; i++)
+                match = std::tolower(static_cast<unsigned char>(name[i])) == prefix[i];
+            if (!match)
+                continue;
+
+            std::string chat = name.substr(n);
+            std::transform(chat.begin(), chat.end(), chat.begin(),
+                           [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+            return chat;
+        }
+        return {};
+    }
+
+    // A command's name without a prefix of the core's, lowercase: kick and
+    // sm_kick are one command of a plugin.
+    static std::string CommandKey(const char* pchName)
+    {
+        if (std::string chat = ChatNameOf(pchName); !chat.empty())
+            return chat;
+        std::string name = pchName ? pchName : "";
+        std::transform(name.begin(), name.end(), name.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+        return name;
+    }
+
+    // The console prefixes a command registered without one gets as well:
+    // "sm_kick" and "s2m_kick" run "kick", as a SourceMod admin types them.
+    static const char* const kConsolePrefixes[] = { "sm_", "s2m_" };
+
+    // The names a chat command / ConCommand listens on, and whether each is
+    // for chat only: the name, "/name" and "!name"; for a prefixed name also
+    // the same three without the prefix, chat only; and each console alias
+    // (sm_kick for kick) with its "/" and "!" forms.
+    static std::vector<std::pair<std::string, bool>> AliasNames(const char* pchName, bool chatOnly,
+                                                                const std::vector<std::string>& consoleAliases = {})
+    {
+        const std::string name = pchName ? pchName : "";
+        std::vector<std::pair<std::string, bool>> names = { { name, chatOnly }, { "/" + name, chatOnly }, { "!" + name, chatOnly } };
+        if (const std::string chat = ChatNameOf(pchName); !chat.empty())
+        {
+            names.emplace_back(chat, true);
+            names.emplace_back("/" + chat, true);
+            names.emplace_back("!" + chat, true);
+        }
+        for (const std::string& alias : consoleAliases)
+        {
+            names.emplace_back(alias, chatOnly);
+            names.emplace_back("/" + alias, chatOnly);
+            names.emplace_back("!" + alias, chatOnly);
+        }
+        return names;
+    }
+
+    void CommandsManager::AddAliases(PluginId owner, Source2ModHookId id, const char* pchName, const ChatHandler& handler, const char* pchPermission, bool chatOnly,
+                                     const std::vector<std::string>& consoleAliases)
     {
         const CommandHandler nativeHandler = WrapVoidHandler(handler);
 
@@ -824,8 +896,54 @@ namespace commands {
         std::transform(permission.begin(), permission.end(), permission.begin(),
                        [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
 
-        for (const std::string& name : { std::string(pchName), "/" + std::string(pchName), "!" + std::string(pchName) })
-            consoleListeners[name].push_back({ owner, id, nativeHandler, false, handler, pchName, permission, chatOnly });
+        for (const auto& [name, only] : AliasNames(pchName, chatOnly, consoleAliases))
+        {
+            // One command once per name: a plugin that registers both kick and
+            // sm_kick itself (what plugins did before the core did it for
+            // them) would otherwise run it twice. Within a plugin the two are
+            // one command, so names compare without their prefix. A chat-only
+            // entry that meets the full one becomes full.
+            auto& entries = consoleListeners[name];
+            const std::string key = CommandKey(pchName);
+            auto same = std::find_if(entries.begin(), entries.end(), [owner, &key](const CommandEntry& e)
+            {
+                return e.owner == owner && !e.command.empty() && CommandKey(e.command.c_str()) == key;
+            });
+            if (same != entries.end())
+            {
+                if (!only)
+                    same->chatOnly = false;
+                continue;
+            }
+            entries.push_back({ owner, id, nativeHandler, false, handler, pchName, permission, only });
+        }
+    }
+
+    // A console alias (sm_kick for kick) is made only on a free name: the
+    // engine's own or another plugin's command of that name is left alone --
+    // listening on it would run the handler whenever that one runs. A name the
+    // core already registered (parked by an unloaded plugin, or this plugin's
+    // from before a reload) is taken back.
+    bool CommandsManager::ClaimConsoleAlias(PluginId owner, const std::string& alias)
+    {
+        auto listeners = consoleListeners.find(alias);
+        if (listeners != consoleListeners.end() &&
+            std::any_of(listeners->second.begin(), listeners->second.end(), [owner](const CommandEntry& e) { return !e.command.empty() && e.owner != owner; }))
+            return false;
+
+        if (auto it = registeredCommands.find(alias); it != registeredCommands.end())
+        {
+            if (it->second.cmd)
+                it->second.cmd->RemoveFlags(FCVAR_DEFENSIVE | FCVAR_HIDDEN);
+            it->second.owner = owner;
+            return true;
+        }
+        if (g_pCVar && g_pCVar->FindConCommand(alias.c_str()).IsValidRef())
+            return false;
+
+        auto cmd = std::make_unique<ConCommand>(alias.c_str(), ConCommandRouter, ("Registered command: " + alias).c_str(), FCVAR_NONE);
+        registeredCommands.emplace(alias, RegisteredCommand{ owner, std::move(cmd) });
+        return true;
     }
 
     // The engine's console print for a player goes to their console; chat is
@@ -869,8 +987,14 @@ namespace commands {
             return false;
 
         bool found = false;
-        for (const std::string& name : { std::string(pchName), "/" + std::string(pchName), "!" + std::string(pchName) })
+        std::vector<std::string> aliases;
+        if (ChatNameOf(pchName).empty())
+            for (const char* prefix : kConsolePrefixes)
+                aliases.push_back(prefix + std::string(pchName ? pchName : ""));
+
+        for (const auto& [name, only] : AliasNames(pchName, false, aliases))
         {
+            (void)only;
             auto it = consoleListeners.find(name);
             if (it == consoleListeners.end())
                 continue;
@@ -981,8 +1105,21 @@ namespace commands {
             }
         }
 
+        // Without a prefix of its own the command answers to sm_<name> and
+        // s2m_<name> on the console too, where those names are free.
+        std::vector<std::string> aliases;
+        if (ChatNameOf(pchName).empty())
+        {
+            for (const char* prefix : kConsolePrefixes)
+            {
+                const std::string alias = prefix + std::string(pchName);
+                if (ClaimConsoleAlias(owner, alias))
+                    aliases.push_back(alias);
+            }
+        }
+
         const Source2ModHookId id = ++s_lastCommandId;
-        AddAliases(owner, id, pchName, handler, pchPermission, false);
+        AddAliases(owner, id, pchName, handler, pchPermission, false, aliases);
         return id;
     }
 
