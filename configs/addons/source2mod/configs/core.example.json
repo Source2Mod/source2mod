@@ -1,20 +1,52 @@
 ﻿{
-  "PublicChatTrigger": [ "!" ],
-  "SilentChatTrigger": [ "/" ],
-  "SourcePawnHotReloadEnabled": true,
-  "NativeHotReloadEnabled": true,
-  "PluginAutoLoadEnabled": true,
-  "ConfigHotReloadEnabled": true,
-  "UnlockConCommands": true,
-  "UnlockConVars": true,
   "FollowCS2ServerGuidelines": true,
-  "CrashHandlerEnabled": true,
-  "CrashDiscordWebhook": "",
-  "HttpFallback": true,
-  "SlowCallbackWarnMs": 100,
-  "SteamAuthMode": "auto",
-  "AccessDeniedMessage": "You do not have access to this command.",
-  "GeoIPDatabase": "shared/GeoLite2-City.mmdb",
-  "ClientPrefsDatabase": "data/clientprefs.sq3",
-  "ServerLang": "en"
+  "Plugins": {
+    "AutoLoad": true,
+    "HotReload": {
+      "SourcePawn": true,
+      "Native": true
+    }
+  },
+  "Data": {
+    "Configs": {
+      "HotReload": true
+    },
+    "ClientPrefs": {
+      "Database": "data/clientprefs.sq3"
+    }
+  },
+  "Game": {
+    "Commands": {
+      "PublicChatTriggers": [ "!" ],
+      "SilentChatTriggers": [ "/" ],
+      "Unlock": true
+    },
+    "ConVars": {
+      "Unlock": true
+    },
+    "Permissions": {
+      "SteamAuthMode": "auto",
+      "AccessDeniedMessage": "You do not have access to this command."
+    },
+    "Translations": {
+      "ServerLang": "en"
+    },
+    "GeoIP": {
+      "Database": "shared/GeoLite2-City.mmdb"
+    }
+  },
+  "Net": {
+    "HTTP": {
+      "Fallback": true
+    }
+  },
+  "Runtime": {
+    "CrashHandler": {
+      "Enabled": true,
+      "DiscordWebhook": ""
+    },
+    "SlowGuard": {
+      "WarnMs": 100
+    }
+  }
 }

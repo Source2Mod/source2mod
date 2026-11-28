@@ -79,29 +79,84 @@ namespace coreconfig
         return true;
     }
 
+    namespace
+    {
+        using ojson = nlohmann::ordered_json;
+
+        /*
+         * core.json is grouped like the source: Plugins, Data, Game, Net and
+         * Runtime are the folders of src/core, the objects in them its files
+         * ("Game/Commands" is game/commands.cpp). Older files are flat
+         * ("UnlockConCommands": true at the top) and still work: Source2Mod
+         * never rewrites core.json (it is registered without WRITE_MISSING),
+         * and the defaults it is merged with have no flat keys any more -- so
+         * a flat key in the data is one the admin wrote, and it is the one
+         * that counts. Each setting is read from its flat name if that is
+         * there, else from its place in the new layout.
+         */
+        template <typename T>
+        T Setting(const ojson& data, const char* legacy, const char* pointer, const T& current, std::vector<std::string>& legacyUsed)
+        {
+            if (auto it = data.find(legacy); it != data.end())
+            {
+                legacyUsed.emplace_back(legacy);
+                return it->get<T>();
+            }
+
+            const ojson::json_pointer at(pointer);
+            return data.contains(at) ? data.at(at).get<T>() : current;
+        }
+    }
+
     void CoreConfig::Apply(const nlohmann::ordered_json& data)
     {
-        PublicChatTrigger = data.value("PublicChatTrigger", PublicChatTrigger);
-        SilentChatTrigger = data.value("SilentChatTrigger", SilentChatTrigger);
-        // The two hot reloads, by plugin type. PluginHotReloadEnabled, the one
-        // switch older core.json files have, still turns both off when false.
-        const bool legacyHotReload = data.value("PluginHotReloadEnabled", true);
-        SourcePawnHotReloadEnabled = legacyHotReload && data.value("SourcePawnHotReloadEnabled", SourcePawnHotReloadEnabled);
-        NativeHotReloadEnabled = legacyHotReload && data.value("NativeHotReloadEnabled", NativeHotReloadEnabled);
-        PluginAutoLoadEnabled = data.value("PluginAutoLoadEnabled", PluginAutoLoadEnabled);
-        ConfigHotReloadEnabled = data.value("ConfigHotReloadEnabled", ConfigHotReloadEnabled);
-        UnlockConCommands = data.value("UnlockConCommands", UnlockConCommands);
-        UnlockConVars = data.value("UnlockConVars", UnlockConVars);
+        std::vector<std::string> legacy;
+
+        // Server-wide, so at the top in both layouts.
         FollowCS2ServerGuidelines = data.value("FollowCS2ServerGuidelines", FollowCS2ServerGuidelines);
-        CrashHandlerEnabled = data.value("CrashHandlerEnabled", CrashHandlerEnabled);
-        CrashDiscordWebhook = data.value("CrashDiscordWebhook", CrashDiscordWebhook);
-        HttpFallback = data.value("HttpFallback", HttpFallback);
-        SlowCallbackWarnMs = data.value("SlowCallbackWarnMs", SlowCallbackWarnMs);
-        SteamAuthMode = data.value("SteamAuthMode", SteamAuthMode);
-        AccessDeniedMessage = data.value("AccessDeniedMessage", AccessDeniedMessage);
-        GeoIPDatabase = data.value("GeoIPDatabase", GeoIPDatabase);
-        ClientPrefsDatabase = data.value("ClientPrefsDatabase", ClientPrefsDatabase);
-        ServerLang = data.value("ServerLang", ServerLang);
+
+        // core/plugins (pluginmanager.cpp). PluginHotReloadEnabled, the one
+        // switch the oldest files have, still turns both hot reloads off.
+        PluginAutoLoadEnabled = Setting(data, "PluginAutoLoadEnabled", "/Plugins/AutoLoad", PluginAutoLoadEnabled, legacy);
+        SourcePawnHotReloadEnabled = Setting(data, "SourcePawnHotReloadEnabled", "/Plugins/HotReload/SourcePawn", SourcePawnHotReloadEnabled, legacy);
+        NativeHotReloadEnabled = Setting(data, "NativeHotReloadEnabled", "/Plugins/HotReload/Native", NativeHotReloadEnabled, legacy);
+        if (auto it = data.find("PluginHotReloadEnabled"); it != data.end())
+        {
+            legacy.emplace_back("PluginHotReloadEnabled");
+            if (!it->get<bool>())
+                SourcePawnHotReloadEnabled = NativeHotReloadEnabled = false;
+        }
+
+        // core/data (configs.cpp, cookies.cpp)
+        ConfigHotReloadEnabled = Setting(data, "ConfigHotReloadEnabled", "/Data/Configs/HotReload", ConfigHotReloadEnabled, legacy);
+        ClientPrefsDatabase = Setting(data, "ClientPrefsDatabase", "/Data/ClientPrefs/Database", ClientPrefsDatabase, legacy);
+
+        // core/game (commands, convars, permissions, translations, geoip)
+        PublicChatTrigger = Setting(data, "PublicChatTrigger", "/Game/Commands/PublicChatTriggers", PublicChatTrigger, legacy);
+        SilentChatTrigger = Setting(data, "SilentChatTrigger", "/Game/Commands/SilentChatTriggers", SilentChatTrigger, legacy);
+        UnlockConCommands = Setting(data, "UnlockConCommands", "/Game/Commands/Unlock", UnlockConCommands, legacy);
+        UnlockConVars = Setting(data, "UnlockConVars", "/Game/ConVars/Unlock", UnlockConVars, legacy);
+        SteamAuthMode = Setting(data, "SteamAuthMode", "/Game/Permissions/SteamAuthMode", SteamAuthMode, legacy);
+        AccessDeniedMessage = Setting(data, "AccessDeniedMessage", "/Game/Permissions/AccessDeniedMessage", AccessDeniedMessage, legacy);
+        ServerLang = Setting(data, "ServerLang", "/Game/Translations/ServerLang", ServerLang, legacy);
+        GeoIPDatabase = Setting(data, "GeoIPDatabase", "/Game/GeoIP/Database", GeoIPDatabase, legacy);
+
+        // core/net (http.cpp)
+        HttpFallback = Setting(data, "HttpFallback", "/Net/HTTP/Fallback", HttpFallback, legacy);
+
+        // core/runtime (crashhandler.cpp, slowguard.cpp)
+        CrashHandlerEnabled = Setting(data, "CrashHandlerEnabled", "/Runtime/CrashHandler/Enabled", CrashHandlerEnabled, legacy);
+        CrashDiscordWebhook = Setting(data, "CrashDiscordWebhook", "/Runtime/CrashHandler/DiscordWebhook", CrashDiscordWebhook, legacy);
+        SlowCallbackWarnMs = Setting(data, "SlowCallbackWarnMs", "/Runtime/SlowGuard/WarnMs", SlowCallbackWarnMs, legacy);
+
+        if (!legacy.empty())
+        {
+            std::string names;
+            for (const auto& name : legacy)
+                names += (names.empty() ? "" : ", ") + name;
+            FP_INFO("core.json: {} setting(s) in the old flat layout ({}); they still work and win over the new place, "
+                    "core.example.json shows where each one goes now", legacy.size(), names);
+        }
     }
 
     void CoreConfig::OnConfigChanged(ISource2ModConfig* config, ConfigChange reason)
