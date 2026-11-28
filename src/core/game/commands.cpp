@@ -774,6 +774,13 @@ namespace commands {
             if (entry.post != post)
                 continue;
 
+            // A chat listener answers a chat trigger only. Its bare name is in
+            // this table because the chat path dispatches "!kick x" as "kick",
+            // but the same name typed on a console -- or run by the engine, as
+            // its own "exec" of every cfg -- is not chat.
+            if (entry.chatOnly && source == Source2ModCommandSource::Console)
+                continue;
+
             // A chat command / ConCommand with a permission -- its own, or the
             // one permissions.json re-assigns it to. Only a player can lack it;
             // they are told once however many handlers share the name.
@@ -809,7 +816,7 @@ namespace commands {
         return result;
     }
 
-    void CommandsManager::AddAliases(PluginId owner, Source2ModHookId id, const char* pchName, const ChatHandler& handler, const char* pchPermission)
+    void CommandsManager::AddAliases(PluginId owner, Source2ModHookId id, const char* pchName, const ChatHandler& handler, const char* pchPermission, bool chatOnly)
     {
         const CommandHandler nativeHandler = WrapVoidHandler(handler);
 
@@ -818,7 +825,7 @@ namespace commands {
                        [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
 
         for (const std::string& name : { std::string(pchName), "/" + std::string(pchName), "!" + std::string(pchName) })
-            consoleListeners[name].push_back({ owner, id, nativeHandler, false, handler, pchName, permission });
+            consoleListeners[name].push_back({ owner, id, nativeHandler, false, handler, pchName, permission, chatOnly });
     }
 
     // The engine's console print for a player goes to their console; chat is
@@ -881,7 +888,7 @@ namespace commands {
 
     Source2ModChatListenerId CommandsManager::RegisterChatListener(PluginId owner, const char* pchName, ChatHandler handler, const char* pchPermission) {
         const Source2ModHookId id = ++s_lastCommandId;
-        AddAliases(owner, id, pchName, handler, pchPermission);
+        AddAliases(owner, id, pchName, handler, pchPermission, true);
         return id;
     }
 
@@ -965,7 +972,7 @@ namespace commands {
                 // Somebody else's -- the engine's own, or another plugin's. The
                 // name cannot be taken over, so the handler is reached through
                 // the console listener instead.
-                FP_WARN("Command '{}' already exists in the engine, registering a chat alias for it instead", pchName);
+                FP_WARN("Command '{}' already exists in the engine, listening on it instead (console and chat)", pchName);
             }
             else
             {
@@ -975,7 +982,7 @@ namespace commands {
         }
 
         const Source2ModHookId id = ++s_lastCommandId;
-        AddAliases(owner, id, pchName, handler, pchPermission);
+        AddAliases(owner, id, pchName, handler, pchPermission, false);
         return id;
     }
 

@@ -56,6 +56,7 @@ namespace commands {
         ChatHandler chatSource;     // a chat command / ConCommand: what it was registered with, for UnregisterX(handler)
         std::string command;        // a chat command / ConCommand: its bare name, what "Overrides" is keyed by
         std::string permission;     // what a player needs to run it; "" for everybody
+        bool chatOnly = false;      // a chat listener: only from a chat trigger, never the console
     };
 
     inline CommandHandler WrapVoidHandler(const ChatHandler& fn)
@@ -120,7 +121,7 @@ namespace commands {
 
     private:
         // The three names a chat command / ConCommand listens on.
-        static void AddAliases(PluginId owner, Source2ModHookId id, const char* pchName, const ChatHandler& handler, const char* pchPermission);
+        static void AddAliases(PluginId owner, Source2ModHookId id, const char* pchName, const ChatHandler& handler, const char* pchPermission, bool chatOnly);
         static bool RemoveAliases(PluginId owner, const char* pchName, const ChatHandler& handler);
     };
 
