@@ -35,22 +35,22 @@ namespace sourcepawn
 
         std::vector<Patch*> g_enabled;
 
-        bool WriteCode(uint8_t* address, const uint8_t* data, size_t size)
+        bool WriteCode(uint8_t* pAddress, const uint8_t* pData, size_t uSize)
         {
 #ifdef _WIN32
             DWORD old = 0;
-            if (!VirtualProtect(address, size, PAGE_EXECUTE_READWRITE, &old))
+            if (!VirtualProtect(pAddress, uSize, PAGE_EXECUTE_READWRITE, &old))
                 return false;
-            std::memcpy(address, data, size);
-            VirtualProtect(address, size, old, &old);
-            FlushInstructionCache(GetCurrentProcess(), address, size);
+            std::memcpy(pAddress, pData, uSize);
+            VirtualProtect(pAddress, uSize, old, &old);
+            FlushInstructionCache(GetCurrentProcess(), pAddress, uSize);
 #else
             const uintptr_t pageSize = static_cast<uintptr_t>(sysconf(_SC_PAGESIZE));
-            const uintptr_t start = reinterpret_cast<uintptr_t>(address) & ~(pageSize - 1);
-            const size_t length = reinterpret_cast<uintptr_t>(address) + size - start;
+            const uintptr_t start = reinterpret_cast<uintptr_t>(pAddress) & ~(pageSize - 1);
+            const size_t length = reinterpret_cast<uintptr_t>(pAddress) + uSize - start;
             if (mprotect(reinterpret_cast<void*>(start), length, PROT_READ | PROT_WRITE | PROT_EXEC) != 0)
                 return false;
-            std::memcpy(address, data, size);
+            std::memcpy(pAddress, pData, uSize);
             mprotect(reinterpret_cast<void*>(start), length, PROT_READ | PROT_EXEC);
 #endif
             return true;
@@ -76,9 +76,9 @@ namespace sourcepawn
             return t;
         }
 
-        Patch* Of(IPluginContext* pCtx, cell_t nHandle)
+        Patch* Of(IPluginContext* pCtx, cell_t iHandle)
         {
-            return static_cast<Patch*>(ReadHandle(pCtx, nHandle, Type()));
+            return static_cast<Patch*>(ReadHandle(pCtx, iHandle, Type()));
         }
 
         // "90 90 E9": what Source2ModGameConfig.GetPatch gives.

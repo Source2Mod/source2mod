@@ -54,13 +54,13 @@ namespace slow
 
     /// Logs one slow callback. `what` is the kind ("command handler"), `name`
     /// what it was on ("admin"), `owner` the plugin id (0: the core).
-    void Report(const char* what, const char* name, int nOwner, double ms);
+    void Report(const char* pszWhat, const char* pszName, int iOwner, double flMs);
 
     class Guard
     {
     public:
-        Guard(const char* pszWhat, const char* pszName, int nOwner)
-            : m_what(pszWhat), m_name(pszName), m_owner(nOwner), m_t0(g_flWarnMs > 0.0 ? Plat_FloatTime() : 0.0)
+        Guard(const char* pszWhat, const char* pszName, int iOwner)
+            : m_what(pszWhat), m_name(pszName), m_owner(iOwner), m_t0(g_flWarnMs > 0.0 ? Plat_FloatTime() : 0.0)
         {
         }
 

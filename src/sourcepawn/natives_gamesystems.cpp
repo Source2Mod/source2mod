@@ -69,18 +69,18 @@ namespace sourcepawn
             return plugin ? plugin->Id() : 0;
         }
 
-        IPluginFunction* Function(IPluginContext* pCtx, cell_t nId)
+        IPluginFunction* Function(IPluginContext* pCtx, cell_t iId)
         {
-            IPluginFunction* fn = pCtx->GetFunctionById(static_cast<funcid_t>(nId));
+            IPluginFunction* fn = pCtx->GetFunctionById(static_cast<funcid_t>(iId));
             if (!fn)
-                pCtx->ThrowNativeError("Invalid function id (%X)", nId);
+                pCtx->ThrowNativeError("Invalid function id (%X)", iId);
             return fn;
         }
 
-        cell_t ToBuffer(IPluginContext* pCtx, cell_t nAddr, cell_t nMaxlen, const char* pszValue)
+        cell_t ToBuffer(IPluginContext* pCtx, cell_t iAddr, cell_t iMaxlen, const char* pszValue)
         {
             size_t written = 0;
-            pCtx->StringToLocalUTF8(nAddr, nMaxlen, pszValue ? pszValue : "", &written);
+            pCtx->StringToLocalUTF8(iAddr, iMaxlen, pszValue ? pszValue : "", &written);
             return static_cast<cell_t>(written);
         }
 
@@ -104,9 +104,9 @@ namespace sourcepawn
             return t;
         }
 
-        ScriptGameSystem* SystemOf(IPluginContext* pCtx, cell_t nHandle)
+        ScriptGameSystem* SystemOf(IPluginContext* pCtx, cell_t iHandle)
         {
-            return static_cast<ScriptGameSystem*>(ReadHandle(pCtx, nHandle, SystemType()));
+            return static_cast<ScriptGameSystem*>(ReadHandle(pCtx, iHandle, SystemType()));
         }
 
         // The messages of the events being handled, innermost last; a
@@ -118,14 +118,14 @@ namespace sourcepawn
         };
         std::vector<Message> g_messages;
 
-        const Message* MessageOf(IPluginContext* pCtx, cell_t nToken)
+        const Message* MessageOf(IPluginContext* pCtx, cell_t iToken)
         {
-            if (nToken < 1 || nToken > static_cast<cell_t>(g_messages.size()))
+            if (iToken < 1 || iToken > static_cast<cell_t>(g_messages.size()))
             {
-                pCtx->ThrowNativeError("GameSystemMessage %d is not valid here (only inside its handler)", nToken);
+                pCtx->ThrowNativeError("GameSystemMessage %d is not valid here (only inside its handler)", iToken);
                 return nullptr;
             }
-            return &g_messages[nToken - 1];
+            return &g_messages[iToken - 1];
         }
 
         cell_t N_SystemNew(IPluginContext* pCtx, const cell_t* pParams)

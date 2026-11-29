@@ -149,9 +149,9 @@ namespace scripts
             return s;
         }
 
-        void* At(CBaseEntity* pEntity, int nOffset)
+        void* At(CBaseEntity* pEntity, int iOffset)
         {
-            return *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(pEntity) + nOffset);
+            return *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(pEntity) + iOffset);
         }
     }
 
@@ -307,7 +307,7 @@ namespace scripts
         return static_cast<CBaseEntity*>(pEntitySystem->GetEntityInstance(script.handle));
     }
 
-    CEntityHandle ScriptsManager::Spawn(const std::string& name, Script& script)
+    CEntityHandle ScriptsManager::Spawn(const std::string& strName, Script& script)
     {
         script.handle = CEntityHandle();
         script.pending = false;
@@ -325,13 +325,13 @@ namespace scripts
         {
             if (!CanRunSource())
             {
-                FP_ERROR("Script '{}': raw source cannot be run on this game version", name);
+                FP_ERROR("Script '{}': raw source cannot be run on this game version", strName);
                 return {};
             }
 
             if (script.kind == ScriptKind::File && !ReadFile(ResolvePath(script.path), fileSource))
             {
-                FP_ERROR("Script '{}': cannot read '{}'", name, ResolvePath(script.path));
+                FP_ERROR("Script '{}': cannot read '{}'", strName, ResolvePath(script.path));
                 return {};
             }
         }
@@ -339,11 +339,11 @@ namespace scripts
         auto* pKeyValues = entities::entitiesManager.CreateEntityKeyValues(SCRIPT_CLASSNAME, nullptr, nullptr);
         if (!pKeyValues)
         {
-            FP_ERROR("Script '{}': could not create {}", name, SCRIPT_CLASSNAME);
+            FP_ERROR("Script '{}': could not create {}", strName, SCRIPT_CLASSNAME);
             return {};
         }
 
-        pKeyValues->SetString("targetname", name.c_str());
+        pKeyValues->SetString("targetname", strName.c_str());
 
         // Without the keyvalue the game prints 'Failed to load cs_script ""'
         // while spawning; harmless, the source goes into the same component
@@ -354,7 +354,7 @@ namespace scripts
         CBaseEntity* pEntity = entities::entitiesManager.SpawnEntityByClassname(SCRIPT_CLASSNAME, pKeyValues);
         if (!pEntity)
         {
-            FP_ERROR("Script '{}': could not create {}", name, SCRIPT_CLASSNAME);
+            FP_ERROR("Script '{}': could not create {}", strName, SCRIPT_CLASSNAME);
             return {};
         }
 
@@ -375,7 +375,7 @@ namespace scripts
         return script.handle;
     }
 
-    CEntityHandle ScriptsManager::Add(PluginId nOwner, const char* pszName, Script script)
+    CEntityHandle ScriptsManager::Add(PluginId iOwner, const char* pszName, Script script)
     {
         if (!pszName || !*pszName)
             return {};
@@ -384,7 +384,7 @@ namespace scripts
 
         Remove(name.c_str());
 
-        script.owner = nOwner;
+        script.owner = iOwner;
         Script& stored = m_scripts[name] = std::move(script);
 
         CEntityHandle handle = Spawn(name, stored);
@@ -396,7 +396,7 @@ namespace scripts
         return handle;
     }
 
-    CEntityHandle ScriptsManager::LoadAsset(PluginId nOwner, const char* pszName, const char* pszAsset, bool bPersistent)
+    CEntityHandle ScriptsManager::LoadAsset(PluginId iOwner, const char* pszName, const char* pszAsset, bool bPersistent)
     {
         if (!pszAsset || !*pszAsset)
             return {};
@@ -405,10 +405,10 @@ namespace scripts
         script.kind = ScriptKind::Asset;
         script.path = pszAsset;
         script.persistent = bPersistent;
-        return Add(nOwner, pszName, std::move(script));
+        return Add(iOwner, pszName, std::move(script));
     }
 
-    CEntityHandle ScriptsManager::RunSource(PluginId nOwner, const char* pszName, const char* pszVirtualPath, const char* pszSource, bool bPersistent)
+    CEntityHandle ScriptsManager::RunSource(PluginId iOwner, const char* pszName, const char* pszVirtualPath, const char* pszSource, bool bPersistent)
     {
         if (!pszSource)
             return {};
@@ -418,10 +418,10 @@ namespace scripts
         script.path = pszVirtualPath && *pszVirtualPath ? pszVirtualPath : (std::string("scripts/") + (pszName ? pszName : ""));
         script.source = pszSource;
         script.persistent = bPersistent;
-        return Add(nOwner, pszName, std::move(script));
+        return Add(iOwner, pszName, std::move(script));
     }
 
-    CEntityHandle ScriptsManager::RunFile(PluginId nOwner, const char* pszName, const char* pszFilePath, bool bPersistent)
+    CEntityHandle ScriptsManager::RunFile(PluginId iOwner, const char* pszName, const char* pszFilePath, bool bPersistent)
     {
         if (!pszFilePath || !*pszFilePath)
             return {};
@@ -430,7 +430,7 @@ namespace scripts
         script.kind = ScriptKind::File;
         script.path = pszFilePath;
         script.persistent = bPersistent;
-        return Add(nOwner, pszName, std::move(script));
+        return Add(iOwner, pszName, std::move(script));
     }
 
     CEntityHandle ScriptsManager::Reload(const char* pszName)
@@ -496,30 +496,30 @@ namespace scripts
     Messages
     ========================= */
 
-    Source2ModScriptMessageHookId ScriptsManager::HookScriptMessage(PluginId nOwner, const char* pszChannel, ScriptMessageHandler handler)
+    Source2ModScriptMessageHookId ScriptsManager::HookScriptMessage(PluginId iOwner, const char* pszChannel, ScriptMessageHandler handler)
     {
         if (!pszChannel || !*pszChannel || !handler)
             return 0;
 
         const Source2ModHookId id = hookid::Next();
-        m_handlers.push_back(MessageHandler{ nOwner, pszChannel, std::move(handler), id });
+        m_handlers.push_back(MessageHandler{ iOwner, pszChannel, std::move(handler), id });
         return id;
     }
 
-    bool ScriptsManager::UnhookScriptMessage(PluginId nOwner, const char* pszChannel, const ScriptMessageHandler& handler)
+    bool ScriptsManager::UnhookScriptMessage(PluginId iOwner, const char* pszChannel, const ScriptMessageHandler& handler)
     {
         if (!pszChannel || !handler.HasIdentity())
             return false;
 
         return std::erase_if(m_handlers, [&](const MessageHandler& e)
         {
-            return e.owner == nOwner && e.channel == pszChannel && handler.SameAs(e.handler);
+            return e.owner == iOwner && e.channel == pszChannel && handler.SameAs(e.handler);
         }) > 0;
     }
 
-    bool ScriptsManager::UnhookScriptMessageId(Source2ModHookId nId)
+    bool ScriptsManager::UnhookScriptMessageId(Source2ModHookId iId)
     {
-        return std::erase_if(m_handlers, [nId](const MessageHandler& e) { return e.id == nId; }) > 0;
+        return std::erase_if(m_handlers, [iId](const MessageHandler& e) { return e.id == iId; }) > 0;
     }
 
     void ScriptsManager::DispatchMessage(const char* pszChannel, const char* pszPayload)
@@ -615,18 +615,18 @@ namespace scripts
         }
     }
 
-    void ScriptsManager::RemoveAllForPlugin(PluginId nId)
+    void ScriptsManager::RemoveAllForPlugin(PluginId iId)
     {
         std::vector<std::string> owned;
         for (const auto& [name, script] : m_scripts)
         {
-            if (script.owner == nId)
+            if (script.owner == iId)
                 owned.push_back(name);
         }
 
         for (const auto& name : owned)
             Remove(name.c_str());
 
-        std::erase_if(m_handlers, [nId](const MessageHandler& e) { return e.owner == nId; });
+        std::erase_if(m_handlers, [iId](const MessageHandler& e) { return e.owner == iId; });
     }
 }

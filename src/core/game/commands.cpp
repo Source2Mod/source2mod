@@ -92,13 +92,13 @@
 // dropped on that path -- the escapes are a terminal thing and the game
 // console would print them literally -- the colours inside the line too;
 // and on the Windows server console as well (see below).
-static void Source2ModReply(const Source2ModCommandContext& ctx, const char* pszColor, const char* fmt, ...)
+static void Source2ModReply(const Source2ModCommandContext& ctx, const char* pszColor, const char* pszFmt, ...)
 {
     char buf[1024];
 
     va_list ap;
-    va_start(ap, fmt);
-    utils::FormatArgs(buf, sizeof(buf), fmt, ap);
+    va_start(ap, pszFmt);
+    utils::FormatArgs(buf, sizeof(buf), pszFmt, ap);
     va_end(ap);
 
     // The line without its colour escapes.
@@ -412,15 +412,15 @@ namespace commands {
             const auto& all = configs::configsManager.All();
 
             // "core", a plugin id or a plugin name; -1 when none matches.
-            auto ownerOf = [](const char* who) -> int
+            auto ownerOf = [](const char* pszWho) -> int
             {
-                if (strcmp(who, "core") == 0)
+                if (strcmp(pszWho, "core") == 0)
                     return 0;
-                if (*who && strspn(who, "0123456789") == strlen(who))
-                    return atoi(who);
+                if (*pszWho && strspn(pszWho, "0123456789") == strlen(pszWho))
+                    return atoi(pszWho);
                 for (auto& p : pluginManager.m_plugins)
                 {
-                    if (p && p->api && V_stricmp(p->api->GetName(), who) == 0)
+                    if (p && p->api && V_stricmp(p->api->GetName(), pszWho) == 0)
                         return p->id;
                 }
                 return -1;
@@ -587,12 +587,12 @@ namespace commands {
             const char* what = argc >= 4 ? args.Arg(3) : "";
             int count = 0;
             if (!strcmp(what, "dump"))
-                count = snapshots::snapshotsManager.Dump(entity, [&](const char* line) { REPLY_INFO("%s", line); });
+                count = snapshots::snapshotsManager.Dump(entity, [&](const char* pszLine) { REPLY_INFO("%s", pszLine); });
             else
-                count = snapshots::snapshotsManager.GetFields(entity, [&](uint32_t path, const char* name, const char* type, const char* value)
+                count = snapshots::snapshotsManager.GetFields(entity, [&](uint32_t uPath, const char* pszName, const char* pszType, const char* pszValue)
                 {
-                    if (!*what || strstr(name, what))
-                        REPLY_INFO(C_DIM "%08x " C_NAME "%s" C_DIM " (%s) = " C_OK "%s", path, name, type, value);
+                    if (!*what || strstr(pszName, what))
+                        REPLY_INFO(C_DIM "%08x " C_NAME "%s" C_DIM " (%s) = " C_OK "%s", uPath, pszName, pszType, pszValue);
                 });
 
             if (count < 0)
@@ -888,7 +888,7 @@ namespace commands {
         return names;
     }
 
-    void CommandsManager::AddAliases(PluginId nOwner, Source2ModHookId nId, const char* pszName, const ChatHandler& handler, const char* pszPermission, bool bChatOnly,
+    void CommandsManager::AddAliases(PluginId iOwner, Source2ModHookId iId, const char* pszName, const ChatHandler& handler, const char* pszPermission, bool bChatOnly,
                                      const std::vector<std::string>& consoleAliases)
     {
         const CommandHandler nativeHandler = WrapVoidHandler(handler);
@@ -908,9 +908,9 @@ namespace commands {
             auto& entries = consoleListeners[name];
             const std::string key = CommandKey(pszName);
             const std::string full = pszName ? pszName : "";
-            auto same = std::find_if(entries.begin(), entries.end(), [nOwner, &key, &full, &handler](const CommandEntry& e)
+            auto same = std::find_if(entries.begin(), entries.end(), [iOwner, &key, &full, &handler](const CommandEntry& e)
             {
-                if (e.owner != nOwner || e.command.empty() || CommandKey(e.command.c_str()) != key)
+                if (e.owner != iOwner || e.command.empty() || CommandKey(e.command.c_str()) != key)
                     return false;
                 return e.command != full || (handler.HasIdentity() && handler.SameAs(e.chatSource));
             });
@@ -920,7 +920,7 @@ namespace commands {
                     same->chatOnly = false;
                 continue;
             }
-            entries.push_back({ nOwner, nId, nativeHandler, false, handler, pszName, permission, only });
+            entries.push_back({ iOwner, iId, nativeHandler, false, handler, pszName, permission, only });
         }
     }
 
@@ -929,7 +929,7 @@ namespace commands {
     // listening on it would run the handler whenever that one runs. A name the
     // core already registered (parked by an unloaded plugin, or this plugin's
     // from before a reload) is taken back.
-    bool CommandsManager::ClaimConsoleAlias(PluginId nOwner, const std::string& strAlias)
+    bool CommandsManager::ClaimConsoleAlias(PluginId iOwner, const std::string& strAlias)
     {
         // Another plugin's command of that name is in the way, unless it is
         // the same command (its alias, or its sm_kick next to our kick):
@@ -938,9 +938,9 @@ namespace commands {
         const std::string key = CommandKey(strAlias.c_str());
         auto listeners = consoleListeners.find(strAlias);
         if (listeners != consoleListeners.end() &&
-            std::any_of(listeners->second.begin(), listeners->second.end(), [nOwner, &key](const CommandEntry& e)
+            std::any_of(listeners->second.begin(), listeners->second.end(), [iOwner, &key](const CommandEntry& e)
             {
-                return !e.command.empty() && e.owner != nOwner && CommandKey(e.command.c_str()) != key;
+                return !e.command.empty() && e.owner != iOwner && CommandKey(e.command.c_str()) != key;
             }))
             return false;
 
@@ -948,14 +948,14 @@ namespace commands {
         {
             if (it->second.cmd)
                 it->second.cmd->RemoveFlags(FCVAR_DEFENSIVE | FCVAR_HIDDEN);
-            it->second.owner = nOwner;
+            it->second.owner = iOwner;
             return true;
         }
         if (g_pCVar && g_pCVar->FindConCommand(strAlias.c_str()).IsValidRef())
             return false;
 
         auto cmd = std::make_unique<ConCommand>(strAlias.c_str(), ConCommandRouter, ("Registered command: " + strAlias).c_str(), FCVAR_NONE);
-        registeredCommands.emplace(strAlias, RegisteredCommand{ nOwner, std::move(cmd) });
+        registeredCommands.emplace(strAlias, RegisteredCommand{ iOwner, std::move(cmd) });
         return true;
     }
 
@@ -994,7 +994,7 @@ namespace commands {
         clients::clientsManager.ExecuteClientCommandFromServer(slot, pszCommand);
     }
 
-    bool CommandsManager::RemoveAliases(PluginId nOwner, const char* pszName, const ChatHandler& handler)
+    bool CommandsManager::RemoveAliases(PluginId iOwner, const char* pszName, const ChatHandler& handler)
     {
         if (!handler.HasIdentity())
             return false;
@@ -1012,9 +1012,9 @@ namespace commands {
             if (it == consoleListeners.end())
                 continue;
 
-            found |= std::erase_if(it->second, [nOwner, &handler](const CommandEntry& e)
+            found |= std::erase_if(it->second, [iOwner, &handler](const CommandEntry& e)
             {
-                return e.owner == nOwner && handler.SameAs(e.chatSource);
+                return e.owner == iOwner && handler.SameAs(e.chatSource);
             }) > 0;
 
             if (it->second.empty())
@@ -1023,9 +1023,9 @@ namespace commands {
         return found;
     }
 
-    Source2ModChatListenerId CommandsManager::RegisterChatListener(PluginId nOwner, const char* pszName, ChatHandler handler, const char* pszPermission) {
+    Source2ModChatListenerId CommandsManager::RegisterChatListener(PluginId iOwner, const char* pszName, ChatHandler handler, const char* pszPermission) {
         const Source2ModHookId id = ++s_lastCommandId;
-        AddAliases(nOwner, id, pszName, handler, pszPermission, true);
+        AddAliases(iOwner, id, pszName, handler, pszPermission, true);
         return id;
     }
 
@@ -1046,13 +1046,13 @@ namespace commands {
     // touch the table if the two agree on the access index. A mismatch means
     // this build's CCvar is not the one described here, and the caller falls
     // back to parking the command instead.
-    bool ReleaseConCommandName(const char* pchName, uint16 nExpectedIndex)
+    bool ReleaseConCommandName(const char* pszName, uint16 uExpectedIndex)
     {
-        if (!g_pCVar || !pchName || !*pchName)
+        if (!g_pCVar || !pszName || !*pszName)
             return false;
 
-        const ConCommandRef ref = g_pCVar->FindConCommand(pchName, true);
-        if (!ref.IsValidRef() || (nExpectedIndex != 0xFFFF && ref.GetAccessIndex() != nExpectedIndex))
+        const ConCommandRef ref = g_pCVar->FindConCommand(pszName, true);
+        if (!ref.IsValidRef() || (uExpectedIndex != 0xFFFF && ref.GetAccessIndex() != uExpectedIndex))
             return false;
 
         auto* pCvar = static_cast<CCvar*>(g_pCVar);
@@ -1061,18 +1061,18 @@ namespace commands {
         // The token is itself the hash the table is keyed by, so it is passed
         // explicitly -- CUtlHashtable's default functor has no overload for
         // CUtlStringToken.
-        const CUtlStringToken token(pchName);
+        const CUtlStringToken token(pszName);
         const auto handle = hashes.Find(token, token.GetHashCode());
 
         if (handle == hashes.InvalidHandle())
         {
-            FP_WARN("Could not release '{}': CCvar's command table does not look the way this build expects", pchName);
+            FP_WARN("Could not release '{}': CCvar's command table does not look the way this build expects", pszName);
             return false;
         }
 
         if (hashes.Element(handle) != ref.GetAccessIndex())
         {
-            FP_WARN("Could not release '{}': CCvar's command table disagrees with FindConCommand", pchName);
+            FP_WARN("Could not release '{}': CCvar's command table disagrees with FindConCommand", pszName);
             return false;
         }
 
@@ -1089,74 +1089,74 @@ namespace commands {
         return true;
     }
 
-    Source2ModCommandId CommandsManager::RegisterConCommand(PluginId nOwner, const char* pchName, ChatHandler handler, const char* pszPermission) {
+    Source2ModCommandId CommandsManager::RegisterConCommand(PluginId iOwner, const char* pszName, ChatHandler handler, const char* pszPermission) {
 
         // Already ours: the ConCommand is Source2Mod's claim on the name and
         // outlives the plugin that asked for it. Unloading parks it (see
         // RemoveAllForPlugin); registering again brings the same one back
         // rather than fighting the engine for a name it will not give up.
-        if (auto it = registeredCommands.find(pchName); it != registeredCommands.end())
+        if (auto it = registeredCommands.find(pszName); it != registeredCommands.end())
         {
             if (it->second.cmd)
                 it->second.cmd->RemoveFlags(FCVAR_DEFENSIVE | FCVAR_HIDDEN);
 
-            it->second.owner = nOwner;
+            it->second.owner = iOwner;
         }
         else
         {
-            if (g_pCVar && g_pCVar->FindConCommand(pchName).IsValidRef())
+            if (g_pCVar && g_pCVar->FindConCommand(pszName).IsValidRef())
             {
                 // Somebody else's -- the engine's own, or another plugin's. The
                 // name cannot be taken over, so the handler is reached through
                 // the console listener instead.
-                FP_WARN("Command '{}' already exists in the engine, listening on it instead (console and chat)", pchName);
+                FP_WARN("Command '{}' already exists in the engine, listening on it instead (console and chat)", pszName);
             }
             else
             {
-                auto cmd = std::make_unique<ConCommand>(pchName, ConCommandRouter, ("Registered command: " + std::string(pchName)).c_str(), FCVAR_NONE);
-                registeredCommands.emplace(pchName, RegisteredCommand{ nOwner, std::move(cmd) });
+                auto cmd = std::make_unique<ConCommand>(pszName, ConCommandRouter, ("Registered command: " + std::string(pszName)).c_str(), FCVAR_NONE);
+                registeredCommands.emplace(pszName, RegisteredCommand{ iOwner, std::move(cmd) });
             }
         }
 
         // Without a prefix of its own the command answers to sm_<name> and
         // s2m_<name> on the console too, where those names are free.
         std::vector<std::string> aliases;
-        if (ChatNameOf(pchName).empty())
+        if (ChatNameOf(pszName).empty())
         {
             for (const char* prefix : kConsolePrefixes)
             {
-                const std::string alias = prefix + std::string(pchName);
-                if (ClaimConsoleAlias(nOwner, alias))
+                const std::string alias = prefix + std::string(pszName);
+                if (ClaimConsoleAlias(iOwner, alias))
                     aliases.push_back(alias);
             }
         }
 
         const Source2ModHookId id = ++s_lastCommandId;
-        AddAliases(nOwner, id, pchName, handler, pszPermission, false, aliases);
+        AddAliases(iOwner, id, pszName, handler, pszPermission, false, aliases);
         return id;
     }
 
-    Source2ModCommandHookId CommandsManager::HookConCommand(PluginId nOwner, const char* pszName, CommandHandler handler, bool bPost) {
+    Source2ModCommandHookId CommandsManager::HookConCommand(PluginId iOwner, const char* pszName, CommandHandler handler, bool bPost) {
         const Source2ModHookId id = ++s_lastCommandId;
-        consoleListeners[pszName].push_back({ nOwner, id, std::move(handler), bPost, {}, {}, {} });
+        consoleListeners[pszName].push_back({ iOwner, id, std::move(handler), bPost, {}, {}, {} });
         return id;
     }
 
     // RegisterChatListener / RegisterConCommand listen on three names: the bare
     // name and the / and ! prefixed aliases. All three go together.
-    bool CommandsManager::UnregisterChatListener(PluginId nOwner, const char* pszName, const ChatHandler& handler)
+    bool CommandsManager::UnregisterChatListener(PluginId iOwner, const char* pszName, const ChatHandler& handler)
     {
-        return RemoveAliases(nOwner, pszName, handler);
+        return RemoveAliases(iOwner, pszName, handler);
     }
 
-    bool CommandsManager::UnregisterConCommand(PluginId nOwner, const char* pszName, const ChatHandler& handler)
+    bool CommandsManager::UnregisterConCommand(PluginId iOwner, const char* pszName, const ChatHandler& handler)
     {
         // The ConCommand itself stays Source2Mod's claim on the name until the
         // plugin unloads (RemoveAllForPlugin); only the handler goes.
-        return RemoveAliases(nOwner, pszName, handler);
+        return RemoveAliases(iOwner, pszName, handler);
     }
 
-    bool CommandsManager::UnhookConCommand(PluginId nOwner, const char* pszName, const CommandHandler& handler, bool bPost)
+    bool CommandsManager::UnhookConCommand(PluginId iOwner, const char* pszName, const CommandHandler& handler, bool bPost)
     {
         if (!handler.HasIdentity())
             return false;
@@ -1165,9 +1165,9 @@ namespace commands {
         if (it == consoleListeners.end())
             return false;
 
-        const bool found = std::erase_if(it->second, [nOwner, bPost, &handler](const CommandEntry& e)
+        const bool found = std::erase_if(it->second, [iOwner, bPost, &handler](const CommandEntry& e)
         {
-            return e.owner == nOwner && e.post == bPost && handler.SameAs(e.handler);
+            return e.owner == iOwner && e.post == bPost && handler.SameAs(e.handler);
         }) > 0;
 
         if (it->second.empty())
@@ -1175,12 +1175,12 @@ namespace commands {
         return found;
     }
 
-    bool CommandsManager::Unregister(Source2ModHookId nId)
+    bool CommandsManager::Unregister(Source2ModHookId iId)
     {
         bool found = false;
         for (auto it = consoleListeners.begin(); it != consoleListeners.end(); )
         {
-            found |= std::erase_if(it->second, [nId](const CommandEntry& e) { return e.id == nId; }) > 0;
+            found |= std::erase_if(it->second, [iId](const CommandEntry& e) { return e.id == iId; }) > 0;
             if (it->second.empty())
                 it = consoleListeners.erase(it);
             else
@@ -1189,13 +1189,13 @@ namespace commands {
         return found;
     }
 
-    void CommandsManager::RemoveAllForPlugin(PluginId nId)
+    void CommandsManager::RemoveAllForPlugin(PluginId iId)
     {
         // Give the names back, so another plugin -- or this one with a
         // ConCommand of its own -- can take them afterwards.
-        std::erase_if(registeredCommands, [nId](auto& kv)
+        std::erase_if(registeredCommands, [iId](auto& kv)
         {
-            if (kv.second.owner != nId)
+            if (kv.second.owner != iId)
                 return false;
 
             if (ReleaseConCommandName(kv.first.c_str()))
@@ -1222,9 +1222,9 @@ namespace commands {
         {
             auto& vec = it->second;
 
-            std::erase_if(vec, [nId](const CommandEntry& e)
+            std::erase_if(vec, [iId](const CommandEntry& e)
             {
-                return e.owner == nId;
+                return e.owner == iId;
             });
 
             if (vec.empty())

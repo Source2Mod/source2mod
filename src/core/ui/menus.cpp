@@ -99,8 +99,8 @@ namespace menus
     // it is still the open one (IsOpen) before touching anything of itself,
     // and it copies an option before calling into it.
 
-    CenterHtmlMenuInstance::CenterHtmlMenuInstance(CCSPlayerController *pPlayer, CenterHtmlMenu *pMenu, uint64_t nSerial)
-        : IMenuInstance(pPlayer, pMenu), chMenu_(pMenu), serial_(nSerial), opened_(Now())
+    CenterHtmlMenuInstance::CenterHtmlMenuInstance(CCSPlayerController *pPlayer, CenterHtmlMenu *pMenu, uint64_t uSerial)
+        : IMenuInstance(pPlayer, pMenu), chMenu_(pMenu), serial_(uSerial), opened_(Now())
     {
         path_.push_back({ pMenu, 0 });
         menuManager.ownInstances_.insert(this);
@@ -170,7 +170,7 @@ namespace menus
         return !disabled;
     }
 
-    bool CenterHtmlMenuInstance::PageItems(std::vector<int>& items, int& nPages)
+    bool CenterHtmlMenuInstance::PageItems(std::vector<int>& items, int& iPages)
     {
         CCSPlayerController* player = player_;
         const uint64_t serial = serial_;
@@ -212,9 +212,9 @@ namespace menus
                 numbered++;
         }
 
-        nPages = static_cast<int>(split.size());
+        iPages = static_cast<int>(split.size());
         Level& level = path_.back();
-        level.page = std::clamp(level.page, 0, nPages - 1);
+        level.page = std::clamp(level.page, 0, iPages - 1);
         items = split[level.page];
         return true;
     }
@@ -320,7 +320,7 @@ namespace menus
         player->PrintToCenterHtml(sentHtml_.c_str(), kPanelSeconds, true);
     }
 
-    void CenterHtmlMenuInstance::OnKeyPress(CCSPlayerController* p, int nKey)
+    void CenterHtmlMenuInstance::OnKeyPress(CCSPlayerController* p, int iKey)
     {
         if (p != player_) return;
         if (!menu_) return;
@@ -334,7 +334,7 @@ namespace menus
             return;
         Level& level = path_.back();
 
-        if (nKey == 7 && (level.page > 0 || path_.size() > 1))
+        if (iKey == 7 && (level.page > 0 || path_.size() > 1))
         {
             if (level.page > 0)
                 level.page--;
@@ -343,18 +343,18 @@ namespace menus
             Display();
             return;
         }
-        if (nKey == 8 && level.page < pages - 1)
+        if (iKey == 8 && level.page < pages - 1)
         {
             level.page++;
             Display();
             return;
         }
-        if (nKey == 9 && chMenu_->GetExitButton())
+        if (iKey == 9 && chMenu_->GetExitButton())
         {
             End(MenuEndReason::Exit);
             return;
         }
-        if (nKey < 1 || nKey > kMaxPerPage)
+        if (iKey < 1 || iKey > kMaxPerPage)
             return;
 
         // The key-th numbered option of the page: only what Display() showed.
@@ -362,7 +362,7 @@ namespace menus
         int numbered = 0;
         for (int entry : items)
         {
-            if (entry >= 0 && ++numbered == nKey)
+            if (entry >= 0 && ++numbered == iKey)
             {
                 index = entry;
                 break;
@@ -441,9 +441,9 @@ namespace menus
         return it == activeMenus.end() ? 0 : it->second.owner;
     }
 
-    void MenuManager::CloseWith(int nSlot, MenuEndReason eReason, bool bNotify)
+    void MenuManager::CloseWith(int iSlot, MenuEndReason eReason, bool bNotify)
     {
-        auto it = activeMenus.find(nSlot);
+        auto it = activeMenus.find(iSlot);
         if (it == activeMenus.end())
             return;
 
@@ -463,7 +463,7 @@ namespace menus
         CloseWith(slot.Get(), MenuEndReason::Disconnected);
     }
 
-    void MenuManager::Install(PluginId nOwner, CCSPlayerController* pPlayer, IMenuInstance* pInstance, uint64_t nSerial)
+    void MenuManager::Install(PluginId iOwner, CCSPlayerController* pPlayer, IMenuInstance* pInstance, uint64_t uSerial)
     {
         const int slot = pPlayer->GetSlot();
 
@@ -474,33 +474,33 @@ namespace menus
         CloseWith(slot, MenuEndReason::Replaced, false);
 
         auto& active = activeMenus[slot];
-        active.owner = nOwner;
-        active.serial = nSerial;
+        active.owner = iOwner;
+        active.serial = uSerial;
         active.instance.reset(pInstance);
         active.instance->Display();
     }
 
-    void MenuManager::OpenCenterHtmlMenu(PluginId nOwner, CCSPlayerController* pPlayer, CenterHtmlMenu* pMenu)
+    void MenuManager::OpenCenterHtmlMenu(PluginId iOwner, CCSPlayerController* pPlayer, CenterHtmlMenu* pMenu)
     {
         if (!pPlayer || !pMenu) return;
 
         const uint64_t serial = ++nextSerial_;
-        Install(nOwner, pPlayer, new CenterHtmlMenuInstance(pPlayer, pMenu, serial), serial);
+        Install(iOwner, pPlayer, new CenterHtmlMenuInstance(pPlayer, pMenu, serial), serial);
     }
 
-    void MenuManager::OpenMenu(PluginId nOwner, CCSPlayerController* pPlayer, IMenuInstance* pInstance)
+    void MenuManager::OpenMenu(PluginId iOwner, CCSPlayerController* pPlayer, IMenuInstance* pInstance)
     {
         if (!pPlayer || !pInstance) return;
 
-        Install(nOwner, pPlayer, pInstance, ++nextSerial_);
+        Install(iOwner, pPlayer, pInstance, ++nextSerial_);
     }
 
-    bool MenuManager::IsOpen(CCSPlayerController* pPlayer, uint64_t nSerial) const
+    bool MenuManager::IsOpen(CCSPlayerController* pPlayer, uint64_t uSerial) const
     {
         if (!pPlayer) return false;
 
         auto it = activeMenus.find(pPlayer->GetSlot());
-        return it != activeMenus.end() && it->second.instance && it->second.serial == nSerial;
+        return it != activeMenus.end() && it->second.instance && it->second.serial == uSerial;
     }
 
     IMenuInstance* MenuManager::GetActiveMenu(CCSPlayerController* pPlayer)
@@ -579,7 +579,7 @@ namespace menus
         return instance->KeyMask();
     }
 
-    void MenuManager::OnKeyPress(CCSPlayerController* pPlayer, int nKey)
+    void MenuManager::OnKeyPress(CCSPlayerController* pPlayer, int iKey)
     {
         if (!pPlayer) return;
 
@@ -592,7 +592,7 @@ namespace menus
         if (!it->second.instance->AcceptsKeys())
             return;
 
-        it->second.instance->OnKeyPress(pPlayer, nKey);
+        it->second.instance->OnKeyPress(pPlayer, iKey);
     }
 
     void MenuManager::Tick()
@@ -614,12 +614,12 @@ namespace menus
         }
     }
 
-    void MenuManager::RemoveAllForPlugin(PluginId nId)
+    void MenuManager::RemoveAllForPlugin(PluginId iId)
     {
         std::vector<int> slots;
         for (const auto& [slot, active] : activeMenus)
         {
-            if (active.owner == nId)
+            if (active.owner == iId)
                 slots.push_back(slot);
         }
 

@@ -78,7 +78,7 @@ namespace dynamichooks
     class CallFrame final : public FunctionContext
     {
     public:
-        CallFrame(DynHook* pHook, const Regs& regs, bool bPost, uint64_t nRet);
+        CallFrame(DynHook* pHook, const Regs& regs, bool bPost, uint64_t uRet);
 
         DynHook* hook;
         Regs regs;
@@ -89,21 +89,21 @@ namespace dynamichooks
         /// Strings a handler put in a parameter: alive until the call is over.
         std::vector<std::unique_ptr<std::string>> strings;
 
-        Source2ModType TypeOf(int nIndex) const;
+        Source2ModType TypeOf(int iIndex) const;
         int Count() const;
-        uint64_t Bits(int nIndex) const;
-        void SetBits(int nIndex, uint64_t nBits);
+        uint64_t Bits(int iIndex) const;
+        void SetBits(int iIndex, uint64_t uBits);
         const char* KeepString(std::string strText);
         /// The original now, past every hook, with the current arguments; its
         /// value becomes the return value. false when it cannot be reached.
         bool CallOriginalNow(uint64_t* pValue);
 
     protected:
-        void ReadArg(int nIndex, void* out, size_t nSize) const override;
-        void WriteArg(int nIndex, const void* in, size_t nSize) override;
-        void ReadReturn(void* pOut, size_t nSize) const override;
-        void WriteReturn(const void* pIn, size_t nSize) override;
-        void CallOriginalRaw(void* pOut, size_t nSize) override;
+        void ReadArg(int iIndex, void* pOut, size_t uSize) const override;
+        void WriteArg(int iIndex, const void* pIn, size_t uSize) override;
+        void ReadReturn(void* pOut, size_t uSize) const override;
+        void WriteReturn(const void* pIn, size_t uSize) override;
+        void CallOriginalRaw(void* pOut, size_t uSize) override;
     };
 
     class DynamicHooksManager final : public appsystem::ISource2ModAppSystem
@@ -112,10 +112,10 @@ namespace dynamichooks
         appsystem::SystemId GetSystemId() const override { return appsystem::SystemId::DynamicHooks; }
         void OnGameFramePost() override { Tick(); }
 
-        Source2ModHookId Add(ISource2ModFunction* pFunction, PluginId nOwner, HookHandler<FunctionContext> handler, bool bPost,
+        Source2ModHookId Add(ISource2ModFunction* pFunction, PluginId iOwner, HookHandler<FunctionContext> handler, bool bPost,
                              const HookTarget& target, const HookFilter& filter);
-        bool Remove(Source2ModHookId nId);
-        void RemoveAllForPlugin(PluginId nId) override;
+        bool Remove(Source2ModHookId iId);
+        void RemoveAllForPlugin(PluginId iId) override;
         void RemoveInstance(const void* pInstance);
 
         /// The function is about to be freed: its hooks go now.

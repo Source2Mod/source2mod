@@ -71,17 +71,17 @@ namespace scheduler
 {
     Scheduler schedulerManager;
 
-    void Scheduler::NextFrame(PluginId nOwner, std::function<void()>&& task)
+    void Scheduler::NextFrame(PluginId iOwner, std::function<void()>&& task)
     {
         std::lock_guard lock(nextFrameMutex);
-        nextFrameQueue.emplace(NextFrameTask{ nOwner, std::move(task) });
+        nextFrameQueue.emplace(NextFrameTask{ iOwner, std::move(task) });
     }
 
-    Timer* Scheduler::AddTimer(PluginId nOwner, float flInterval, TimerCallback callback, int nFlags)
+    Timer* Scheduler::AddTimer(PluginId iOwner, float flInterval, TimerCallback callback, int iFlags)
     {
-        Timer* timer = new Timer(nOwner, flInterval, g_dUniversalTime + flInterval, std::move(callback), nFlags);
+        Timer* timer = new Timer(iOwner, flInterval, g_dUniversalTime + flInterval, std::move(callback), iFlags);
 
-        if (nFlags & TIMER_FLAG_REPEAT)
+        if (iFlags & TIMER_FLAG_REPEAT)
             repeat_timers.push_back(timer);
         else
             once_off_timers.push_back(timer);
@@ -115,15 +115,15 @@ namespace scheduler
             killFrom(once_off_timers, pTimer);
     }
 
-    void Scheduler::RemoveAllForPlugin(PluginId nId)
+    void Scheduler::RemoveAllForPlugin(PluginId iId)
     {
-        auto purge = [nId](std::vector<Timer*>& list)
+        auto purge = [iId](std::vector<Timer*>& list)
         {
             for (int i = static_cast<int>(list.size()) - 1; i >= 0; --i)
             {
                 Timer* timer = list[i];
 
-                if (timer->Owner != nId)
+                if (timer->Owner != iId)
                     continue;
 
                 // Same rule KillTimer follows: a callback that is running right
@@ -148,7 +148,7 @@ namespace scheduler
 
         while (!nextFrameQueue.empty())
         {
-            if (nextFrameQueue.front().owner != nId)
+            if (nextFrameQueue.front().owner != iId)
                 kept.emplace(std::move(nextFrameQueue.front()));
 
             nextFrameQueue.pop();

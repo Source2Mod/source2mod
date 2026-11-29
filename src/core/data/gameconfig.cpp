@@ -48,12 +48,12 @@ namespace gameconfig
 {
     GameConfig gameConfig;
 
-    bool GameConfig::LoadSingle(const std::string& strPath, char* pszConf_error, int nConf_error_size)
+    bool GameConfig::LoadSingle(const std::string& strPath, char* pszConf_error, int iConf_error_size)
     {
         std::ifstream ifs(strPath);
         if (!ifs)
         {
-            utils::Format(pszConf_error, nConf_error_size, "Failed to open: %s", strPath.c_str());
+            utils::Format(pszConf_error, iConf_error_size, "Failed to open: %s", strPath.c_str());
             return false;
         }
 
@@ -108,26 +108,26 @@ namespace gameconfig
         }
         catch (const std::exception& ex)
         {
-            utils::Format(pszConf_error, nConf_error_size, "Parse error in %s: %s", strPath.c_str(), ex.what());
+            utils::Format(pszConf_error, iConf_error_size, "Parse error in %s: %s", strPath.c_str(), ex.what());
             return false;
         }
 
         return true;
     }
 
-    bool GameConfig::Init(char* pszError, size_t nMaxlen)
+    bool GameConfig::Init(char* pszError, size_t uMaxlen)
     {
         char confError[255] = {};
         if (InitAll(paths::GetGamedataDirectory(), confError, sizeof(confError)))
             return true;
 
-        utils::Format(pszError, nMaxlen, "Failed to load the gamedata. Error: %s", confError);
+        utils::Format(pszError, uMaxlen, "Failed to load the gamedata. Error: %s", confError);
         return false;
     }
 
-    bool GameConfig::InitAll(const std::string& folder, char* pszConf_error, int nConf_error_size)
+    bool GameConfig::InitAll(const std::string& strFolder, char* pszConf_error, int iConf_error_size)
     {
-        m_sPath = folder;
+        m_sPath = strFolder;
 
         namespace fs = std::filesystem;
 
@@ -137,13 +137,13 @@ namespace gameconfig
         // with no gamedata is a source2mod that resolves nothing rather than one that
         // fails to start.
         std::error_code ec;
-        if (!fs::exists(folder, ec) || !fs::is_directory(folder, ec))
+        if (!fs::exists(strFolder, ec) || !fs::is_directory(strFolder, ec))
         {
-            FP_WARN("No gamedata folder at '{}'; nothing to resolve.", folder);
+            FP_WARN("No gamedata folder at '{}'; nothing to resolve.", strFolder);
             return true;
         }
 
-        for (const auto& entry : fs::directory_iterator(folder, ec))
+        for (const auto& entry : fs::directory_iterator(strFolder, ec))
         {
             if (entry.path().extension() == ".json")
             {
@@ -160,7 +160,7 @@ namespace gameconfig
 
         for (const auto& file : files)
         {
-            if (!LoadSingle(file.string(), pszConf_error, nConf_error_size))
+            if (!LoadSingle(file.string(), pszConf_error, iConf_error_size))
             {
                 return false;
             }
@@ -191,55 +191,55 @@ namespace gameconfig
         return it->second.c_str();
     }
 
-    const char* GameConfig::GetSymbol(const char* pchName)
+    const char* GameConfig::GetSymbol(const char* pszName)
     {
         // A symbol entry is stored in the signature field, marked with a leading
         // "@"; the symbol itself is everything after it.
-        const char* pszSymbol = GetSignature(pchName);
+        const char* pszSymbol = GetSignature(pszName);
 
         if (!pszSymbol || std::strlen(pszSymbol) <= 1)
         {
-            FP_ERROR("Missing symbol: {}", pchName ? pchName : "(null)");
+            FP_ERROR("Missing symbol: {}", pszName ? pszName : "(null)");
             return nullptr;
         }
 
         return pszSymbol + 1;
     }
 
-    bool GameConfig::IsSymbol(const char* pchName)
+    bool GameConfig::IsSymbol(const char* pszName)
     {
-        const char* pszSigOrSymbol = GetSignature(pchName);
+        const char* pszSigOrSymbol = GetSignature(pszName);
 
         if (!pszSigOrSymbol || pszSigOrSymbol[0] == '\0')
         {
-            FP_ERROR("Missing signature or symbol: {}", pchName ? pchName : "(null)");
+            FP_ERROR("Missing signature or symbol: {}", pszName ? pszName : "(null)");
             return false;
         }
 
         return pszSigOrSymbol[0] == '@';
     }
 
-    DynLibUtils::CModule* GameConfig::GetModule(const char* pchName)
+    DynLibUtils::CModule* GameConfig::GetModule(const char* pszName)
     {
-        const char* pszLibrary = GetLibrary(pchName);
+        const char* pszLibrary = GetLibrary(pszName);
         if (!pszLibrary)
             return nullptr;
 
         Source2ModModule* module = modules::modulesManager.Get(pszLibrary);
         if (!module)
         {
-            FP_ERROR("Failed to load module '{}' for {}", pszLibrary, pchName ? pchName : "(null)");
+            FP_ERROR("Failed to load module '{}' for {}", pszLibrary, pszName ? pszName : "(null)");
             return nullptr;
         }
         return &module->Raw();
     }
 
-    ISource2ModMemory GameConfig::ResolveSignature(const char* pchName)
+    ISource2ModMemory GameConfig::ResolveSignature(const char* pszName)
     {
-        DynLibUtils::CModule* pModule = GetModule(pchName);
+        DynLibUtils::CModule* pModule = GetModule(pszName);
         if (!pModule)
         {
-            FP_ERROR("Invalid module for {}", pchName ? pchName : "(null)");
+            FP_ERROR("Invalid module for {}", pszName ? pszName : "(null)");
             return ISource2ModMemory();
         }
 
@@ -247,17 +247,17 @@ namespace gameconfig
         // load, and an SDK helper's first call (ISource2ModFunctions::Find) asks
         // for the same names again. Found addresses are kept; the gamedata is
         // only read once.
-        if (auto it = m_umAddresses.find(pchName); it != m_umAddresses.end())
+        if (auto it = m_umAddresses.find(pszName); it != m_umAddresses.end())
             return ISource2ModMemory(it->second);
 
         void* pAddress = nullptr;
 
-        if (IsSymbol(pchName))
+        if (IsSymbol(pszName))
         {
-            const char* pszSymbol = GetSymbol(pchName);
+            const char* pszSymbol = GetSymbol(pszName);
             if (!pszSymbol)
             {
-                FP_ERROR("Invalid symbol for {}", pchName ? pchName : "(null)");
+                FP_ERROR("Invalid symbol for {}", pszName ? pszName : "(null)");
                 return ISource2ModMemory();
             }
 
@@ -265,10 +265,10 @@ namespace gameconfig
         }
         else
         {
-            const char* pszSignature = GetSignature(pchName);
+            const char* pszSignature = GetSignature(pszName);
             if (!pszSignature)
             {
-                FP_ERROR("Failed to find signature for {}", pchName ? pchName : "(null)");
+                FP_ERROR("Failed to find signature for {}", pszName ? pszName : "(null)");
                 return ISource2ModMemory();
             }
 
@@ -277,11 +277,11 @@ namespace gameconfig
 
         if (!pAddress)
         {
-            FP_ERROR("Failed to find address for {}", pchName ? pchName : "(null)");
+            FP_ERROR("Failed to find address for {}", pszName ? pszName : "(null)");
             return ISource2ModMemory();
         }
 
-        m_umAddresses.emplace(pchName, pAddress);
+        m_umAddresses.emplace(pszName, pAddress);
         return ISource2ModMemory(pAddress);
     }
 

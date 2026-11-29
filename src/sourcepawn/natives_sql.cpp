@@ -69,27 +69,27 @@ namespace sourcepawn
             return plugin ? plugin->Id() : 0;
         }
 
-        IPluginFunction* Function(IPluginContext* pCtx, cell_t nId)
+        IPluginFunction* Function(IPluginContext* pCtx, cell_t iId)
         {
-            IPluginFunction* fn = pCtx->GetFunctionById(static_cast<funcid_t>(nId));
+            IPluginFunction* fn = pCtx->GetFunctionById(static_cast<funcid_t>(iId));
             if (!fn)
-                pCtx->ThrowNativeError("Invalid function id (%X)", nId);
+                pCtx->ThrowNativeError("Invalid function id (%X)", iId);
             return fn;
         }
 
-        cell_t ToBuffer(IPluginContext* pCtx, cell_t nAddr, cell_t nMaxlen, const char* pszValue)
+        cell_t ToBuffer(IPluginContext* pCtx, cell_t iAddr, cell_t iMaxlen, const char* pszValue)
         {
             size_t written = 0;
-            pCtx->StringToLocalUTF8(nAddr, nMaxlen, pszValue ? pszValue : "", &written);
+            pCtx->StringToLocalUTF8(iAddr, iMaxlen, pszValue ? pszValue : "", &written);
             return static_cast<cell_t>(written);
         }
 
-        void WriteInt64(IPluginContext* pCtx, cell_t nAddr, int64_t nValue)
+        void WriteInt64(IPluginContext* pCtx, cell_t iAddr, int64_t iValue)
         {
             cell_t* out;
-            pCtx->LocalToPhysAddr(nAddr, &out);
-            out[0] = static_cast<cell_t>(static_cast<uint32_t>(nValue));
-            out[1] = static_cast<cell_t>(static_cast<uint32_t>(static_cast<uint64_t>(nValue) >> 32));
+            pCtx->LocalToPhysAddr(iAddr, &out);
+            out[0] = static_cast<cell_t>(static_cast<uint32_t>(iValue));
+            out[1] = static_cast<cell_t>(static_cast<uint32_t>(static_cast<uint64_t>(iValue) >> 32));
         }
 
         HandleType FrameType(const char* pszName)
@@ -135,14 +135,14 @@ namespace sourcepawn
             }
         };
 
-        QueryFrame* QueryOf(IPluginContext* pCtx, cell_t nHandle)
+        QueryFrame* QueryOf(IPluginContext* pCtx, cell_t iHandle)
         {
-            return static_cast<QueryFrame*>(ReadHandle(pCtx, nHandle, QueryType()));
+            return static_cast<QueryFrame*>(ReadHandle(pCtx, iHandle, QueryType()));
         }
 
-        ISource2ModSQLResult* ResultOf(IPluginContext* pCtx, cell_t nHandle)
+        ISource2ModSQLResult* ResultOf(IPluginContext* pCtx, cell_t iHandle)
         {
-            return static_cast<ISource2ModSQLResult*>(ReadHandle(pCtx, nHandle, ResultType()));
+            return static_cast<ISource2ModSQLResult*>(ReadHandle(pCtx, iHandle, ResultType()));
         }
 
         struct Conn : HandleObject
@@ -201,19 +201,19 @@ namespace sourcepawn
             return t;
         }
 
-        Conn* ConnOf(IPluginContext* pCtx, cell_t nHandle)
+        Conn* ConnOf(IPluginContext* pCtx, cell_t iHandle)
         {
-            return static_cast<Conn*>(ReadHandle(pCtx, nHandle, ConnType()));
+            return static_cast<Conn*>(ReadHandle(pCtx, iHandle, ConnType()));
         }
 
-        Serverless* ServerlessOf(IPluginContext* pCtx, cell_t nHandle)
+        Serverless* ServerlessOf(IPluginContext* pCtx, cell_t iHandle)
         {
-            return static_cast<Serverless*>(ReadHandle(pCtx, nHandle, ServerlessType()));
+            return static_cast<Serverless*>(ReadHandle(pCtx, iHandle, ServerlessType()));
         }
 
-        Txn* TxnOf(IPluginContext* pCtx, cell_t nHandle)
+        Txn* TxnOf(IPluginContext* pCtx, cell_t iHandle)
         {
-            return static_cast<Txn*>(ReadHandle(pCtx, nHandle, TxnType()));
+            return static_cast<Txn*>(ReadHandle(pCtx, iHandle, TxnType()));
         }
 
         // Result set natives (lent, valid inside the query callback).
@@ -243,11 +243,11 @@ namespace sourcepawn
             return 1;
         }
 
-        bool ColumnOk(IPluginContext* pCtx, ISource2ModSQLResult* r, cell_t nColumn)
+        bool ColumnOk(IPluginContext* pCtx, ISource2ModSQLResult* r, cell_t iColumn)
         {
-            if (nColumn < 0 || nColumn >= r->GetFieldCount())
+            if (iColumn < 0 || iColumn >= r->GetFieldCount())
             {
-                pCtx->ThrowNativeError("Invalid column %d (count: %d)", nColumn, r->GetFieldCount());
+                pCtx->ThrowNativeError("Invalid column %d (count: %d)", iColumn, r->GetFieldCount());
                 return false;
             }
             return true;
@@ -284,9 +284,9 @@ namespace sourcepawn
         }
 
         /// A column of the current row; false (and a script error) when there is no row or no such column.
-        bool CellOk(IPluginContext* pCtx, ISource2ModSQLResult* r, cell_t nColumn)
+        bool CellOk(IPluginContext* pCtx, ISource2ModSQLResult* r, cell_t iColumn)
         {
-            if (!ColumnOk(pCtx, r, nColumn))
+            if (!ColumnOk(pCtx, r, iColumn))
                 return false;
             if (!r->CurrentRow())
             {
@@ -571,13 +571,13 @@ namespace sourcepawn
                     for (QueryFrame& frame : frames)
                         frame.Return();
                 },
-                [failure, data, alive = c->alive](std::string strError, int nFailIndex)
+                [failure, data, alive = c->alive](std::string strError, int iFailIndex)
                 {
                     if (!*alive)
                         return;
                     sp::CallArgs args;
                     args.PushString(strError.c_str());
-                    args.PushCell(nFailIndex);
+                    args.PushCell(iFailIndex);
                     args.PushCell(data);
                     Invoke(failure, args);
                 });
@@ -598,22 +598,22 @@ namespace sourcepawn
             return ToBuffer(pCtx, pParams[3], pParams[4], escaped.c_str());
         }
 
-        Source2ModSQLServerlessCallbackFunc ServerlessCallback(IPluginFunction* pFn, cell_t nData, PluginId nOwner, std::shared_ptr<bool> alive)
+        Source2ModSQLServerlessCallbackFunc ServerlessCallback(IPluginFunction* pFn, cell_t iData, PluginId iOwner, std::shared_ptr<bool> alive)
         {
-            return [pFn, nData, nOwner, alive = std::move(alive)](const Source2ModSQLServerlessResult& result)
+            return [pFn, iData, iOwner, alive = std::move(alive)](const Source2ModSQLServerlessResult& result)
             {
                 if (!*alive)
                     return;
                 QueryFrame frame;
                 frame.query = result.m_pQuery;
-                frame.owner = nOwner;
+                frame.owner = iOwner;
                 frame.Lend();
                 sp::CallArgs args;
                 args.PushCell(result.m_bSuccess ? 1 : 0);
                 args.PushCell(static_cast<cell_t>(result.m_nErrorCode));
                 args.PushString(result.m_sError.c_str());
                 args.PushCell(frame.handle);
-                args.PushCell(nData);
+                args.PushCell(iData);
                 Invoke(pFn, args);
                 frame.Return();
             };

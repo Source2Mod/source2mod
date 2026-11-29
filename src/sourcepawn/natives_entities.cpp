@@ -113,21 +113,21 @@ namespace sourcepawn
 {
     namespace
     {
-        CEntityInstance* CheckEntity(IPluginContext* pCtx, cell_t nEntity)
+        CEntityInstance* CheckEntity(IPluginContext* pCtx, cell_t iEntity)
         {
-            return EntityArg(pCtx, nEntity);
+            return EntityArg(pCtx, iEntity);
         }
 
         // An entity argument that may be NULL_ENTITY (-1).
-        CEntityInstance* OptionalEntity(IPluginContext* pCtx, cell_t nEntity, bool* pOk)
+        CEntityInstance* OptionalEntity(IPluginContext* pCtx, cell_t iEntity, bool* pOk)
         {
-            return OptionalEntityArg(pCtx, nEntity, pOk);
+            return OptionalEntityArg(pCtx, iEntity, pOk);
         }
 
         template <typename T>
-        T* As(IPluginContext* pCtx, cell_t nEntity)
+        T* As(IPluginContext* pCtx, cell_t iEntity)
         {
-            return static_cast<T*>(CheckEntity(pCtx, nEntity));
+            return static_cast<T*>(CheckEntity(pCtx, iEntity));
         }
 
         // The optional trailing Source2ModHookChain argument at params[n]:
@@ -442,38 +442,38 @@ namespace sourcepawn
         }
 
         // What an `instance` argument points at: an entity (handle), or a SchemaObject.
-        void* Base(IPluginContext* pCtx, cell_t nInstance, const SchemaRef** ppRef = nullptr)
+        void* Base(IPluginContext* pCtx, cell_t iInstance, const SchemaRef** ppRef = nullptr)
         {
             if (ppRef)
                 *ppRef = nullptr;
-            if (IsEntityCell(nInstance))
-                return CheckEntity(pCtx, nInstance);
-            if (nInstance == -1)
+            if (IsEntityCell(iInstance))
+                return CheckEntity(pCtx, iInstance);
+            if (iInstance == -1)
             {
                 pCtx->ThrowNativeError("Null schema object");
                 return nullptr;
             }
-            auto* r = static_cast<SchemaRef*>(ReadHandle(pCtx, nInstance, Types().schemaObject));
+            auto* r = static_cast<SchemaRef*>(ReadHandle(pCtx, iInstance, Types().schemaObject));
             if (!r)
                 return nullptr;
             if (ppRef)
                 *ppRef = r;
             void* base = ResolveRef(*r);
             if (!base)
-                pCtx->ThrowNativeError("Schema object %x no longer exists", nInstance);
+                pCtx->ThrowNativeError("Schema object %x no longer exists", iInstance);
             return base;
         }
 
         // The object behind a SchemaObject `this` (services, game rules).
         template <typename T>
-        T* ObjectOf(IPluginContext* pCtx, cell_t nInstance)
+        T* ObjectOf(IPluginContext* pCtx, cell_t iInstance)
         {
-            if (nInstance == 0)
+            if (iInstance == 0)
             {
                 pCtx->ThrowNativeError("Null schema object");
                 return nullptr;
             }
-            return static_cast<T*>(Base(pCtx, nInstance));
+            return static_cast<T*>(Base(pCtx, iInstance));
         }
 
         struct Access
@@ -515,19 +515,19 @@ namespace sourcepawn
         }
 
         // The object `ref` reaches after its first `depth` steps.
-        void* ResolveRefTo(const SchemaRef& ref, size_t nDepth)
+        void* ResolveRefTo(const SchemaRef& ref, size_t uDepth)
         {
             SchemaRef partial;
             partial.root = ref.root;
             partial.entity = ref.entity;
             partial.raw = ref.raw;
-            partial.chain.assign(ref.chain.begin(), ref.chain.begin() + nDepth);
+            partial.chain.assign(ref.chain.begin(), ref.chain.begin() + uDepth);
             return ResolveRef(partial);
         }
 
         // Field `name` of `cls` at `base` changed; `base` was reached through the
         // first `depth` steps of `ref` (no ref: an entity).
-        void NotifyField(void* pBase, const SchemaRef* pRef, size_t nDepth, const char* pszCls, const char* pszName, int nExtra)
+        void NotifyField(void* pBase, const SchemaRef* pRef, size_t uDepth, const char* pszCls, const char* pszName, int iExtra)
         {
             const SchemaKey key = schema::GetOffset(pszCls, hash_32_fnv1a_const(pszCls), pszName, hash_32_fnv1a_const(pszName));
             if (!pBase || !key.valid || !key.networked)
@@ -541,42 +541,42 @@ namespace sourcepawn
             const schema::ClassNsc nsc = schema::GetClassNsc(pszCls, hash_32_fnv1a_const(pszCls));
             if (const int16_t chain = static_cast<int16_t>(nsc & 0xFFFF))
             {
-                ChainNetworkStateChanged(object + chain, key.offset + nExtra);
+                ChainNetworkStateChanged(object + chain, key.offset + iExtra);
                 return;
             }
             if (nsc & schema::CLASS_NSC_ENTITY)
             {
-                EntityNetworkStateChanged(object, key.offset + nExtra);
+                EntityNetworkStateChanged(object, key.offset + iExtra);
                 return;
             }
-            if ((nsc & schema::CLASS_NSC_VIRTUAL) && schema::NetworkVarStateChanged(object, key.offset + nExtra))
+            if ((nsc & schema::CLASS_NSC_VIRTUAL) && schema::NetworkVarStateChanged(object, key.offset + iExtra))
                 return;
 
             // A plain struct embedded in its owner (m_vecViewOffset): the owner
             // marks the whole embedded field changed, as Utilities.SetStateChanged(
             // pawn, "CBaseModelEntity", "m_vecViewOffset") does. Unlike C++, the
             // path here says exactly who the owner is.
-            if (pRef && nDepth > 0)
+            if (pRef && uDepth > 0)
             {
-                const auto& [ownerCls, ownerField] = pRef->chain[nDepth - 1];
+                const auto& [ownerCls, ownerField] = pRef->chain[uDepth - 1];
                 const Field& step = FindField(ownerCls.c_str(), ownerField.c_str());
                 if (step.found && step.kind == Kind::Embedded)
-                    NotifyField(ResolveRefTo(*pRef, nDepth - 1), pRef, nDepth - 1, step.declClass.c_str(), step.name.c_str(), 0);
+                    NotifyField(ResolveRefTo(*pRef, uDepth - 1), pRef, uDepth - 1, step.declClass.c_str(), step.name.c_str(), 0);
             }
         }
 
         // A networked field changed: tell the owner, through the class's
         // chainer when it has one -- what SCHEMA_FIELD's setter does.
-        void Changed(const Access& a, int nExtra = 0)
+        void Changed(const Access& a, int iExtra = 0)
         {
-            NotifyField(a.base, a.ref, a.ref ? a.ref->chain.size() : 0, a.field->declClass.c_str(), a.field->name.c_str(), nExtra);
+            NotifyField(a.base, a.ref, a.ref ? a.ref->chain.size() : 0, a.field->declClass.c_str(), a.field->name.c_str(), iExtra);
         }
 
         // Element `params[index]` of a fixed array field (instance, class,
         // field, index, ...): a.addr is the element, `extra` its offset in
         // the field. Throws on a field that is no such array, a wrong element
         // type or an index outside the array.
-        bool LookupElement(IPluginContext* pCtx, const cell_t* pParams, Access& a, int& nExtra, Kind eWant, const char* pszWhat)
+        bool LookupElement(IPluginContext* pCtx, const cell_t* pParams, Access& a, int& iExtra, Kind eWant, const char* pszWhat)
         {
             const char* cls = LocalString(pCtx, pParams[2]);
             const char* name = LocalString(pCtx, pParams[3]);
@@ -607,16 +607,16 @@ namespace sourcepawn
             void* base = Base(pCtx, pParams[1], &a.ref);
             if (!base)
                 return false;
-            nExtra = index * f.elemSize;
+            iExtra = index * f.elemSize;
             a.base = static_cast<uint8_t*>(base);
-            a.addr = a.base + f.offset + nExtra;
+            a.addr = a.base + f.offset + iExtra;
             a.field = &f;
             return true;
         }
 
-        cell_t ReadInt(const uint8_t* pAddr, int nSize, bool bIsSigned)
+        cell_t ReadInt(const uint8_t* pAddr, int iSize, bool bIsSigned)
         {
-            switch (nSize)
+            switch (iSize)
             {
             case 1:
                 return bIsSigned ? *reinterpret_cast<const int8_t*>(pAddr) : *pAddr;
@@ -629,21 +629,21 @@ namespace sourcepawn
             }
         }
 
-        void WriteInt(uint8_t* pAddr, int nSize, cell_t nValue)
+        void WriteInt(uint8_t* pAddr, int iSize, cell_t iValue)
         {
-            switch (nSize)
+            switch (iSize)
             {
             case 1:
-                *pAddr = static_cast<uint8_t>(nValue);
+                *pAddr = static_cast<uint8_t>(iValue);
                 break;
             case 2:
-                *reinterpret_cast<int16_t*>(pAddr) = static_cast<int16_t>(nValue);
+                *reinterpret_cast<int16_t*>(pAddr) = static_cast<int16_t>(iValue);
                 break;
             case 8:
-                *reinterpret_cast<int64_t*>(pAddr) = nValue;
+                *reinterpret_cast<int64_t*>(pAddr) = iValue;
                 break;
             default:
-                *reinterpret_cast<int32_t*>(pAddr) = nValue;
+                *reinterpret_cast<int32_t*>(pAddr) = iValue;
                 break;
             }
         }
@@ -1235,29 +1235,29 @@ namespace sourcepawn
 
         // ---- raw memory at an offset (ISource2ModMemory's GetValue / Offset / Deref) --
 
-        bool ReadVector(IPluginContext* pCtx, cell_t nAddr, Vector& vecOut);
-        void WriteVector(IPluginContext* pCtx, cell_t nAddr, float x, float y, float z);
+        bool ReadVector(IPluginContext* pCtx, cell_t iAddr, Vector& vecOut);
+        void WriteVector(IPluginContext* pCtx, cell_t iAddr, float x, float y, float z);
 
         // The address `offset` bytes into an entity or SchemaObject.
-        uint8_t* At(IPluginContext* pCtx, cell_t nInstance, cell_t nOffset)
+        uint8_t* At(IPluginContext* pCtx, cell_t iInstance, cell_t iOffset)
         {
-            if (nInstance == 0)
+            if (iInstance == 0)
             {
                 pCtx->ThrowNativeError("Null schema object");
                 return nullptr;
             }
-            if (nOffset < 0)
+            if (iOffset < 0)
             {
-                pCtx->ThrowNativeError("Negative offset %d", nOffset);
+                pCtx->ThrowNativeError("Negative offset %d", iOffset);
                 return nullptr;
             }
-            if (const auto* ref = static_cast<const SchemaRef*>(Handles().Read(nInstance, Types().schemaObject)); ref && ref->blockSize && static_cast<size_t>(nOffset) >= ref->blockSize)
+            if (const auto* ref = static_cast<const SchemaRef*>(Handles().Read(iInstance, Types().schemaObject)); ref && ref->blockSize && static_cast<size_t>(iOffset) >= ref->blockSize)
             {
-                pCtx->ThrowNativeError("Offset %d is past the end of a block of %d bytes", nOffset, static_cast<int>(ref->blockSize));
+                pCtx->ThrowNativeError("Offset %d is past the end of a block of %d bytes", iOffset, static_cast<int>(ref->blockSize));
                 return nullptr;
             }
-            auto* base = static_cast<uint8_t*>(Base(pCtx, nInstance));
-            return base ? base + nOffset : nullptr;
+            auto* base = static_cast<uint8_t*>(Base(pCtx, iInstance));
+            return base ? base + iOffset : nullptr;
         }
 
         // ---- Source2ModMemoryBlock ----------------------------------------------------
@@ -1302,9 +1302,9 @@ namespace sourcepawn
             return t;
         }
 
-        MemoryBlock* BlockOf(IPluginContext* pCtx, cell_t nHandle)
+        MemoryBlock* BlockOf(IPluginContext* pCtx, cell_t iHandle)
         {
-            return static_cast<MemoryBlock*>(ReadHandle(pCtx, nHandle, MemoryBlockType()));
+            return static_cast<MemoryBlock*>(ReadHandle(pCtx, iHandle, MemoryBlockType()));
         }
 
         // Source2ModMemoryBlock(size, align)
@@ -1341,11 +1341,11 @@ namespace sourcepawn
             return block ? static_cast<cell_t>(block->blockSize) : 0;
         }
 
-        bool BlockRange(IPluginContext* pCtx, MemoryBlock* pBlock, cell_t nOffset, cell_t nBytes)
+        bool BlockRange(IPluginContext* pCtx, MemoryBlock* pBlock, cell_t iOffset, cell_t iBytes)
         {
-            if (nOffset < 0 || nBytes < 0 || static_cast<size_t>(nOffset) + static_cast<size_t>(nBytes) > pBlock->blockSize)
+            if (iOffset < 0 || iBytes < 0 || static_cast<size_t>(iOffset) + static_cast<size_t>(iBytes) > pBlock->blockSize)
             {
-                pCtx->ThrowNativeError("%d bytes at offset %d do not fit a block of %d bytes", nBytes, nOffset, static_cast<int>(pBlock->blockSize));
+                pCtx->ThrowNativeError("%d bytes at offset %d do not fit a block of %d bytes", iBytes, iOffset, static_cast<int>(pBlock->blockSize));
                 return false;
             }
             return true;
@@ -1428,14 +1428,14 @@ namespace sourcepawn
             return 0;
         }
 
-        int IntSize(IPluginContext* pCtx, cell_t nSize)
+        int IntSize(IPluginContext* pCtx, cell_t iSize)
         {
-            if (nSize != 1 && nSize != 2 && nSize != 4)
+            if (iSize != 1 && iSize != 2 && iSize != 4)
             {
-                pCtx->ThrowNativeError("Integer size %d is not 1, 2 or 4", nSize);
+                pCtx->ThrowNativeError("Integer size %d is not 1, 2 or 4", iSize);
                 return 0;
             }
-            return nSize;
+            return iSize;
         }
 
         // GetIntAt(instance, offset, size = 4, bool isSigned = true)
@@ -1637,20 +1637,20 @@ namespace sourcepawn
 
         // ---- CBaseEntity and below ----------------------------------------------
 
-        bool ReadVector(IPluginContext* pCtx, cell_t nAddr, Vector& vecOut)
+        bool ReadVector(IPluginContext* pCtx, cell_t iAddr, Vector& vecOut)
         {
             cell_t* v;
-            pCtx->LocalToPhysAddr(nAddr, &v);
+            pCtx->LocalToPhysAddr(iAddr, &v);
             if (v == pCtx->GetNullRef(SP_NULL_VECTOR))
                 return false;
             vecOut = Vector(sp_ctof(v[0]), sp_ctof(v[1]), sp_ctof(v[2]));
             return true;
         }
 
-        void WriteVector(IPluginContext* pCtx, cell_t nAddr, float x, float y, float z)
+        void WriteVector(IPluginContext* pCtx, cell_t iAddr, float x, float y, float z)
         {
             cell_t* out;
-            pCtx->LocalToPhysAddr(nAddr, &out);
+            pCtx->LocalToPhysAddr(iAddr, &out);
             out[0] = sp_ftoc(x);
             out[1] = sp_ftoc(y);
             out[2] = sp_ftoc(z);
@@ -2376,10 +2376,10 @@ namespace sourcepawn
         // ---- CCSCustomHudLayout ---------------------------------------------------
 
         // The optional controller argument: NULL_ENTITY for every player.
-        bool HudController(IPluginContext* pCtx, cell_t nIndex, CCSPlayerController** ppOut)
+        bool HudController(IPluginContext* pCtx, cell_t iIndex, CCSPlayerController** ppOut)
         {
             bool ok;
-            *ppOut = static_cast<CCSPlayerController*>(OptionalEntity(pCtx, nIndex, &ok));
+            *ppOut = static_cast<CCSPlayerController*>(OptionalEntity(pCtx, iIndex, &ok));
             return ok;
         }
 
@@ -2514,12 +2514,12 @@ namespace sourcepawn
         // Typed AcceptInput: the value goes to the input as that type (a variant_t of FIELD_INT32,
         // FIELD_FLOAT32, ...), not as a string the input parses. Params: target, input, value..., activator, caller.
         template <typename Make>
-        cell_t TypedAcceptInput(IPluginContext* pCtx, const cell_t* pParams, int nEntityParams, Make make)
+        cell_t TypedAcceptInput(IPluginContext* pCtx, const cell_t* pParams, int iEntityParams, Make make)
         {
             CEntityInstance* target = CheckEntity(pCtx, pParams[1]);
             bool ok1, ok2;
-            CEntityInstance* activator = OptionalEntity(pCtx, pParams[nEntityParams], &ok1);
-            CEntityInstance* caller = OptionalEntity(pCtx, pParams[nEntityParams + 1], &ok2);
+            CEntityInstance* activator = OptionalEntity(pCtx, pParams[iEntityParams], &ok1);
+            CEntityInstance* caller = OptionalEntity(pCtx, pParams[iEntityParams + 1], &ok2);
             if (!target || !ok1 || !ok2)
                 return 0;
             const variant_t value = make();
@@ -2638,9 +2638,9 @@ namespace sourcepawn
         std::map<cell_t, std::unique_ptr<ScriptEntityListener>> g_entityListeners;
         std::map<cell_t, std::unique_ptr<ScriptOutputListener>> g_outputListeners;
 
-        IPluginFunction* OptionalFunction(IPluginContext* pCtx, cell_t nId)
+        IPluginFunction* OptionalFunction(IPluginContext* pCtx, cell_t iId)
         {
-            return nId == 0 || nId == -1 ? nullptr : pCtx->GetFunctionById(static_cast<funcid_t>(nId));
+            return iId == 0 || iId == -1 ? nullptr : pCtx->GetFunctionById(static_cast<funcid_t>(iId));
         }
 
         // A listener for one entity is dropped by the core with the entity;
@@ -2940,9 +2940,9 @@ namespace sourcepawn
         };
     }
 
-    void* SchemaObjectPointer(IPluginContext* pCtx, cell_t nHandle)
+    void* SchemaObjectPointer(IPluginContext* pCtx, cell_t iHandle)
     {
-        return Base(pCtx, nHandle);
+        return Base(pCtx, iHandle);
     }
 
     cell_t SchemaObjectForPointer(void* pPtr)
@@ -2975,75 +2975,75 @@ namespace sourcepawn
         return pInst ? EntityCell(pInst->GetRefEHandle()) : -1;
     }
 
-    bool IsEntityCell(cell_t nValue)
+    bool IsEntityCell(cell_t iValue)
     {
-        return nValue != -1 && (static_cast<uint32_t>(nValue) & kEntityFlag) != 0;
+        return iValue != -1 && (static_cast<uint32_t>(iValue) & kEntityFlag) != 0;
     }
 
-    cell_t EntityCellIndex(cell_t nValue)
+    cell_t EntityCellIndex(cell_t iValue)
     {
-        return IsEntityCell(nValue) ? static_cast<cell_t>(static_cast<uint32_t>(nValue) & kCellIndexMask) : -1;
+        return IsEntityCell(iValue) ? static_cast<cell_t>(static_cast<uint32_t>(iValue) & kCellIndexMask) : -1;
     }
 
-    CEntityInstance* EntityFromCell(cell_t nValue)
+    CEntityInstance* EntityFromCell(cell_t iValue)
     {
-        if (!IsEntityCell(nValue))
+        if (!IsEntityCell(iValue))
             return nullptr;
-        const uint32_t raw = static_cast<uint32_t>(nValue);
+        const uint32_t raw = static_cast<uint32_t>(iValue);
         CEntityInstance* inst = CBaseEntity::FromIndex<CEntityInstance>(static_cast<int>(raw & kCellIndexMask));
         if (!inst || (static_cast<uint32_t>(inst->GetRefEHandle().GetSerialNumber()) & kCellSerialMask) != ((raw >> 15) & kCellSerialMask))
             return nullptr;
         return inst;
     }
 
-    CEntityInstance* EntityArg(IPluginContext* pCtx, cell_t nValue)
+    CEntityInstance* EntityArg(IPluginContext* pCtx, cell_t iValue)
     {
-        if (nValue == -1)
+        if (iValue == -1)
         {
             pCtx->ThrowNativeError("Null entity");
             return nullptr;
         }
-        if (!IsEntityCell(nValue))
+        if (!IsEntityCell(iValue))
         {
-            pCtx->ThrowNativeError("%d is not an entity (entities are handles: CBaseEntity.FromIndex makes one from an index)", nValue);
+            pCtx->ThrowNativeError("%d is not an entity (entities are handles: CBaseEntity.FromIndex makes one from an index)", iValue);
             return nullptr;
         }
-        CEntityInstance* inst = EntityFromCell(nValue);
+        CEntityInstance* inst = EntityFromCell(iValue);
         if (!inst)
-            pCtx->ThrowNativeError("Entity %d (handle %x) no longer exists", EntityCellIndex(nValue), nValue);
+            pCtx->ThrowNativeError("Entity %d (handle %x) no longer exists", EntityCellIndex(iValue), iValue);
         return inst;
     }
 
-    CEntityInstance* OptionalEntityArg(IPluginContext* pCtx, cell_t nValue, bool* pOk)
+    CEntityInstance* OptionalEntityArg(IPluginContext* pCtx, cell_t iValue, bool* pOk)
     {
         *pOk = true;
-        if (nValue == -1)
+        if (iValue == -1)
             return nullptr;
-        CEntityInstance* inst = EntityArg(pCtx, nValue);
+        CEntityInstance* inst = EntityArg(pCtx, iValue);
         *pOk = inst != nullptr;
         return inst;
     }
 
-    CEntityHandle HandleFromCell(cell_t nValue)
+    CEntityHandle HandleFromCell(cell_t iValue)
     {
         // A cell keeps 16 bits of the serial: the live entity gives the whole handle.
-        CEntityInstance* inst = EntityFromCell(nValue);
+        CEntityInstance* inst = EntityFromCell(iValue);
         return inst ? inst->GetRefEHandle() : CEntityHandle();
     }
 
-    void ForgetEntityListeners(PluginId nId)
+    void ForgetEntityListeners(PluginId iId)
     {
         // Off the manager first, whichever way the script went.
-        std::erase_if(g_entityListeners, [nId](const auto& e)
+        std::erase_if(g_entityListeners, [iId](const auto& e)
         {
-            if (e.second->owner != nId)
+            if (e.second->owner != iId)
                 return false;
             entities::entitiesManager.RemoveEntityListener(e.second.get());
             return true;
         });
-        std::erase_if(g_outputListeners, [nId](const auto& e)
+        std::erase_if(g_outputListeners, [iId](const auto& e)
         {
-            if (e.second->owner != nId)
+            if (e.second->owner != iId)
                 return false;
             entities::entitiesManager.RemoveEntityOutputListener(e.second.get());
             return true;

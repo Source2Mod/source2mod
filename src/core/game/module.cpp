@@ -81,9 +81,9 @@ Source2ModModule::Source2ModModule(const char* pszName)
     InitFromName(pszName);
 }
 
-Source2ModModule::Source2ModModule(uintptr_t nPtr)
+Source2ModModule::Source2ModModule(uintptr_t uPtr)
 {
-    InitFromMemory(nPtr);
+    InitFromMemory(uPtr);
 }
 
 bool Source2ModModule::InitFromName(const char* pszName, bool bExtension)
@@ -92,10 +92,10 @@ bool Source2ModModule::InitFromName(const char* pszName, bool bExtension)
     return pszName && InitModuleFromName(m_module, pszName, bExtension);
 }
 
-bool Source2ModModule::InitFromMemory(uintptr_t nPtr)
+bool Source2ModModule::InitFromMemory(uintptr_t uPtr)
 {
     m_cachedName.clear();
-    return m_module.InitFromMemory(DynLibUtils::CMemory(nPtr));
+    return m_module.InitFromMemory(DynLibUtils::CMemory(uPtr));
 }
 
 // A module that did not initialise (no such library loaded) answers nothing
@@ -123,12 +123,12 @@ ISource2ModMemory Source2ModModule::GetVirtualTableByName(const char* pszName, b
     return ISource2ModMemory(m_module.GetVirtualTableByName(pszName, bDecorated).GetPtr());
 }
 
-ISource2ModMemory Source2ModModule::GetVirtualTableByOffset(const char* pszName, std::ptrdiff_t nOffset, bool bDecorated) const
+ISource2ModMemory Source2ModModule::GetVirtualTableByOffset(const char* pszName, std::ptrdiff_t iOffset, bool bDecorated) const
 {
     if (!m_module.IsValid() || !pszName)
         return ISource2ModMemory();
 
-    return ISource2ModMemory(m_module.GetVirtualTableByOffset(pszName, nOffset, bDecorated).GetPtr());
+    return ISource2ModMemory(m_module.GetVirtualTableByOffset(pszName, iOffset, bDecorated).GetPtr());
 }
 
 ISource2ModMemory Source2ModModule::GetVirtualTableByBase(const char* pszName, const char* pszBaseName, bool bDecorated) const
@@ -267,7 +267,7 @@ namespace modules
         return Keep(std::make_unique<Source2ModModule>(reinterpret_cast<uintptr_t>(pAddress)));
     }
 
-    void** ModulesManager::FindVirtualTable(const char* className, const char* pszBaseName, ISource2ModModule** ppFound)
+    void** ModulesManager::FindVirtualTable(const char* pszClassName, const char* pszBaseName, ISource2ModModule** ppFound)
     {
         void** first = nullptr;
         const char* firstName = nullptr;
@@ -277,8 +277,8 @@ namespace modules
             if (!module)
                 continue;
 
-            const auto table = (pszBaseName && *pszBaseName ? module->GetVirtualTableByBase(className, pszBaseName)
-                                                      : module->GetVirtualTableByName(className)).GetAddr();
+            const auto table = (pszBaseName && *pszBaseName ? module->GetVirtualTableByBase(pszClassName, pszBaseName)
+                                                      : module->GetVirtualTableByName(pszClassName)).GetAddr();
             if (!table)
                 continue;
 
@@ -291,7 +291,7 @@ namespace modules
             }
             else
             {
-                FP_WARN("Class {} is in {} and {}: using {}, name the module to pick", className, firstName, module->GetModuleName(), firstName);
+                FP_WARN("Class {} is in {} and {}: using {}, name the module to pick", pszClassName, firstName, module->GetModuleName(), firstName);
             }
         }
         return first;

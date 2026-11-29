@@ -53,7 +53,7 @@ namespace consoletable {
 
     // Pads (or cuts, ending in "...") to exactly `width` columns. Never splits
     // a UTF-8 sequence or an escape.
-    std::string Fit(std::string_view strText, size_t nWidth, Align eAlign = Align::Left);
+    std::string Fit(std::string_view strText, size_t uWidth, Align eAlign = Align::Left);
 
     class Table
     {
@@ -73,7 +73,7 @@ namespace consoletable {
         // A rule between the rows added before and after it.
         void AddSeparator();
         // Makes the table at least this wide (the last column takes the rest).
-        void SetMinWidth(size_t nWidth) { m_minWidth = nWidth; }
+        void SetMinWidth(size_t uWidth) { m_minWidth = uWidth; }
 
         // `border` colours the frame (an escape, or "" for none).
         std::vector<std::string> Render(const char* pszBorder = "", const char* pszReset = "") const;

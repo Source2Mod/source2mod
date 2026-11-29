@@ -44,11 +44,11 @@ namespace json
        CJSONDocument
        ========================= */
 
-    CJSONDocument::CJSONDocument(const char* pszText, int nLength)
+    CJSONDocument::CJSONDocument(const char* pszText, int iLength)
     {
-        const std::string sText = (nLength < 0)
+        const std::string sText = (iLength < 0)
             ? std::string(pszText ? pszText : "")
-            : std::string(pszText ? pszText : "", static_cast<size_t>(nLength));
+            : std::string(pszText ? pszText : "", static_cast<size_t>(iLength));
 
         // No exceptions: a bad body is an ordinary outcome for an HTTP reply,
         // not something a callback should have to guard against.
@@ -117,21 +117,21 @@ namespace json
         return static_cast<int>(m_pNode->size());
     }
 
-    const ISource2ModJSONValue* CJSONValue::At(int nIndex) const
+    const ISource2ModJSONValue* CJSONValue::At(int iIndex) const
     {
-        if (!IsArray() || nIndex < 0 || nIndex >= Count())
+        if (!IsArray() || iIndex < 0 || iIndex >= Count())
             return nullptr;
 
-        return m_pDoc->Wrap(&m_pNode->at(static_cast<size_t>(nIndex)));
+        return m_pDoc->Wrap(&m_pNode->at(static_cast<size_t>(iIndex)));
     }
 
-    const char* CJSONValue::KeyAt(int nIndex) const
+    const char* CJSONValue::KeyAt(int iIndex) const
     {
-        if (!IsObject() || nIndex < 0 || nIndex >= Count())
+        if (!IsObject() || iIndex < 0 || iIndex >= Count())
             return nullptr;
 
         auto it = m_pNode->begin();
-        std::advance(it, nIndex);
+        std::advance(it, iIndex);
         return m_pDoc->Intern(it.key());
     }
 
@@ -143,14 +143,14 @@ namespace json
         return m_pDoc->Intern(m_pNode->get<std::string>());
     }
 
-    int64_t CJSONValue::AsInt64(int64_t nDefault) const
+    int64_t CJSONValue::AsInt64(int64_t iDefault) const
     {
-        return IsNumber() ? m_pNode->get<int64_t>() : nDefault;
+        return IsNumber() ? m_pNode->get<int64_t>() : iDefault;
     }
 
-    int CJSONValue::AsInt(int nDefault) const
+    int CJSONValue::AsInt(int iDefault) const
     {
-        return IsNumber() ? m_pNode->get<int>() : nDefault;
+        return IsNumber() ? m_pNode->get<int>() : iDefault;
     }
 
     double CJSONValue::AsDouble(double flDefault) const
@@ -174,16 +174,16 @@ namespace json
         return pChild ? pChild->AsString(pszDefault) : pszDefault;
     }
 
-    int64_t CJSONValue::GetInt64(const char* pszKey, int64_t nDefault) const
+    int64_t CJSONValue::GetInt64(const char* pszKey, int64_t iDefault) const
     {
         const ISource2ModJSONValue* pChild = Get(pszKey);
-        return pChild ? pChild->AsInt64(nDefault) : nDefault;
+        return pChild ? pChild->AsInt64(iDefault) : iDefault;
     }
 
-    int CJSONValue::GetInt(const char* pszKey, int nDefault) const
+    int CJSONValue::GetInt(const char* pszKey, int iDefault) const
     {
         const ISource2ModJSONValue* pChild = Get(pszKey);
-        return pChild ? pChild->AsInt(nDefault) : nDefault;
+        return pChild ? pChild->AsInt(iDefault) : iDefault;
     }
 
     double CJSONValue::GetDouble(const char* pszKey, double flDefault) const
@@ -204,20 +204,20 @@ namespace json
         return pChild ? pChild->AsBool(bDefault) : bDefault;
     }
 
-    const char* CJSONValue::Dump(int nIndent) const
+    const char* CJSONValue::Dump(int iIndent) const
     {
         if (!m_pNode)
             return "";
 
-        return m_pDoc->Intern(m_pNode->dump(nIndent));
+        return m_pDoc->Intern(m_pNode->dump(iIndent));
     }
 
     /* =========================
        JSONManager
        ========================= */
 
-    ISource2ModJSONDocument* JSONManager::Parse(const char* pszText, int nLength)
+    ISource2ModJSONDocument* JSONManager::Parse(const char* pszText, int iLength)
     {
-        return new CJSONDocument(pszText, nLength);
+        return new CJSONDocument(pszText, iLength);
     }
 }

@@ -60,15 +60,15 @@ namespace sourcepawn
         return *s_handles;
     }
 
-    HandleType HandleSystem::CreateType(const char* pszName, std::function<void(void*)> destroy, HandleType nParent,
-                                        bool bClosable, PluginId nOwner)
+    HandleType HandleSystem::CreateType(const char* pszName, std::function<void(void*)> destroy, HandleType uParent,
+                                        bool bClosable, PluginId iOwner)
     {
         HandleTypeInfo info;
         info.name = pszName ? pszName : "";
-        info.parent = nParent;
+        info.parent = uParent;
         info.destroy = std::move(destroy);
         info.closable = bClosable;
-        info.owner = nOwner;
+        info.owner = iOwner;
         info.alive = true;
         m_types.push_back(std::move(info));
         return static_cast<HandleType>(m_types.size() - 1);
@@ -82,21 +82,21 @@ namespace sourcepawn
         return 0;
     }
 
-    const HandleTypeInfo* HandleSystem::TypeInfo(HandleType nType) const
+    const HandleTypeInfo* HandleSystem::TypeInfo(HandleType uType) const
     {
-        if (nType == 0 || nType >= m_types.size() || !m_types[nType].alive)
+        if (uType == 0 || uType >= m_types.size() || !m_types[uType].alive)
             return nullptr;
-        return &m_types[nType];
+        return &m_types[uType];
     }
 
-    cell_t HandleSystem::Encode(uint32_t nIndex) const
+    cell_t HandleSystem::Encode(uint32_t uIndex) const
     {
-        return static_cast<cell_t>(((m_entries[nIndex].serial & kSerialMask) << kIndexBits) | nIndex);
+        return static_cast<cell_t>(((m_entries[uIndex].serial & kSerialMask) << kIndexBits) | uIndex);
     }
 
-    cell_t HandleSystem::Create(HandleType nType, void* pObject, PluginId nOwner)
+    cell_t HandleSystem::Create(HandleType uType, void* pObject, PluginId iOwner)
     {
-        if (!TypeInfo(nType))
+        if (!TypeInfo(uType))
             return kInvalidHandle;
 
         uint32_t index;
@@ -117,13 +117,13 @@ namespace sourcepawn
         e.serial = (e.serial + 1) & kSerialMask;
         if (e.serial == 0)
             e.serial = 1;
-        e.object = new Object{ nType, pObject, 1 };
-        e.owner = nOwner;
+        e.object = new Object{ uType, pObject, 1 };
+        e.owner = iOwner;
         e.order = ++m_order;
         return Encode(index);
     }
 
-    HandleSystem::Entry* HandleSystem::Lookup(cell_t nHandle, HandleError* pError) const
+    HandleSystem::Entry* HandleSystem::Lookup(cell_t iHandle, HandleError* pError) const
     {
         auto fail = [pError](HandleError e) -> Entry*
         {
@@ -132,11 +132,11 @@ namespace sourcepawn
             return nullptr;
         };
 
-        if (nHandle <= 0)
+        if (iHandle <= 0)
             return fail(HandleError::Index);
 
-        const uint32_t index = static_cast<uint32_t>(nHandle) & kIndexMask;
-        const uint32_t serial = (static_cast<uint32_t>(nHandle) >> kIndexBits) & kSerialMask;
+        const uint32_t index = static_cast<uint32_t>(iHandle) & kIndexMask;
+        const uint32_t serial = (static_cast<uint32_t>(iHandle) >> kIndexBits) & kSerialMask;
         if (index == 0 || index >= m_entries.size())
             return fail(HandleError::Index);
 
@@ -151,22 +151,22 @@ namespace sourcepawn
         return &e;
     }
 
-    bool HandleSystem::TypeMatches(HandleType nGiven, HandleType nWanted) const
+    bool HandleSystem::TypeMatches(HandleType uGiven, HandleType uWanted) const
     {
-        if (nWanted == 0)
+        if (uWanted == 0)
             return true;
-        for (HandleType t = nGiven; t != 0 && t < m_types.size(); t = m_types[t].parent)
-            if (t == nWanted)
+        for (HandleType t = uGiven; t != 0 && t < m_types.size(); t = m_types[t].parent)
+            if (t == uWanted)
                 return true;
         return false;
     }
 
-    void* HandleSystem::Read(cell_t nHandle, HandleType nType, HandleError* pError) const
+    void* HandleSystem::Read(cell_t iHandle, HandleType uType, HandleError* pError) const
     {
-        Entry* e = Lookup(nHandle, pError);
+        Entry* e = Lookup(iHandle, pError);
         if (!e)
             return nullptr;
-        if (!TypeMatches(e->object->type, nType))
+        if (!TypeMatches(e->object->type, uType))
         {
             if (pError)
                 *pError = HandleError::Type;
@@ -175,32 +175,32 @@ namespace sourcepawn
         return e->object->ptr;
     }
 
-    HandleType HandleSystem::TypeOf(cell_t nHandle) const
+    HandleType HandleSystem::TypeOf(cell_t iHandle) const
     {
-        Entry* e = Lookup(nHandle, nullptr);
+        Entry* e = Lookup(iHandle, nullptr);
         return e ? e->object->type : 0;
     }
 
-    bool HandleSystem::OwnerOf(cell_t nHandle, PluginId* pOwner) const
+    bool HandleSystem::OwnerOf(cell_t iHandle, PluginId* pOwner) const
     {
-        Entry* e = Lookup(nHandle, nullptr);
+        Entry* e = Lookup(iHandle, nullptr);
         if (!e)
             return false;
         *pOwner = e->owner;
         return true;
     }
 
-    HandleError HandleSystem::Free(cell_t nHandle, PluginId nBy, bool bForce)
+    HandleError HandleSystem::Free(cell_t iHandle, PluginId iBy, bool bForce)
     {
         HandleError error;
-        Entry* e = Lookup(nHandle, &error);
+        Entry* e = Lookup(iHandle, &error);
         if (!e)
             return error;
 
         if (!bForce)
         {
             const HandleTypeInfo& info = m_types[e->object->type];
-            if (!info.closable || e->owner != nBy)
+            if (!info.closable || e->owner != iBy)
                 return HandleError::Access;
         }
 
@@ -208,7 +208,7 @@ namespace sourcepawn
         // handles (a timer's data pack) or this one again (a timer that is
         // told to stop while it closes), and must find this one gone.
         Object* object = e->object;
-        const uint32_t index = static_cast<uint32_t>(nHandle) & kIndexMask;
+        const uint32_t index = static_cast<uint32_t>(iHandle) & kIndexMask;
         e->object = nullptr;
         e->owner = 0;
         m_free.push_back(index);
@@ -224,9 +224,9 @@ namespace sourcepawn
         return HandleError::None;
     }
 
-    cell_t HandleSystem::Clone(cell_t nHandle, PluginId nNewOwner, HandleError* pError)
+    cell_t HandleSystem::Clone(cell_t iHandle, PluginId iNewOwner, HandleError* pError)
     {
-        Entry* e = Lookup(nHandle, pError);
+        Entry* e = Lookup(iHandle, pError);
         if (!e)
             return kInvalidHandle;
 
@@ -238,7 +238,7 @@ namespace sourcepawn
         }
 
         Object* object = e->object;
-        const cell_t clone = Create(object->type, nullptr, nNewOwner);
+        const cell_t clone = Create(object->type, nullptr, iNewOwner);
         if (clone == kInvalidHandle)
         {
             if (pError)
@@ -254,13 +254,13 @@ namespace sourcepawn
         return clone;
     }
 
-    void HandleSystem::RemoveAllForPlugin(PluginId nOwner)
+    void HandleSystem::RemoveAllForPlugin(PluginId iOwner)
     {
         // Types whose destructor lives in this plugin's code take every handle
         // of theirs along, whoever holds them.
         std::vector<HandleType> dying;
         for (size_t t = 1; t < m_types.size(); t++)
-            if (m_types[t].alive && nOwner != 0 && m_types[t].owner == nOwner)
+            if (m_types[t].alive && iOwner != 0 && m_types[t].owner == iOwner)
                 dying.push_back(static_cast<HandleType>(t));
 
         // Newest first, as SourceMod does: what was made later may hold what
@@ -272,13 +272,13 @@ namespace sourcepawn
             if (!e.object)
                 continue;
             const bool ofDyingType = std::find(dying.begin(), dying.end(), e.object->type) != dying.end();
-            if (e.owner == nOwner || ofDyingType)
+            if (e.owner == iOwner || ofDyingType)
                 doomed.emplace_back(e.order, Encode(i));
         }
         std::sort(doomed.begin(), doomed.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
 
         for (const auto& [order, handle] : doomed)
-            Free(handle, nOwner, true);
+            Free(handle, iOwner, true);
 
         for (HandleType t : dying)
         {
@@ -287,30 +287,30 @@ namespace sourcepawn
         }
     }
 
-    size_t HandleSystem::CountOwned(PluginId nOwner) const
+    size_t HandleSystem::CountOwned(PluginId iOwner) const
     {
         size_t n = 0;
         for (size_t i = 1; i < m_entries.size(); i++)
-            if (m_entries[i].object && m_entries[i].owner == nOwner)
+            if (m_entries[i].object && m_entries[i].owner == iOwner)
                 n++;
         return n;
     }
 
-    cell_t ReportHandleError(IPluginContext* pCtx, cell_t nHandle, HandleError eError)
+    cell_t ReportHandleError(IPluginContext* pCtx, cell_t iHandle, HandleError eError)
     {
         if (eError == HandleError::Access)
-            return pCtx->ThrowNativeError("Handle %x cannot be closed or cloned by this plugin (error %d)", nHandle, static_cast<int>(eError));
-        return pCtx->ThrowNativeError("Invalid Handle %x (error %d)", nHandle, static_cast<int>(eError));
+            return pCtx->ThrowNativeError("Handle %x cannot be closed or cloned by this plugin (error %d)", iHandle, static_cast<int>(eError));
+        return pCtx->ThrowNativeError("Invalid Handle %x (error %d)", iHandle, static_cast<int>(eError));
     }
 
-    void* ReadHandle(IPluginContext* pCtx, cell_t nHandle, HandleType nType, HandleError* pError)
+    void* ReadHandle(IPluginContext* pCtx, cell_t iHandle, HandleType uType, HandleError* pError)
     {
         HandleError err;
-        void* object = Handles().Read(nHandle, nType, &err);
+        void* object = Handles().Read(iHandle, uType, &err);
         if (pError)
             *pError = err;
         if (!object)
-            ReportHandleError(pCtx, nHandle, err == HandleError::None ? HandleError::Parameter : err);
+            ReportHandleError(pCtx, iHandle, err == HandleError::None ? HandleError::Parameter : err);
         return object;
     }
 

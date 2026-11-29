@@ -54,7 +54,7 @@ namespace sourcepawn
         size_t g_captureLimit = 0;
         thread_local bool g_inListener = false;
 
-        void Deliver(const char* pszChannel, int nSeverity, const char* pszMessage)
+        void Deliver(const char* pszChannel, int iSeverity, const char* pszMessage)
         {
             g_inListener = true;
             const std::vector<ConsoleListener> listeners = g_listeners;
@@ -62,7 +62,7 @@ namespace sourcepawn
             {
                 sp::CallArgs args;
                 args.PushString(pszChannel);
-                args.PushCell(nSeverity);
+                args.PushCell(iSeverity);
                 args.PushString(pszMessage);
                 Invoke(l.fn, args);
             }
@@ -195,9 +195,9 @@ namespace sourcepawn
         return g_consoleNatives;
     }
 
-    void ForgetConsoleListeners(PluginId nId)
+    void ForgetConsoleListeners(PluginId iId)
     {
-        std::erase_if(g_listeners, [nId](const ConsoleListener& l) { return l.owner == nId; });
+        std::erase_if(g_listeners, [iId](const ConsoleListener& l) { return l.owner == iId; });
     }
 
     void ShutdownConsoleListeners()

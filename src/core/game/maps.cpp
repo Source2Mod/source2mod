@@ -252,7 +252,7 @@ namespace maps
         for (const std::string& candidate : candidates)
         {
             std::string c = candidate;
-            std::transform(c.begin(), c.end(), c.begin(), [](unsigned char nCh) { return static_cast<char>(std::tolower(nCh)); });
+            std::transform(c.begin(), c.end(), c.begin(), [](unsigned char uCh) { return static_cast<char>(std::tolower(uCh)); });
             if (c == lower)
             {
                 strFound = candidate;
@@ -313,21 +313,21 @@ namespace maps
         return m_nextResult.c_str();
     }
 
-    bool MapsManager::ChangeLevel(const char* map, const char* pszReason)
+    bool MapsManager::ChangeLevel(const char* pszMap, const char* pszReason)
     {
-        if (!SafeName(map) || !g_pEngineServer)
+        if (!SafeName(pszMap) || !g_pEngineServer)
             return false;
 
         std::string id, command;
-        if (WorkshopId(map, id))
+        if (WorkshopId(pszMap, id))
             command = "host_workshop_map " + id;
-        else if (IsMapValid(map))
-            command = std::string("changelevel ") + map;
+        else if (IsMapValid(pszMap))
+            command = std::string("changelevel ") + pszMap;
         else
-            command = std::string("ds_workshop_changelevel ") + map;
+            command = std::string("ds_workshop_changelevel ") + pszMap;
 
         m_pendingReason = pszReason && *pszReason ? pszReason : "";
-        FP_INFO("Changing map to {}{}{}", map, m_pendingReason.empty() ? "" : ": ", m_pendingReason);
+        FP_INFO("Changing map to {}{}{}", pszMap, m_pendingReason.empty() ? "" : ": ", m_pendingReason);
         g_pEngineServer->ServerCommand((command + "\n").c_str());
         return true;
     }
@@ -337,19 +337,19 @@ namespace maps
         return static_cast<int>(m_history.size());
     }
 
-    bool MapsManager::GetMapHistory(int nIndex, Source2ModMapHistoryEntry& entry)
+    bool MapsManager::GetMapHistory(int iIndex, Source2ModMapHistoryEntry& entry)
     {
-        if (nIndex < 0 || static_cast<size_t>(nIndex) >= m_history.size())
+        if (iIndex < 0 || static_cast<size_t>(iIndex) >= m_history.size())
             return false;
-        entry = m_history[static_cast<size_t>(nIndex)];
+        entry = m_history[static_cast<size_t>(iIndex)];
         return true;
     }
 
-    bool MapsManager::ReadNamedList(const std::string& name, std::vector<std::string>& maps, int nDepth)
+    bool MapsManager::ReadNamedList(const std::string& strName, std::vector<std::string>& maps, int iDepth)
     {
-        if (nDepth > 8)
+        if (iDepth > 8)
         {
-            FP_WARN("maplists.json: \"{}\" is part of a target loop", name);
+            FP_WARN("maplists.json: \"{}\" is part of a target loop", strName);
             return false;
         }
 
@@ -370,11 +370,11 @@ namespace maps
             }
         }
 
-        if (config.is_object() && config.contains(name) && config[name].is_object())
+        if (config.is_object() && config.contains(strName) && config[strName].is_object())
         {
-            const nlohmann::json& entry = config[name];
+            const nlohmann::json& entry = config[strName];
             if (entry.contains("target") && entry["target"].is_string())
-                return ReadNamedList(entry["target"].get<std::string>(), maps, nDepth + 1);
+                return ReadNamedList(entry["target"].get<std::string>(), maps, iDepth + 1);
             if (entry.contains("maps") && entry["maps"].is_array())
             {
                 for (const auto& m : entry["maps"])
@@ -384,11 +384,11 @@ namespace maps
             }
             if (entry.contains("file") && entry["file"].is_string())
                 return ReadListFile(GamePath(entry["file"].get<std::string>()), maps);
-            FP_WARN("maplists.json: \"{}\" has none of \"target\", \"maps\", \"file\"", name);
+            FP_WARN("maplists.json: \"{}\" has none of \"target\", \"maps\", \"file\"", strName);
             return false;
         }
 
-        if (name == "mapcyclefile")
+        if (strName == "mapcyclefile")
         {
             std::string file = ConVarString("mapcyclefile");
             if (file.empty())
@@ -398,20 +398,20 @@ namespace maps
         return false;
     }
 
-    bool MapsManager::ReadMapList(const char* pszName, std::vector<std::string>& maps, int nFlags)
+    bool MapsManager::ReadMapList(const char* pszName, std::vector<std::string>& maps, int iFlags)
     {
         const std::string list = pszName && *pszName ? pszName : "default";
         std::vector<std::string> read;
 
         bool ok = ReadNamedList(list, read, 0);
-        if (!ok && !(nFlags & SOURCE2MOD_MAPLIST_NO_DEFAULT))
+        if (!ok && !(iFlags & SOURCE2MOD_MAPLIST_NO_DEFAULT))
         {
             if (list != "default")
                 ok = ReadNamedList("default", read, 0);
             if (!ok && list != "mapcyclefile")
                 ok = ReadNamedList("mapcyclefile", read, 0);
         }
-        if (!ok && (nFlags & SOURCE2MOD_MAPLIST_MAPSFOLDER))
+        if (!ok && (iFlags & SOURCE2MOD_MAPLIST_MAPSFOLDER))
             ok = ReadMapsFolder(read);
 
         if (!ok)

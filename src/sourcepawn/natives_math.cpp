@@ -175,18 +175,18 @@ namespace sourcepawn
             float x, y, z;
         };
 
-        Vec Read(IPluginContext* pCtx, cell_t nAddr)
+        Vec Read(IPluginContext* pCtx, cell_t iAddr)
         {
             cell_t* v;
-            pCtx->LocalToPhysAddr(nAddr, &v);
+            pCtx->LocalToPhysAddr(iAddr, &v);
             return { sp_ctof(v[0]), sp_ctof(v[1]), sp_ctof(v[2]) };
         }
 
         /// Writes an output vector; NULL_VECTOR is skipped.
-        void Write(IPluginContext* pCtx, cell_t nAddr, const Vec& in)
+        void Write(IPluginContext* pCtx, cell_t iAddr, const Vec& in)
         {
             cell_t* out;
-            pCtx->LocalToPhysAddr(nAddr, &out);
+            pCtx->LocalToPhysAddr(iAddr, &out);
             if (out == pCtx->GetNullRef(SP_NULL_VECTOR))
                 return;
             out[0] = sp_ftoc(in.x);

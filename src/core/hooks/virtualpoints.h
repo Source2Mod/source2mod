@@ -48,6 +48,6 @@ namespace virtualpoints
 
     /// Whose the handler is (a HookHandler of the point's context).
 
-    Source2ModHookId Add(HookPointId ePoint, PluginId nOwner, const void* pHandler, bool bPost,
+    Source2ModHookId Add(HookPointId ePoint, PluginId iOwner, const void* pHandler, bool bPost,
                          const HookTarget& target, const HookFilter& filter);
 }

@@ -73,17 +73,17 @@ namespace sourcepawn
             return files::filesManager;
         }
 
-        cell_t ToBuffer(IPluginContext* pCtx, cell_t nAddr, cell_t nMaxlen, const char* pszValue)
+        cell_t ToBuffer(IPluginContext* pCtx, cell_t iAddr, cell_t iMaxlen, const char* pszValue)
         {
             size_t written = 0;
-            pCtx->StringToLocalUTF8(nAddr, nMaxlen, pszValue ? pszValue : "", &written);
+            pCtx->StringToLocalUTF8(iAddr, iMaxlen, pszValue ? pszValue : "", &written);
             return static_cast<cell_t>(written);
         }
 
         /// Cells an ArrayList block needs for strings up to `longest` bytes.
-        cell_t BlockFor(size_t nLongest)
+        cell_t BlockFor(size_t uLongest)
         {
-            return static_cast<cell_t>((nLongest + 1 + sizeof(cell_t) - 1) / sizeof(cell_t));
+            return static_cast<cell_t>((uLongest + 1 + sizeof(cell_t) - 1) / sizeof(cell_t));
         }
 
         // ---- Source2ModFiles ------------------------------------------------------------
@@ -180,9 +180,9 @@ namespace sourcepawn
             return t;
         }
 
-        FileObj* FileOf(IPluginContext* pCtx, cell_t nHandle)
+        FileObj* FileOf(IPluginContext* pCtx, cell_t iHandle)
         {
-            return static_cast<FileObj*>(ReadHandle(pCtx, nHandle, FileType()));
+            return static_cast<FileObj*>(ReadHandle(pCtx, iHandle, FileType()));
         }
 
         // Open(path, mode)
@@ -290,30 +290,30 @@ namespace sourcepawn
         // 1- and 2-byte items read as unsigned (SourceMod's File.Read does the
         // same); a write keeps the low bytes of each cell.
 
-        bool ValidItemSize(cell_t nSize)
+        bool ValidItemSize(cell_t iSize)
         {
-            return nSize == 1 || nSize == 2 || nSize == 4;
+            return iSize == 1 || iSize == 2 || iSize == 4;
         }
 
-        bool ReadItem(FILE* pFile, cell_t nSize, cell_t& nOut)
+        bool ReadItem(FILE* pFile, cell_t iSize, cell_t& iOut)
         {
             uint8_t bytes[4] = {};
-            if (std::fread(bytes, 1, static_cast<size_t>(nSize), pFile) != static_cast<size_t>(nSize))
+            if (std::fread(bytes, 1, static_cast<size_t>(iSize), pFile) != static_cast<size_t>(iSize))
                 return false;
             uint32_t value = 0;
-            for (cell_t i = 0; i < nSize; ++i)
+            for (cell_t i = 0; i < iSize; ++i)
                 value |= static_cast<uint32_t>(bytes[i]) << (8 * i);
-            nOut = static_cast<cell_t>(value);
+            iOut = static_cast<cell_t>(value);
             return true;
         }
 
-        bool WriteItem(FILE* pFile, cell_t nSize, cell_t nValue)
+        bool WriteItem(FILE* pFile, cell_t iSize, cell_t iValue)
         {
             uint8_t bytes[4];
-            const auto v = static_cast<uint32_t>(nValue);
-            for (cell_t i = 0; i < nSize; ++i)
+            const auto v = static_cast<uint32_t>(iValue);
+            for (cell_t i = 0; i < iSize; ++i)
                 bytes[i] = static_cast<uint8_t>(v >> (8 * i));
-            return std::fwrite(bytes, 1, static_cast<size_t>(nSize), pFile) == static_cast<size_t>(nSize);
+            return std::fwrite(bytes, 1, static_cast<size_t>(iSize), pFile) == static_cast<size_t>(iSize);
         }
 
         // Read(any[] items, int count, int size) -> items read, -1 on a bad handle
@@ -399,9 +399,9 @@ namespace sourcepawn
             return t;
         }
 
-        KvObj* KvOf(IPluginContext* pCtx, cell_t nHandle)
+        KvObj* KvOf(IPluginContext* pCtx, cell_t iHandle)
         {
-            return static_cast<KvObj*>(ReadHandle(pCtx, nHandle, KvType()));
+            return static_cast<KvObj*>(ReadHandle(pCtx, iHandle, KvType()));
         }
 
         cell_t NewKv(IPluginContext* pCtx, files::KeyValues* pTree)
@@ -414,9 +414,9 @@ namespace sourcepawn
             return h;
         }
 
-        files::KeyValues* CurOf(IPluginContext* pCtx, cell_t nHandle)
+        files::KeyValues* CurOf(IPluginContext* pCtx, cell_t iHandle)
         {
-            KvObj* kv = KvOf(pCtx, nHandle);
+            KvObj* kv = KvOf(pCtx, iHandle);
             return kv ? kv->Cur() : nullptr;
         }
 
@@ -718,16 +718,16 @@ namespace sourcepawn
             return t;
         }
 
-        ParserObj* ParserOf(IPluginContext* pCtx, cell_t nHandle)
+        ParserObj* ParserOf(IPluginContext* pCtx, cell_t iHandle)
         {
-            return static_cast<ParserObj*>(ReadHandle(pCtx, nHandle, ParserType()));
+            return static_cast<ParserObj*>(ReadHandle(pCtx, iHandle, ParserType()));
         }
 
         /// Calls the script's callbacks; a failed call stops the read like HALT_FAIL.
         class ScriptListener final : public ISource2ModKvListener
         {
         public:
-            ScriptListener(ParserObj* pParser, cell_t nHandle) : m_parser(pParser), m_handle(nHandle) {}
+            ScriptListener(ParserObj* pParser, cell_t iHandle) : m_parser(pParser), m_handle(iHandle) {}
 
             void OnStart() override
             {
@@ -771,14 +771,14 @@ namespace sourcepawn
                 return Call(m_parser->onLeave, args);
             }
 
-            ESource2ModKvParseResult OnRawLine(const char* pszLine, int nLineNumber) override
+            ESource2ModKvParseResult OnRawLine(const char* pszLine, int iLineNumber) override
             {
                 if (!m_parser->onRawLine)
                     return SOURCE2MOD_KVPARSE_CONTINUE;
                 sp::CallArgs args;
                 args.PushCell(m_handle);
                 args.PushString(pszLine);
-                args.PushCell(nLineNumber);
+                args.PushCell(iLineNumber);
                 return Call(m_parser->onRawLine, args);
             }
 
@@ -815,10 +815,10 @@ namespace sourcepawn
             return h;
         }
 
-        IPluginFunction* FunctionOrNull(IPluginContext* pCtx, cell_t nId)
+        IPluginFunction* FunctionOrNull(IPluginContext* pCtx, cell_t iId)
         {
             // An unset typedef'd function is -1 (INVALID_FUNCTION) or 0.
-            return (nId == -1 || nId == 0) ? nullptr : pCtx->GetFunctionById(static_cast<funcid_t>(nId));
+            return (iId == -1 || iId == 0) ? nullptr : pCtx->GetFunctionById(static_cast<funcid_t>(iId));
         }
 
         template <IPluginFunction* ParserObj::*Field>

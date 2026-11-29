@@ -68,11 +68,11 @@ concept HasSetFlagBit = requires(T* t, uint64_t f)
 };
 
 template <typename T>
-void SetAllFlagsCompat(T* pData, uint64_t nDesired)
+void SetAllFlagsCompat(T* pData, uint64_t uDesired)
 {
     uint64_t cur = pData->GetFlags();
-    uint64_t add = nDesired & ~cur;
-    uint64_t rem = cur & ~nDesired;
+    uint64_t add = uDesired & ~cur;
+    uint64_t rem = cur & ~uDesired;
 
     if constexpr (HasAddClear<T>)
     {
@@ -90,7 +90,7 @@ void SetAllFlagsCompat(T* pData, uint64_t nDesired)
         for (int i = 0; i < 64; i++)
         {
             uint64_t bit = (1ULL << i);
-            bool want = (nDesired & bit) != 0;
+            bool want = (uDesired & bit) != 0;
             pData->SetFlag(bit, want);
         }
     }
@@ -145,66 +145,66 @@ namespace convars
         return ref.IsValidRef() ? ref.GetAccessIndex() : SOURCE2MOD_INVALID_CONVAR_INDEX;
     }
 
-    ConVarRefAbstract ConVarsManager::GetConvarRef(uint16 nAccessIndex)
+    ConVarRefAbstract ConVarsManager::GetConvarRef(uint16 uAccessIndex)
     {
-        return ConVarRefAbstract(nAccessIndex);
+        return ConVarRefAbstract(uAccessIndex);
     }
 
-    const char* ConVarsManager::GetName(uint16 nAccessIndex)
+    const char* ConVarsManager::GetName(uint16 uAccessIndex)
     {
-        auto ref = GetRef(nAccessIndex);
+        auto ref = GetRef(uAccessIndex);
         CHECK_REF_RET(ref, "");
 
         return ref.GetName();
     }
 
-    const char* ConVarsManager::GetHelpText(uint16 nAccessIndex)
+    const char* ConVarsManager::GetHelpText(uint16 uAccessIndex)
     {
-        auto ref = GetRef(nAccessIndex);
+        auto ref = GetRef(uAccessIndex);
         CHECK_REF_RET(ref, "");
 
         return ref.GetHelpText();
     }
 
-    EConVarType ConVarsManager::GetType(uint16 nAccessIndex)
+    EConVarType ConVarsManager::GetType(uint16 uAccessIndex)
     {
-        auto ref = GetRef(nAccessIndex);
+        auto ref = GetRef(uAccessIndex);
         CHECK_REF_RET(ref, EConVarType_Int32);
 
         return ref.GetType();
     }
 
-    uint64 ConVarsManager::GetFlags(uint16 nAccessIndex)
+    uint64 ConVarsManager::GetFlags(uint16 uAccessIndex)
     {
-        auto ref = GetRef(nAccessIndex);
+        auto ref = GetRef(uAccessIndex);
         CHECK_REF_RET(ref, 0);
 
         return ref.GetFlags();
     }
 
-    void ConVarsManager::SetFlags(uint16 accessIndex, uint64 nFlags)
+    void ConVarsManager::SetFlags(uint16 uAccessIndex, uint64 uFlags)
     {
-        auto ref = GetRef(accessIndex);
+        auto ref = GetRef(uAccessIndex);
         CHECK_REF(ref);
-        CHECK_DATA(ref, accessIndex);
+        CHECK_DATA(ref, uAccessIndex);
 
-        SetAllFlagsCompat(ref.GetConVarData(), nFlags);
+        SetAllFlagsCompat(ref.GetConVarData(), uFlags);
     }
 
-    void* ConVarsManager::GetValueAddress(uint16 accessIndex, CSplitScreenSlot slot)
+    void* ConVarsManager::GetValueAddress(uint16 uAccessIndex, CSplitScreenSlot slot)
     {
-        auto ref = GetRef(accessIndex);
+        auto ref = GetRef(uAccessIndex);
         CHECK_REF_RET(ref, nullptr);
-        CHECK_DATA_RET(ref, accessIndex, nullptr);
+        CHECK_DATA_RET(ref, uAccessIndex, nullptr);
 
         return ref.GetConVarData()->ValueOrDefault(slot);
     }
 
-    const char* ConVarsManager::GetString(uint16 accessIndex, CSplitScreenSlot slot)
+    const char* ConVarsManager::GetString(uint16 uAccessIndex, CSplitScreenSlot slot)
     {
-        auto ref = GetRef(accessIndex);
+        auto ref = GetRef(uAccessIndex);
         CHECK_REF_RET(ref, "");
-        CHECK_DATA_RET(ref, accessIndex, "");
+        CHECK_DATA_RET(ref, uAccessIndex, "");
 
         thread_local static std::string buffer;
 
@@ -215,178 +215,178 @@ namespace convars
         return buffer.c_str();
     }
 
-    void ConVarsManager::SetString(uint16 accessIndex, const char* pszValue, CSplitScreenSlot slot)
+    void ConVarsManager::SetString(uint16 uAccessIndex, const char* pszValue, CSplitScreenSlot slot)
     {
-        auto ref = GetRef(accessIndex);
+        auto ref = GetRef(uAccessIndex);
         CHECK_REF(ref);
-        CHECK_DATA(ref, accessIndex);
+        CHECK_DATA(ref, uAccessIndex);
 
         ref.SetString(pszValue, slot);
     }
 
-    bool ConVarsManager::GetBool(uint16 accessIndex, CSplitScreenSlot slot)
+    bool ConVarsManager::GetBool(uint16 uAccessIndex, CSplitScreenSlot slot)
     {
-        auto ref = GetRef(accessIndex);
+        auto ref = GetRef(uAccessIndex);
         CHECK_REF_RET(ref, false);
-        CHECK_DATA_RET(ref, accessIndex, false);
+        CHECK_DATA_RET(ref, uAccessIndex, false);
 
         return ref.GetAs<bool>(slot);
     }
 
-    int32 ConVarsManager::GetInt(uint16 accessIndex, CSplitScreenSlot slot)
+    int32 ConVarsManager::GetInt(uint16 uAccessIndex, CSplitScreenSlot slot)
     {
-        auto ref = GetRef(accessIndex);
+        auto ref = GetRef(uAccessIndex);
         CHECK_REF_RET(ref, 0);
-        CHECK_DATA_RET(ref, accessIndex, 0);
+        CHECK_DATA_RET(ref, uAccessIndex, 0);
 
         return ref.GetAs<int32>(slot);
     }
 
-    float ConVarsManager::GetFloat(uint16 accessIndex, CSplitScreenSlot slot)
+    float ConVarsManager::GetFloat(uint16 uAccessIndex, CSplitScreenSlot slot)
     {
-        auto ref = GetRef(accessIndex);
+        auto ref = GetRef(uAccessIndex);
         CHECK_REF_RET(ref, 0);
-        CHECK_DATA_RET(ref, accessIndex, 0);
+        CHECK_DATA_RET(ref, uAccessIndex, 0);
 
         return ref.GetAs<float>(slot);
     }
 
-    double ConVarsManager::GetDouble(uint16 accessIndex, CSplitScreenSlot slot)
+    double ConVarsManager::GetDouble(uint16 uAccessIndex, CSplitScreenSlot slot)
     {
-        auto ref = GetRef(accessIndex);
+        auto ref = GetRef(uAccessIndex);
         CHECK_REF_RET(ref, 0);
-        CHECK_DATA_RET(ref, accessIndex, 0);
+        CHECK_DATA_RET(ref, uAccessIndex, 0);
 
         return ref.GetAs<double>(slot);
     }
 
-    void ConVarsManager::SetBool(uint16 accessIndex, bool bValue, CSplitScreenSlot slot)
+    void ConVarsManager::SetBool(uint16 uAccessIndex, bool bValue, CSplitScreenSlot slot)
     {
-        auto ref = GetRef(accessIndex);
+        auto ref = GetRef(uAccessIndex);
         CHECK_REF(ref);
-        CHECK_DATA(ref, accessIndex);
+        CHECK_DATA(ref, uAccessIndex);
 
         ref.SetAs<bool>(bValue, slot);
     }
 
-    void ConVarsManager::SetInt(uint16 accessIndex, int32 nValue, CSplitScreenSlot slot)
+    void ConVarsManager::SetInt(uint16 uAccessIndex, int32 iValue, CSplitScreenSlot slot)
     {
-        auto ref = GetRef(accessIndex);
+        auto ref = GetRef(uAccessIndex);
         CHECK_REF(ref);
-        CHECK_DATA(ref, accessIndex);
+        CHECK_DATA(ref, uAccessIndex);
 
-        ref.SetAs<int32>(nValue, slot);
+        ref.SetAs<int32>(iValue, slot);
     }
 
-    void ConVarsManager::SetFloat(uint16 accessIndex, float flValue, CSplitScreenSlot slot)
+    void ConVarsManager::SetFloat(uint16 uAccessIndex, float flValue, CSplitScreenSlot slot)
     {
-        auto ref = GetRef(accessIndex);
+        auto ref = GetRef(uAccessIndex);
         CHECK_REF(ref);
-        CHECK_DATA(ref, accessIndex);
+        CHECK_DATA(ref, uAccessIndex);
 
         ref.SetAs<float>(flValue, slot);
     }
 
-    void ConVarsManager::SetDouble(uint16 accessIndex, double flValue, CSplitScreenSlot slot)
+    void ConVarsManager::SetDouble(uint16 uAccessIndex, double flValue, CSplitScreenSlot slot)
     {
-        auto ref = GetRef(accessIndex);
+        auto ref = GetRef(uAccessIndex);
         CHECK_REF(ref);
-        CHECK_DATA(ref, accessIndex);
+        CHECK_DATA(ref, uAccessIndex);
 
         ref.SetAs<double>(flValue, slot);
     }
 
-    Vector2D ConVarsManager::GetVector2(uint16 accessIndex, CSplitScreenSlot slot)
+    Vector2D ConVarsManager::GetVector2(uint16 uAccessIndex, CSplitScreenSlot slot)
     {
-        auto ref = GetRef(accessIndex);
+        auto ref = GetRef(uAccessIndex);
         CHECK_REF_RET(ref, Vector2D{});
-        CHECK_DATA_RET(ref, accessIndex, Vector2D{});
+        CHECK_DATA_RET(ref, uAccessIndex, Vector2D{});
 
         return ref.GetAs<Vector2D>(slot);
     }
 
-    Vector ConVarsManager::GetVector3(uint16 accessIndex, CSplitScreenSlot slot)
+    Vector ConVarsManager::GetVector3(uint16 uAccessIndex, CSplitScreenSlot slot)
     {
-        auto ref = GetRef(accessIndex);
+        auto ref = GetRef(uAccessIndex);
         CHECK_REF_RET(ref, Vector{});
-        CHECK_DATA_RET(ref, accessIndex, Vector{});
+        CHECK_DATA_RET(ref, uAccessIndex, Vector{});
 
         return ref.GetAs<Vector>(slot);
     }
 
-    Vector4D ConVarsManager::GetVector4(uint16 accessIndex, CSplitScreenSlot slot)
+    Vector4D ConVarsManager::GetVector4(uint16 uAccessIndex, CSplitScreenSlot slot)
     {
-        auto ref = GetRef(accessIndex);
+        auto ref = GetRef(uAccessIndex);
         CHECK_REF_RET(ref, Vector4D{});
-        CHECK_DATA_RET(ref, accessIndex, Vector4D{});
+        CHECK_DATA_RET(ref, uAccessIndex, Vector4D{});
 
         return ref.GetAs<Vector4D>(slot);
     }
 
-    QAngle ConVarsManager::GetQAngle(uint16 accessIndex, CSplitScreenSlot slot)
+    QAngle ConVarsManager::GetQAngle(uint16 uAccessIndex, CSplitScreenSlot slot)
     {
-        auto ref = GetRef(accessIndex);
+        auto ref = GetRef(uAccessIndex);
         CHECK_REF_RET(ref, QAngle{});
-        CHECK_DATA_RET(ref, accessIndex, QAngle{});
+        CHECK_DATA_RET(ref, uAccessIndex, QAngle{});
 
         return ref.GetAs<QAngle>(slot);
     }
 
-    Color ConVarsManager::GetColor(uint16 accessIndex, CSplitScreenSlot slot)
+    Color ConVarsManager::GetColor(uint16 uAccessIndex, CSplitScreenSlot slot)
     {
-        auto ref = GetRef(accessIndex);
+        auto ref = GetRef(uAccessIndex);
         CHECK_REF_RET(ref, Color{});
-        CHECK_DATA_RET(ref, accessIndex, Color{});
+        CHECK_DATA_RET(ref, uAccessIndex, Color{});
 
         return ref.GetAs<Color>(slot);
     }
 
-    void ConVarsManager::SetVector2(uint16 accessIndex, const Vector2D& vecValue, CSplitScreenSlot slot)
+    void ConVarsManager::SetVector2(uint16 uAccessIndex, const Vector2D& vecValue, CSplitScreenSlot slot)
     {
-        auto ref = GetRef(accessIndex);
+        auto ref = GetRef(uAccessIndex);
         CHECK_REF(ref);
-        CHECK_DATA(ref, accessIndex);
+        CHECK_DATA(ref, uAccessIndex);
 
         ref.SetAs<Vector2D>(vecValue, slot);
     }
 
-    void ConVarsManager::SetVector3(uint16 accessIndex, const Vector& vecValue, CSplitScreenSlot slot)
+    void ConVarsManager::SetVector3(uint16 uAccessIndex, const Vector& vecValue, CSplitScreenSlot slot)
     {
-        auto ref = GetRef(accessIndex);
+        auto ref = GetRef(uAccessIndex);
         CHECK_REF(ref);
-        CHECK_DATA(ref, accessIndex);
+        CHECK_DATA(ref, uAccessIndex);
 
         ref.SetAs<Vector>(vecValue, slot);
     }
 
-    void ConVarsManager::SetVector4(uint16 accessIndex, const Vector4D& vecValue, CSplitScreenSlot slot)
+    void ConVarsManager::SetVector4(uint16 uAccessIndex, const Vector4D& vecValue, CSplitScreenSlot slot)
     {
-        auto ref = GetRef(accessIndex);
+        auto ref = GetRef(uAccessIndex);
         CHECK_REF(ref);
-        CHECK_DATA(ref, accessIndex);
+        CHECK_DATA(ref, uAccessIndex);
 
         ref.SetAs<Vector4D>(vecValue, slot);
     }
 
-    void ConVarsManager::SetQAngle(uint16 accessIndex, const QAngle& angValue, CSplitScreenSlot slot)
+    void ConVarsManager::SetQAngle(uint16 uAccessIndex, const QAngle& angValue, CSplitScreenSlot slot)
     {
-        auto ref = GetRef(accessIndex);
+        auto ref = GetRef(uAccessIndex);
         CHECK_REF(ref);
-        CHECK_DATA(ref, accessIndex);
+        CHECK_DATA(ref, uAccessIndex);
 
         ref.SetAs<QAngle>(angValue, slot);
     }
 
-    void ConVarsManager::SetColor(uint16 accessIndex, const Color& clrValue, CSplitScreenSlot slot)
+    void ConVarsManager::SetColor(uint16 uAccessIndex, const Color& clrValue, CSplitScreenSlot slot)
     {
-        auto ref = GetRef(accessIndex);
+        auto ref = GetRef(uAccessIndex);
         CHECK_REF(ref);
-        CHECK_DATA(ref, accessIndex);
+        CHECK_DATA(ref, uAccessIndex);
 
         ref.SetAs<Color>(clrValue, slot);
     }
 
-    void ConVarsManager::GetValue(uint16 accessIndex, void* pOutValue, CSplitScreenSlot slot)
+    void ConVarsManager::GetValue(uint16 uAccessIndex, void* pOutValue, CSplitScreenSlot slot)
     {
         if (!pOutValue)
         {
@@ -394,25 +394,25 @@ namespace convars
             return;
         }
 
-        auto ref = GetRef(accessIndex);
+        auto ref = GetRef(uAccessIndex);
         CHECK_REF(ref);
-        CHECK_DATA(ref, accessIndex);
+        CHECK_DATA(ref, uAccessIndex);
 
         auto addr = ref.GetConVarData()->ValueOrDefault(slot);
         if (!addr)
         {
-            FP_ERROR("GetValue: value address null for {}", accessIndex);
+            FP_ERROR("GetValue: value address null for {}", uAccessIndex);
             return;
         }
 
         std::memcpy(pOutValue, addr, sizeof(CVValue_t));
     }
 
-    void ConVarsManager::SetValue(uint16 accessIndex, const void* pValue, CSplitScreenSlot slot)
+    void ConVarsManager::SetValue(uint16 uAccessIndex, const void* pValue, CSplitScreenSlot slot)
     {
-        auto ref = GetRef(accessIndex);
+        auto ref = GetRef(uAccessIndex);
         CHECK_REF(ref);
-        CHECK_DATA(ref, accessIndex);
+        CHECK_DATA(ref, uAccessIndex);
 
         switch (ref.GetType())
         {
@@ -452,7 +452,7 @@ namespace convars
         }
     }
 
-    uint16 ConVarsManager::CreateConVar(const char* name, EConVarType type, const char* help,
+    uint16 ConVarsManager::CreateConVar(const char* name, EConVarType eType, const char* help,
                                         uint64 flags, bool hasMin, bool hasMax,
                                         void* def, const void* min, const void* max)
     {
@@ -463,13 +463,13 @@ namespace convars
             return ref.GetAccessIndex();
         }
 
-        if (!name || (!def && type != EConVarType_String) || (hasMin && !min) || (hasMax && !max))
+        if (!name || (!def && eType != EConVarType_String) || (hasMin && !min) || (hasMax && !max))
         {
             FP_ERROR("CreateConVar '{}': missing name, default or an enabled min/max value", name ? name : "");
             return SOURCE2MOD_INVALID_CONVAR_INDEX;
         }
 
-        switch (type)
+        switch (eType)
         {
         case EConVarType_Int16: CREATE_CVAR(int16);
         case EConVarType_UInt16: CREATE_CVAR(uint16);
@@ -499,20 +499,20 @@ namespace convars
         case EConVarType_Color: CREATE_CVAR(Color);
 
         default:
-            FP_ERROR("Unsupported convar type: {}", (int)type);
+            FP_ERROR("Unsupported convar type: {}", (int)eType);
             return SOURCE2MOD_INVALID_CONVAR_INDEX;
         }
     }
 
-    void ConVarsManager::DeleteConVar(uint16 accessIndex)
+    void ConVarsManager::DeleteConVar(uint16 uAccessIndex)
     {
-        auto ref = GetRef(accessIndex);
+        auto ref = GetRef(uAccessIndex);
         CHECK_REF(ref);
 
         auto data = ref.GetConVarData();
         if (!data)
         {
-            FP_ERROR("Convar data null for {}", accessIndex);
+            FP_ERROR("Convar data null for {}", uAccessIndex);
             return;
         }
 
@@ -566,34 +566,34 @@ namespace convars
         m_bGlobalCallbackInstalled = false;
     }
 
-    Source2ModConVarHookId ConVarsManager::HookConVarChange(PluginId nOwner, ConVarChangeHandler handler)
+    Source2ModConVarHookId ConVarsManager::HookConVarChange(PluginId iOwner, ConVarChangeHandler handler)
     {
         if (!handler)
             return 0;
 
         const Source2ModHookId id = hookid::Next();
-        m_changeHandlers.push_back({ nOwner, std::move(handler), id });
+        m_changeHandlers.push_back({ iOwner, std::move(handler), id });
         EnsureGlobalCallbackInstalled();
         return id;
     }
 
-    bool ConVarsManager::UnhookConVarChange(PluginId nOwner, const ConVarChangeHandler& handler)
+    bool ConVarsManager::UnhookConVarChange(PluginId iOwner, const ConVarChangeHandler& handler)
     {
         if (!handler.HasIdentity())
             return false;
 
-        const bool found = std::erase_if(m_changeHandlers, [nOwner, &handler](const ConVarChangeEntry& e)
+        const bool found = std::erase_if(m_changeHandlers, [iOwner, &handler](const ConVarChangeEntry& e)
         {
-            return e.owner == nOwner && handler.SameAs(e.handler);
+            return e.owner == iOwner && handler.SameAs(e.handler);
         }) > 0;
 
         RemoveGlobalCallbackIfIdle();
         return found;
     }
 
-    bool ConVarsManager::UnhookConVarChangeId(Source2ModHookId nId)
+    bool ConVarsManager::UnhookConVarChangeId(Source2ModHookId iId)
     {
-        const bool found = std::erase_if(m_changeHandlers, [nId](const ConVarChangeEntry& e) { return e.id == nId; }) > 0;
+        const bool found = std::erase_if(m_changeHandlers, [iId](const ConVarChangeEntry& e) { return e.id == iId; }) > 0;
         RemoveGlobalCallbackIfIdle();
         return found;
     }
@@ -612,16 +612,16 @@ namespace convars
             entry.handler(pRef, slot, pszNewValue, pszOldValue);
     }
 
-    void ConVarsManager::TrackConVar(PluginId nOwner, ConVarRefAbstract* pRef)
+    void ConVarsManager::TrackConVar(PluginId iOwner, ConVarRefAbstract* pRef)
     {
         if (pRef && pRef->IsValidRef())
-            m_pluginConVars.push_back({ nOwner, *pRef, pRef });
+            m_pluginConVars.push_back({ iOwner, *pRef, pRef });
     }
 
-    void ConVarsManager::TrackConCommand(PluginId nOwner, ConCommandRef* pRef)
+    void ConVarsManager::TrackConCommand(PluginId iOwner, ConCommandRef* pRef)
     {
         if (pRef && pRef->IsValidRef())
-            m_pluginConCommands.push_back({ nOwner, *pRef, pRef });
+            m_pluginConCommands.push_back({ iOwner, *pRef, pRef });
     }
 
     int ConVarsManager::QueryClientConVar(CPlayerSlot slot, const char* pszName, ClientConVarQueryCallback callback)
@@ -634,11 +634,11 @@ namespace convars
         return clients::clientsManager.ReplicateConVar(slot, pszName, pszValue);
     }
 
-    void ConVarsManager::RemoveAllForPlugin(PluginId nId)
+    void ConVarsManager::RemoveAllForPlugin(PluginId iId)
     {
-        std::erase_if(m_changeHandlers, [nId](const ConVarChangeEntry& e)
+        std::erase_if(m_changeHandlers, [iId](const ConVarChangeEntry& e)
         {
-            return e.owner == nId;
+            return e.owner == iId;
         });
 
         RemoveGlobalCallbackIfIdle();
@@ -652,9 +652,9 @@ namespace convars
         // the name. Where CCvar's table does not look as expected the entry is
         // only hidden. The slot is free afterwards, so the plugin's own ref is
         // invalidated too -- its destructor at dlclose would unregister it again.
-        std::erase_if(m_pluginConVars, [nId](PluginConVar& entry)
+        std::erase_if(m_pluginConVars, [iId](PluginConVar& entry)
         {
-            if (entry.owner != nId)
+            if (entry.owner != iId)
                 return false;
             if (g_pCVar && entry.copy.IsValidRef())
             {
@@ -671,9 +671,9 @@ namespace convars
             return true;
         });
 
-        std::erase_if(m_pluginConCommands, [nId](PluginConCommand& entry)
+        std::erase_if(m_pluginConCommands, [iId](PluginConCommand& entry)
         {
-            if (entry.owner != nId)
+            if (entry.owner != iId)
                 return false;
             if (g_pCVar && entry.copy.IsValidRef())
             {
@@ -692,21 +692,21 @@ namespace convars
         });
     }
 
-    bool ConVarsManager::ReleaseConVarName(const char* name, uint16 nAccessIndex)
+    bool ConVarsManager::ReleaseConVarName(const char* pszName, uint16 uAccessIndex)
     {
         // As commands::ReleaseConCommandName: CCvar's layout is reverse
         // engineered, so the name is only dropped from m_ConVarHashes when the
         // table and FindConVar agree on the access index.
-        if (!g_pCVar || !name || !*name)
+        if (!g_pCVar || !pszName || !*pszName)
             return false;
 
         auto& hashes = static_cast<CCvar*>(g_pCVar)->m_ConVarHashes;
-        const CUtlStringToken token(name);
+        const CUtlStringToken token(pszName);
         const auto handle = hashes.Find(token, token.GetHashCode());
 
-        if (handle == hashes.InvalidHandle() || hashes.Element(handle) != nAccessIndex)
+        if (handle == hashes.InvalidHandle() || hashes.Element(handle) != uAccessIndex)
         {
-            FP_WARN("Could not release ConVar '{}': CCvar's table does not look the way this build expects", name);
+            FP_WARN("Could not release ConVar '{}': CCvar's table does not look the way this build expects", pszName);
             return false;
         }
 
@@ -715,7 +715,7 @@ namespace convars
         if (!hashes.Remove(token, token.GetHashCode()))
             return false;
         auto* pCvar = static_cast<CCvar*>(g_pCVar);
-        pCvar->m_ConVarList.Remove(nAccessIndex);
+        pCvar->m_ConVarList.Remove(uAccessIndex);
         --pCvar->m_ConVarCount;
         return true;
     }

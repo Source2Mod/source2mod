@@ -49,21 +49,21 @@
  */
 namespace utils
 {
-    inline size_t FormatArgs(char* pszBuffer, size_t nMaxlength, const char* pszFormat, va_list ap)
+    inline size_t FormatArgs(char* pszBuffer, size_t uMaxlength, const char* pszFormat, va_list ap)
     {
-        if (!pszBuffer || !nMaxlength)
+        if (!pszBuffer || !uMaxlength)
             return 0;
 
-        const int nWritten = std::vsnprintf(pszBuffer, nMaxlength, pszFormat, ap);
+        const int nWritten = std::vsnprintf(pszBuffer, uMaxlength, pszFormat, ap);
         if (nWritten < 0)
         {
             pszBuffer[0] = '\0';
             return 0;
         }
-        if (static_cast<size_t>(nWritten) >= nMaxlength)
+        if (static_cast<size_t>(nWritten) >= uMaxlength)
         {
-            pszBuffer[nMaxlength - 1] = '\0';
-            return nMaxlength - 1;
+            pszBuffer[uMaxlength - 1] = '\0';
+            return uMaxlength - 1;
         }
         return static_cast<size_t>(nWritten);
     }
@@ -71,11 +71,11 @@ namespace utils
 #if defined(__GNUC__) || defined(__clang__)
     __attribute__((format(printf, 3, 4)))
 #endif
-    inline size_t Format(char* pszBuffer, size_t nMaxlength, const char* pszFormat, ...)
+    inline size_t Format(char* pszBuffer, size_t uMaxlength, const char* pszFormat, ...)
     {
         va_list ap;
         va_start(ap, pszFormat);
-        const size_t nWritten = FormatArgs(pszBuffer, nMaxlength, pszFormat, ap);
+        const size_t nWritten = FormatArgs(pszBuffer, uMaxlength, pszFormat, ap);
         va_end(ap);
         return nWritten;
     }

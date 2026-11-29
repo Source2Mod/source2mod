@@ -170,19 +170,19 @@ namespace sourcepawn
             return t > T_Void && t <= T_FloatRef;
         }
 
-        Function* FnOf(IPluginContext* pCtx, cell_t nHandle);
+        Function* FnOf(IPluginContext* pCtx, cell_t iHandle);
 
-        cell_t NewFunction(IPluginContext* pCtx, void* pAddress, void** ppVtable, int nVtableIndex, cell_t nReturnType)
+        cell_t NewFunction(IPluginContext* pCtx, void* pAddress, void** ppVtable, int iVtableIndex, cell_t iReturnType)
         {
-            if (nReturnType < T_Void || nReturnType > T_Pointer)
-                return pCtx->ThrowNativeError("Unsupported return type %d", nReturnType);
+            if (iReturnType < T_Void || iReturnType > T_Pointer)
+                return pCtx->ThrowNativeError("Unsupported return type %d", iReturnType);
             auto* fn = new Function();
             fn->address = pAddress;
             fn->vtable = ppVtable;
-            fn->vtableIndex = nVtableIndex;
-            fn->returnType = static_cast<Type>(nReturnType);
-            fn->described = functions::functionsManager.Create(CallerId(pCtx), pAddress, ppVtable, nVtableIndex, nVtableIndex >= 0,
-                                                               static_cast<Source2ModType>(nReturnType), nullptr, 0);
+            fn->vtableIndex = iVtableIndex;
+            fn->returnType = static_cast<Type>(iReturnType);
+            fn->described = functions::functionsManager.Create(CallerId(pCtx), pAddress, ppVtable, iVtableIndex, iVtableIndex >= 0,
+                                                               static_cast<Source2ModType>(iReturnType), nullptr, 0);
             fn->owned = fn->described != nullptr;
             const cell_t h = Handles().Create(FunctionType(), fn, CallerId(pCtx));
             if (!h)
@@ -280,9 +280,9 @@ namespace sourcepawn
             return addr ? NewFunction(pCtx, addr, nullptr, -1, pParams[2]) : 0;
         }
 
-        Function* FnOf(IPluginContext* pCtx, cell_t nHandle)
+        Function* FnOf(IPluginContext* pCtx, cell_t iHandle)
         {
-            return static_cast<Function*>(ReadHandle(pCtx, nHandle, FunctionType()));
+            return static_cast<Function*>(ReadHandle(pCtx, iHandle, FunctionType()));
         }
 
         // A virtual has none of its own: null.
@@ -509,9 +509,9 @@ namespace sourcepawn
             return f;
         }
 
-        void* EntityPointer(IPluginContext* pCtx, cell_t nEntity, bool* pOk)
+        void* EntityPointer(IPluginContext* pCtx, cell_t iEntity, bool* pOk)
         {
-            return OptionalEntityArg(pCtx, nEntity, pOk);
+            return OptionalEntityArg(pCtx, iEntity, pOk);
         }
 
         // XMM0 and XMM1 as a SysV function returning a two-eightbyte SSE struct
@@ -582,11 +582,11 @@ namespace sourcepawn
             double f[8]{};
             uint64_t s[kStackSlots]{};
             size_t ni = 0, nf = 0, ns = 0;
-            auto toStack = [&](uint64_t nBits)
+            auto toStack = [&](uint64_t uBits)
             {
                 if (ns == kStackSlots)
                     return false;
-                s[ns++] = nBits;
+                s[ns++] = uBits;
                 return true;
             };
             for (size_t k = 0; k < args.size(); k++)
@@ -641,16 +641,16 @@ namespace sourcepawn
 
         // A call of `fn` with the script's arguments from params[first] on.
         // false: a script error was thrown.
-        bool DoCall(IPluginContext* pCtx, const cell_t* pParams, int nFirst, Function* fn, bool bBypass, Result* out)
+        bool DoCall(IPluginContext* pCtx, const cell_t* pParams, int iFirst, Function* pFn, bool bBypass, Result* pOut)
         {
-            const size_t given = pParams[0] >= nFirst - 1 ? static_cast<size_t>(pParams[0] - (nFirst - 1)) : 0;
-            if (given != fn->params.size())
+            const size_t given = pParams[0] >= iFirst - 1 ? static_cast<size_t>(pParams[0] - (iFirst - 1)) : 0;
+            if (given != pFn->params.size())
             {
-                pCtx->ThrowNativeError("Expected %d arguments, got %d", static_cast<int>(fn->params.size()), static_cast<int>(given));
+                pCtx->ThrowNativeError("Expected %d arguments, got %d", static_cast<int>(pFn->params.size()), static_cast<int>(given));
                 return false;
             }
 
-            const size_t n = fn->params.size();
+            const size_t n = pFn->params.size();
             std::vector<Arg> args;
             std::vector<std::string> strings;
             std::vector<Vector> vectors(n);
@@ -664,11 +664,11 @@ namespace sourcepawn
             for (size_t p = 0; p < n; p++)
             {
                 cell_t* addr;
-                if (pCtx->LocalToPhysAddr(pParams[nFirst + p], &addr) != SP_ERROR_NONE)
+                if (pCtx->LocalToPhysAddr(pParams[iFirst + p], &addr) != SP_ERROR_NONE)
                     return false;
                 const cell_t v = *addr;
                 Arg a;
-                switch (fn->params[p])
+                switch (pFn->params[p])
                 {
                 case T_Bool:
                     a.bits = v ? 1 : 0;
@@ -679,7 +679,7 @@ namespace sourcepawn
                     a.bits = static_cast<uint64_t>(static_cast<int64_t>(v));
                     break;
                 case T_Int64:
-                    a.bits = static_cast<uint64_t>(strtoll(LocalString(pCtx, pParams[nFirst + p]), nullptr, 10));
+                    a.bits = static_cast<uint64_t>(strtoll(LocalString(pCtx, pParams[iFirst + p]), nullptr, 10));
                     break;
                 case T_Float:
                     a.sse = true;
@@ -707,35 +707,35 @@ namespace sourcepawn
                     break;
                 }
                 case T_String:
-                    strings.emplace_back(LocalString(pCtx, pParams[nFirst + p]));
+                    strings.emplace_back(LocalString(pCtx, pParams[iFirst + p]));
                     a.bits = reinterpret_cast<uintptr_t>(strings.back().c_str());
                     break;
                 case T_Command:
                     pCtx->ThrowNativeError("Parameter %d is a Command: a function with one can be hooked, not called", static_cast<int>(p));
                     return false;
                 case T_BufferString:
-                    buffers.push_back(std::make_unique<CBufferString>(LocalString(pCtx, pParams[nFirst + p])));
+                    buffers.push_back(std::make_unique<CBufferString>(LocalString(pCtx, pParams[iFirst + p])));
                     a.bits = reinterpret_cast<uintptr_t>(buffers.back().get());
                     break;
                 case T_Vector:
                     vectors[p] = Vector(sp_ctof(addr[0]), sp_ctof(addr[1]), sp_ctof(addr[2]));
                     a.bits = reinterpret_cast<uintptr_t>(&vectors[p]);
-                    copyback.emplace_back(p, pParams[nFirst + p]);
+                    copyback.emplace_back(p, pParams[iFirst + p]);
                     break;
                 case T_IntRef:
                     ints[p] = v;
                     a.bits = reinterpret_cast<uintptr_t>(&ints[p]);
-                    copyback.emplace_back(p, pParams[nFirst + p]);
+                    copyback.emplace_back(p, pParams[iFirst + p]);
                     break;
                 case T_BoolRef:
                     bools[p] = v != 0;
                     a.bits = reinterpret_cast<uintptr_t>(&bools[p]);
-                    copyback.emplace_back(p, pParams[nFirst + p]);
+                    copyback.emplace_back(p, pParams[iFirst + p]);
                     break;
                 case T_FloatRef:
                     floats[p] = sp_ctof(v);
                     a.bits = reinterpret_cast<uintptr_t>(&floats[p]);
-                    copyback.emplace_back(p, pParams[nFirst + p]);
+                    copyback.emplace_back(p, pParams[iFirst + p]);
                     break;
                 case T_VectorValue:
                 {
@@ -761,20 +761,20 @@ namespace sourcepawn
                 args.push_back(a);
             }
 
-            void* target = fn->address;
-            if (fn->vtableIndex >= 0)
+            void* target = pFn->address;
+            if (pFn->vtableIndex >= 0)
             {
-                void** vtable = fn->vtable;
+                void** vtable = pFn->vtable;
                 if (!vtable)
                 {
-                    if (fn->params.empty() || !args[0].bits || args[0].sse)
+                    if (pFn->params.empty() || !args[0].bits || args[0].sse)
                     {
                         pCtx->ThrowNativeError("A virtual function needs its object as the first argument");
                         return false;
                     }
                     vtable = *reinterpret_cast<void***>(args[0].bits);
                 }
-                target = bBypass ? KHook::FindOriginal(KHook::FindOriginalVirtual(vtable, fn->vtableIndex)) : vtable[fn->vtableIndex];
+                target = bBypass ? KHook::FindOriginal(KHook::FindOriginalVirtual(vtable, pFn->vtableIndex)) : vtable[pFn->vtableIndex];
             }
             else if (bBypass && target)
                 target = KHook::FindOriginal(target);
@@ -785,32 +785,32 @@ namespace sourcepawn
             }
 
             const char* error = nullptr;
-            if (fn->returnType == T_Float || fn->returnType == T_Double)
-                out->sse = Dispatch<double>(target, args, &error);
-            else if (fn->returnType == T_VectorValue)
+            if (pFn->returnType == T_Float || pFn->returnType == T_Double)
+                pOut->sse = Dispatch<double>(target, args, &error);
+            else if (pFn->returnType == T_VectorValue)
             {
 #if defined(_WIN32)
                 // Returned through a hidden pointer: the first argument of a
                 // free function, the second (after `this`) of a member one.
                 Vector result;
-                const bool member = fn->vtableIndex >= 0 || (!fn->params.empty() && (fn->params[0] == T_Entity || fn->params[0] == T_Object || fn->params[0] == T_Pointer));
+                const bool member = pFn->vtableIndex >= 0 || (!pFn->params.empty() && (pFn->params[0] == T_Entity || pFn->params[0] == T_Object || pFn->params[0] == T_Pointer));
                 Arg hidden;
                 hidden.bits = reinterpret_cast<uintptr_t>(&result);
                 args.insert(args.begin() + (member ? 1 : 0), hidden);
                 Dispatch<uint64_t>(target, args, &error);
-                out->vec = result;
+                pOut->vec = result;
 #else
                 const SsePair r = Dispatch<SsePair>(target, args, &error);
                 const uint64_t xy = DoubleBits(r.lo);
-                out->vec = Vector(BitsToFloat(xy), BitsToFloat(xy >> 32), BitsToFloat(DoubleBits(r.hi)));
+                pOut->vec = Vector(BitsToFloat(xy), BitsToFloat(xy >> 32), BitsToFloat(DoubleBits(r.hi)));
 #endif
             }
             else
             {
-                out->bits = Dispatch<uint64_t>(target, args, &error);
-                if (fn->returnType == T_Vector && !error)
-                    if (const auto* v = reinterpret_cast<const Vector*>(out->bits))
-                        out->vec = *v;
+                pOut->bits = Dispatch<uint64_t>(target, args, &error);
+                if (pFn->returnType == T_Vector && !error)
+                    if (const auto* v = reinterpret_cast<const Vector*>(pOut->bits))
+                        pOut->vec = *v;
             }
             if (error)
             {
@@ -823,7 +823,7 @@ namespace sourcepawn
                 cell_t* dst;
                 if (pCtx->LocalToPhysAddr(addrParam, &dst) != SP_ERROR_NONE)
                     continue;
-                switch (fn->params[p])
+                switch (pFn->params[p])
                 {
                 case T_Vector:
                     dst[0] = sp_ftoc(vectors[p].x);
@@ -989,9 +989,9 @@ namespace sourcepawn
         };
     }
 
-    ISource2ModFunction* DescribedFunction(IPluginContext* pCtx, cell_t nHandle)
+    ISource2ModFunction* DescribedFunction(IPluginContext* pCtx, cell_t iHandle)
     {
-        Function* fn = FnOf(pCtx, nHandle);
+        Function* fn = FnOf(pCtx, iHandle);
         return fn ? fn->described : nullptr;
     }
 

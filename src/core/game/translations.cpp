@@ -65,19 +65,19 @@ namespace translations
 
     namespace
     {
-        size_t Copy(char* pszBuffer, size_t nMaxlen, const std::string& strText)
+        size_t Copy(char* pszBuffer, size_t uMaxlen, const std::string& strText)
         {
-            if (!pszBuffer || nMaxlen == 0)
+            if (!pszBuffer || uMaxlen == 0)
                 return 0;
-            const size_t n = std::min(strText.size(), nMaxlen - 1);
+            const size_t n = std::min(strText.size(), uMaxlen - 1);
             std::memcpy(pszBuffer, strText.data(), n);
             pszBuffer[n] = '\0';
             return n;
         }
 
-        void SetError(char* pszError, size_t nMaxlen, const std::string& strText)
+        void SetError(char* pszError, size_t uMaxlen, const std::string& strText)
         {
-            Copy(pszError, nMaxlen, strText);
+            Copy(pszError, uMaxlen, strText);
         }
 
         /// cl_language values whose name is not the languages.cfg name.
@@ -127,7 +127,7 @@ namespace translations
         class PhraseReader : public smc::Listener
         {
         public:
-            PhraseReader(TranslationsManager& tr, PluginId nOwner) : m_tr(tr), m_owner(nOwner) {}
+            PhraseReader(TranslationsManager& tr, PluginId iOwner) : m_tr(tr), m_owner(iOwner) {}
 
             smc::Result EnterSection(const char* pszName, bool) override
             {
@@ -199,15 +199,15 @@ namespace translations
         return static_cast<int>(m_languages.size());
     }
 
-    bool TranslationsManager::GetLanguageInfo(int nLanguage, const char** ppszCode, const char** ppszName)
+    bool TranslationsManager::GetLanguageInfo(int iLanguage, const char** ppszCode, const char** ppszName)
     {
         EnsureLanguages();
-        if (nLanguage < 0 || nLanguage >= static_cast<int>(m_languages.size()))
+        if (iLanguage < 0 || iLanguage >= static_cast<int>(m_languages.size()))
             return false;
         if (ppszCode)
-            *ppszCode = m_languages[nLanguage].code.c_str();
+            *ppszCode = m_languages[iLanguage].code.c_str();
         if (ppszName)
-            *ppszName = m_languages[nLanguage].name.c_str();
+            *ppszName = m_languages[iLanguage].name.c_str();
         return true;
     }
 
@@ -277,14 +277,14 @@ namespace translations
         return m_serverLanguage;
     }
 
-    void TranslationsManager::SetPlayerLanguage(CPlayerSlot slot, int nLanguage)
+    void TranslationsManager::SetPlayerLanguage(CPlayerSlot slot, int iLanguage)
     {
         EnsureLanguages();
         const int index = slot.Get();
         if (index < 0 || index >= static_cast<int>(m_players.size()))
             return;
         CCSPlayerController* player = CCSPlayerController::FromSlot(slot);
-        m_players[index] = { player ? player->GetUserID() : -1, nLanguage };
+        m_players[index] = { player ? player->GetUserID() : -1, iLanguage };
     }
 
     // ---- phrases --------------------------------------------------------------------
@@ -309,26 +309,26 @@ namespace translations
         }
     }
 
-    Phrase& TranslationsManager::Slot(PluginId nOwner, const char* pszPhrase)
+    Phrase& TranslationsManager::Slot(PluginId iOwner, const char* pszPhrase)
     {
-        return m_phrases[nOwner][pszPhrase];
+        return m_phrases[iOwner][pszPhrase];
     }
 
-    void TranslationsManager::AddPhrase(PluginId nOwner, const char* pszPhrase, const char* pszLanguage, const char* pszText, const char* pszFormat)
+    void TranslationsManager::AddPhrase(PluginId iOwner, const char* pszPhrase, const char* pszLanguage, const char* pszText, const char* pszFormat)
     {
         EnsureLanguages();
         if (!pszPhrase || !*pszPhrase)
             return;
-        Phrase& p = Slot(nOwner, pszPhrase);
+        Phrase& p = Slot(iOwner, pszPhrase);
         if (pszFormat)
             ParseFormat(p, pszFormat);
         if (pszLanguage && *pszLanguage && pszText)
             p.text[AddLanguage(pszLanguage, nullptr)] = pszText;
     }
 
-    bool TranslationsManager::RemovePhrase(PluginId nOwner, const char* pszPhrase, const char* pszLanguage)
+    bool TranslationsManager::RemovePhrase(PluginId iOwner, const char* pszPhrase, const char* pszLanguage)
     {
-        auto plugin = m_phrases.find(nOwner);
+        auto plugin = m_phrases.find(iOwner);
         if (plugin == m_phrases.end() || !pszPhrase)
             return false;
         auto it = plugin->second.find(pszPhrase);
@@ -343,17 +343,17 @@ namespace translations
         return lang >= 0 && it->second.text.erase(lang) > 0;
     }
 
-    void TranslationsManager::ClearPhrases(PluginId nOwner)
+    void TranslationsManager::ClearPhrases(PluginId iOwner)
     {
-        m_phrases.erase(nOwner);
+        m_phrases.erase(iOwner);
     }
 
-    void TranslationsManager::RemoveAllForPlugin(PluginId nOwner)
+    void TranslationsManager::RemoveAllForPlugin(PluginId iOwner)
     {
-        m_phrases.erase(nOwner);
+        m_phrases.erase(iOwner);
     }
 
-    bool TranslationsManager::LoadPhraseFile(PluginId nOwner, const char* pszFile, char* pszError, size_t nMaxlen)
+    bool TranslationsManager::LoadPhraseFile(PluginId iOwner, const char* pszFile, char* pszError, size_t uMaxlen)
     {
         EnsureLanguages();
         std::string name = pszFile ? pszFile : "";
@@ -363,16 +363,16 @@ namespace translations
         const std::string root = std::string(paths::pathsManager.RootDirectory()) + "/translations/";
         if (!std::filesystem::exists(root + name))
         {
-            SetError(pszError, nMaxlen, "Could not find translation file \"" + name + "\"");
+            SetError(pszError, uMaxlen, "Could not find translation file \"" + name + "\"");
             return false;
         }
 
-        PhraseReader reader(*this, nOwner);
+        PhraseReader reader(*this, iOwner);
         smc::States states;
         const smc::Error err = smc::ParseFile((root + name).c_str(), reader, &states);
         if (err != smc::Error::Okay)
         {
-            SetError(pszError, nMaxlen, "\"" + name + "\" line " + std::to_string(states.line) + ": " + smc::ErrorString(err));
+            SetError(pszError, uMaxlen, "\"" + name + "\" line " + std::to_string(states.line) + ": " + smc::ErrorString(err));
             return false;
         }
 
@@ -382,7 +382,7 @@ namespace translations
             const std::string path = root + lang.code + "/" + name;
             if (!std::filesystem::exists(path))
                 continue;
-            PhraseReader extra(*this, nOwner);
+            PhraseReader extra(*this, iOwner);
             const smc::Error e = smc::ParseFile(path.c_str(), extra, &states);
             if (e != smc::Error::Okay)
                 FP_WARN("Translation file \"{}/{}\": {} (line {})", lang.code, name, smc::ErrorString(e), states.line);
@@ -390,13 +390,13 @@ namespace translations
         return true;
     }
 
-    bool TranslationsManager::LoadPhrasesJson(PluginId nOwner, const char* pszJson, char* pszError, size_t nMaxlen)
+    bool TranslationsManager::LoadPhrasesJson(PluginId iOwner, const char* pszJson, char* pszError, size_t uMaxlen)
     {
         EnsureLanguages();
         nlohmann::json doc = nlohmann::json::parse(pszJson ? pszJson : "", nullptr, false);
         if (doc.is_discarded() || !doc.is_object())
         {
-            SetError(pszError, nMaxlen, "Phrases must be a JSON object of phrases");
+            SetError(pszError, uMaxlen, "Phrases must be a JSON object of phrases");
             return false;
         }
         for (auto& [phrase, entry] : doc.items())
@@ -404,32 +404,32 @@ namespace translations
             if (!entry.is_object())
                 continue;
             if (auto f = entry.find("#format"); f != entry.end() && f->is_string())
-                AddPhrase(nOwner, phrase.c_str(), nullptr, nullptr, f->get_ref<const std::string&>().c_str());
+                AddPhrase(iOwner, phrase.c_str(), nullptr, nullptr, f->get_ref<const std::string&>().c_str());
             for (auto& [code, text] : entry.items())
                 if (code != "#format" && text.is_string())
-                    AddPhrase(nOwner, phrase.c_str(), code.c_str(), text.get_ref<const std::string&>().c_str());
+                    AddPhrase(iOwner, phrase.c_str(), code.c_str(), text.get_ref<const std::string&>().c_str());
         }
         return true;
     }
 
-    const Phrase* TranslationsManager::Find(PluginId nOwner, const char* pszPhrase)
+    const Phrase* TranslationsManager::Find(PluginId iOwner, const char* pszPhrase)
     {
-        auto plugin = m_phrases.find(nOwner);
+        auto plugin = m_phrases.find(iOwner);
         if (plugin == m_phrases.end() || !pszPhrase)
             return nullptr;
         auto it = plugin->second.find(pszPhrase);
         return it != plugin->second.end() ? &it->second : nullptr;
     }
 
-    bool TranslationsManager::PhraseExists(PluginId nOwner, const char* pszPhrase)
+    bool TranslationsManager::PhraseExists(PluginId iOwner, const char* pszPhrase)
     {
-        return Find(nOwner, pszPhrase) != nullptr;
+        return Find(iOwner, pszPhrase) != nullptr;
     }
 
-    bool TranslationsManager::IsTranslatedFor(PluginId nOwner, const char* pszPhrase, int nLanguage)
+    bool TranslationsManager::IsTranslatedFor(PluginId iOwner, const char* pszPhrase, int iLanguage)
     {
-        const Phrase* p = Find(nOwner, pszPhrase);
-        return p && p->text.count(nLanguage) != 0;
+        const Phrase* p = Find(iOwner, pszPhrase);
+        return p && p->text.count(iLanguage) != 0;
     }
 
     const std::string* TranslationsManager::TextFor(const Phrase& phrase, CPlayerSlot target)
@@ -438,10 +438,10 @@ namespace translations
         return TextForLanguage(phrase, target.Get() < 0 ? m_serverLanguage : GetPlayerLanguage(target));
     }
 
-    const std::string* TranslationsManager::TextForLanguage(const Phrase& phrase, int nLanguage)
+    const std::string* TranslationsManager::TextForLanguage(const Phrase& phrase, int iLanguage)
     {
         EnsureLanguages();
-        const int langs[] = { nLanguage < 0 ? m_serverLanguage : nLanguage, m_serverLanguage,
+        const int langs[] = { iLanguage < 0 ? m_serverLanguage : iLanguage, m_serverLanguage,
                               std::max(0, LanguageByCode("en")) };
         for (int lang : langs)
         {
@@ -452,27 +452,27 @@ namespace translations
         return nullptr;
     }
 
-    size_t TranslationsManager::Translate(PluginId nOwner, const char* pszPhrase, CPlayerSlot target, char* pszBuffer, size_t nMaxlen)
+    size_t TranslationsManager::Translate(PluginId iOwner, const char* pszPhrase, CPlayerSlot target, char* pszBuffer, size_t uMaxlen)
     {
-        const Phrase* p = Find(nOwner, pszPhrase);
+        const Phrase* p = Find(iOwner, pszPhrase);
         const std::string* text = p ? TextFor(*p, target) : nullptr;
-        return Copy(pszBuffer, nMaxlen, text ? *text : std::string(pszPhrase ? pszPhrase : ""));
+        return Copy(pszBuffer, uMaxlen, text ? *text : std::string(pszPhrase ? pszPhrase : ""));
     }
 
-    size_t TranslationsManager::TranslateLanguage(PluginId nOwner, const char* pszPhrase, int nLanguage, char* pszBuffer, size_t nMaxlen)
+    size_t TranslationsManager::TranslateLanguage(PluginId iOwner, const char* pszPhrase, int iLanguage, char* pszBuffer, size_t uMaxlen)
     {
-        const Phrase* p = Find(nOwner, pszPhrase);
-        const std::string* text = p ? TextForLanguage(*p, nLanguage) : nullptr;
-        return Copy(pszBuffer, nMaxlen, text ? *text : std::string(pszPhrase ? pszPhrase : ""));
+        const Phrase* p = Find(iOwner, pszPhrase);
+        const std::string* text = p ? TextForLanguage(*p, iLanguage) : nullptr;
+        return Copy(pszBuffer, uMaxlen, text ? *text : std::string(pszPhrase ? pszPhrase : ""));
     }
 
-    size_t TranslationsManager::FormatPhrase(PluginId nOwner, const char* pszPhrase, CPlayerSlot target,
-                                             const char* const* ppszArgs, int nNumArgs, char* pszBuffer, size_t nMaxlen)
+    size_t TranslationsManager::FormatPhrase(PluginId iOwner, const char* pszPhrase, CPlayerSlot target,
+                                             const char* const* ppszArgs, int iNumArgs, char* pszBuffer, size_t uMaxlen)
     {
-        const Phrase* p = Find(nOwner, pszPhrase);
+        const Phrase* p = Find(iOwner, pszPhrase);
         const std::string* text = p ? TextFor(*p, target) : nullptr;
         if (!text)
-            return Copy(pszBuffer, nMaxlen, pszPhrase ? pszPhrase : "");
+            return Copy(pszBuffer, uMaxlen, pszPhrase ? pszPhrase : "");
 
         std::string out;
         for (const char* c = text->c_str(); *c; ++c)
@@ -483,7 +483,7 @@ namespace translations
                 const long index = std::strtol(c + 1, &end, 10);
                 if (*end == '}' && index >= 1)
                 {
-                    if (index <= nNumArgs && ppszArgs && ppszArgs[index - 1])
+                    if (index <= iNumArgs && ppszArgs && ppszArgs[index - 1])
                         out += ppszArgs[index - 1];
                     c = end;
                     continue;
@@ -491,6 +491,6 @@ namespace translations
             }
             out += *c;
         }
-        return Copy(pszBuffer, nMaxlen, out);
+        return Copy(pszBuffer, uMaxlen, out);
     }
 }

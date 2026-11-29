@@ -65,10 +65,10 @@ class Source2ModModule : public ISource2ModModule
 public:
     Source2ModModule() = default;
     explicit Source2ModModule(const char* pszName);
-    explicit Source2ModModule(uintptr_t nPtr);
+    explicit Source2ModModule(uintptr_t uPtr);
 
     bool InitFromName(const char* pszName, bool bExtension = false);
-    bool InitFromMemory(uintptr_t nPtr);
+    bool InitFromMemory(uintptr_t uPtr);
 
     DynLibUtils::CModule& Raw() { return m_module; }
 
@@ -84,7 +84,7 @@ public:
     const char* GetModulePath() const override;
     const char* GetModuleName() const override;
 
-    ISource2ModMemory GetVirtualTableByOffset(const char* pszName, std::ptrdiff_t nOffset, bool bDecorated = false) const override;
+    ISource2ModMemory GetVirtualTableByOffset(const char* pszName, std::ptrdiff_t iOffset, bool bDecorated = false) const override;
     ISource2ModMemory GetVirtualTableByBase(const char* pszName, const char* pszBaseName, bool bDecorated = false) const override;
 
 private:
@@ -109,7 +109,7 @@ namespace modules
 
         /// A class's vtable in the common modules, the first that has it; with
         /// the module it was found in. Says so when a later one has it too.
-        void** FindVirtualTable(const char* className, const char* pszBaseName = nullptr, ISource2ModModule** ppFound = nullptr);
+        void** FindVirtualTable(const char* pszClassName, const char* pszBaseName = nullptr, ISource2ModModule** ppFound = nullptr);
 
     private:
         Source2ModModule* Keep(std::unique_ptr<Source2ModModule> module);

@@ -74,11 +74,11 @@ namespace utils
             return tm;
         }
 
-        size_t FindIn(const std::string& strText, const std::string& strSearch, size_t nFrom, bool bCaseSensitive)
+        size_t FindIn(const std::string& strText, const std::string& strSearch, size_t uFrom, bool bCaseSensitive)
         {
             if (bCaseSensitive)
-                return strText.find(strSearch, nFrom);
-            for (size_t i = nFrom; i + strSearch.size() <= strText.size(); i++)
+                return strText.find(strSearch, uFrom);
+            for (size_t i = uFrom; i + strSearch.size() <= strText.size(); i++)
                 if (strncasecmp(strText.c_str() + i, strSearch.c_str(), strSearch.size()) == 0)
                     return i;
             return std::string::npos;
@@ -249,25 +249,25 @@ namespace utils
 
     // ---- regex ----------------------------------------------------------------------
 
-    bool Regex::Search(const std::string& strSubject, size_t nFrom, std::smatch& m, size_t& nBase) const
+    bool Regex::Search(const std::string& strSubject, size_t uFrom, std::smatch& m, size_t& uBase) const
     {
-        const auto flagsAt = [](size_t nPos)
+        const auto flagsAt = [](size_t uPos)
         {
             // ^ and \b see the character before the range unless it is the start.
-            return nPos > 0 ? std::regex_constants::match_prev_avail : std::regex_constants::match_default;
+            return uPos > 0 ? std::regex_constants::match_prev_avail : std::regex_constants::match_default;
         };
 
         if (!m_lineAnchors)
         {
-            nBase = nFrom;
-            return std::regex_search(strSubject.begin() + nFrom, strSubject.end(), m, m_re, flagsAt(nFrom));
+            uBase = uFrom;
+            return std::regex_search(strSubject.begin() + uFrom, strSubject.end(), m, m_re, flagsAt(uFrom));
         }
 
         // A search started at a line's start lets ^ match there (no prev_avail),
         // and a match that begins on that line is the leftmost one there is.
         // One that begins on a later line is found again, correctly anchored,
         // by the search started at that line.
-        size_t pos = nFrom;
+        size_t pos = uFrom;
         while (true)
         {
             const bool lineStart = pos == 0 || strSubject[pos - 1] == '\n';
@@ -276,7 +276,7 @@ namespace utils
             const size_t newline = strSubject.find('\n', pos);
             if (found && (newline == std::string::npos || pos + m.position(0) <= newline))
             {
-                nBase = pos;
+                uBase = pos;
                 return true;
             }
             // Nothing that begins on this line: a ^ match may still begin on the next.
@@ -286,26 +286,26 @@ namespace utils
         }
     }
 
-    void Regex::Keep(const std::smatch& m, size_t nBase)
+    void Regex::Keep(const std::smatch& m, size_t uBase)
     {
         Found f;
         for (const auto& sub : m)
             f.groups.push_back(sub.str());
-        f.end = nBase + m.position(0) + m.length(0);
+        f.end = uBase + m.position(0) + m.length(0);
         m_matches.push_back(std::move(f));
     }
 
-    int Regex::Match(const char* pszText, size_t nOffset)
+    int Regex::Match(const char* pszText, size_t uOffset)
     {
         m_matches.clear();
         const std::string subject = pszText ? pszText : "";
-        if (nOffset > subject.size())
+        if (uOffset > subject.size())
             return 0;
         std::smatch m;
         size_t base = 0;
         try
         {
-            if (!Search(subject, nOffset, m, base))
+            if (!Search(subject, uOffset, m, base))
                 return 0;
         }
         catch (...)   // error_complexity / error_stack on a pathological text
@@ -341,27 +341,27 @@ namespace utils
         return static_cast<int>(m_matches.size());
     }
 
-    int Regex::CaptureCount(int nMatch)
+    int Regex::CaptureCount(int iMatch)
     {
-        return nMatch >= 0 && nMatch < static_cast<int>(m_matches.size()) ? static_cast<int>(m_matches[nMatch].groups.size()) : 0;
+        return iMatch >= 0 && iMatch < static_cast<int>(m_matches.size()) ? static_cast<int>(m_matches[iMatch].groups.size()) : 0;
     }
 
-    const char* Regex::GetSubString(int nIndex, int nMatch)
+    const char* Regex::GetSubString(int iIndex, int iMatch)
     {
-        if (nMatch < 0 || nMatch >= static_cast<int>(m_matches.size()))
+        if (iMatch < 0 || iMatch >= static_cast<int>(m_matches.size()))
             return nullptr;
-        const auto& g = m_matches[nMatch].groups;
-        return nIndex >= 0 && nIndex < static_cast<int>(g.size()) ? g[nIndex].c_str() : nullptr;
+        const auto& g = m_matches[iMatch].groups;
+        return iIndex >= 0 && iIndex < static_cast<int>(g.size()) ? g[iIndex].c_str() : nullptr;
     }
 
-    size_t Regex::MatchEnd(int nMatch)
+    size_t Regex::MatchEnd(int iMatch)
     {
-        return nMatch >= 0 && nMatch < static_cast<int>(m_matches.size()) ? m_matches[nMatch].end : 0;
+        return iMatch >= 0 && iMatch < static_cast<int>(m_matches.size()) ? m_matches[iMatch].end : 0;
     }
 
     // ---- text -----------------------------------------------------------------------
 
-    std::vector<std::string> UtilsManager::Explode(const char* pszText, const char* pszSeparator, int nMaxParts)
+    std::vector<std::string> UtilsManager::Explode(const char* pszText, const char* pszSeparator, int iMaxParts)
     {
         std::vector<std::string> parts;
         const std::string s = pszText ? pszText : "";
@@ -374,7 +374,7 @@ namespace utils
         size_t from = 0;
         while (true)
         {
-            if (nMaxParts > 0 && static_cast<int>(parts.size()) == nMaxParts - 1)
+            if (iMaxParts > 0 && static_cast<int>(parts.size()) == iMaxParts - 1)
                 break;
             const size_t at = s.find(sep, from);
             if (at == std::string::npos)
@@ -446,9 +446,9 @@ namespace utils
         return static_cast<int64_t>(std::time(nullptr));
     }
 
-    std::string UtilsManager::FormatTime(const char* pszFormat, int64_t nStamp)
+    std::string UtilsManager::FormatTime(const char* pszFormat, int64_t iStamp)
     {
-        const std::tm tm = LocalTime(nStamp < 0 ? std::time(nullptr) : static_cast<std::time_t>(nStamp));
+        const std::tm tm = LocalTime(iStamp < 0 ? std::time(nullptr) : static_cast<std::time_t>(iStamp));
         char buf[512];
         const size_t n = std::strftime(buf, sizeof(buf), pszFormat ? pszFormat : "", &tm);
         return std::string(buf, n);
@@ -472,22 +472,22 @@ namespace utils
 
     // ---- regex ----------------------------------------------------------------------
 
-    ISource2ModRegex* UtilsManager::CompileRegex(const char* pszPattern, int nFlags, std::string* pError)
+    ISource2ModRegex* UtilsManager::CompileRegex(const char* pszPattern, int iFlags, std::string* pError)
     {
         std::string p = pszPattern ? pszPattern : "";
         auto syntax = std::regex::ECMAScript;
-        if (nFlags & SOURCE2MOD_REGEX_CASELESS)
+        if (iFlags & SOURCE2MOD_REGEX_CASELESS)
             syntax |= std::regex::icase;
-        if (nFlags & SOURCE2MOD_REGEX_MULTILINE)
+        if (iFlags & SOURCE2MOD_REGEX_MULTILINE)
             AddMultiline<std::regex>(syntax);
-        const bool lineAnchors = (nFlags & SOURCE2MOD_REGEX_MULTILINE) && !HasMultiline<std::regex>::value;
+        const bool lineAnchors = (iFlags & SOURCE2MOD_REGEX_MULTILINE) && !HasMultiline<std::regex>::value;
         if (const std::string problem = CheckPattern(p); !problem.empty())
         {
             if (pError)
                 *pError = problem;
             return nullptr;
         }
-        if (nFlags & SOURCE2MOD_REGEX_DOTALL)
+        if (iFlags & SOURCE2MOD_REGEX_DOTALL)
             p = DotAll(p);
         if (lineAnchors)
             p = LineEnds(p);
@@ -511,12 +511,12 @@ namespace utils
 
     // ---- logging --------------------------------------------------------------------
 
-    bool UtilsManager::LogToFile(PluginId nOwner, const char* pszPath, const char* pszMessage)
+    bool UtilsManager::LogToFile(PluginId iOwner, const char* pszPath, const char* pszMessage)
     {
         std::string line = FormatTime("L %m/%d/%Y - %H:%M:%S") + ": ";
-        if (nOwner)
+        if (iOwner)
         {
-            if (const char* file = pluginManager.NameOf(nOwner))
+            if (const char* file = pluginManager.NameOf(iOwner))
                 line += std::string("[") + file + "] ";
         }
         line += pszMessage ? pszMessage : "";

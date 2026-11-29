@@ -65,46 +65,46 @@ namespace sourcepawn
             return plugin ? plugin->Id() : 0;
         }
 
-        IPluginFunction* Function(IPluginContext* pCtx, cell_t nId)
+        IPluginFunction* Function(IPluginContext* pCtx, cell_t iId)
         {
-            IPluginFunction* fn = pCtx->GetFunctionById(static_cast<funcid_t>(nId));
+            IPluginFunction* fn = pCtx->GetFunctionById(static_cast<funcid_t>(iId));
             if (!fn)
-                pCtx->ThrowNativeError("Invalid function id (%X)", nId);
+                pCtx->ThrowNativeError("Invalid function id (%X)", iId);
             return fn;
         }
 
-        uint64_t ReadMask(IPluginContext* pCtx, cell_t nAddr)
+        uint64_t ReadMask(IPluginContext* pCtx, cell_t iAddr)
         {
             cell_t* m;
-            pCtx->LocalToPhysAddr(nAddr, &m);
+            pCtx->LocalToPhysAddr(iAddr, &m);
             return static_cast<uint64_t>(static_cast<uint32_t>(m[0])) | (static_cast<uint64_t>(static_cast<uint32_t>(m[1])) << 32);
         }
 
-        void WriteMask(cell_t* m, uint64_t nMask)
+        void WriteMask(cell_t* m, uint64_t uMask)
         {
-            m[0] = static_cast<cell_t>(static_cast<uint32_t>(nMask));
-            m[1] = static_cast<cell_t>(static_cast<uint32_t>(nMask >> 32));
+            m[0] = static_cast<cell_t>(static_cast<uint32_t>(uMask));
+            m[1] = static_cast<cell_t>(static_cast<uint32_t>(uMask >> 32));
         }
 
-        void ToFloats(IPluginContext* pCtx, cell_t nAddr, const float* v, int n)
+        void ToFloats(IPluginContext* pCtx, cell_t iAddr, const float* v, int n)
         {
             cell_t* out;
-            pCtx->LocalToPhysAddr(nAddr, &out);
+            pCtx->LocalToPhysAddr(iAddr, &out);
             for (int i = 0; i < n; i++)
                 out[i] = sp_ftoc(v[i]);
         }
 
-        void FromFloats(IPluginContext* pCtx, cell_t nAddr, float* v, int n)
+        void FromFloats(IPluginContext* pCtx, cell_t iAddr, float* v, int n)
         {
             cell_t* in;
-            pCtx->LocalToPhysAddr(nAddr, &in);
+            pCtx->LocalToPhysAddr(iAddr, &in);
             for (int i = 0; i < n; i++)
                 v[i] = sp_ctof(in[i]);
         }
 
-        Action ToAction(cell_t nRes)
+        Action ToAction(cell_t iRes)
         {
-            return static_cast<Action>(std::clamp<cell_t>(nRes, 0, 2));
+            return static_cast<Action>(std::clamp<cell_t>(iRes, 0, 2));
         }
 
         // The scripts' hook ids by kind: an Unhook* takes only an id of its own
@@ -122,17 +122,17 @@ namespace sourcepawn
 
         std::map<Source2ModHookId, ScriptHook> g_hooks;
 
-        cell_t Remember(Source2ModHookId nId, PluginId nOwner, HookKind eKind)
+        cell_t Remember(Source2ModHookId iId, PluginId iOwner, HookKind eKind)
         {
-            if (nId)
-                g_hooks[nId] = { nOwner, eKind };
-            return static_cast<cell_t>(nId);
+            if (iId)
+                g_hooks[iId] = { iOwner, eKind };
+            return static_cast<cell_t>(iId);
         }
 
         /// Takes the id out of the script's hooks; false when it is not the caller's of that kind.
-        bool Forget(IPluginContext* pCtx, cell_t nId, HookKind eKind)
+        bool Forget(IPluginContext* pCtx, cell_t iId, HookKind eKind)
         {
-            auto it = g_hooks.find(static_cast<Source2ModHookId>(nId));
+            auto it = g_hooks.find(static_cast<Source2ModHookId>(iId));
             if (it == g_hooks.end() || it->second.kind != eKind || it->second.owner != CallerId(pCtx))
                 return false;
             g_hooks.erase(it);
@@ -162,9 +162,9 @@ namespace sourcepawn
             return t;
         }
 
-        ISource2ModSound* SoundOf(IPluginContext* pCtx, cell_t nHandle)
+        ISource2ModSound* SoundOf(IPluginContext* pCtx, cell_t iHandle)
         {
-            return static_cast<ISource2ModSound*>(ReadHandle(pCtx, nHandle, SoundType()));
+            return static_cast<ISource2ModSound*>(ReadHandle(pCtx, iHandle, SoundType()));
         }
 
         cell_t N_SoundNew(IPluginContext* pCtx, const cell_t* pParams)
@@ -470,9 +470,9 @@ namespace sourcepawn
             return s ? static_cast<cell_t>(s->Emit()) : 0;
         }
 
-        const char* Channel(IPluginContext* pCtx, cell_t nAddr)
+        const char* Channel(IPluginContext* pCtx, cell_t iAddr)
         {
-            const char* c = LocalString(pCtx, nAddr);
+            const char* c = LocalString(pCtx, iAddr);
             return *c ? c : nullptr;
         }
 
@@ -653,12 +653,12 @@ namespace sourcepawn
         };
     }
 
-    void ForgetSoundHooks(PluginId nId)
+    void ForgetSoundHooks(PluginId iId)
     {
         // The core has taken these down already (it unhooks by owner); only the
         // bookkeeping is left.
         for (auto it = g_hooks.begin(); it != g_hooks.end();)
-            it = it->second.owner == nId ? g_hooks.erase(it) : std::next(it);
+            it = it->second.owner == iId ? g_hooks.erase(it) : std::next(it);
     }
 
     const sp_nativeinfo_t* GetSoundNatives()

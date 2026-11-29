@@ -533,9 +533,9 @@ namespace mysql
         m_CurRow = 0;
     }
 
-    const MySQLResultSet::Cell *CMySQLStoredResult::Cell(unsigned int nColumnId) const
+    const MySQLResultSet::Cell *CMySQLStoredResult::Cell(unsigned int uColumnId) const
     {
-        if (!m_pSet || nColumnId >= m_pSet->m_vecFields.size())
+        if (!m_pSet || uColumnId >= m_pSet->m_vecFields.size())
         {
             return nullptr;
         }
@@ -546,7 +546,7 @@ namespace mysql
             return nullptr;
         }
 
-        return &m_pSet->m_vecRows[m_CurRow - 1][nColumnId];
+        return &m_pSet->m_vecRows[m_CurRow - 1][uColumnId];
     }
 
     int CMySQLStoredResult::GetRowCount()
@@ -578,14 +578,14 @@ namespace mysql
         return false;
     }
 
-    const char *CMySQLStoredResult::FieldNumToName(unsigned int nColId)
+    const char *CMySQLStoredResult::FieldNumToName(unsigned int uColId)
     {
-        if (!m_pSet || nColId >= m_pSet->m_vecFields.size())
+        if (!m_pSet || uColId >= m_pSet->m_vecFields.size())
         {
             return NULL;
         }
 
-        return m_pSet->m_vecFields[nColId].m_sName.c_str();
+        return m_pSet->m_vecFields[uColId].m_sName.c_str();
     }
 
     bool CMySQLStoredResult::MoreRows()
@@ -622,25 +622,25 @@ namespace mysql
         return true;
     }
 
-    int CMySQLStoredResult::GetFieldType(unsigned int nField)
+    int CMySQLStoredResult::GetFieldType(unsigned int uField)
     {
-        if (!m_pSet || nField >= m_pSet->m_vecFields.size())
+        if (!m_pSet || uField >= m_pSet->m_vecFields.size())
         {
             return SOURCE2MOD_SQL_TYPE_UNKNOWN;
         }
 
-        return m_pSet->m_vecFields[nField].m_nType;
+        return m_pSet->m_vecFields[uField].m_nType;
     }
 
-    bool CMySQLStoredResult::IsNull(unsigned int nColumnId)
+    bool CMySQLStoredResult::IsNull(unsigned int uColumnId)
     {
-        const auto *cell = Cell(nColumnId);
+        const auto *cell = Cell(uColumnId);
         return !cell || cell->m_bNull;
     }
 
-    const char *CMySQLStoredResult::GetString(unsigned int nColumnId, size_t *pLength)
+    const char *CMySQLStoredResult::GetString(unsigned int uColumnId, size_t *pLength)
     {
-        const auto *cell = Cell(nColumnId);
+        const auto *cell = Cell(uColumnId);
 
         if (!cell || cell->m_bNull)
         {
@@ -659,32 +659,32 @@ namespace mysql
         return cell->m_sData.c_str();
     }
 
-    size_t CMySQLStoredResult::GetDataSize(unsigned int nColumnId)
+    size_t CMySQLStoredResult::GetDataSize(unsigned int uColumnId)
     {
-        const auto *cell = Cell(nColumnId);
+        const auto *cell = Cell(uColumnId);
         return (cell && !cell->m_bNull) ? cell->m_sData.size() : 0;
     }
 
-    float CMySQLStoredResult::GetFloat(unsigned int nColumnId)
+    float CMySQLStoredResult::GetFloat(unsigned int uColumnId)
     {
-        const auto *cell = Cell(nColumnId);
+        const auto *cell = Cell(uColumnId);
         return (cell && !cell->m_bNull) ? (float)atof(cell->m_sData.c_str()) : 0.0f;
     }
 
-    int CMySQLStoredResult::GetInt(unsigned int nColumnId)
+    int CMySQLStoredResult::GetInt(unsigned int uColumnId)
     {
-        const auto *cell = Cell(nColumnId);
+        const auto *cell = Cell(uColumnId);
         return (cell && !cell->m_bNull) ? atoi(cell->m_sData.c_str()) : 0;
     }
 
-    int64_t CMySQLStoredResult::GetInt64(unsigned int nColumnId)
+    int64_t CMySQLStoredResult::GetInt64(unsigned int uColumnId)
     {
-        const auto *cell = Cell(nColumnId);
+        const auto *cell = Cell(uColumnId);
         return (cell && !cell->m_bNull) ? atoll(cell->m_sData.c_str()) : 0;
     }
 
-    CMySQLStoredQuery::CMySQLStoredQuery(std::vector<MySQLResultSet> sets, unsigned int nInsertId, unsigned int nAffectedRows)
-        : m_vecSets(std::move(sets)), m_res(nullptr), m_insertId(nInsertId), m_affectedRows(nAffectedRows)
+    CMySQLStoredQuery::CMySQLStoredQuery(std::vector<MySQLResultSet> sets, unsigned int uInsertId, unsigned int uAffectedRows)
+        : m_vecSets(std::move(sets)), m_res(nullptr), m_insertId(uInsertId), m_affectedRows(uAffectedRows)
     {
         if (!m_vecSets.empty())
         {
@@ -726,10 +726,10 @@ namespace mysql
         return m_affectedRows;
     }
 
-    MySQLConnection::MySQLConnection(PluginId nOwner, const Source2ModSQLConnectionInfo info)
+    MySQLConnection::MySQLConnection(PluginId iOwner, const Source2ModSQLConnectionInfo info)
     {
         this->m_info = OwnedConnectionInfo(info);
-        this->m_Owner = nOwner;
+        this->m_Owner = iOwner;
     }
 
     MySQLConnection::~MySQLConnection()
@@ -960,24 +960,24 @@ namespace mysql
         mysqlManager.DestroyServerless(this);
     }
 
-    ISource2ModSQLConnection* MySQLManager::CreateConnection(PluginId nOwner, Source2ModSQLConnectionInfo info)
+    ISource2ModSQLConnection* MySQLManager::CreateConnection(PluginId iOwner, Source2ModSQLConnectionInfo info)
     {
         if (info.driver == SOURCE2MOD_SQL_DRIVER_SQLITE)
         {
-            auto connection = new SQLiteConnection(nOwner, info);
+            auto connection = new SQLiteConnection(iOwner, info);
             m_vecSqliteConnections.push_back(connection);
             return connection;
         }
 
-        auto connection = new MySQLConnection(nOwner, info);
+        auto connection = new MySQLConnection(iOwner, info);
         m_vecMysqlConnections.push_back(connection);
 
         return connection;
     }
 
-    ISource2ModSQLServerless* MySQLManager::CreateServerless(PluginId nOwner, Source2ModSQLConnectionInfo info)
+    ISource2ModSQLServerless* MySQLManager::CreateServerless(PluginId iOwner, Source2ModSQLConnectionInfo info)
     {
-        auto *handle = new ServerlessHandle(nOwner, m_NextServerlessId++, info);
+        auto *handle = new ServerlessHandle(iOwner, m_NextServerlessId++, info);
         m_vecServerless.push_back(handle);
 
         return handle;
@@ -1239,9 +1239,9 @@ namespace mysql
         RunServerlessFrame();
     }
 
-    void MySQLManager::RemoveAllForPlugin(PluginId nId)
+    void MySQLManager::RemoveAllForPlugin(PluginId iId)
     {
-        CancelServerlessOps([nId](const ServerlessOp *pOp) { return pOp->m_Owner == nId; });
+        CancelServerlessOps([iId](const ServerlessOp *pOp) { return pOp->m_Owner == iId; });
 
         // Destroy() erases from the same vectors, so the ones to close are
         // picked out first rather than erased while being walked.
@@ -1249,7 +1249,7 @@ namespace mysql
 
         for (auto *handle : m_vecServerless)
         {
-            if (handle->Owner() == nId)
+            if (handle->Owner() == iId)
                 handles.push_back(handle);
         }
 
@@ -1260,7 +1260,7 @@ namespace mysql
 
         for (auto* connection : m_vecMysqlConnections)
         {
-            if (connection->Owner() == nId)
+            if (connection->Owner() == iId)
                 going.push_back(connection);
         }
 
@@ -1271,7 +1271,7 @@ namespace mysql
 
         for (auto* connection : m_vecSqliteConnections)
         {
-            if (connection->Owner() == nId)
+            if (connection->Owner() == iId)
                 goingSqlite.push_back(connection);
         }
 

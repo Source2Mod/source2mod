@@ -115,7 +115,7 @@ public:
 	int GetEventCount() const { return m_GameEvents.Count(); }
 
 	// Event ids are indices into m_GameEvents
-	CGameEventDescriptor* GetEventDescriptor(int nEventId);
+	CGameEventDescriptor* GetEventDescriptor(int iEventId);
 	// By name, from the table's names; nullptr when the game has no such event
 	CGameEventDescriptor* GetEventDescriptor(const char* pszName);
 	const char* GetEventName(const CGameEventDescriptor* pDescriptor) const;

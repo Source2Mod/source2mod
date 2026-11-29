@@ -54,11 +54,11 @@ namespace functions
         const char* GetName() const override { return name.c_str(); }
         Source2ModType GetReturnType() const override { return returnType; }
         int GetParamCount() const override { return static_cast<int>(params.size()); }
-        Source2ModType GetParamType(int nIndex) const override;
+        Source2ModType GetParamType(int iIndex) const override;
         bool IsVirtual() const override { return vtableIndex >= 0; }
         bool IsMember() const override { return member; }
         void* GetAddress(void* pThis = nullptr, bool bBypassHooks = false) const override;
-        bool CheckCall(Source2ModType eRet, const Source2ModType* pTypes, int nCount) const override;
+        bool CheckCall(Source2ModType eRet, const Source2ModType* pTypes, int iCount) const override;
 
         std::string name;
         PluginId owner = 0;             // 0: the core's (Find)
@@ -80,31 +80,31 @@ namespace functions
     public:
         appsystem::SystemId GetSystemId() const override { return appsystem::SystemId::Functions; }
 
-        ISource2ModFunction* Find(const char* name) override;
-        ISource2ModFunction* Create(void* pAddress, void** ppVtable, int nVtableIndex, bool bIsMember, Source2ModType eReturnType, const Source2ModType* pParams, int nCount) override { return Create(PluginId(0), pAddress, ppVtable, nVtableIndex, bIsMember, eReturnType, pParams, nCount); }
-        ISource2ModFunction* Create(PluginId nOwner, void* pAddress, void** ppVtable, int nVtableIndex, bool bIsMember,
-                                    Source2ModType eReturnType, const Source2ModType* pParams, int nCount);
+        ISource2ModFunction* Find(const char* pszName) override;
+        ISource2ModFunction* Create(void* pAddress, void** ppVtable, int iVtableIndex, bool bIsMember, Source2ModType eReturnType, const Source2ModType* pParams, int iCount) override { return Create(PluginId(0), pAddress, ppVtable, iVtableIndex, bIsMember, eReturnType, pParams, iCount); }
+        ISource2ModFunction* Create(PluginId iOwner, void* pAddress, void** ppVtable, int iVtableIndex, bool bIsMember,
+                                    Source2ModType eReturnType, const Source2ModType* pParams, int iCount);
         void Destroy(ISource2ModFunction* pFunction) override;
 
         ISource2ModFunction* FromGameConfig(const char* pszName, const FunctionTypes& types) override { return FromGameConfig(PluginId(0), pszName, types); }
-        ISource2ModFunction* FromGameConfig(PluginId nOwner, const char* pszName, const FunctionTypes& types);
+        ISource2ModFunction* FromGameConfig(PluginId iOwner, const char* pszName, const FunctionTypes& types);
         ISource2ModFunction* FromSignature(ISource2ModModule* pModule, const char* pszSignature, const FunctionTypes& types, const char* pszSection = "") override { return FromSignature(PluginId(0), pModule, pszSignature, types, pszSection); }
-        ISource2ModFunction* FromSignature(PluginId nOwner, ISource2ModModule* pModule, const char* pszSignature,
+        ISource2ModFunction* FromSignature(PluginId iOwner, ISource2ModModule* pModule, const char* pszSignature,
                                            const FunctionTypes& types, const char* pszSection = "");
-        ISource2ModFunction* FromSignatureRelative(ISource2ModModule* pModule, const char* pszSignature, int nOffset, int nNextInstructionOffset, const FunctionTypes& types, const char* pszSection = "") override { return FromSignatureRelative(PluginId(0), pModule, pszSignature, nOffset, nNextInstructionOffset, types, pszSection); }
-        ISource2ModFunction* FromSignatureRelative(PluginId nOwner, ISource2ModModule* pModule, const char* pszSignature, int nOffset,
-                                                   int nNextInstructionOffset, const FunctionTypes& types, const char* pszSection = "");
+        ISource2ModFunction* FromSignatureRelative(ISource2ModModule* pModule, const char* pszSignature, int iOffset, int iNextInstructionOffset, const FunctionTypes& types, const char* pszSection = "") override { return FromSignatureRelative(PluginId(0), pModule, pszSignature, iOffset, iNextInstructionOffset, types, pszSection); }
+        ISource2ModFunction* FromSignatureRelative(PluginId iOwner, ISource2ModModule* pModule, const char* pszSignature, int iOffset,
+                                                   int iNextInstructionOffset, const FunctionTypes& types, const char* pszSection = "");
         ISource2ModFunction* FromSymbol(ISource2ModModule* pModule, const char* pszSymbol, const FunctionTypes& types) override { return FromSymbol(PluginId(0), pModule, pszSymbol, types); }
-        ISource2ModFunction* FromSymbol(PluginId nOwner, ISource2ModModule* pModule, const char* pszSymbol, const FunctionTypes& types);
-        ISource2ModFunction* FromVirtualTable(ISource2ModModule* pModule, const char* pszClassName, int nIndex, const FunctionTypes& types, const char* pszBaseName = "") override { return FromVirtualTable(PluginId(0), pModule, pszClassName, nIndex, types, pszBaseName); }
-        ISource2ModFunction* FromVirtualTable(PluginId nOwner, ISource2ModModule* pModule, const char* pszClassName, int nIndex,
+        ISource2ModFunction* FromSymbol(PluginId iOwner, ISource2ModModule* pModule, const char* pszSymbol, const FunctionTypes& types);
+        ISource2ModFunction* FromVirtualTable(ISource2ModModule* pModule, const char* pszClassName, int iIndex, const FunctionTypes& types, const char* pszBaseName = "") override { return FromVirtualTable(PluginId(0), pModule, pszClassName, iIndex, types, pszBaseName); }
+        ISource2ModFunction* FromVirtualTable(PluginId iOwner, ISource2ModModule* pModule, const char* pszClassName, int iIndex,
                                               const FunctionTypes& types, const char* pszBaseName = "");
-        ISource2ModFunction* FromVirtual(int nIndex, const FunctionTypes& types) override { return FromVirtual(PluginId(0), nIndex, types); }
+        ISource2ModFunction* FromVirtual(int iIndex, const FunctionTypes& types) override { return FromVirtual(PluginId(0), iIndex, types); }
         ISource2ModFunction* FromDatamap(const char* pszClassName, const char* pszFunctionName, const FunctionTypes& types) override { return FromDatamap(PluginId(0), pszClassName, pszFunctionName, types); }
-        ISource2ModFunction* FromDatamap(PluginId nOwner, const char* pszClassName, const char* pszFunctionName, const FunctionTypes& types);
+        ISource2ModFunction* FromDatamap(PluginId iOwner, const char* pszClassName, const char* pszFunctionName, const FunctionTypes& types);
         /// The address of a think, touch or use function by name; null when the class or the name is unknown.
         static void* FindDatamapFunction(const char* pszClassName, const char* pszFunctionName);
-        ISource2ModFunction* FromVirtual(PluginId nOwner, int nIndex, const FunctionTypes& types);
+        ISource2ModFunction* FromVirtual(PluginId iOwner, int iIndex, const FunctionTypes& types);
 
         /// A signature in a module, optionally only in one section; 0 when it does not match.
         static uintptr_t FindSignature(ISource2ModModule* pModule, const char* pszSignature, const char* pszSection);
@@ -113,7 +113,7 @@ namespace functions
         static bool ParseType(const std::string& strText, Source2ModType& eOut);
         static const char* TypeName(Source2ModType eType);
 
-        void RemoveAllForPlugin(PluginId nId) override;
+        void RemoveAllForPlugin(PluginId iId) override;
 
     private:
         // Find() results, misses included (null), so a missing entry is

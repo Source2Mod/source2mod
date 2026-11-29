@@ -59,10 +59,10 @@ namespace dynamichooks
         }
 
         template <typename R>
-        R FromBits(uint64_t nBits)
+        R FromBits(uint64_t uBits)
         {
             R r{};
-            memcpy(&r, &nBits, sizeof(R) < sizeof(nBits) ? sizeof(R) : sizeof(nBits));
+            memcpy(&r, &uBits, sizeof(R) < sizeof(uBits) ? sizeof(R) : sizeof(uBits));
             return r;
         }
 
@@ -416,15 +416,15 @@ namespace dynamichooks
 
     // ---- CallFrame ------------------------------------------------------------------
 
-    CallFrame::CallFrame(DynHook* h, const Regs& r, bool p, uint64_t nRet)
-        : hook(h), regs(r), post(p), ret(nRet)
+    CallFrame::CallFrame(DynHook* h, const Regs& r, bool p, uint64_t uRet)
+        : hook(h), regs(r), post(p), ret(uRet)
     {
         function_ = h->function;
     }
 
-    Source2ModType CallFrame::TypeOf(int nIndex) const
+    Source2ModType CallFrame::TypeOf(int iIndex) const
     {
-        return nIndex >= 0 && nIndex < Count() ? hook->params[nIndex] : Source2ModType::Void;
+        return iIndex >= 0 && iIndex < Count() ? hook->params[iIndex] : Source2ModType::Void;
     }
 
     int CallFrame::Count() const
@@ -432,16 +432,16 @@ namespace dynamichooks
         return static_cast<int>(hook->params.size());
     }
 
-    uint64_t CallFrame::Bits(int nIndex) const
+    uint64_t CallFrame::Bits(int iIndex) const
     {
-        return nIndex >= 0 && nIndex < Count() ? regs.s[hook->slot[nIndex]] : 0;
+        return iIndex >= 0 && iIndex < Count() ? regs.s[hook->slot[iIndex]] : 0;
     }
 
-    void CallFrame::SetBits(int nIndex, uint64_t nBits)
+    void CallFrame::SetBits(int iIndex, uint64_t uBits)
     {
-        if (nIndex < 0 || nIndex >= Count())
+        if (iIndex < 0 || iIndex >= Count())
             return;
-        regs.s[hook->slot[nIndex]] = nBits;
+        regs.s[hook->slot[iIndex]] = uBits;
         changed = true;
     }
 
@@ -467,40 +467,40 @@ namespace dynamichooks
         return true;
     }
 
-    void CallFrame::ReadArg(int nIndex, void* out, size_t nSize) const
+    void CallFrame::ReadArg(int iIndex, void* pOut, size_t uSize) const
     {
-        if (nIndex < 0 || nIndex >= Count())
+        if (iIndex < 0 || iIndex >= Count())
             return;
-        const int s = hook->slot[nIndex];
-        if (TypeOf(nIndex) == Source2ModType::VectorValue && nSize == sizeof(Vector))
+        const int s = hook->slot[iIndex];
+        if (TypeOf(iIndex) == Source2ModType::VectorValue && uSize == sizeof(Vector))
         {
 #if defined(_WIN32)
             if (const auto* v = reinterpret_cast<const Vector*>(regs.s[s]))
-                memcpy(out, v, sizeof(Vector));
+                memcpy(pOut, v, sizeof(Vector));
 #else
             float xyz[3];
             memcpy(&xyz[0], &regs.s[s], sizeof(float) * 2);
             memcpy(&xyz[2], &regs.s[s + 1], sizeof(float));
-            memcpy(out, xyz, sizeof(xyz));
+            memcpy(pOut, xyz, sizeof(xyz));
 #endif
             return;
         }
-        memcpy(out, &regs.s[s], nSize < sizeof(uint64_t) ? nSize : sizeof(uint64_t));
+        memcpy(pOut, &regs.s[s], uSize < sizeof(uint64_t) ? uSize : sizeof(uint64_t));
     }
 
-    void CallFrame::WriteArg(int nIndex, const void* in, size_t nSize)
+    void CallFrame::WriteArg(int iIndex, const void* pIn, size_t uSize)
     {
-        if (nIndex < 0 || nIndex >= Count())
+        if (iIndex < 0 || iIndex >= Count())
             return;
-        const int s = hook->slot[nIndex];
-        if (TypeOf(nIndex) == Source2ModType::VectorValue && nSize == sizeof(Vector))
+        const int s = hook->slot[iIndex];
+        if (TypeOf(iIndex) == Source2ModType::VectorValue && uSize == sizeof(Vector))
         {
 #if defined(_WIN32)
             // Passed by hidden reference: written where it is.
             if (auto* v = reinterpret_cast<Vector*>(regs.s[s]))
-                memcpy(v, in, sizeof(Vector));
+                memcpy(v, pIn, sizeof(Vector));
 #else
-            const auto* xyz = static_cast<const float*>(in);
+            const auto* xyz = static_cast<const float*>(pIn);
             uint64_t xy = 0, z = 0;
             memcpy(&xy, xyz, sizeof(float) * 2);
             memcpy(&z, xyz + 2, sizeof(float));
@@ -511,34 +511,34 @@ namespace dynamichooks
             return;
         }
         uint64_t bits = 0;
-        memcpy(&bits, in, nSize < sizeof(bits) ? nSize : sizeof(bits));
+        memcpy(&bits, pIn, uSize < sizeof(bits) ? uSize : sizeof(bits));
         regs.s[s] = bits;
         changed = true;
     }
 
-    void CallFrame::ReadReturn(void* pOut, size_t nSize) const
+    void CallFrame::ReadReturn(void* pOut, size_t uSize) const
     {
-        memcpy(pOut, &ret, nSize < sizeof(ret) ? nSize : sizeof(ret));
+        memcpy(pOut, &ret, uSize < sizeof(ret) ? uSize : sizeof(ret));
     }
 
-    void CallFrame::WriteReturn(const void* pIn, size_t nSize)
+    void CallFrame::WriteReturn(const void* pIn, size_t uSize)
     {
         uint64_t bits = 0;
-        memcpy(&bits, pIn, nSize < sizeof(bits) ? nSize : sizeof(bits));
+        memcpy(&bits, pIn, uSize < sizeof(bits) ? uSize : sizeof(bits));
         ret = bits;
         retSet = true;
     }
 
-    void CallFrame::CallOriginalRaw(void* pOut, size_t nSize)
+    void CallFrame::CallOriginalRaw(void* pOut, size_t uSize)
     {
         uint64_t value = 0;
-        if (CallOriginalNow(&value) && pOut && nSize)
-            memcpy(pOut, &value, nSize < sizeof(value) ? nSize : sizeof(value));
+        if (CallOriginalNow(&value) && pOut && uSize)
+            memcpy(pOut, &value, uSize < sizeof(value) ? uSize : sizeof(value));
     }
 
     // ---- the manager ----------------------------------------------------------------
 
-    Source2ModHookId DynamicHooksManager::Add(ISource2ModFunction* pFunction, PluginId nOwner, HookHandler<FunctionContext> handler, bool bPost,
+    Source2ModHookId DynamicHooksManager::Add(ISource2ModFunction* pFunction, PluginId iOwner, HookHandler<FunctionContext> handler, bool bPost,
                                               const HookTarget& target, const HookFilter& filter)
     {
         auto* fn = static_cast<functions::CFunction*>(pFunction);
@@ -594,7 +594,7 @@ namespace dynamichooks
         }
         DynHook* hook = slot;
 
-        const Source2ModHookId id = hook->list.Add(nOwner, std::move(handler), bPost, target, filter);
+        const Source2ModHookId id = hook->list.Add(iOwner, std::move(handler), bPost, target, filter);
 
         if (hook->id == KHook::INVALID_HOOK)
         {
@@ -645,18 +645,18 @@ namespace dynamichooks
         return id;
     }
 
-    bool DynamicHooksManager::Remove(Source2ModHookId nId)
+    bool DynamicHooksManager::Remove(Source2ModHookId iId)
     {
         for (auto& [key, hook] : m_hooks)
-            if (hook->list.Remove(nId))
+            if (hook->list.Remove(iId))
                 return true;
         return false;
     }
 
-    void DynamicHooksManager::RemoveAllForPlugin(PluginId nId)
+    void DynamicHooksManager::RemoveAllForPlugin(PluginId iId)
     {
         for (auto& [key, hook] : m_hooks)
-            hook->list.RemoveOwner(nId);
+            hook->list.RemoveOwner(iId);
     }
 
     void DynamicHooksManager::RemoveInstance(const void* pInstance)

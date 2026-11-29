@@ -70,17 +70,17 @@ namespace entities {
         {
             AddEntityListener(PluginId(0), pListener, pszDesignerName, pEntity);
         }
-        void AddEntityListener(PluginId nOwner, IEntityListener* pListener, const char* pszDesignerName, CEntityInstance* pEntity);
+        void AddEntityListener(PluginId iOwner, IEntityListener* pListener, const char* pszDesignerName, CEntityInstance* pEntity);
         void RemoveEntityListener(IEntityListener* pListener) override;
 
         void AddEntityOutputListener(IEntityOutputListener* pListener, const char* pszDesignerName = nullptr, const char* pszOutput = nullptr, CEntityInstance* pEntity = nullptr) override
         {
             AddEntityOutputListener(PluginId(0), pListener, pszDesignerName, pszOutput, pEntity);
         }
-        void AddEntityOutputListener(PluginId nOwner, IEntityOutputListener* pListener, const char* pszDesignerName, const char* pszOutput, CEntityInstance* pEntity);
+        void AddEntityOutputListener(PluginId iOwner, IEntityOutputListener* pListener, const char* pszDesignerName, const char* pszOutput, CEntityInstance* pEntity);
         void RemoveEntityOutputListener(IEntityOutputListener* pListener) override;
 
-        void RemoveAllForPlugin(PluginId nId) override;
+        void RemoveAllForPlugin(PluginId iId) override;
 
         // From the core's own entity listener and FireOutputInternal.
         void NotifyCreated(CEntityInstance* pEntity);

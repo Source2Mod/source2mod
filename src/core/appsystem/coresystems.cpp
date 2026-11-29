@@ -58,11 +58,11 @@ namespace appsystem
         class AddressesSystem final : public ISource2ModAppSystem
         {
             SystemId GetSystemId() const override { return SystemId::Addresses; }
-            bool Init(char* pszError, size_t nMaxlen) override
+            bool Init(char* pszError, size_t uMaxlen) override
             {
                 if (addresses::Initialize())
                     return true;
-                utils::Format(pszError, nMaxlen, "Could not initialize addresses.");
+                utils::Format(pszError, uMaxlen, "Could not initialize addresses.");
                 return false;
             }
         } s_addresses;
@@ -70,11 +70,11 @@ namespace appsystem
         class PatchesSystem final : public ISource2ModAppSystem
         {
             SystemId GetSystemId() const override { return SystemId::Patches; }
-            bool Init(char* pszError, size_t nMaxlen) override
+            bool Init(char* pszError, size_t uMaxlen) override
             {
                 if (patches::Initialize())
                     return true;
-                utils::Format(pszError, nMaxlen, "Could not initialize patches.");
+                utils::Format(pszError, uMaxlen, "Could not initialize patches.");
                 return false;
             }
         } s_patches;
@@ -170,7 +170,7 @@ namespace appsystem
         {
             SystemId GetSystemId() const override { return SystemId::SourcePawn; }
             void Shutdown() override { sourcepawn::Shutdown(); }
-            void RemoveAllForPlugin(PluginId nId) override { sourcepawn::RemoveAllForPlugin(nId); }
+            void RemoveAllForPlugin(PluginId iId) override { sourcepawn::RemoveAllForPlugin(iId); }
         } s_sourcePawn;
     }
 }

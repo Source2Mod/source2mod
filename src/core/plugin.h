@@ -48,7 +48,7 @@ class Source2ModCore : public ISmmPlugin, public IMetamodListener
 {
 public:
     bool Load(PluginId id, ISmmAPI *ismm, char *error, size_t maxlen, bool bLate) override;
-    bool Unload(char *pszError, size_t nMaxlen) override;
+    bool Unload(char *pszError, size_t uMaxlen) override;
     void AllPluginsLoaded() override;
 
     /// Answers an interface query from a plain metamod plugin by asking the
@@ -56,8 +56,8 @@ public:
     /// plugin can reach a metamod one through MetaFactory, but not the reverse.
     void* OnMetamodQuery(const char* pszIface, int* pRet) override;
 public:
-    void OnPluginLoad(PluginId nId) override;
-    void OnPluginUnload(PluginId nId) override;
+    void OnPluginLoad(PluginId iId) override;
+    void OnPluginUnload(PluginId iId) override;
     void OnLevelInit(char const* pszMapName, char const* pszMapEntities, char const* pszOldLevel, char const* pszLandmarkName, bool bLoadGame, bool bBackground) override;
     void OnLevelShutdown() override;
 public:

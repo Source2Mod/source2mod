@@ -165,27 +165,27 @@ namespace sourcepawn
         g_pEnv = nullptr;
     }
 
-    void RemoveAllForPlugin(PluginId nId)
+    void RemoveAllForPlugin(PluginId iId)
     {
         for (ScriptPlugin* script : g_scripts)
         {
-            if (script->Id() == nId && script->Handle())
+            if (script->Id() == iId && script->Handle())
                 Handles().Free(script->Handle(), 0, true);
         }
 
-        pluginsys::RemoveAllForPlugin(nId);
-        ForgetEventHooks(nId);
-        ForgetConVarHooks(nId);
-        ForgetGameHooks(nId);
-        ForgetFunctionHooks(nId);
-        ForgetEntityListeners(nId);
-        ForgetPermissionHooks(nId);
-        ForgetCustomHudHooks(nId);
-        ForgetScriptHooks(nId);
-        ForgetNetworkMessageHooks(nId);
-        ForgetSoundHooks(nId);
-        ForgetConsoleListeners(nId);
-        Handles().RemoveAllForPlugin(nId);
+        pluginsys::RemoveAllForPlugin(iId);
+        ForgetEventHooks(iId);
+        ForgetConVarHooks(iId);
+        ForgetGameHooks(iId);
+        ForgetFunctionHooks(iId);
+        ForgetEntityListeners(iId);
+        ForgetPermissionHooks(iId);
+        ForgetCustomHudHooks(iId);
+        ForgetScriptHooks(iId);
+        ForgetNetworkMessageHooks(iId);
+        ForgetSoundHooks(iId);
+        ForgetConsoleListeners(iId);
+        Handles().RemoveAllForPlugin(iId);
     }
 
     std::shared_ptr<ScriptPlugin> Open(const char* pszPath, std::string& strError)
@@ -245,11 +245,11 @@ namespace sourcepawn
         return it != g_byContext.end() ? it->second : nullptr;
     }
 
-    ScriptPlugin* ScriptPlugin::FromHandle(IPluginContext* pCtx, cell_t nHandle)
+    ScriptPlugin* ScriptPlugin::FromHandle(IPluginContext* pCtx, cell_t iHandle)
     {
-        if (nHandle == kInvalidHandle)
+        if (iHandle == kInvalidHandle)
             return FromContext(pCtx);
-        return static_cast<ScriptPlugin*>(ReadHandle(pCtx, nHandle, Types().plugin));
+        return static_cast<ScriptPlugin*>(ReadHandle(pCtx, iHandle, Types().plugin));
     }
 
     std::vector<ScriptPlugin*> ScriptPlugin::Running()
@@ -301,10 +301,10 @@ namespace sourcepawn
         if (m_runtime->GetPubvarAddrs(idx, &local, &info) != SP_ERROR_NONE)
             return;
 
-        auto str = [this](cell_t nAddr) -> std::string
+        auto str = [this](cell_t iAddr) -> std::string
         {
             char* s = nullptr;
-            if (m_runtime->LocalToString(nAddr, &s) != SP_ERROR_NONE || !s)
+            if (m_runtime->LocalToString(iAddr, &s) != SP_ERROR_NONE || !s)
                 return {};
             return s;
         };
@@ -361,7 +361,7 @@ namespace sourcepawn
         }
     }
 
-    bool ScriptPlugin::CheckNatives(char* pszError, size_t nMaxlen, bool& bOnlyPluginNatives)
+    bool ScriptPlugin::CheckNatives(char* pszError, size_t uMaxlen, bool& bOnlyPluginNatives)
     {
         // Natives a plugin made in its AskPluginLoad2 -- this one included --
         // are there now.
@@ -383,13 +383,13 @@ namespace sourcepawn
         bOnlyPluginNatives = !list.empty();
         if (bOnlyPluginNatives)
         {
-            utils::Format(pszError, nMaxlen, "Native(s) not found: %s", list.c_str());
+            utils::Format(pszError, uMaxlen, "Native(s) not found: %s", list.c_str());
             return false;
         }
         return true;
     }
 
-    bool ScriptPlugin::Load(ISource2ModAPI* pApi, char* pszError, size_t nMaxlen, bool bLate)
+    bool ScriptPlugin::Load(ISource2ModAPI* pApi, char* pszError, size_t uMaxlen, bool bLate)
     {
         m_handle = Handles().Create(Types().plugin, this, 0);
 
@@ -411,24 +411,24 @@ namespace sourcepawn
             cell_t res = 0;
             if (!Invoke(ask, args, &res))
             {
-                utils::Format(pszError, nMaxlen, "AskPluginLoad2 failed");
+                utils::Format(pszError, uMaxlen, "AskPluginLoad2 failed");
                 return false;
             }
             // APLRes_Success = 0, APLRes_Failure, APLRes_SilentFailure
             if (res == 1)
             {
-                utils::Format(pszError, nMaxlen, "%s", reason[0] ? reason : "AskPluginLoad2 refused the load");
+                utils::Format(pszError, uMaxlen, "%s", reason[0] ? reason : "AskPluginLoad2 refused the load");
                 return false;
             }
             if (res == 2)
             {
-                utils::Format(pszError, nMaxlen, "%s", reason[0] ? reason : "(silent)");
+                utils::Format(pszError, uMaxlen, "%s", reason[0] ? reason : "(silent)");
                 return false;
             }
         }
 
         bool missing = false;
-        if (!CheckNatives(pszError, nMaxlen, missing))
+        if (!CheckNatives(pszError, uMaxlen, missing))
         {
             // Maybe a plugin that loads later has them.
             if (missing)
@@ -443,7 +443,7 @@ namespace sourcepawn
             if (!Invoke(start, sp::CallArgs()))
             {
                 m_running = false;
-                utils::Format(pszError, nMaxlen, "Error detected in plugin startup (see the error above)");
+                utils::Format(pszError, uMaxlen, "Error detected in plugin startup (see the error above)");
                 return false;
             }
         }
@@ -466,7 +466,7 @@ namespace sourcepawn
         return true;
     }
 
-    bool ScriptPlugin::Unload(char* pszError, size_t nMaxlen)
+    bool ScriptPlugin::Unload(char* pszError, size_t uMaxlen)
     {
         if (m_running)
             CallForward("OnPluginEnd");
@@ -480,12 +480,12 @@ namespace sourcepawn
             Invoke(fn, sp::CallArgs());
     }
 
-    void ScriptPlugin::CallForwardClient(const char* pszName, int nClient)
+    void ScriptPlugin::CallForwardClient(const char* pszName, int iClient)
     {
         if (IPluginFunction* fn = m_runtime->GetFunctionByName(pszName))
         {
             sp::CallArgs args;
-            args.PushCell(nClient);
+            args.PushCell(iClient);
             Invoke(fn, args);
         }
     }
@@ -530,11 +530,11 @@ namespace sourcepawn
         CallForward("Source2Mod_OnLevelShutdown");
     }
 
-    void ScriptPlugin::OnClientAuthorized(CPlayerSlot slot, uint64 nSteamId)
+    void ScriptPlugin::OnClientAuthorized(CPlayerSlot slot, uint64 uSteamId)
     {
         if (IPluginFunction* fn = m_runtime->GetFunctionByName("Source2Mod_OnClientAuthorized"))
         {
-            const std::string id = std::to_string(nSteamId);
+            const std::string id = std::to_string(uSteamId);
             sp::CallArgs args;
             args.PushCell(slot.Get());
             args.PushString(id.c_str());
@@ -542,11 +542,11 @@ namespace sourcepawn
         }
     }
 
-    void ScriptPlugin::OnClientAuthorizeFailed(CPlayerSlot slot, uint64 nSteamId)
+    void ScriptPlugin::OnClientAuthorizeFailed(CPlayerSlot slot, uint64 uSteamId)
     {
         if (IPluginFunction* fn = m_runtime->GetFunctionByName("Source2Mod_OnClientAuthorizeFailed"))
         {
-            const std::string id = std::to_string(nSteamId);
+            const std::string id = std::to_string(uSteamId);
             sp::CallArgs args;
             args.PushCell(slot.Get());
             args.PushString(id.c_str());
@@ -554,41 +554,41 @@ namespace sourcepawn
         }
     }
 
-    void ScriptPlugin::OnPermissionsChanged(uint64 nSteamId)
+    void ScriptPlugin::OnPermissionsChanged(uint64 uSteamId)
     {
-        CallForwardString("Source2Mod_OnPermissionsChanged", std::to_string(nSteamId).c_str());
+        CallForwardString("Source2Mod_OnPermissionsChanged", std::to_string(uSteamId).c_str());
     }
 
-    void ScriptPlugin::CallForwardPlugin(const char* pszName, PluginId nId, const char* pszPluginName)
+    void ScriptPlugin::CallForwardPlugin(const char* pszName, PluginId iId, const char* pszPluginName)
     {
         if (IPluginFunction* fn = m_runtime->GetFunctionByName(pszName))
         {
             sp::CallArgs args;
-            args.PushCell(nId);
+            args.PushCell(iId);
             if (pszPluginName)
                 args.PushString(pszPluginName);
             Invoke(fn, args);
         }
     }
 
-    void ScriptPlugin::OnPluginLoad(PluginId nId, const char* pszName)
+    void ScriptPlugin::OnPluginLoad(PluginId iId, const char* pszName)
     {
-        CallForwardPlugin("Source2Mod_OnPluginLoad", nId, pszName ? pszName : "");
+        CallForwardPlugin("Source2Mod_OnPluginLoad", iId, pszName ? pszName : "");
     }
 
-    void ScriptPlugin::OnPluginUnload(PluginId nId, const char* pszName)
+    void ScriptPlugin::OnPluginUnload(PluginId iId, const char* pszName)
     {
-        CallForwardPlugin("Source2Mod_OnPluginUnload", nId, pszName ? pszName : "");
+        CallForwardPlugin("Source2Mod_OnPluginUnload", iId, pszName ? pszName : "");
     }
 
-    void ScriptPlugin::OnMetamodPluginLoad(PluginId nId)
+    void ScriptPlugin::OnMetamodPluginLoad(PluginId iId)
     {
-        CallForwardPlugin("Source2Mod_OnMetamodPluginLoad", nId, nullptr);
+        CallForwardPlugin("Source2Mod_OnMetamodPluginLoad", iId, nullptr);
     }
 
-    void ScriptPlugin::OnMetamodPluginUnload(PluginId nId)
+    void ScriptPlugin::OnMetamodPluginUnload(PluginId iId)
     {
-        CallForwardPlugin("Source2Mod_OnMetamodPluginUnload", nId, nullptr);
+        CallForwardPlugin("Source2Mod_OnMetamodPluginUnload", iId, nullptr);
     }
 
     void ScriptPlugin::OnAllMetamodPluginsLoaded()

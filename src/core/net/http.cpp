@@ -98,7 +98,7 @@ namespace http
         /// Hands @p response to the plugin: the body parsed once here rather
         /// than in every callback, the document owned for exactly the duration
         /// of the call, which is why m_pJson is documented as not outliving it.
-        void Deliver(PluginId nOwner, const Source2ModHTTPCallback& callback, Source2ModHTTPResponse& response)
+        void Deliver(PluginId iOwner, const Source2ModHTTPCallback& callback, Source2ModHTTPResponse& response)
         {
             ISource2ModJSONDocument* pDoc = nullptr;
             if (!response.m_sBody.empty())
@@ -111,7 +111,7 @@ namespace http
 
             if (callback)
             {
-                ::slow::Guard slowGuard("HTTP callback", "", nOwner);
+                ::slow::Guard slowGuard("HTTP callback", "", iOwner);
                 callback(response);
             }
 
@@ -138,12 +138,12 @@ namespace http
     TrackedRequest
     ========================= */
 
-    HTTPManager::TrackedRequest::TrackedRequest(PluginId nOwner, HTTPRequestHandle nRequest,
-                                                SteamAPICall_t nCall, Source2ModHTTPCallback callback,
+    HTTPManager::TrackedRequest::TrackedRequest(PluginId iOwner, HTTPRequestHandle uRequest,
+                                                SteamAPICall_t uCall, Source2ModHTTPCallback callback,
                                                 net::HttpRequest fallback)
-        : m_Owner(nOwner), m_hRequest(nRequest), m_Callback(std::move(callback)), m_Fallback(std::move(fallback))
+        : m_Owner(iOwner), m_hRequest(uRequest), m_Callback(std::move(callback)), m_Fallback(std::move(fallback))
     {
-        m_CallResult.Set(nCall, this, &TrackedRequest::OnCompleted);
+        m_CallResult.Set(uCall, this, &TrackedRequest::OnCompleted);
     }
 
     void HTTPManager::TrackedRequest::Cancel()
@@ -208,7 +208,7 @@ namespace http
     Sending
     ========================= */
 
-    void HTTPManager::Send(PluginId nOwner, ESource2ModHTTPMethod eMethod, const char* pszUrl,
+    void HTTPManager::Send(PluginId iOwner, ESource2ModHTTPMethod eMethod, const char* pszUrl,
                            const char* pszBody, bool bHasBody, Source2ModHTTPCallback callback,
                            const std::vector<Source2ModHTTPHeader>* pHeaders)
     {
@@ -218,7 +218,7 @@ namespace http
         {
             // Never left: Beast may send any method.
             if (FallbackEnabled())
-                return SendViaBeast(nOwner, ToBeast(eMethod, pszUrl, pszBody, bHasBody, pHeaders), std::move(callback));
+                return SendViaBeast(iOwner, ToBeast(eMethod, pszUrl, pszBody, bHasBody, pHeaders), std::move(callback));
 
             FP_ERROR("Failed to create an HTTP request for '{}'", pszUrl);
 
@@ -249,7 +249,7 @@ namespace http
             s_pSteamHTTP->ReleaseHTTPRequest(hRequest);
 
             if (FallbackEnabled())
-                return SendViaBeast(nOwner, ToBeast(eMethod, pszUrl, pszBody, bHasBody, pHeaders), std::move(callback));
+                return SendViaBeast(iOwner, ToBeast(eMethod, pszUrl, pszBody, bHasBody, pHeaders), std::move(callback));
 
             FP_ERROR("Failed to send an HTTP request to '{}'", pszUrl);
 
@@ -265,22 +265,22 @@ namespace http
 
         // Deletes itself once the call lands, taking itself back out of the
         // list below on the way.
-        m_TrackedRequests.push_back(new TrackedRequest(nOwner, hRequest, hCall, std::move(callback), std::move(fallback)));
+        m_TrackedRequests.push_back(new TrackedRequest(iOwner, hRequest, hCall, std::move(callback), std::move(fallback)));
     }
 
-    void HTTPManager::SendViaBeast(PluginId nOwner, net::HttpRequest request, Source2ModHTTPCallback callback)
+    void HTTPManager::SendViaBeast(PluginId iOwner, net::HttpRequest request, Source2ModHTTPCallback callback)
     {
         const uint64_t id = m_nNextBeastId++;
-        m_BeastRequests.emplace(id, BeastRequest{ nOwner, std::move(callback) });
+        m_BeastRequests.emplace(id, BeastRequest{ iOwner, std::move(callback) });
 
         // Holds the id only: the callback stays here, where an unloading
         // plugin can take it back out.
         net::SendHttp(std::move(request), [id](net::HttpResult result) { httpManager.OnBeastCompleted(id, std::move(result)); });
     }
 
-    void HTTPManager::OnBeastCompleted(uint64_t nId, net::HttpResult result)
+    void HTTPManager::OnBeastCompleted(uint64_t uId, net::HttpResult result)
     {
-        auto it = m_BeastRequests.find(nId);
+        auto it = m_BeastRequests.find(uId);
         if (it == m_BeastRequests.end())
             return;
         BeastRequest request = std::move(it->second);
@@ -296,8 +296,8 @@ namespace http
         Deliver(request.owner, request.callback, response);
     }
 
-    bool HTTPManager::PostRaw(PluginId nOwner, const char* pszUrl, const char* pszContentType,
-                              const void* pData, size_t nSize, Source2ModHTTPCallback callback)
+    bool HTTPManager::PostRaw(PluginId iOwner, const char* pszUrl, const char* pszContentType,
+                              const void* pData, size_t uSize, Source2ModHTTPCallback callback)
     {
         if (!pszUrl)
             return false;
@@ -308,9 +308,9 @@ namespace http
             request.method = "POST";
             request.url = pszUrl;
             request.hasBody = true;
-            request.body.assign(static_cast<const char*>(pData), pData ? nSize : 0);
+            request.body.assign(static_cast<const char*>(pData), pData ? uSize : 0);
             request.contentType = pszContentType;
-            SendViaBeast(nOwner, std::move(request), std::move(callback));
+            SendViaBeast(iOwner, std::move(request), std::move(callback));
             return true;
         };
 
@@ -327,10 +327,10 @@ namespace http
             return false;
         }
 
-        if (pData && nSize > 0 && !s_pSteamHTTP->SetHTTPRequestRawPostBody(
+        if (pData && uSize > 0 && !s_pSteamHTTP->SetHTTPRequestRawPostBody(
                 hRequest, pszContentType,
                 reinterpret_cast<uint8*>(const_cast<void*>(pData)),
-                static_cast<uint32>(nSize)))
+                static_cast<uint32>(uSize)))
         {
             FP_ERROR("Failed to set the raw POST body for '{}'", pszUrl);
             s_pSteamHTTP->ReleaseHTTPRequest(hRequest);
@@ -349,11 +349,11 @@ namespace http
         }
 
         // A POST: no second try through Beast if Steam loses it.
-        m_TrackedRequests.push_back(new TrackedRequest(nOwner, hRequest, hCall, std::move(callback), {}));
+        m_TrackedRequests.push_back(new TrackedRequest(iOwner, hRequest, hCall, std::move(callback), {}));
         return true;
     }
 
-    void HTTPManager::Request(PluginId nOwner, ESource2ModHTTPMethod eMethod, const char* pszUrl,
+    void HTTPManager::Request(PluginId iOwner, ESource2ModHTTPMethod eMethod, const char* pszUrl,
                               const char* pszBody, Source2ModHTTPCallback callback,
                               const std::vector<Source2ModHTTPHeader>* pHeaders)
     {
@@ -361,14 +361,14 @@ namespace http
             return;
 
         if (!s_pSteamHTTP && FallbackEnabled())
-            return SendViaBeast(nOwner, ToBeast(eMethod, pszUrl, pszBody, pszBody != nullptr, pHeaders), std::move(callback));
+            return SendViaBeast(iOwner, ToBeast(eMethod, pszUrl, pszBody, pszBody != nullptr, pHeaders), std::move(callback));
 
         if (!s_pSteamHTTP)
         {
             // Steam has not handed its client over yet -- hold on to this and
             // send it from OnSteamAPIActivated().
             QueuedRequest queued;
-            queued.owner = nOwner;
+            queued.owner = iOwner;
             queued.method = eMethod;
             queued.url = pszUrl;
             queued.hasBody = pszBody != nullptr;
@@ -382,37 +382,37 @@ namespace http
             return;
         }
 
-        Send(nOwner, eMethod, pszUrl, pszBody, pszBody != nullptr, std::move(callback), pHeaders);
+        Send(iOwner, eMethod, pszUrl, pszBody, pszBody != nullptr, std::move(callback), pHeaders);
     }
 
-    void HTTPManager::Get(PluginId nOwner, const char* pszUrl, Source2ModHTTPCallback callback,
+    void HTTPManager::Get(PluginId iOwner, const char* pszUrl, Source2ModHTTPCallback callback,
                           const std::vector<Source2ModHTTPHeader>* pHeaders)
     {
-        Request(nOwner, ESource2ModHTTPMethod::Get, pszUrl, nullptr, std::move(callback), pHeaders);
+        Request(iOwner, ESource2ModHTTPMethod::Get, pszUrl, nullptr, std::move(callback), pHeaders);
     }
 
-    void HTTPManager::Post(PluginId nOwner, const char* pszUrl, const char* pszBody, Source2ModHTTPCallback callback,
+    void HTTPManager::Post(PluginId iOwner, const char* pszUrl, const char* pszBody, Source2ModHTTPCallback callback,
                            const std::vector<Source2ModHTTPHeader>* pHeaders)
     {
-        Request(nOwner, ESource2ModHTTPMethod::Post, pszUrl, pszBody, std::move(callback), pHeaders);
+        Request(iOwner, ESource2ModHTTPMethod::Post, pszUrl, pszBody, std::move(callback), pHeaders);
     }
 
-    void HTTPManager::Put(PluginId nOwner, const char* pszUrl, const char* pszBody, Source2ModHTTPCallback callback,
+    void HTTPManager::Put(PluginId iOwner, const char* pszUrl, const char* pszBody, Source2ModHTTPCallback callback,
                           const std::vector<Source2ModHTTPHeader>* pHeaders)
     {
-        Request(nOwner, ESource2ModHTTPMethod::Put, pszUrl, pszBody, std::move(callback), pHeaders);
+        Request(iOwner, ESource2ModHTTPMethod::Put, pszUrl, pszBody, std::move(callback), pHeaders);
     }
 
-    void HTTPManager::Patch(PluginId nOwner, const char* pszUrl, const char* pszBody, Source2ModHTTPCallback callback,
+    void HTTPManager::Patch(PluginId iOwner, const char* pszUrl, const char* pszBody, Source2ModHTTPCallback callback,
                             const std::vector<Source2ModHTTPHeader>* pHeaders)
     {
-        Request(nOwner, ESource2ModHTTPMethod::Patch, pszUrl, pszBody, std::move(callback), pHeaders);
+        Request(iOwner, ESource2ModHTTPMethod::Patch, pszUrl, pszBody, std::move(callback), pHeaders);
     }
 
-    void HTTPManager::Delete(PluginId nOwner, const char* pszUrl, const char* pszBody, Source2ModHTTPCallback callback,
+    void HTTPManager::Delete(PluginId iOwner, const char* pszUrl, const char* pszBody, Source2ModHTTPCallback callback,
                              const std::vector<Source2ModHTTPHeader>* pHeaders)
     {
-        Request(nOwner, ESource2ModHTTPMethod::Delete, pszUrl, pszBody, std::move(callback), pHeaders);
+        Request(iOwner, ESource2ModHTTPMethod::Delete, pszUrl, pszBody, std::move(callback), pHeaders);
     }
 
     /* =========================
@@ -457,11 +457,11 @@ namespace http
         s_pSteamHTTP = nullptr;
     }
 
-    void HTTPManager::RemoveAllForPlugin(PluginId nId)
+    void HTTPManager::RemoveAllForPlugin(PluginId iId)
     {
-        std::erase_if(m_QueuedRequests, [nId](const QueuedRequest& r) { return r.owner == nId; });
+        std::erase_if(m_QueuedRequests, [iId](const QueuedRequest& r) { return r.owner == iId; });
         // Beast's still run to the end; their result finds nothing here.
-        std::erase_if(m_BeastRequests, [nId](const auto& entry) { return entry.second.owner == nId; });
+        std::erase_if(m_BeastRequests, [iId](const auto& entry) { return entry.second.owner == iId; });
 
         // Cancel() unregisters and deletes, so the list is walked over a copy
         // of the entries that are going.
@@ -469,7 +469,7 @@ namespace http
 
         for (auto* request : m_TrackedRequests)
         {
-            if (request->Owner() == nId)
+            if (request->Owner() == iId)
                 going.push_back(request);
         }
 

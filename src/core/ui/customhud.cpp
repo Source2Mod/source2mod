@@ -49,31 +49,31 @@ namespace customhud
 {
     CustomHudManager customHudManager;
 
-    Source2ModCustomHudHookId CustomHudManager::HookCustomHudClick(PluginId nOwner, CCSCustomHudLayout* pLayout, CustomHudClickHandler handler)
+    Source2ModCustomHudHookId CustomHudManager::HookCustomHudClick(PluginId iOwner, CCSCustomHudLayout* pLayout, CustomHudClickHandler handler)
     {
         if (!pLayout || !handler)
             return 0;
 
         const Source2ModHookId id = hookid::Next();
-        m_callbacks.push_back({ nOwner, CHandle<CCSCustomHudLayout>(pLayout), std::move(handler), id });
+        m_callbacks.push_back({ iOwner, CHandle<CCSCustomHudLayout>(pLayout), std::move(handler), id });
         return id;
     }
 
-    bool CustomHudManager::UnhookCustomHudClick(PluginId nOwner, CCSCustomHudLayout* pLayout, const CustomHudClickHandler& handler)
+    bool CustomHudManager::UnhookCustomHudClick(PluginId iOwner, CCSCustomHudLayout* pLayout, const CustomHudClickHandler& handler)
     {
         if (!pLayout || !handler.HasIdentity())
             return false;
 
         const CHandle<CCSCustomHudLayout> handle(pLayout);
-        return std::erase_if(m_callbacks, [nOwner, &handle, &handler](const ClickCallbackEntry& e)
+        return std::erase_if(m_callbacks, [iOwner, &handle, &handler](const ClickCallbackEntry& e)
         {
-            return e.owner == nOwner && e.layout == handle && handler.SameAs(e.handler);
+            return e.owner == iOwner && e.layout == handle && handler.SameAs(e.handler);
         }) > 0;
     }
 
-    bool CustomHudManager::UnhookCustomHudClickId(Source2ModHookId nId)
+    bool CustomHudManager::UnhookCustomHudClickId(Source2ModHookId iId)
     {
-        return std::erase_if(m_callbacks, [nId](const ClickCallbackEntry& e) { return e.id == nId; }) > 0;
+        return std::erase_if(m_callbacks, [iId](const ClickCallbackEntry& e) { return e.id == iId; }) > 0;
     }
 
     void CustomHudManager::UnhookCustomHudClick(CCSCustomHudLayout* pLayout)
@@ -91,13 +91,13 @@ namespace customhud
 
     namespace
     {
-        bool ReadVarint(const uint8_t*& p, const uint8_t* pEnd, uint64_t& nOut)
+        bool ReadVarint(const uint8_t*& p, const uint8_t* pEnd, uint64_t& uOut)
         {
-            nOut = 0;
+            uOut = 0;
             for (int shift = 0; p < pEnd && shift < 64; shift += 7)
             {
                 const uint8_t b = *p++;
-                nOut |= static_cast<uint64_t>(b & 0x7F) << shift;
+                uOut |= static_cast<uint64_t>(b & 0x7F) << shift;
                 if (!(b & 0x80))
                     return true;
             }
@@ -106,9 +106,9 @@ namespace customhud
 
         /// Wire-format decode of CCSUsrMsg_CustomHudClicked; unknown fields
         /// are skipped so a field Valve adds later does not break it.
-        bool DecodeClick(const uint8_t* p, uint32 nSize, uint32& nHandle, std::string& strSButtonId)
+        bool DecodeClick(const uint8_t* p, uint32 uSize, uint32& uHandle, std::string& strSButtonId)
         {
-            const uint8_t* end = p + nSize;
+            const uint8_t* end = p + uSize;
             while (p < end)
             {
                 uint64_t key;
@@ -120,7 +120,7 @@ namespace customhud
                 {
                     uint64_t v;
                     if (!ReadVarint(p, end, v)) return false;
-                    if (field == 1) nHandle = static_cast<uint32>(v);
+                    if (field == 1) uHandle = static_cast<uint32>(v);
                 }
                 else if (wire == 2)
                 {
@@ -137,7 +137,7 @@ namespace customhud
         }
     }
 
-    void CustomHudManager::HandleClick(CCSPlayerController* pController, const void* pBuffer, uint32 nSize)
+    void CustomHudManager::HandleClick(CCSPlayerController* pController, const void* pBuffer, uint32 uSize)
     {
         if (!pController || !pBuffer)
             return;
@@ -153,9 +153,9 @@ namespace customhud
         uint32 nPackedHandle = 0xFFFFFF;
         std::string sButtonId;
 
-        if (!DecodeClick(static_cast<const uint8_t*>(pBuffer), nSize, nPackedHandle, sButtonId))
+        if (!DecodeClick(static_cast<const uint8_t*>(pBuffer), uSize, nPackedHandle, sButtonId))
         {
-            FP_WARN("custom HUD click from slot {}: {}-byte payload did not decode", pController->GetPlayerSlot().Get(), nSize);
+            FP_WARN("custom HUD click from slot {}: {}-byte payload did not decode", pController->GetPlayerSlot().Get(), uSize);
             return;
         }
 
@@ -189,11 +189,11 @@ namespace customhud
             handler(pController, pLayout, sButtonId.c_str());
     }
 
-    void CustomHudManager::RemoveAllForPlugin(PluginId nId)
+    void CustomHudManager::RemoveAllForPlugin(PluginId iId)
     {
-        std::erase_if(m_callbacks, [nId](const ClickCallbackEntry& e)
+        std::erase_if(m_callbacks, [iId](const ClickCallbackEntry& e)
         {
-            return e.owner == nId;
+            return e.owner == iId;
         });
     }
 

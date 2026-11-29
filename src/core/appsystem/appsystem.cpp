@@ -190,12 +190,12 @@ namespace appsystem
 
     ISource2ModAppSystem::ISource2ModAppSystem() { Registry::Add(this); }
 
-    bool InitAll(char* pszError, size_t nMaxlen)
+    bool InitAll(char* pszError, size_t uMaxlen)
     {
         for (SystemId id : kInitOrder)
         {
             auto* pSystem = Registry::Get(id);
-            if (pSystem && !pSystem->Init(pszError, nMaxlen))
+            if (pSystem && !pSystem->Init(pszError, uMaxlen))
                 return false;
         }
         return true;
@@ -210,9 +210,9 @@ namespace appsystem
     void LevelShutdown() { Each(kEventOrder, [](auto& s) { s.OnLevelShutdown(); }); }
     void SteamAPIActivated() { Each(kEventOrder, [](auto& s) { s.OnSteamAPIActivated(); }); }
     void SteamAPIDeactivated() { Each(kEventOrder, [](auto& s) { s.OnSteamAPIDeactivated(); }); }
-    void ClientPutInServer(CPlayerSlot slot, int nType, uint64 nXuid) { Each(kEventOrder, [=](auto& s) { s.OnClientPutInServer(slot, nType, nXuid); }); }
+    void ClientPutInServer(CPlayerSlot slot, int iType, uint64 uXuid) { Each(kEventOrder, [=](auto& s) { s.OnClientPutInServer(slot, iType, uXuid); }); }
     void ClientDisconnect(CPlayerSlot slot) { Each(kEventOrder, [=](auto& s) { s.OnClientDisconnect(slot); }); }
     void ClientDisconnectPost(CPlayerSlot slot) { Each(kEventOrder, [=](auto& s) { s.OnClientDisconnectPost(slot); }); }
     void EntityDeleted(CEntityInstance* pEntity) { Each(kEventOrder, [=](auto& s) { s.OnEntityDeleted(pEntity); }); }
-    void RemoveAllForPlugin(PluginId nId) { Each(kPluginRemovalOrder, [=](auto& s) { s.RemoveAllForPlugin(nId); }); }
+    void RemoveAllForPlugin(PluginId iId) { Each(kPluginRemovalOrder, [=](auto& s) { s.RemoveAllForPlugin(iId); }); }
 }

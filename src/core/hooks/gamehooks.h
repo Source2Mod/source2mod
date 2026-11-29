@@ -62,9 +62,9 @@ namespace gamehooks
         virtual const char* Name() const = 0;
         virtual bool IsAvailable() = 0;
         /// @p handler is the point's HookHandler<CONTEXT>*.
-        virtual Source2ModHookId Add(PluginId nOwner, const void* pHandler, bool bPost, const HookTarget& target, const HookFilter& filter) = 0;
-        virtual bool Remove(Source2ModHookId nId) = 0;
-        virtual void RemoveAll(PluginId nOwner) = 0;
+        virtual Source2ModHookId Add(PluginId iOwner, const void* pHandler, bool bPost, const HookTarget& target, const HookFilter& filter) = 0;
+        virtual bool Remove(Source2ModHookId iId) = 0;
+        virtual void RemoveAll(PluginId iOwner) = 0;
         virtual void RemoveInstance(const void* pInstance) = 0;
         virtual bool Empty() const = 0;
         virtual void Uninstall() = 0;
@@ -80,15 +80,15 @@ namespace gamehooks
         GameHooksManager();
         ~GameHooksManager();
 
-        Source2ModHookId Add(HookPointId ePoint, PluginId nOwner, const void* pHandler, bool bPost,
+        Source2ModHookId Add(HookPointId ePoint, PluginId iOwner, const void* pHandler, bool bPost,
                              const HookTarget& target, const HookFilter& filter);
-        bool Remove(Source2ModHookId nId);
+        bool Remove(Source2ModHookId iId);
         bool IsAvailable(HookPointId ePoint);
         /// The core's own use of a point: its detour in place from now on.
         void Install(HookPointId ePoint);
 
         void Shutdown() override;
-        void RemoveAllForPlugin(PluginId nId) override;
+        void RemoveAllForPlugin(PluginId iId) override;
         void RemoveInstance(const void* pInstance);
 
     private:

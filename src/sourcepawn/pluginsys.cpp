@@ -128,7 +128,7 @@ namespace sourcepawn
 
             // From C++: the script's NativeCall with `plugin` INVALID_HANDLE;
             // an error in it stops there (reported on the console).
-            bool InvokeFromHost(const Source2ModScriptArg* pHostArgs, int nCount, cell_t* pResult, std::string& strError)
+            bool InvokeFromHost(const Source2ModScriptArg* pHostArgs, int iCount, cell_t* pResult, std::string& strError)
             {
                 if (!m_owner)
                 {
@@ -140,20 +140,20 @@ namespace sourcepawn
                     strError = "native \"" + m_name + "\" belongs to a native plugin; call its code directly";
                     return false;
                 }
-                if (nCount < 0 || (nCount > 0 && !pHostArgs) || static_cast<size_t>(nCount) >= SP_MAX_EXEC_PARAMS)
+                if (iCount < 0 || (iCount > 0 && !pHostArgs) || static_cast<size_t>(iCount) >= SP_MAX_EXEC_PARAMS)
                 {
                     strError = "bad argument list";
                     return false;
                 }
 
-                std::vector<cell_t> params(static_cast<size_t>(nCount) + 1);
-                params[0] = nCount;
-                for (int i = 0; i < nCount; i++)
+                std::vector<cell_t> params(static_cast<size_t>(iCount) + 1);
+                params[0] = iCount;
+                for (int i = 0; i < iCount; i++)
                     params[i + 1] = HostArgCell(pHostArgs[i]);
 
                 sp::CallArgs args;
                 args.PushCell(0);
-                args.PushCell(nCount);
+                args.PushCell(iCount);
 
                 IPluginFunction* fn = m_scriptFn;
                 g_nativeFrames.push_back({ nullptr, params.data(), fn->GetParentRuntime()->GetDefaultContext(), pHostArgs });
@@ -173,16 +173,16 @@ namespace sourcepawn
             bool Alive() const { return m_owner != 0; }
             bool IsScript() const { return m_scriptFn != nullptr; }
 
-            void SetScript(PluginId nOwner, IPluginFunction* pFn)
+            void SetScript(PluginId iOwner, IPluginFunction* pFn)
             {
-                m_owner = nOwner;
+                m_owner = iOwner;
                 m_scriptFn = pFn;
                 m_hostFn = nullptr;
             }
 
-            void SetHost(PluginId nOwner, SPVM_NATIVE_FUNC pfnFn)
+            void SetHost(PluginId iOwner, SPVM_NATIVE_FUNC pfnFn)
             {
-                m_owner = nOwner;
+                m_owner = iOwner;
                 m_scriptFn = nullptr;
                 m_hostFn = pfnFn;
             }
@@ -240,12 +240,12 @@ namespace sourcepawn
             RetryWaiting();
         }
 
-        DynamicNative* NativeSlot(const std::string& strName, PluginId nOwner, std::string& strError)
+        DynamicNative* NativeSlot(const std::string& strName, PluginId iOwner, std::string& strError)
         {
             auto it = g_dynamicNatives.find(strName);
             if (it == g_dynamicNatives.end())
                 it = g_dynamicNatives.emplace(strName, new DynamicNative(strName)).first;
-            else if (it->second->Alive() && it->second->Owner() != nOwner)
+            else if (it->second->Alive() && it->second->Owner() != iOwner)
             {
                 strError = "Native \"" + strName + "\" was already registered by another plugin";
                 return nullptr;
@@ -253,16 +253,16 @@ namespace sourcepawn
             return it->second;
         }
 
-        bool AddHostNative(PluginId nOwner, const char* pszName, SPVM_NATIVE_FUNC pfnFn)
+        bool AddHostNative(PluginId iOwner, const char* pszName, SPVM_NATIVE_FUNC pfnFn)
         {
             std::string error;
-            DynamicNative* native = NativeSlot(pszName, nOwner, error);
+            DynamicNative* native = NativeSlot(pszName, iOwner, error);
             if (!native)
             {
                 FP_ERROR("AddNatives: {}", error);
                 return false;
             }
-            native->SetHost(nOwner, pfnFn);
+            native->SetHost(iOwner, pfnFn);
             return true;
         }
 
@@ -276,28 +276,28 @@ namespace sourcepawn
             return &g_nativeFrames.back();
         }
 
-        NativeFrame* NativeParam(IPluginContext* pCtx, cell_t nParam)
+        NativeFrame* NativeParam(IPluginContext* pCtx, cell_t iParam)
         {
             NativeFrame* frame = CurrentNative(pCtx);
             if (!frame)
                 return nullptr;
-            if (nParam < 1 || nParam > frame->params[0])
+            if (iParam < 1 || iParam > frame->params[0])
             {
-                pCtx->ThrowNativeError("Invalid parameter number: %d", nParam);
+                pCtx->ThrowNativeError("Invalid parameter number: %d", iParam);
                 return nullptr;
             }
             return frame;
         }
 
         // A C++ caller's argument `param` (checked by NativeParam).
-        const Source2ModScriptArg& HostArg(const NativeFrame* pFrame, cell_t nParam)
+        const Source2ModScriptArg& HostArg(const NativeFrame* pFrame, cell_t iParam)
         {
-            return pFrame->host[nParam - 1];
+            return pFrame->host[iParam - 1];
         }
 
-        cell_t WrongHostArg(IPluginContext* pCtx, cell_t nParam, const char* pszWanted)
+        cell_t WrongHostArg(IPluginContext* pCtx, cell_t iParam, const char* pszWanted)
         {
-            return pCtx->ThrowNativeError("Parameter %d from the C++ caller is not %s", nParam, pszWanted);
+            return pCtx->ThrowNativeError("Parameter %d from the C++ caller is not %s", iParam, pszWanted);
         }
 
         // Source2ModNatives.CreateNative(const char[] name, NativeCall func)
@@ -628,19 +628,19 @@ namespace sourcepawn
         }
 
         // A library's first owner announces it.
-        bool AddLibrary(PluginId nOwner, const std::string& strName, bool bAnnounceNow)
+        bool AddLibrary(PluginId iOwner, const std::string& strName, bool bAnnounceNow)
         {
             Library& lib = g_libraries[strName];
-            if (std::find(lib.owners.begin(), lib.owners.end(), nOwner) != lib.owners.end())
+            if (std::find(lib.owners.begin(), lib.owners.end(), iOwner) != lib.owners.end())
                 return true;
-            lib.owners.push_back(nOwner);
+            lib.owners.push_back(iOwner);
             if (lib.owners.size() > 1)
                 return true;
 
             if (bAnnounceNow)
                 Announce(strName, true);
             else
-                g_unannounced[nOwner].push_back(strName);
+                g_unannounced[iOwner].push_back(strName);
             return true;
         }
 
@@ -759,22 +759,22 @@ namespace sourcepawn
         // A forward's result over its functions, by ExecType.
         struct ResultCombiner
         {
-            explicit ResultCombiner(cell_t nType)
-                : execType(nType), result(nType == ET_LowEvent ? kActionSupersede : kActionIgnore)
+            explicit ResultCombiner(cell_t iType)
+                : execType(iType), result(iType == ET_LowEvent ? kActionSupersede : kActionIgnore)
             {
             }
 
             // false: ET_Hook got Action_Supersede, the rest are not called.
-            bool Add(cell_t nRes)
+            bool Add(cell_t iRes)
             {
                 if (execType == ET_Single || !any)
-                    result = (execType == ET_Ignore) ? 0 : nRes;
+                    result = (execType == ET_Ignore) ? 0 : iRes;
                 else if (execType == ET_Event || execType == ET_Hook)
-                    result = std::max(result, nRes);
+                    result = std::max(result, iRes);
                 else if (execType == ET_LowEvent)
-                    result = std::min(result, nRes);
+                    result = std::min(result, iRes);
                 any = true;
-                return !(execType == ET_Hook && nRes >= kActionSupersede);
+                return !(execType == ET_Hook && iRes >= kActionSupersede);
             }
 
             cell_t Result() const { return execType == ET_Ignore ? 0 : result; }
@@ -788,14 +788,14 @@ namespace sourcepawn
         std::map<std::string, hookid::HookList<Source2ModScriptForwardHandler>> g_forwardHooks;
 
         // Runs the C++ hooks of a global forward; false when one stopped it.
-        bool RunForwardHooks(const std::string& strName, Source2ModScriptArg* pArgs, int nCount, ResultCombiner& combiner)
+        bool RunForwardHooks(const std::string& strName, Source2ModScriptArg* pArgs, int iCount, ResultCombiner& combiner)
         {
             auto it = g_forwardHooks.find(strName);
             if (it == g_forwardHooks.end())
                 return true;
             for (const Source2ModScriptForwardHandler& handler : it->second.Snapshot())
             {
-                if (!combiner.Add(handler(strName.c_str(), pArgs, nCount)))
+                if (!combiner.Add(handler(strName.c_str(), pArgs, iCount)))
                     return false;
             }
             return true;
@@ -816,32 +816,32 @@ namespace sourcepawn
             return ET_Event;
         }
 
-        Forward* ForwardOf(IPluginContext* pCtx, cell_t nHandle)
+        Forward* ForwardOf(IPluginContext* pCtx, cell_t iHandle)
         {
-            return static_cast<Forward*>(ReadHandle(pCtx, nHandle, Types().forward));
+            return static_cast<Forward*>(ReadHandle(pCtx, iHandle, Types().forward));
         }
 
-        Forward* PrivateForwardOf(IPluginContext* pCtx, cell_t nHandle)
+        Forward* PrivateForwardOf(IPluginContext* pCtx, cell_t iHandle)
         {
-            Forward* fwd = ForwardOf(pCtx, nHandle);
+            Forward* fwd = ForwardOf(pCtx, iHandle);
             if (fwd && fwd->Global())
             {
-                pCtx->ThrowNativeError("Handle %x is a global forward; functions are added to private forwards only", nHandle);
+                pCtx->ThrowNativeError("Handle %x is a global forward; functions are added to private forwards only", iHandle);
                 return nullptr;
             }
             return fwd;
         }
 
         // The `ParamType ...` of a forward's constructor: by reference, from `first` on.
-        cell_t MakeForward(IPluginContext* pCtx, const cell_t* pParams, std::string strName, cell_t nExecType, int nFirst)
+        cell_t MakeForward(IPluginContext* pCtx, const cell_t* pParams, std::string strName, cell_t iExecType, int iFirst)
         {
-            if (static_cast<size_t>(std::max(pParams[0] - nFirst + 1, 0)) > kMaxCallParams)
+            if (static_cast<size_t>(std::max(pParams[0] - iFirst + 1, 0)) > kMaxCallParams)
                 return pCtx->ThrowNativeError("Too many parameters for a forward (max %d)", static_cast<int>(kMaxCallParams));
 
             auto* fwd = new Forward();
             fwd->name = std::move(strName);
-            fwd->execType = nExecType;
-            for (int i = nFirst; i <= pParams[0]; i++)
+            fwd->execType = iExecType;
+            for (int i = iFirst; i <= pParams[0]; i++)
             {
                 cell_t* type;
                 pCtx->LocalToPhysAddr(pParams[i], &type);
@@ -1303,7 +1303,7 @@ namespace sourcepawn
                 return native ? native->Owner() : 0;
             }
 
-            bool Invoke(const Source2ModScriptArg* pArgs, int nCount, cell_t* pResult) override
+            bool Invoke(const Source2ModScriptArg* pArgs, int iCount, cell_t* pResult) override
             {
                 m_error.clear();
                 if (pResult)
@@ -1314,12 +1314,12 @@ namespace sourcepawn
                     m_error = "native \"" + m_name + "\" was never registered";
                     return false;
                 }
-                return native->InvokeFromHost(pArgs, nCount, pResult, m_error);
+                return native->InvokeFromHost(pArgs, iCount, pResult, m_error);
             }
 
             const char* GetLastError() const override { return m_error.c_str(); }
 
-            CEntityInstance* EntityFromCell(cell_t nValue) const override { return sourcepawn::EntityFromCell(nValue); }
+            CEntityInstance* EntityFromCell(cell_t iValue) const override { return sourcepawn::EntityFromCell(iValue); }
 
         private:
             DynamicNative* Slot() const
@@ -1351,12 +1351,12 @@ namespace sourcepawn
                 return static_cast<int>(count);
             }
 
-            bool Invoke(const Source2ModScriptArg* pArgs, int nCount, cell_t* pResult) override
+            bool Invoke(const Source2ModScriptArg* pArgs, int iCount, cell_t* pResult) override
             {
                 m_error.clear();
                 if (pResult)
                     *pResult = 0;
-                if (nCount < 0 || (nCount > 0 && !pArgs) || static_cast<size_t>(nCount) > kMaxCallParams)
+                if (iCount < 0 || (iCount > 0 && !pArgs) || static_cast<size_t>(iCount) > kMaxCallParams)
                 {
                     m_error = "bad argument list";
                     return false;
@@ -1364,7 +1364,7 @@ namespace sourcepawn
 
                 // The hooks get a copy that points at the same buffers, with
                 // entities as the script cells a script firing it would pass.
-                std::vector<Source2ModScriptArg> hostArgs(pArgs, pArgs + nCount);
+                std::vector<Source2ModScriptArg> hostArgs(pArgs, pArgs + iCount);
                 sp::CallArgs callArgs;
                 // Argument index -> pubvar, for the null arguments (NullArgAddress).
                 std::vector<std::pair<uint32_t, const char*>> nulls;
@@ -1436,7 +1436,7 @@ namespace sourcepawn
                         break;
                 }
                 if (go)
-                    RunForwardHooks(m_name, hostArgs.data(), nCount, combiner);
+                    RunForwardHooks(m_name, hostArgs.data(), iCount, combiner);
 
                 if (pResult)
                     *pResult = combiner.Result();
@@ -1447,7 +1447,7 @@ namespace sourcepawn
 
             const char* GetLastError() const override { return m_error.c_str(); }
 
-            CEntityInstance* EntityFromCell(cell_t nValue) const override { return sourcepawn::EntityFromCell(nValue); }
+            CEntityInstance* EntityFromCell(cell_t iValue) const override { return sourcepawn::EntityFromCell(iValue); }
 
         private:
             std::string m_name;
@@ -1464,23 +1464,23 @@ namespace sourcepawn
         {
         public:
             bool AddNatives(const sp_nativeinfo_t* pNatives) override { return AddNatives(PluginId(0), pNatives); }
-            bool AddNatives(PluginId nOwner, const sp_nativeinfo_t* pNatives)
+            bool AddNatives(PluginId iOwner, const sp_nativeinfo_t* pNatives)
             {
                 if (!pNatives)
                     return false;
                 bool all = true;
                 for (const sp_nativeinfo_t* n = pNatives; n->name; ++n)
-                    all &= n->func && AddHostNative(nOwner, n->name, n->func);
+                    all &= n->func && AddHostNative(iOwner, n->name, n->func);
                 NativesAdded();
                 return all;
             }
 
             bool RegisterLibrary(const char* pszName) override { return RegisterLibrary(PluginId(0), pszName); }
-            bool RegisterLibrary(PluginId nOwner, const char* pszName)
+            bool RegisterLibrary(PluginId iOwner, const char* pszName)
             {
                 if (!pszName || !*pszName)
                     return false;
-                return AddLibrary(nOwner, pszName, true);
+                return AddLibrary(iOwner, pszName, true);
             }
 
             bool LibraryExists(const char* pszName) override
@@ -1494,33 +1494,33 @@ namespace sourcepawn
                 return plugin ? plugin->Id() : 0;
             }
 
-            bool FormatString(IPluginContext* pCtx, const cell_t* pParams, int nFmtParam, char* pszBuffer, size_t nMaxlen, size_t* pWritten) override
+            bool FormatString(IPluginContext* pCtx, const cell_t* pParams, int iFmtParam, char* pszBuffer, size_t uMaxlen, size_t* pWritten) override
             {
-                return FormatParams(pCtx, pParams, nFmtParam, pszBuffer, nMaxlen, pWritten);
+                return FormatParams(pCtx, pParams, iFmtParam, pszBuffer, uMaxlen, pWritten);
             }
 
             Source2ModHandleType CreateHandleType(const char* pszName, Source2ModHandleDestructor pfnDestroy) override { return CreateHandleType(PluginId(0), pszName, pfnDestroy); }
-            Source2ModHandleType CreateHandleType(PluginId nOwner, const char* pszName, Source2ModHandleDestructor pfnDestroy)
+            Source2ModHandleType CreateHandleType(PluginId iOwner, const char* pszName, Source2ModHandleDestructor pfnDestroy)
             {
                 std::function<void(void*)> fn;
                 if (pfnDestroy)
                     fn = [pfnDestroy](void* pObject) { pfnDestroy(pObject); };
-                return Handles().CreateType(pszName, std::move(fn), 0, true, nOwner);
+                return Handles().CreateType(pszName, std::move(fn), 0, true, iOwner);
             }
 
-            cell_t CreateHandle(Source2ModHandleType nType, void* pObject, IPluginContext* pCtx) override
+            cell_t CreateHandle(Source2ModHandleType uType, void* pObject, IPluginContext* pCtx) override
             {
-                return Handles().Create(nType, pObject, GetScriptPlugin(pCtx));
+                return Handles().Create(uType, pObject, GetScriptPlugin(pCtx));
             }
 
-            void* ReadHandle(IPluginContext* pCtx, cell_t nHandle, Source2ModHandleType nType) override
+            void* ReadHandle(IPluginContext* pCtx, cell_t iHandle, Source2ModHandleType uType) override
             {
-                return sourcepawn::ReadHandle(pCtx, nHandle, nType);
+                return sourcepawn::ReadHandle(pCtx, iHandle, uType);
             }
 
-            bool CloseHandle(cell_t nHandle) override
+            bool CloseHandle(cell_t iHandle) override
             {
-                return Handles().Free(nHandle, 0, true) == HandleError::None;
+                return Handles().Free(iHandle, 0, true) == HandleError::None;
             }
 
             ISource2ModScriptNative* FindScriptNative(const char* pszName) override
@@ -1544,28 +1544,28 @@ namespace sourcepawn
             }
 
             Source2ModHookId HookScriptForward(const char* pszName, Source2ModScriptForwardHandler handler) override { return HookScriptForward(PluginId(0), pszName, std::move(handler)); }
-            Source2ModHookId HookScriptForward(PluginId nOwner, const char* pszName, Source2ModScriptForwardHandler handler)
+            Source2ModHookId HookScriptForward(PluginId iOwner, const char* pszName, Source2ModScriptForwardHandler handler)
             {
                 if (!pszName || !*pszName || !handler)
                     return 0;
-                return g_forwardHooks[pszName].Add(nOwner, std::move(handler));
+                return g_forwardHooks[pszName].Add(iOwner, std::move(handler));
             }
 
-            bool UnhookScriptForward(Source2ModHookId nId) override
+            bool UnhookScriptForward(Source2ModHookId iId) override
             {
                 for (auto& [name, hooks] : g_forwardHooks)
-                    if (hooks.RemoveId(nId))
+                    if (hooks.RemoveId(iId))
                         return true;
                 return false;
             }
 
             Source2ModHookId AddLibraryListener(Source2ModLibraryHandler handler, bool bReplay) override { return AddLibraryListener(PluginId(0), std::move(handler), bReplay); }
-            Source2ModHookId AddLibraryListener(PluginId nOwner, Source2ModLibraryHandler handler, bool bReplay)
+            Source2ModHookId AddLibraryListener(PluginId iOwner, Source2ModLibraryHandler handler, bool bReplay)
             {
                 if (!handler)
                     return 0;
                 const Source2ModLibraryHandler first = handler;
-                const Source2ModHookId id = g_libraryListeners.Add(nOwner, std::move(handler));
+                const Source2ModHookId id = g_libraryListeners.Add(iOwner, std::move(handler));
                 if (bReplay)
                 {
                     std::vector<std::string> names;
@@ -1578,14 +1578,14 @@ namespace sourcepawn
                 return id;
             }
 
-            bool RemoveLibraryListener(Source2ModHookId nId) override
+            bool RemoveLibraryListener(Source2ModHookId iId) override
             {
-                return g_libraryListeners.RemoveId(nId);
+                return g_libraryListeners.RemoveId(iId);
             }
 
-            CEntityInstance* EntityFromScriptCell(cell_t nValue) override
+            CEntityInstance* EntityFromScriptCell(cell_t iValue) override
             {
-                return sourcepawn::EntityFromCell(nValue);
+                return sourcepawn::EntityFromCell(iValue);
             }
 
             cell_t ScriptCellFromEntity(CEntityInstance* pEntity) override
@@ -1609,9 +1609,9 @@ namespace sourcepawn
         return &g_nativesApi;
     }
 
-    ISource2ModNatives* CreateNativesForPlugin(PluginId nOwner)
+    ISource2ModNatives* CreateNativesForPlugin(PluginId iOwner)
     {
-        return new NativesForPlugin(nOwner);
+        return new NativesForPlugin(iOwner);
     }
 
     namespace pluginsys
@@ -1635,14 +1635,14 @@ namespace sourcepawn
             return it != g_libraries.end() && !it->second.owners.empty();
         }
 
-        bool BindNative(sp::BaseRuntime* pRuntime, uint32_t nIndex, const char* pszName)
+        bool BindNative(sp::BaseRuntime* pRuntime, uint32_t uIndex, const char* pszName)
         {
             auto it = g_dynamicNatives.find(pszName);
             if (it == g_dynamicNatives.end() || !it->second->Alive())
                 return false;
-            const sp_native_t* native = pRuntime->GetNative(nIndex);
+            const sp_native_t* native = pRuntime->GetNative(uIndex);
             const uint32_t flags = (native ? native->flags : 0) | SP_NTVFLAG_EPHEMERAL;
-            return pRuntime->UpdateNativeBindingObject(nIndex, it->second, flags, nullptr) == SP_ERROR_NONE;
+            return pRuntime->UpdateNativeBindingObject(uIndex, it->second, flags, nullptr) == SP_ERROR_NONE;
         }
 
         void NoteWaiting(const std::string& strPath)
@@ -1650,10 +1650,10 @@ namespace sourcepawn
             g_waiting.insert(strPath);
         }
 
-        void OnPluginLoaded(PluginId nId)
+        void OnPluginLoaded(PluginId iId)
         {
             // Its own libraries, to everyone running (itself included)...
-            if (auto it = g_unannounced.find(nId); it != g_unannounced.end())
+            if (auto it = g_unannounced.find(iId); it != g_unannounced.end())
             {
                 const std::vector<std::string> names = std::move(it->second);
                 g_unannounced.erase(it);
@@ -1664,38 +1664,38 @@ namespace sourcepawn
             // ...and, as SourceMod does, the libraries already there to it.
             for (ScriptPlugin* script : ScriptPlugin::Running())
             {
-                if (script->Id() != nId)
+                if (script->Id() != iId)
                     continue;
                 for (const auto& [name, lib] : g_libraries)
                 {
-                    const bool own = std::find(lib.owners.begin(), lib.owners.end(), nId) != lib.owners.end();
+                    const bool own = std::find(lib.owners.begin(), lib.owners.end(), iId) != lib.owners.end();
                     if (!own && !lib.owners.empty())
                         script->CallForwardString("OnLibraryAdded", name.c_str());
                 }
             }
         }
 
-        void RemoveAllForPlugin(PluginId nId)
+        void RemoveAllForPlugin(PluginId iId)
         {
             // Its own C++ listeners first: it hears nothing of its own going.
-            g_libraryListeners.RemoveOwner(nId);
+            g_libraryListeners.RemoveOwner(iId);
             for (auto& [name, hooks] : g_forwardHooks)
-                hooks.RemoveOwner(nId);
+                hooks.RemoveOwner(iId);
 
             for (auto& [name, native] : g_dynamicNatives)
-                if (native->Owner() == nId)
+                if (native->Owner() == iId)
                     native->Kill();
 
             // What was never announced added is not announced removed either.
             std::vector<std::string> unannounced;
-            if (auto u = g_unannounced.find(nId); u != g_unannounced.end())
+            if (auto u = g_unannounced.find(iId); u != g_unannounced.end())
             {
                 unannounced = std::move(u->second);
                 g_unannounced.erase(u);
             }
             for (auto it = g_libraries.begin(); it != g_libraries.end();)
             {
-                std::erase(it->second.owners, nId);
+                std::erase(it->second.owners, iId);
                 if (it->second.owners.empty())
                 {
                     const std::string name = it->first;
@@ -1708,11 +1708,11 @@ namespace sourcepawn
             }
 
             for (Forward* fwd : g_forwardObjects)
-                std::erase_if(fwd->functions, [nId](const Forward::Fn& f) { return f.owner == nId; });
+                std::erase_if(fwd->functions, [iId](const Forward::Fn& f) { return f.owner == iId; });
 
             if (g_call.active && (g_call.fn || g_call.fwd))
             {
-                if (ScriptPlugin* caller = ScriptPlugin::FromContext(g_call.ctx); !caller || caller->Id() == nId)
+                if (ScriptPlugin* caller = ScriptPlugin::FromContext(g_call.ctx); !caller || caller->Id() == iId)
                     g_call = CallState{};
             }
         }

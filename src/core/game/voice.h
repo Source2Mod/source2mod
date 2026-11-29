@@ -23,13 +23,13 @@ namespace voice
         bool Init(char*, size_t) override { return true; }
         void Shutdown() override;
         void OnClientDisconnect(CPlayerSlot slot) override;
-        void RemoveAllForPlugin(PluginId nId) override;
+        void RemoveAllForPlugin(PluginId iId) override;
 
-        void SetVoiceFlags(CPlayerSlot slot, int nFlags) override { SetVoiceFlags(PluginId(0), slot, nFlags); }
-        void SetVoiceFlags(PluginId nOwner, CPlayerSlot slot, int nFlags);
+        void SetVoiceFlags(CPlayerSlot slot, int iFlags) override { SetVoiceFlags(PluginId(0), slot, iFlags); }
+        void SetVoiceFlags(PluginId iOwner, CPlayerSlot slot, int iFlags);
         int GetVoiceFlags(CPlayerSlot slot) override;
         void SetListenOverride(CPlayerSlot receiver, CPlayerSlot sender, Source2ModListen eListen) override { SetListenOverride(PluginId(0), receiver, sender, eListen); }
-        void SetListenOverride(PluginId nOwner, CPlayerSlot receiver, CPlayerSlot sender, Source2ModListen eListen);
+        void SetListenOverride(PluginId iOwner, CPlayerSlot receiver, CPlayerSlot sender, Source2ModListen eListen);
         Source2ModListen GetListenOverride(CPlayerSlot receiver, CPlayerSlot sender) override;
         bool IsSelfMuted(CPlayerSlot receiver, CPlayerSlot sender) override;
 
@@ -45,7 +45,7 @@ namespace voice
 
         void EnsureHook();
         void Recombine();
-        bool Decide(int nReceiver, int nSender, bool& bListen) const;
+        bool Decide(int iReceiver, int iSender, bool& bListen) const;
 
         std::map<PluginId, std::unique_ptr<OwnerState>> m_owners;
         // What the hook reads, once per pair per frame: every owner together.

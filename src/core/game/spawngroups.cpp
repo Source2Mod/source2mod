@@ -56,9 +56,9 @@ namespace spawngroups
 
     namespace
     {
-        bool Valid(Source2ModSpawnGroup nGroup)
+        bool Valid(Source2ModSpawnGroup uGroup)
         {
-            return nGroup != 0 && nGroup != SPAWN_GROUP_HANDLE_DEFAULT;
+            return uGroup != 0 && uGroup != SPAWN_GROUP_HANDLE_DEFAULT;
         }
 
         // A world the engine cannot open is not refused by LoadSpawnGroup: the group
@@ -83,7 +83,7 @@ namespace spawngroups
         }
     }
 
-    Source2ModSpawnGroup SpawnGroupsManager::Load(PluginId nOwner, const SpawnGroupLoadInfo& info, SpawnGroupCallback callback)
+    Source2ModSpawnGroup SpawnGroupsManager::Load(PluginId iOwner, const SpawnGroupLoadInfo& info, SpawnGroupCallback callback)
     {
         if (!g_pEngineServer || !info.worldName || !*info.worldName)
             return 0;
@@ -122,7 +122,7 @@ namespace spawngroups
         }
 
         Group& group = m_groups[handle];
-        group.owner = nOwner;
+        group.owner = iOwner;
         group.callback = std::move(callback);
         group.name = desc.m_sDescriptiveName.Get();
         group.ready = false;
@@ -130,19 +130,19 @@ namespace spawngroups
         return handle;
     }
 
-    bool SpawnGroupsManager::Unload(Source2ModSpawnGroup nGroup)
+    bool SpawnGroupsManager::Unload(Source2ModSpawnGroup uGroup)
     {
-        if (!g_pEngineServer || !Valid(nGroup))
+        if (!g_pEngineServer || !Valid(uGroup))
             return false;
-        if (!g_pEngineServer->IsSpawnGroupLoaded(nGroup) && !g_pEngineServer->IsSpawnGroupLoading(nGroup))
+        if (!g_pEngineServer->IsSpawnGroupLoaded(uGroup) && !g_pEngineServer->IsSpawnGroupLoading(uGroup))
         {
-            m_groups.erase(nGroup);
+            m_groups.erase(uGroup);
             return false;
         }
 
         // Forgotten first: the engine hands the handle out again.
-        m_groups.erase(nGroup);
-        g_pEngineServer->UnloadSpawnGroup(nGroup, kSGUO_None);
+        m_groups.erase(uGroup);
+        g_pEngineServer->UnloadSpawnGroup(uGroup, kSGUO_None);
         return true;
     }
 
@@ -158,21 +158,21 @@ namespace spawngroups
         return Valid(handle) ? handle : 0;
     }
 
-    bool SpawnGroupsManager::IsLoaded(Source2ModSpawnGroup nGroup)
+    bool SpawnGroupsManager::IsLoaded(Source2ModSpawnGroup uGroup)
     {
-        return g_pEngineServer && Valid(nGroup) && g_pEngineServer->IsSpawnGroupLoaded(nGroup);
+        return g_pEngineServer && Valid(uGroup) && g_pEngineServer->IsSpawnGroupLoaded(uGroup);
     }
 
-    bool SpawnGroupsManager::IsLoading(Source2ModSpawnGroup nGroup)
+    bool SpawnGroupsManager::IsLoading(Source2ModSpawnGroup uGroup)
     {
-        return g_pEngineServer && Valid(nGroup) && g_pEngineServer->IsSpawnGroupLoading(nGroup);
+        return g_pEngineServer && Valid(uGroup) && g_pEngineServer->IsSpawnGroupLoading(uGroup);
     }
 
-    bool SpawnGroupsManager::MakeActive(Source2ModSpawnGroup nGroup)
+    bool SpawnGroupsManager::MakeActive(Source2ModSpawnGroup uGroup)
     {
-        if (!IsLoaded(nGroup))
+        if (!IsLoaded(uGroup))
             return false;
-        g_pEngineServer->MakeSpawnGroupActive(nGroup);
+        g_pEngineServer->MakeSpawnGroupActive(uGroup);
         return true;
     }
 
@@ -234,11 +234,11 @@ namespace spawngroups
             callback(handle, false);
     }
 
-    void SpawnGroupsManager::RemoveAllForPlugin(PluginId nOwner)
+    void SpawnGroupsManager::RemoveAllForPlugin(PluginId iOwner)
     {
         std::vector<Source2ModSpawnGroup> mine;
         for (auto& [handle, group] : m_groups)
-            if (group.owner == nOwner)
+            if (group.owner == iOwner)
                 mine.push_back(handle);
 
         for (Source2ModSpawnGroup handle : mine)

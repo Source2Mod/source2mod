@@ -96,14 +96,14 @@ namespace sounds
             }
         }
 
-        void AppendParam(std::string& strOut, uint32_t nHash, uint8_t nType, const uint8_t* pData, size_t nSize)
+        void AppendParam(std::string& strOut, uint32_t uHash, uint8_t uType, const uint8_t* pData, size_t uSize)
         {
-            const uint16_t size16 = static_cast<uint16_t>(nSize);
+            const uint16_t size16 = static_cast<uint16_t>(uSize);
 
-            strOut.append(reinterpret_cast<const char*>(&nHash), sizeof(nHash));
-            strOut.push_back(static_cast<char>(nType));
+            strOut.append(reinterpret_cast<const char*>(&uHash), sizeof(uHash));
+            strOut.push_back(static_cast<char>(uType));
             strOut.append(reinterpret_cast<const char*>(&size16), sizeof(size16));
-            strOut.append(reinterpret_cast<const char*>(pData), nSize);
+            strOut.append(reinterpret_cast<const char*>(pData), uSize);
         }
 
         /// A sound message as the engine allocates it. The protobuf half is a
@@ -115,9 +115,9 @@ namespace sounds
             CNetMessagePB<google::protobuf::Message>* net = nullptr;
             google::protobuf::Message* pb = nullptr;
 
-            explicit SoundMessage(int nId)
+            explicit SoundMessage(int iId)
             {
-                info = g_pNetworkMessages->FindNetworkMessageById(nId);
+                info = g_pNetworkMessages->FindNetworkMessageById(iId);
                 if (!info)
                     return;
 
@@ -141,16 +141,16 @@ namespace sounds
             return pPb->GetDescriptor()->FindFieldByName(pszName);
         }
 
-        void SetInt32(google::protobuf::Message* pPb, const char* pszName, int32_t nValue)
+        void SetInt32(google::protobuf::Message* pPb, const char* pszName, int32_t iValue)
         {
             if (const auto* field = Field(pPb, pszName))
-                pPb->GetReflection()->SetInt32(pPb, field, nValue);
+                pPb->GetReflection()->SetInt32(pPb, field, iValue);
         }
 
-        void SetUInt32(google::protobuf::Message* pPb, const char* pszName, uint32_t nValue)
+        void SetUInt32(google::protobuf::Message* pPb, const char* pszName, uint32_t uValue)
         {
             if (const auto* field = Field(pPb, pszName))
-                pPb->GetReflection()->SetUInt32(pPb, field, nValue);
+                pPb->GetReflection()->SetUInt32(pPb, field, uValue);
         }
 
         void SetBytes(google::protobuf::Message* pPb, const char* pszName, const std::string& strValue)
@@ -159,10 +159,10 @@ namespace sounds
                 pPb->GetReflection()->SetString(pPb, field, strValue);
         }
 
-        int32_t GetInt32(const google::protobuf::Message* pPb, const char* pszName, int32_t nDef)
+        int32_t GetInt32(const google::protobuf::Message* pPb, const char* pszName, int32_t iDef)
         {
             const auto* field = Field(pPb, pszName);
-            return field ? pPb->GetReflection()->GetInt32(*pPb, field) : nDef;
+            return field ? pPb->GetReflection()->GetInt32(*pPb, field) : iDef;
         }
 
         uint32_t GetUInt32(const google::protobuf::Message* pPb, const char* pszName)
@@ -194,18 +194,18 @@ namespace sounds
         return m_name.c_str();
     }
 
-    void Source2ModSound::SetNameHash(uint32_t nHash)
+    void Source2ModSound::SetNameHash(uint32_t uHash)
     {
-        m_nameHash = nHash;
+        m_nameHash = uHash;
 
-        const char* name = soundsManager.LookupSoundName(nHash);
+        const char* name = soundsManager.LookupSoundName(uHash);
         m_name = name ? name : "";
         m_bIdentityDirty = true;
     }
 
-    void Source2ModSound::SetSourceEntityIndex(int nIndex)
+    void Source2ModSound::SetSourceEntityIndex(int iIndex)
     {
-        m_sourceEntityIndex = nIndex;
+        m_sourceEntityIndex = iIndex;
         m_bIdentityDirty = true;
     }
 
@@ -267,7 +267,7 @@ namespace sounds
         return nullptr;
     }
 
-    void Source2ModSound::SetParam(const char* pszName, SoundParamType eType, const void* pData, size_t nSize)
+    void Source2ModSound::SetParam(const char* pszName, SoundParamType eType, const void* pData, size_t uSize)
     {
         if (!pszName || !pszName[0])
             return;
@@ -285,12 +285,12 @@ namespace sounds
             if (param.hash == hash)
             {
                 param.type = static_cast<uint8_t>(eType);
-                param.data.assign(bytes, bytes + nSize);
+                param.data.assign(bytes, bytes + uSize);
                 return;
             }
         }
 
-        m_params.push_back({ hash, static_cast<uint8_t>(eType), std::vector<uint8_t>(bytes, bytes + nSize) });
+        m_params.push_back({ hash, static_cast<uint8_t>(eType), std::vector<uint8_t>(bytes, bytes + uSize) });
     }
 
     bool Source2ModSound::HasParam(const char* pszName) const
@@ -324,9 +324,9 @@ namespace sounds
     }
 
     void Source2ModSound::SetBool(const char* pszName, bool bValue)             { SetParam(pszName, SoundParamType::Bool, &bValue, sizeof(bValue)); }
-    void Source2ModSound::SetInt32(const char* pszName, int32_t nValue)         { SetParam(pszName, SoundParamType::Int32, &nValue, sizeof(nValue)); }
-    void Source2ModSound::SetUInt32(const char* pszName, uint32_t nValue)       { SetParam(pszName, SoundParamType::UInt32, &nValue, sizeof(nValue)); }
-    void Source2ModSound::SetUInt64(const char* pszName, uint64_t nValue)       { SetParam(pszName, SoundParamType::UInt64, &nValue, sizeof(nValue)); }
+    void Source2ModSound::SetInt32(const char* pszName, int32_t iValue)         { SetParam(pszName, SoundParamType::Int32, &iValue, sizeof(iValue)); }
+    void Source2ModSound::SetUInt32(const char* pszName, uint32_t uValue)       { SetParam(pszName, SoundParamType::UInt32, &uValue, sizeof(uValue)); }
+    void Source2ModSound::SetUInt64(const char* pszName, uint64_t uValue)       { SetParam(pszName, SoundParamType::UInt64, &uValue, sizeof(uValue)); }
     void Source2ModSound::SetFloat(const char* pszName, float flValue)           { SetParam(pszName, SoundParamType::Float, &flValue, sizeof(flValue)); }
 
     void Source2ModSound::SetFloat3(const char* pszName, const Vector& vecValue)
@@ -347,9 +347,9 @@ namespace sounds
     }
 
     bool Source2ModSound::GetBool(const char* pszName, bool bDef) const             { return ReadParam<bool>(FindParam(pszName, SoundParamType::Bool), bDef); }
-    int32_t Source2ModSound::GetInt32(const char* pszName, int32_t nDef) const      { return ReadParam<int32_t>(FindParam(pszName, SoundParamType::Int32), nDef); }
-    uint32_t Source2ModSound::GetUInt32(const char* pszName, uint32_t nDef) const   { return ReadParam<uint32_t>(FindParam(pszName, SoundParamType::UInt32), nDef); }
-    uint64_t Source2ModSound::GetUInt64(const char* pszName, uint64_t nDef) const   { return ReadParam<uint64_t>(FindParam(pszName, SoundParamType::UInt64), nDef); }
+    int32_t Source2ModSound::GetInt32(const char* pszName, int32_t iDef) const      { return ReadParam<int32_t>(FindParam(pszName, SoundParamType::Int32), iDef); }
+    uint32_t Source2ModSound::GetUInt32(const char* pszName, uint32_t uDef) const   { return ReadParam<uint32_t>(FindParam(pszName, SoundParamType::UInt32), uDef); }
+    uint64_t Source2ModSound::GetUInt64(const char* pszName, uint64_t uDef) const   { return ReadParam<uint64_t>(FindParam(pszName, SoundParamType::UInt64), uDef); }
     float Source2ModSound::GetFloat(const char* pszName, float flDef) const          { return ReadParam<float>(FindParam(pszName, SoundParamType::Float), flDef); }
 
     Vector Source2ModSound::GetFloat3(const char* pszName, const Vector& vecDef) const
@@ -460,9 +460,9 @@ namespace sounds
         m_bRecipientsDirty = true;
     }
 
-    void Source2ModSound::SetRecipients(SoundRecipients nMask)
+    void Source2ModSound::SetRecipients(SoundRecipients uMask)
     {
-        m_recipients = nMask;
+        m_recipients = uMask;
         m_bRecipientsDirty = true;
     }
 
@@ -534,9 +534,9 @@ namespace sounds
     Sound objects
     ========================= */
 
-    ISource2ModSound* SoundsManager::CreateSound(PluginId nOwner, const char* pszName)
+    ISource2ModSound* SoundsManager::CreateSound(PluginId iOwner, const char* pszName)
     {
-        auto* sound = new Source2ModSound(nOwner);
+        auto* sound = new Source2ModSound(iOwner);
         if (pszName && pszName[0])
             sound->SetName(pszName);
 
@@ -564,84 +564,84 @@ namespace sounds
     Sending
     ========================= */
 
-    void SoundsManager::SendStart(const Source2ModSound& sound, SoundGuid nGuid, const std::string& strPackedParams, SoundRecipients nRecipients)
+    void SoundsManager::SendStart(const Source2ModSound& sound, SoundGuid uGuid, const std::string& strPackedParams, SoundRecipients uRecipients)
     {
         SoundMessage msg(GE_SosStartSoundEvent);
-        if (!msg || !nRecipients)
+        if (!msg || !uRecipients)
             return;
 
         SetUInt32(msg.pb, "soundevent_hash", sound.GetNameHash());
         SetInt32(msg.pb, "source_entity_index", sound.GetSourceEntityIndex());
-        SetInt32(msg.pb, "soundevent_guid", static_cast<int32_t>(nGuid));
-        SetInt32(msg.pb, "seed", static_cast<int32_t>(nGuid));
+        SetInt32(msg.pb, "soundevent_guid", static_cast<int32_t>(uGuid));
+        SetInt32(msg.pb, "seed", static_cast<int32_t>(uGuid));
         SetBytes(msg.pb, "packed_params", strPackedParams);
 
         CRecipientFilter filter;
         filter.MakeReliable();
-        filter.AddPlayersFromBitMask(PlayerBitVecFromMask(nRecipients));
+        filter.AddPlayersFromBitMask(PlayerBitVecFromMask(uRecipients));
 
         m_bSending = true;
         shared::g_pGameEventSystem->PostEventAbstract(-1, false, &filter, msg.info, msg.net, 0);
         m_bSending = false;
     }
 
-    void SoundsManager::SendStop(SoundGuid nGuid, SoundRecipients nRecipients)
+    void SoundsManager::SendStop(SoundGuid uGuid, SoundRecipients uRecipients)
     {
         SoundMessage msg(GE_SosStopSoundEvent);
-        if (!msg || !nRecipients)
+        if (!msg || !uRecipients)
             return;
 
-        SetInt32(msg.pb, "soundevent_guid", static_cast<int32_t>(nGuid));
+        SetInt32(msg.pb, "soundevent_guid", static_cast<int32_t>(uGuid));
 
         CRecipientFilter filter;
         filter.MakeReliable();
-        filter.AddPlayersFromBitMask(PlayerBitVecFromMask(nRecipients));
+        filter.AddPlayersFromBitMask(PlayerBitVecFromMask(uRecipients));
 
         m_bSending = true;
         shared::g_pGameEventSystem->PostEventAbstract(-1, false, &filter, msg.info, msg.net, 0);
         m_bSending = false;
     }
 
-    void SoundsManager::SendParams(SoundGuid nGuid, const std::string& strPackedParams, SoundRecipients nRecipients)
+    void SoundsManager::SendParams(SoundGuid uGuid, const std::string& strPackedParams, SoundRecipients uRecipients)
     {
         SoundMessage msg(GE_SosSetSoundEventParams);
-        if (!msg || !nRecipients || strPackedParams.empty())
+        if (!msg || !uRecipients || strPackedParams.empty())
             return;
 
-        SetInt32(msg.pb, "soundevent_guid", static_cast<int32_t>(nGuid));
+        SetInt32(msg.pb, "soundevent_guid", static_cast<int32_t>(uGuid));
         SetBytes(msg.pb, "packed_params", strPackedParams);
 
         CRecipientFilter filter;
         filter.MakeReliable();
-        filter.AddPlayersFromBitMask(PlayerBitVecFromMask(nRecipients));
+        filter.AddPlayersFromBitMask(PlayerBitVecFromMask(uRecipients));
 
         m_bSending = true;
         shared::g_pGameEventSystem->PostEventAbstract(-1, false, &filter, msg.info, msg.net, 0);
         m_bSending = false;
     }
 
-    void SoundsManager::SendVolume(SoundGuid nGuid, float flVolume, SoundRecipients nRecipients)
+    void SoundsManager::SendVolume(SoundGuid uGuid, float flVolume, SoundRecipients uRecipients)
     {
         std::string packed;
         AppendParam(packed, HashParamName(PARAM_VOLUME), static_cast<uint8_t>(SoundParamType::Float), reinterpret_cast<const uint8_t*>(&flVolume), sizeof(flVolume));
 
-        SendParams(nGuid, packed, nRecipients);
+        SendParams(uGuid, packed, uRecipients);
     }
 
-    float SoundsManager::ChannelVolume(int nSlot, const std::string& strChannel) const
+    float SoundsManager::ChannelVolume(int iSlot, const std::string& strChannel) const
     {
-        if (nSlot < 0 || nSlot >= shared::MaxClients() || strChannel.empty())
+        if (iSlot < 0 || iSlot >= shared::MaxClients() || strChannel.empty())
             return 1.0f;
 
-        const auto it = m_volumes[nSlot].find(strChannel);
-        return it != m_volumes[nSlot].end() ? it->second : 1.0f;
+        const auto it = m_volumes[iSlot].find(strChannel);
+        return it != m_volumes[iSlot].end() ? it->second : 1.0f;
     }
 
-    ActiveSound* SoundsManager::FindActive(SoundGuid nGuid)
+    ActiveSound* SoundsManager::FindActive(SoundGuid uGuid)
     {
         for (ActiveSound& sound : m_active)
         {
-            if (sound.guid == nGuid)
+            if (sound.guid == uGuid)
                 return &sound;
         }
 
@@ -715,14 +715,14 @@ namespace sounds
         return EmitSoundToPlayers(SoundRecipientOf(slot), pszName, flVolume, flPitch, pszChannel);
     }
 
-    SoundGuid SoundsManager::EmitSoundToPlayers(SoundRecipients nRecipients, const char* pszName, float flVolume, float flPitch, const char* pszChannel)
+    SoundGuid SoundsManager::EmitSoundToPlayers(SoundRecipients uRecipients, const char* pszName, float flVolume, float flPitch, const char* pszChannel)
     {
         Source2ModSound sound(0);
         sound.SetName(pszName);
         sound.SetVolume(flVolume);
         sound.SetPitch(flPitch);
         sound.SetChannel(pszChannel);
-        sound.SetRecipients(nRecipients);
+        sound.SetRecipients(uRecipients);
 
         return Emit(sound);
     }
@@ -732,7 +732,7 @@ namespace sounds
         return EmitSoundToPlayers(AllPlayers(), pszName, flVolume, flPitch, pszChannel);
     }
 
-    SoundGuid SoundsManager::EmitSoundFromEntity(CEntityInstance* pEntity, const char* pszName, float flVolume, float flPitch, SoundRecipients nRecipients, const char* pszChannel)
+    SoundGuid SoundsManager::EmitSoundFromEntity(CEntityInstance* pEntity, const char* pszName, float flVolume, float flPitch, SoundRecipients uRecipients, const char* pszChannel)
     {
         if (!pEntity)
             return 0;
@@ -743,7 +743,7 @@ namespace sounds
         sound.SetVolume(flVolume);
         sound.SetPitch(flPitch);
         sound.SetChannel(pszChannel);
-        sound.SetRecipients(nRecipients & AllPlayers());
+        sound.SetRecipients(uRecipients & AllPlayers());
 
         return Emit(sound);
     }
@@ -752,67 +752,67 @@ namespace sounds
     Stopping and changing a playing sound
     ========================= */
 
-    void SoundsManager::StopSound(SoundGuid nGuid)
+    void SoundsManager::StopSound(SoundGuid uGuid)
     {
-        if (!nGuid)
+        if (!uGuid)
             return;
 
         // A guid that has dropped out of the list is stopped for everybody;
         // a client that never had it ignores the message.
-        const ActiveSound* active = FindActive(nGuid);
-        SendStop(nGuid, active ? active->recipients : AllPlayers());
+        const ActiveSound* active = FindActive(uGuid);
+        SendStop(uGuid, active ? active->recipients : AllPlayers());
 
-        std::erase_if(m_active, [nGuid](const ActiveSound& sound) { return sound.guid == nGuid; });
+        std::erase_if(m_active, [uGuid](const ActiveSound& sound) { return sound.guid == uGuid; });
     }
 
-    void SoundsManager::StopSoundForPlayers(SoundGuid nGuid, SoundRecipients nRecipients)
+    void SoundsManager::StopSoundForPlayers(SoundGuid uGuid, SoundRecipients uRecipients)
     {
-        if (!nGuid || !nRecipients)
+        if (!uGuid || !uRecipients)
             return;
 
-        SendStop(nGuid, nRecipients);
+        SendStop(uGuid, uRecipients);
 
-        if (ActiveSound* active = FindActive(nGuid))
+        if (ActiveSound* active = FindActive(uGuid))
         {
-            active->recipients &= ~nRecipients;
+            active->recipients &= ~uRecipients;
 
             if (!active->recipients)
-                std::erase_if(m_active, [nGuid](const ActiveSound& sound) { return sound.guid == nGuid; });
+                std::erase_if(m_active, [uGuid](const ActiveSound& sound) { return sound.guid == uGuid; });
         }
     }
 
-    void SoundsManager::StopSoundByName(const char* pszName, int nSourceEntityIndex, SoundRecipients nRecipients)
+    void SoundsManager::StopSoundByName(const char* pszName, int iSourceEntityIndex, SoundRecipients uRecipients)
     {
         if (!pszName || !pszName[0])
             return;
 
         SoundMessage msg(GE_SosStopSoundEventHash);
-        nRecipients &= AllPlayers();
+        uRecipients &= AllPlayers();
 
-        if (!msg || !nRecipients)
+        if (!msg || !uRecipients)
             return;
 
         SetUInt32(msg.pb, "soundevent_hash", HashSoundName(pszName));
-        SetInt32(msg.pb, "source_entity_index", nSourceEntityIndex);
+        SetInt32(msg.pb, "source_entity_index", iSourceEntityIndex);
 
         CRecipientFilter filter;
         filter.MakeReliable();
-        filter.AddPlayersFromBitMask(PlayerBitVecFromMask(nRecipients));
+        filter.AddPlayersFromBitMask(PlayerBitVecFromMask(uRecipients));
 
         m_bSending = true;
         shared::g_pGameEventSystem->PostEventAbstract(-1, false, &filter, msg.info, msg.net, 0);
         m_bSending = false;
     }
 
-    void SoundsManager::SetSoundVolume(SoundGuid nGuid, float flVolume)
+    void SoundsManager::SetSoundVolume(SoundGuid uGuid, float flVolume)
     {
-        if (!nGuid)
+        if (!uGuid)
             return;
 
-        ActiveSound* active = FindActive(nGuid);
+        ActiveSound* active = FindActive(uGuid);
         if (!active)
         {
-            SendVolume(nGuid, flVolume, AllPlayers());
+            SendVolume(uGuid, flVolume, AllPlayers());
             return;
         }
 
@@ -820,7 +820,7 @@ namespace sounds
 
         if (active->channel.empty())
         {
-            SendVolume(nGuid, flVolume, active->recipients);
+            SendVolume(uGuid, flVolume, active->recipients);
             return;
         }
 
@@ -833,21 +833,21 @@ namespace sounds
         }
 
         for (const auto& [groupVolume, recipients] : groups)
-            SendVolume(nGuid, groupVolume, recipients);
+            SendVolume(uGuid, groupVolume, recipients);
     }
 
-    void SoundsManager::UpdateSoundParams(SoundGuid nGuid, const ISource2ModSound* pParams, SoundRecipients nRecipients)
+    void SoundsManager::UpdateSoundParams(SoundGuid uGuid, const ISource2ModSound* pParams, SoundRecipients uRecipients)
     {
-        if (!nGuid || !pParams)
+        if (!uGuid || !pParams)
             return;
 
-        if (!nRecipients)
+        if (!uRecipients)
         {
-            const ActiveSound* active = FindActive(nGuid);
-            nRecipients = active ? active->recipients : AllPlayers();
+            const ActiveSound* active = FindActive(uGuid);
+            uRecipients = active ? active->recipients : AllPlayers();
         }
 
-        SendParams(nGuid, static_cast<const Source2ModSound*>(pParams)->PackParams(), nRecipients);
+        SendParams(uGuid, static_cast<const Source2ModSound*>(pParams)->PackParams(), uRecipients);
     }
 
     /* =========================
@@ -924,9 +924,9 @@ namespace sounds
         return hash;
     }
 
-    const char* SoundsManager::LookupSoundName(uint32_t nHash)
+    const char* SoundsManager::LookupSoundName(uint32_t uHash)
     {
-        const auto it = m_names.find(nHash);
+        const auto it = m_names.find(uHash);
         return it != m_names.end() ? it->second.c_str() : nullptr;
     }
 
@@ -934,19 +934,19 @@ namespace sounds
     Hooks
     ========================= */
 
-    Source2ModSoundHookId SoundsManager::HookSound(PluginId nOwner, SoundHook handler)
+    Source2ModSoundHookId SoundsManager::HookSound(PluginId iOwner, SoundHook handler)
     {
-        return m_hooks.Add(nOwner, std::move(handler));
+        return m_hooks.Add(iOwner, std::move(handler));
     }
 
-    bool SoundsManager::UnhookSound(PluginId nOwner, const SoundHook& handler)
+    bool SoundsManager::UnhookSound(PluginId iOwner, const SoundHook& handler)
     {
-        return m_hooks.RemoveHandler(nOwner, handler);
+        return m_hooks.RemoveHandler(iOwner, handler);
     }
 
-    bool SoundsManager::UnhookSoundId(Source2ModHookId nId)
+    bool SoundsManager::UnhookSoundId(Source2ModHookId iId)
     {
-        return m_hooks.RemoveId(nId);
+        return m_hooks.RemoveId(iId);
     }
 
     Action SoundsManager::DispatchSoundHook(uint64_t* pClients, void* pMsg)
@@ -1028,17 +1028,17 @@ namespace sounds
         std::erase_if(m_active, [](const ActiveSound& sound) { return !sound.recipients; });
     }
 
-    void SoundsManager::RemoveAllForPlugin(PluginId nId)
+    void SoundsManager::RemoveAllForPlugin(PluginId iId)
     {
         // The handler is a std::function holding code inside the plugin's
         // library, so it has to go before that library is closed.
-        m_hooks.RemoveOwner(nId);
+        m_hooks.RemoveOwner(iId);
 
         // Copied first: each delete takes the sound off m_sounds.
         std::vector<Source2ModSound*> owned;
         for (Source2ModSound* sound : m_sounds)
         {
-            if (sound->m_owner == nId)
+            if (sound->m_owner == iId)
                 owned.push_back(sound);
         }
 

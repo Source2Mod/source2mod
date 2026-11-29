@@ -68,42 +68,42 @@ namespace sourcepawn
         }
 
         /// An entity argument that may be NULL_ENTITY.
-        bool OptionalEntity(IPluginContext* pCtx, cell_t nEntity, CBaseEntity** ppOut)
+        bool OptionalEntity(IPluginContext* pCtx, cell_t iEntity, CBaseEntity** ppOut)
         {
             bool ok;
-            *ppOut = static_cast<CBaseEntity*>(OptionalEntityArg(pCtx, nEntity, &ok));
+            *ppOut = static_cast<CBaseEntity*>(OptionalEntityArg(pCtx, iEntity, &ok));
             return ok;
         }
 
-        Vector ReadVector(IPluginContext* pCtx, cell_t nAddr)
+        Vector ReadVector(IPluginContext* pCtx, cell_t iAddr)
         {
             cell_t* v;
-            pCtx->LocalToPhysAddr(nAddr, &v);
+            pCtx->LocalToPhysAddr(iAddr, &v);
             return Vector(sp_ctof(v[0]), sp_ctof(v[1]), sp_ctof(v[2]));
         }
 
-        void WriteVector(IPluginContext* pCtx, cell_t nAddr, const Vector& vecIn)
+        void WriteVector(IPluginContext* pCtx, cell_t iAddr, const Vector& vecIn)
         {
             cell_t* out;
-            pCtx->LocalToPhysAddr(nAddr, &out);
+            pCtx->LocalToPhysAddr(iAddr, &out);
             out[0] = sp_ftoc(vecIn.x);
             out[1] = sp_ftoc(vecIn.y);
             out[2] = sp_ftoc(vecIn.z);
         }
 
-        uint64_t ReadMask(IPluginContext* pCtx, cell_t nAddr)
+        uint64_t ReadMask(IPluginContext* pCtx, cell_t iAddr)
         {
             cell_t* m;
-            pCtx->LocalToPhysAddr(nAddr, &m);
+            pCtx->LocalToPhysAddr(iAddr, &m);
             return static_cast<uint32_t>(m[0]) | (static_cast<uint64_t>(static_cast<uint32_t>(m[1])) << 32);
         }
 
-        void WriteMask(IPluginContext* pCtx, cell_t nAddr, uint64_t nMask)
+        void WriteMask(IPluginContext* pCtx, cell_t iAddr, uint64_t uMask)
         {
             cell_t* m;
-            pCtx->LocalToPhysAddr(nAddr, &m);
-            m[0] = static_cast<cell_t>(static_cast<uint32_t>(nMask));
-            m[1] = static_cast<cell_t>(static_cast<uint32_t>(nMask >> 32));
+            pCtx->LocalToPhysAddr(iAddr, &m);
+            m[0] = static_cast<cell_t>(static_cast<uint32_t>(uMask));
+            m[1] = static_cast<cell_t>(static_cast<uint32_t>(uMask >> 32));
         }
 
         // ---- TraceOptions / TraceResult --------------------------------------------
@@ -131,15 +131,15 @@ namespace sourcepawn
             return t;
         }
 
-        TraceOptions* OptionsOf(IPluginContext* pCtx, cell_t nHandle)
+        TraceOptions* OptionsOf(IPluginContext* pCtx, cell_t iHandle)
         {
-            auto* o = static_cast<ScriptTraceOptions*>(ReadHandle(pCtx, nHandle, OptionsType()));
+            auto* o = static_cast<ScriptTraceOptions*>(ReadHandle(pCtx, iHandle, OptionsType()));
             return o ? &o->options : nullptr;
         }
 
-        const TraceResult* ResultOf(IPluginContext* pCtx, cell_t nHandle)
+        const TraceResult* ResultOf(IPluginContext* pCtx, cell_t iHandle)
         {
-            auto* r = static_cast<ScriptTraceResult*>(ReadHandle(pCtx, nHandle, ResultType()));
+            auto* r = static_cast<ScriptTraceResult*>(ReadHandle(pCtx, iHandle, ResultType()));
             return r ? &r->result : nullptr;
         }
 
@@ -218,14 +218,14 @@ namespace sourcepawn
         }
 
         /// The ignore entity and options of a trace call; false after a script error.
-        bool TraceArgs(IPluginContext* pCtx, cell_t nIgnore, cell_t nOptions, CBaseEntity** ppEntity, TraceOptions** ppOpts)
+        bool TraceArgs(IPluginContext* pCtx, cell_t iIgnore, cell_t iOptions, CBaseEntity** ppEntity, TraceOptions** ppOpts)
         {
-            if (!OptionalEntity(pCtx, nIgnore, ppEntity))
+            if (!OptionalEntity(pCtx, iIgnore, ppEntity))
                 return false;
             *ppOpts = nullptr;
-            if (nOptions)
+            if (iOptions)
             {
-                *ppOpts = OptionsOf(pCtx, nOptions);
+                *ppOpts = OptionsOf(pCtx, iOptions);
                 if (!*ppOpts)
                     return false;
             }
@@ -292,13 +292,13 @@ namespace sourcepawn
         class ScriptTraceFilter final : public CTraceFilterSimple
         {
         public:
-            ScriptTraceFilter(CBaseEntity* pIgnore, IPluginFunction* pFn, cell_t nData)
-                : CTraceFilterSimple(pIgnore), m_fn(pFn), m_data(nData)
+            ScriptTraceFilter(CBaseEntity* pIgnore, IPluginFunction* pFn, cell_t iData)
+                : CTraceFilterSimple(pIgnore), m_fn(pFn), m_data(iData)
             {
                 m_bIterateEntities = pFn != nullptr;
             }
 
-            ScriptTraceFilter(IPluginFunction* pFn, cell_t nData) : m_fn(pFn), m_data(nData)
+            ScriptTraceFilter(IPluginFunction* pFn, cell_t iData) : m_fn(pFn), m_data(iData)
             {
                 m_bIterateEntities = pFn != nullptr;
             }
@@ -362,10 +362,10 @@ namespace sourcepawn
 
         // ---- TraceResult: hitbox, surface, shape, body ------------------------------
 
-        cell_t WriteString(IPluginContext* pCtx, cell_t nAddr, cell_t nMaxlen, const char* pszValue)
+        cell_t WriteString(IPluginContext* pCtx, cell_t iAddr, cell_t iMaxlen, const char* pszValue)
         {
             size_t written = 0;
-            pCtx->StringToLocalUTF8(nAddr, nMaxlen, pszValue ? pszValue : "", &written);
+            pCtx->StringToLocalUTF8(iAddr, iMaxlen, pszValue ? pszValue : "", &written);
             return static_cast<cell_t>(written);
         }
 
@@ -459,14 +459,14 @@ namespace sourcepawn
 
         // ---- CCSNavArea (SchemaObjects: an area stays valid for the map) -----------------
 
-        CCSNavArea* AreaOf(IPluginContext* pCtx, cell_t nHandle)
+        CCSNavArea* AreaOf(IPluginContext* pCtx, cell_t iHandle)
         {
-            if (nHandle == 0)
+            if (iHandle == 0)
             {
                 pCtx->ThrowNativeError("Null nav area");
                 return nullptr;
             }
-            return static_cast<CCSNavArea*>(SchemaObjectPointer(pCtx, nHandle));
+            return static_cast<CCSNavArea*>(SchemaObjectPointer(pCtx, iHandle));
         }
 
         cell_t N_NavId(IPluginContext* pCtx, const cell_t* pParams)

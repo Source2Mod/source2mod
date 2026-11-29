@@ -64,18 +64,18 @@ namespace sourcepawn
             return plugin ? plugin->Id() : 0;
         }
 
-        IPluginFunction* Function(IPluginContext* pCtx, cell_t nId)
+        IPluginFunction* Function(IPluginContext* pCtx, cell_t iId)
         {
-            IPluginFunction* fn = pCtx->GetFunctionById(static_cast<funcid_t>(nId));
+            IPluginFunction* fn = pCtx->GetFunctionById(static_cast<funcid_t>(iId));
             if (!fn)
-                pCtx->ThrowNativeError("Invalid function id (%X)", nId);
+                pCtx->ThrowNativeError("Invalid function id (%X)", iId);
             return fn;
         }
 
-        cell_t ToBuffer(IPluginContext* pCtx, cell_t nAddr, cell_t nMaxlen, const char* pszValue)
+        cell_t ToBuffer(IPluginContext* pCtx, cell_t iAddr, cell_t iMaxlen, const char* pszValue)
         {
             size_t written = 0;
-            pCtx->StringToLocalUTF8(nAddr, nMaxlen, pszValue ? pszValue : "", &written);
+            pCtx->StringToLocalUTF8(iAddr, iMaxlen, pszValue ? pszValue : "", &written);
             return static_cast<cell_t>(written);
         }
 
@@ -97,9 +97,9 @@ namespace sourcepawn
             return t;
         }
 
-        Headers* HeadersOf(IPluginContext* pCtx, cell_t nHandle)
+        Headers* HeadersOf(IPluginContext* pCtx, cell_t iHandle)
         {
-            return static_cast<Headers*>(ReadHandle(pCtx, nHandle, HeadersType()));
+            return static_cast<Headers*>(ReadHandle(pCtx, iHandle, HeadersType()));
         }
 
         struct ResponseFrame
@@ -114,9 +114,9 @@ namespace sourcepawn
             return t;
         }
 
-        ResponseFrame* ResponseOf(IPluginContext* pCtx, cell_t nHandle)
+        ResponseFrame* ResponseOf(IPluginContext* pCtx, cell_t iHandle)
         {
-            return static_cast<ResponseFrame*>(ReadHandle(pCtx, nHandle, ResponseType()));
+            return static_cast<ResponseFrame*>(ReadHandle(pCtx, iHandle, ResponseType()));
         }
 
         cell_t N_HeadersNew(IPluginContext* pCtx, const cell_t*)
@@ -178,16 +178,16 @@ namespace sourcepawn
             return r ? r->json.For(r->response->m_pJson) : 0;
         }
 
-        Source2ModHTTPCallback HttpCallback(IPluginFunction* pFn, cell_t nData, PluginId nOwner)
+        Source2ModHTTPCallback HttpCallback(IPluginFunction* pFn, cell_t iData, PluginId iOwner)
         {
-            return Source2ModHTTPCallback([pFn, nData, nOwner](const Source2ModHTTPResponse& response)
+            return Source2ModHTTPCallback([pFn, iData, iOwner](const Source2ModHTTPResponse& response)
             {
                 ResponseFrame frame{ &response, {} };
-                frame.json.owner = nOwner;
-                const cell_t handle = Handles().Create(ResponseType(), &frame, nOwner);
+                frame.json.owner = iOwner;
+                const cell_t handle = Handles().Create(ResponseType(), &frame, iOwner);
                 sp::CallArgs args;
                 args.PushCell(handle);
-                args.PushCell(nData);
+                args.PushCell(iData);
                 Invoke(pFn, args);
                 frame.json.FreeAll();
                 Handles().Free(handle, 0, true);
@@ -195,21 +195,21 @@ namespace sourcepawn
         }
 
         /// The headers argument (null allowed); false after a script error.
-        bool HeadersArg(IPluginContext* pCtx, cell_t nHandle, const std::vector<Source2ModHTTPHeader>** ppOut)
+        bool HeadersArg(IPluginContext* pCtx, cell_t iHandle, const std::vector<Source2ModHTTPHeader>** ppOut)
         {
             *ppOut = nullptr;
-            if (!nHandle)
+            if (!iHandle)
                 return true;
-            Headers* h = HeadersOf(pCtx, nHandle);
+            Headers* h = HeadersOf(pCtx, iHandle);
             if (!h)
                 return false;
             *ppOut = &h->list;
             return true;
         }
 
-        const char* BodyArg(IPluginContext* pCtx, cell_t nAddr)
+        const char* BodyArg(IPluginContext* pCtx, cell_t iAddr)
         {
-            const char* body = LocalString(pCtx, nAddr);
+            const char* body = LocalString(pCtx, iAddr);
             return *body ? body : nullptr;
         }
 
@@ -295,8 +295,8 @@ namespace sourcepawn
         return g_httpNatives;
     }
 
-    bool HttpHeadersArg(IPluginContext* pCtx, cell_t nHandle, const std::vector<Source2ModHTTPHeader>** ppOut)
+    bool HttpHeadersArg(IPluginContext* pCtx, cell_t iHandle, const std::vector<Source2ModHTTPHeader>** ppOut)
     {
-        return HeadersArg(pCtx, nHandle, ppOut);
+        return HeadersArg(pCtx, iHandle, ppOut);
     }
 }

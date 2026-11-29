@@ -79,7 +79,7 @@ namespace sourcepawn
     /// the natives and libraries it registered, its functions in other
     /// plugins' forwards -- goes with it. Called by the plugin manager for
     /// every plugin, native ones included.
-    void RemoveAllForPlugin(PluginId nId);
+    void RemoveAllForPlugin(PluginId iId);
 
     /**
      * Calls into a script from the host: a timer, a hook, a forward. An error
@@ -95,9 +95,9 @@ namespace sourcepawn
         ~ScriptPlugin() override;
 
         // ISource2ModPlugin
-        void SetId(PluginId nId) { m_id = nId; }
-        bool Load(ISource2ModAPI* pApi, char* pszError, size_t nMaxlen, bool bLate) override;
-        bool Unload(char* pszError, size_t nMaxlen) override;
+        void SetId(PluginId iId) { m_id = iId; }
+        bool Load(ISource2ModAPI* pApi, char* pszError, size_t uMaxlen, bool bLate) override;
+        bool Unload(char* pszError, size_t uMaxlen) override;
         const char* GetAuthor() override { return m_author.c_str(); }
         const char* GetName() override { return m_name.c_str(); }
         const char* GetDescription() override { return m_description.c_str(); }
@@ -109,13 +109,13 @@ namespace sourcepawn
         void OnAllSource2ModPluginsLoaded() override;
         void OnLevelInit(const char* pszMapName, const char* pszMapEntities, const char* pszOldLevel, const char* pszLandmarkName, bool bLoadGame, bool bBackground) override;
         void OnLevelShutdown() override;
-        void OnClientAuthorized(CPlayerSlot slot, uint64 nSteamId) override;
-        void OnClientAuthorizeFailed(CPlayerSlot slot, uint64 nSteamId) override;
-        void OnPermissionsChanged(uint64 nSteamId) override;
-        void OnPluginLoad(PluginId nId, const char* pszName) override;
-        void OnPluginUnload(PluginId nId, const char* pszName) override;
-        void OnMetamodPluginLoad(PluginId nId) override;
-        void OnMetamodPluginUnload(PluginId nId) override;
+        void OnClientAuthorized(CPlayerSlot slot, uint64 uSteamId) override;
+        void OnClientAuthorizeFailed(CPlayerSlot slot, uint64 uSteamId) override;
+        void OnPermissionsChanged(uint64 uSteamId) override;
+        void OnPluginLoad(PluginId iId, const char* pszName) override;
+        void OnPluginUnload(PluginId iId, const char* pszName) override;
+        void OnMetamodPluginLoad(PluginId iId) override;
+        void OnMetamodPluginUnload(PluginId iId) override;
         void OnAllMetamodPluginsLoaded() override;
 
         PluginId Id() const { return m_id; }
@@ -138,10 +138,10 @@ namespace sourcepawn
 
         /// Runs a public by name with no arguments, if the plugin has it.
         void CallForward(const char* pszName);
-        void CallForwardClient(const char* pszName, int nClient);
+        void CallForwardClient(const char* pszName, int iClient);
         void CallForwardString(const char* pszName, const char* pszValue);
         /// A plugin id, then its name when there is one.
-        void CallForwardPlugin(const char* pszName, PluginId nId, const char* pszPluginName);
+        void CallForwardPlugin(const char* pszName, PluginId iId, const char* pszPluginName);
 
         /// Binds natives registered after this script loaded (CreateNative of
         /// a plugin loaded later, a native plugin's AddNatives).
@@ -160,13 +160,13 @@ namespace sourcepawn
         /// The script a native was called from.
         static ScriptPlugin* FromContext(SourcePawn::IPluginContext* pCtx);
         /// The script behind a Plugin handle; 0 is the caller.
-        static ScriptPlugin* FromHandle(SourcePawn::IPluginContext* pCtx, cell_t nHandle);
+        static ScriptPlugin* FromHandle(SourcePawn::IPluginContext* pCtx, cell_t iHandle);
         /// Every script that is running, in load order.
         static std::vector<ScriptPlugin*> Running();
 
     private:
         void BindCoreNatives();
-        bool CheckNatives(char* pszError, size_t nMaxlen, bool& bOnlyPluginNatives);
+        bool CheckNatives(char* pszError, size_t uMaxlen, bool& bOnlyPluginNatives);
         void ReadMyInfo();
         void ExecAutoConfig();
         void ApplyConfigFile(const std::filesystem::path& file);

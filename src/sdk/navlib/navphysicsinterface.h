@@ -48,11 +48,11 @@ class INavPhysicsInterface
 {
 private:
 	virtual ~INavPhysicsInterface() = 0;
-	virtual void Nav_TraceLine(const Vector &vecStart, const Vector &vecEnd, CBaseEntity *pIgnore, uint64 nInteractsWith, uint8 nCollisionGroup, uint8 nObjectSetMask, CGameTrace *pTrace) = 0;
+	virtual void Nav_TraceLine(const Vector &vecStart, const Vector &vecEnd, CBaseEntity *pIgnore, uint64 uInteractsWith, uint8 uCollisionGroup, uint8 uObjectSetMask, CGameTrace *pTrace) = 0;
 	virtual void Nav_TraceLine(const Vector &vecStart, const Vector &vecEnd, CTraceFilter *pFilter, CGameTrace *pTraceOut) = 0;
-	virtual void Nav_TraceShape(const Ray_t &ray, const Vector &vecStart, const Vector &vecEnd, CBaseEntity *pIgnore, uint64 nInteractsWith, uint8 nCollisionGroup, uint8 nObjectSetMask, CGameTrace *pTrace) = 0;
+	virtual void Nav_TraceShape(const Ray_t &ray, const Vector &vecStart, const Vector &vecEnd, CBaseEntity *pIgnore, uint64 uInteractsWith, uint8 uCollisionGroup, uint8 uObjectSetMask, CGameTrace *pTrace) = 0;
 	virtual void Nav_TraceShape(const Ray_t &ray, const Vector &vecStart, const Vector &vecEnd, CTraceFilter *pFilter, CGameTrace *pTrace) = 0;
-	virtual uint64 Nav_PointContents(const Vector *const pTestPos, uint64 nContentsMask) = 0;
+	virtual uint64 Nav_PointContents(const Vector *const pTestPos, uint64 uContentsMask) = 0;
 	virtual bool Nav_CheckAreaOverlappingEntity(const CCSNavArea *const pRArea, const CBaseEntity *const pREntity, bool bExtrudeHullHeight) = 0;
 	virtual void Nav_GetEntityWorldSpaceAABB(const CBaseEntity *const pREntity, Vector *pMinsOut, Vector *pMaxsOut) = 0;
 
@@ -68,11 +68,11 @@ public:
 	static bool Bind();
 
 public:
-	static void TraceLine(const Vector &vecStart, const Vector &vecEnd, CBaseEntity *pIgnore, uint64 nInteractsWith, uint8 nCollisionGroup, uint8 nObjectSetMask, CGameTrace *pTrace);
+	static void TraceLine(const Vector &vecStart, const Vector &vecEnd, CBaseEntity *pIgnore, uint64 uInteractsWith, uint8 uCollisionGroup, uint8 uObjectSetMask, CGameTrace *pTrace);
 	static void TraceLine(const Vector &vecStart, const Vector &vecEnd, CTraceFilter *pFilter, CGameTrace *pTraceOut);
-	static void TraceShape(const Ray_t &ray, const Vector &vecStart, const Vector &vecEnd, CBaseEntity *pIgnore, uint64 nInteractsWith, uint8 nCollisionGroup, uint8 nObjectSetMask, CGameTrace *pTrace);
+	static void TraceShape(const Ray_t &ray, const Vector &vecStart, const Vector &vecEnd, CBaseEntity *pIgnore, uint64 uInteractsWith, uint8 uCollisionGroup, uint8 uObjectSetMask, CGameTrace *pTrace);
 	static void TraceShape(const Ray_t &ray, const Vector &vecStart, const Vector &vecEnd, CTraceFilter *pFilter, CGameTrace *pTrace);
-	static uint64 PointContents(const Vector *const pTestPos, uint64 nContentsMask);
+	static uint64 PointContents(const Vector *const pTestPos, uint64 uContentsMask);
 	static bool CheckAreaOverlappingEntity(const CCSNavArea *const pRArea, const CBaseEntity *const pREntity, bool bExtrudeHullHeight);
 	static void GetEntityWorldSpaceAABB(const CBaseEntity *const pREntity, Vector *pMinsOut, Vector *pMaxsOut);
 };

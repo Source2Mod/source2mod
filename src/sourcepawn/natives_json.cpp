@@ -65,28 +65,28 @@ namespace sourcepawn
             return plugin ? plugin->Id() : 0;
         }
 
-        cell_t ToBuffer(IPluginContext* pCtx, cell_t nAddr, cell_t nMaxlen, const char* pszValue)
+        cell_t ToBuffer(IPluginContext* pCtx, cell_t iAddr, cell_t iMaxlen, const char* pszValue)
         {
             size_t written = 0;
-            pCtx->StringToLocalUTF8(nAddr, nMaxlen, pszValue ? pszValue : "", &written);
+            pCtx->StringToLocalUTF8(iAddr, iMaxlen, pszValue ? pszValue : "", &written);
             return static_cast<cell_t>(written);
         }
 
-        void WriteInt64(IPluginContext* pCtx, cell_t nAddr, int64_t nValue)
+        void WriteInt64(IPluginContext* pCtx, cell_t iAddr, int64_t iValue)
         {
             cell_t* out;
-            pCtx->LocalToPhysAddr(nAddr, &out);
-            out[0] = static_cast<cell_t>(static_cast<uint32_t>(nValue));
-            out[1] = static_cast<cell_t>(static_cast<uint32_t>(static_cast<uint64_t>(nValue) >> 32));
+            pCtx->LocalToPhysAddr(iAddr, &out);
+            out[0] = static_cast<cell_t>(static_cast<uint32_t>(iValue));
+            out[1] = static_cast<cell_t>(static_cast<uint32_t>(static_cast<uint64_t>(iValue) >> 32));
         }
 
         // An optional int[2] argument (scripts built before it existed pass none): 0 when absent.
-        int64_t ReadInt64Arg(IPluginContext* pCtx, const cell_t* pParams, int nIndex)
+        int64_t ReadInt64Arg(IPluginContext* pCtx, const cell_t* pParams, int iIndex)
         {
-            if (pParams[0] < nIndex)
+            if (pParams[0] < iIndex)
                 return 0;
             cell_t* in;
-            pCtx->LocalToPhysAddr(pParams[nIndex], &in);
+            pCtx->LocalToPhysAddr(pParams[iIndex], &in);
             return static_cast<int64_t>(static_cast<uint64_t>(static_cast<uint32_t>(in[0])) | (static_cast<uint64_t>(static_cast<uint32_t>(in[1])) << 32));
         }
 
@@ -123,14 +123,14 @@ namespace sourcepawn
             return t;
         }
 
-        JsonVal* ValOf(IPluginContext* pCtx, cell_t nHandle)
+        JsonVal* ValOf(IPluginContext* pCtx, cell_t iHandle)
         {
-            return static_cast<JsonVal*>(ReadHandle(pCtx, nHandle, ValueType()));
+            return static_cast<JsonVal*>(ReadHandle(pCtx, iHandle, ValueType()));
         }
 
-        JsonDoc* DocOf(IPluginContext* pCtx, cell_t nHandle)
+        JsonDoc* DocOf(IPluginContext* pCtx, cell_t iHandle)
         {
-            return static_cast<JsonDoc*>(ReadHandle(pCtx, nHandle, DocType()));
+            return static_cast<JsonDoc*>(ReadHandle(pCtx, iHandle, DocType()));
         }
 
 #define S2M_JSON_TEST(name)                                                        \

@@ -204,9 +204,9 @@ namespace slotinput {
         // apart: both leave the client in the same frame. 150 ms at 64 tick.
         constexpr int kWindowTicks = 10;
 
-        Learned& LearnedFor(int nSlot, CCSPlayerController* pPlayer)
+        Learned& LearnedFor(int iSlot, CCSPlayerController* pPlayer)
         {
-            Learned& learned = g_Learned[nSlot];
+            Learned& learned = g_Learned[iSlot];
             CHandle<CCSPlayerController> handle(pPlayer);
             if (learned.Owner != handle)
             {
@@ -445,9 +445,9 @@ namespace slotinput {
             }
         }
 
-        void Stop(int nSlot)
+        void Stop(int iSlot)
         {
-            Session& s = g_Sessions[nSlot];
+            Session& s = g_Sessions[iSlot];
             if (!s.Active)
                 return;
 
@@ -544,18 +544,18 @@ namespace slotinput {
 
         // The menu sound SourceMod menus had, for a key from the keyboard and
         // only one the page does something with. Stock CS2 UI soundevents.
-        void PlayKeySound(CCSPlayerController* pPlayer, int nKey)
+        void PlayKeySound(CCSPlayerController* pPlayer, int iKey)
         {
             const int slot = pPlayer->GetPlayerSlot().Get();
             if (slot < 0 || slot >= ABSOLUTE_PLAYER_LIMIT)
                 return;
 
             const Session& s = g_Sessions[slot];
-            if (!s.Active || !(s.MenuKeys & (1u << nKey)))
+            if (!s.Active || !(s.MenuKeys & (1u << iKey)))
                 return;
 
-            const char* sound = nKey == 9 ? "UIPanorama.mainmenu_press_quit"
-                : (nKey == 7 || nKey == 8) ? "UIPanorama.sidemenu_select"
+            const char* sound = iKey == 9 ? "UIPanorama.mainmenu_press_quit"
+                : (iKey == 7 || iKey == 8) ? "UIPanorama.sidemenu_select"
                 : "UIPanorama.submenu_select";
 
             static_cast<ISource2ModSounds&>(sounds::soundsManager).EmitSoundToPlayers(SoundRecipients(1) << slot, sound);
@@ -564,21 +564,21 @@ namespace slotinput {
         // A slot key read from a usercmd. Either the command already brought
         // it, or it goes out right away; should the "N" of a "slotN;N" bind
         // turn up after it, OnMenuCommand swallows that one.
-        void OnSlotKey(int nSlot, CCSPlayerController* pPlayer, int nKey)
+        void OnSlotKey(int iSlot, CCSPlayerController* pPlayer, int iKey)
         {
-            Learned& learned = LearnedFor(nSlot, pPlayer);
+            Learned& learned = LearnedFor(iSlot, pPlayer);
             const int tick = TickCount();
 
-            if (learned.Source[nKey] == KeySource::CommandBound)
+            if (learned.Source[iKey] == KeySource::CommandBound)
                 return;
 
-            if (learned.CommandTick[nKey] && tick - learned.CommandTick[nKey] <= kWindowTicks)
+            if (learned.CommandTick[iKey] && tick - learned.CommandTick[iKey] <= kWindowTicks)
             {
-                learned.Source[nKey] = KeySource::CommandBound;
+                learned.Source[iKey] = KeySource::CommandBound;
                 return;
             }
 
-            g_Pending.push_back({ nSlot, nKey, tick });
+            g_Pending.push_back({ iSlot, iKey, tick });
         }
 
         void DeliverPending()
@@ -806,10 +806,10 @@ namespace slotinput {
             const char* classname = selected->GetClassname();
 
             static const char* const kKeyGrenades[] = { "weapon_hegrenade", "weapon_flashbang", "weapon_smokegrenade", "weapon_decoy" };
-            auto fitsKey = [&](int key) {
-                if (key <= 5)
-                    return gearSlot == key - 1;
-                return !V_strcmp(classname, kKeyGrenades[key - 6]);
+            auto fitsKey = [&](int iKey) {
+                if (iKey <= 5)
+                    return gearSlot == iKey - 1;
+                return !V_strcmp(classname, kKeyGrenades[iKey - 6]);
             };
 
             // The switch half of a "slotN;N" bind whose "N" was a menu action a
@@ -939,12 +939,12 @@ namespace slotinput {
         // so stale frames can be among them. The offsets are for IDA. It stops
         // at the game frame: below that is only the engine's main loop.
 #if defined(__linux__)
-        bool FollowsCall(uintptr_t nAddress, uintptr_t nBase)
+        bool FollowsCall(uintptr_t uAddress, uintptr_t uBase)
         {
-            if (nAddress < nBase + 7)
+            if (uAddress < uBase + 7)
                 return false;
 
-            const auto* code = reinterpret_cast<const uint8_t*>(nAddress);
+            const auto* code = reinterpret_cast<const uint8_t*>(uAddress);
             if (code[-5] == 0xE8)
                 return true;
             if (code[-2] == 0xFF && ((code[-1] >> 3) & 7) == 2)
@@ -991,7 +991,7 @@ namespace slotinput {
         void LogStack() {}
 #endif
 
-        void LogIfFake(const char* how, const void* pEntity)
+        void LogIfFake(const char* pszHow, const void* pEntity)
         {
             if (!pEntity || g_bOwnRemove || !hooks::DebugOn("slotinput"))
                 return;
@@ -1004,7 +1004,7 @@ namespace slotinput {
                     if (fake.Weapon.Get() != pEntity)
                         continue;
 
-                    FP_INFO("hookdebug slotinput {} fake for key {} of slot {}: owner {} cleanup-owned {} injected {} handover {}", how, fake.Key, slot,
+                    FP_INFO("hookdebug slotinput {} fake for key {} of slot {}: owner {} cleanup-owned {} injected {} handover {}", pszHow, fake.Key, slot,
                             fake.Weapon.Get()->m_hOwnerEntity().Get() != nullptr, fake.CleanupOwned, s.Injected, s.Handover);
                     LogStack();
                     return;
@@ -1027,7 +1027,7 @@ namespace slotinput {
                     if (weapon != pEntity)
                         continue;
 
-                    FP_INFO("hookdebug slotinput {} real weapon {} def {} of slot {}: injected {} handover {}", how, weapon->GetClassname(),
+                    FP_INFO("hookdebug slotinput {} real weapon {} def {} of slot {}: injected {} handover {}", pszHow, weapon->GetClassname(),
                             weapon->m_AttributeManager().m_Item().m_iItemDefinitionIndex(), slot, s.Injected, s.Handover);
                     LogStack();
                     return;
@@ -1142,10 +1142,10 @@ namespace slotinput {
         return s >= 0 && s < ABSOLUTE_PLAYER_LIMIT && !g_KeyWeaponsOff[s];
     }
 
-    bool OnMenuCommand(CPlayerSlot playerSlot, int nKey)
+    bool OnMenuCommand(CPlayerSlot playerSlot, int iKey)
     {
         const int slot = playerSlot.Get();
-        if (nKey < 1 || nKey > kMaxKey || slot < 0 || slot >= ABSOLUTE_PLAYER_LIMIT)
+        if (iKey < 1 || iKey > kMaxKey || slot < 0 || slot >= ABSOLUTE_PLAYER_LIMIT)
             return true;
 
         CCSPlayerController* player = CCSPlayerController::FromSlot(slot);
@@ -1154,29 +1154,29 @@ namespace slotinput {
 
         Learned& learned = LearnedFor(slot, player);
         const int tick = TickCount();
-        learned.CommandTick[nKey] = tick;
+        learned.CommandTick[iKey] = tick;
 
         // Called before the menu gets the key: MenuKeys is the page it was
         // pressed on.
         const Session& session = g_Sessions[slot];
-        if (session.Active && (session.MenuKeys & (1u << nKey)))
-            learned.MenuCommandTick[nKey] = tick;
+        if (session.Active && (session.MenuKeys & (1u << iKey)))
+            learned.MenuCommandTick[iKey] = tick;
 
         // The same press already queued through the slot path: drop that.
         const auto pending = std::find_if(g_Pending.begin(), g_Pending.end(),
-            [&](const PendingKey& p) { return p.Slot == slot && p.Key == nKey; });
+            [&](const PendingKey& p) { return p.Slot == slot && p.Key == iKey; });
 
-        const bool slotDelivered = learned.SlotDeliveredTick[nKey] && tick - learned.SlotDeliveredTick[nKey] <= kWindowTicks;
+        const bool slotDelivered = learned.SlotDeliveredTick[iKey] && tick - learned.SlotDeliveredTick[iKey] <= kWindowTicks;
         const bool twin = pending != g_Pending.end() || slotDelivered;
 
         if (pending != g_Pending.end())
             g_Pending.erase(pending);
 
         if (!slotDelivered)
-            PlayKeySound(player, nKey);
+            PlayKeySound(player, iKey);
 
         if (twin)
-            learned.Source[nKey] = KeySource::CommandBound;
+            learned.Source[iKey] = KeySource::CommandBound;
 
         return !slotDelivered;
     }

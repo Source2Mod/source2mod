@@ -73,7 +73,7 @@ namespace clients
         void PrintToChat(CPlayerSlot slot, const char* pszMessage) override;
         void PrintToCenter(CPlayerSlot slot, const char* pszMessage) override;
         void PrintToCenterAlert(CPlayerSlot slot, const char* pszMessage) override;
-        void PrintToCenterHtml(CPlayerSlot slot, const char* pszMessage, int nDuration = 5, bool bMenu = false) override;
+        void PrintToCenterHtml(CPlayerSlot slot, const char* pszMessage, int iDuration = 5, bool bMenu = false) override;
         void ExecuteClientCommand(CPlayerSlot slot, const char* pszCommand) override;
         void ExecuteClientCommandFromServer(CPlayerSlot slot, const char* pszCommand) override;
         void FireEventToClient(CPlayerSlot slot, IGameEvent* pEvent) override;
@@ -85,18 +85,18 @@ namespace clients
         /// The controller of a connected (connecting or in game) slot; nullptr otherwise.
         static CCSPlayerController* Connected(CPlayerSlot slot);
         /// A SteamID64 in a form; empty for 0.
-        static std::string FormatSteamId(uint64_t nSteamId, ESource2ModAuthId eForm);
+        static std::string FormatSteamId(uint64_t uSteamId, ESource2ModAuthId eForm);
         /// Any SteamID form back to a SteamID64; 0 when the text is none.
         static uint64_t ParseSteamId(const char* pszText);
 
         /// QueryClientConVar on behalf of @p owner (a script names its own).
-        int QueryClientConVar(PluginId nOwner, CPlayerSlot slot, const char* pszName, ClientConVarQueryCallback callback);
+        int QueryClientConVar(PluginId iOwner, CPlayerSlot slot, const char* pszName, ClientConVarQueryCallback callback);
         /// A CLC_RespondCvarValue off the wire (FilterMessage).
         void OnRespondCvarValue(CPlayerSlot slot, const CCLCMsg_RespondCvarValue& msg);
         /// The slot's open queries answer CANCELLED.
         void OnClientDisconnectPost(CPlayerSlot slot) override;
         /// Drops a plugin's open queries unanswered: its callbacks are about to go.
-        void RemoveAllForPlugin(PluginId nId) override;
+        void RemoveAllForPlugin(PluginId iId) override;
 
     private:
         struct PendingQuery

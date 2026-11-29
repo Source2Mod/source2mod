@@ -79,17 +79,17 @@ namespace sourcepawn
         }
 
         // An entity argument: NULL_ENTITY (-1) is null; anything else must exist.
-        bool EntityArg(IPluginContext* pCtx, cell_t nEntity, CEntityInstance** ppOut)
+        bool EntityArg(IPluginContext* pCtx, cell_t iEntity, CEntityInstance** ppOut)
         {
             bool ok;
-            *ppOut = OptionalEntityArg(pCtx, nEntity, &ok);
+            *ppOut = OptionalEntityArg(pCtx, iEntity, &ok);
             return ok;
         }
 
-        cell_t WriteString(IPluginContext* pCtx, cell_t nAddr, cell_t nMaxlen, const char* pszValue)
+        cell_t WriteString(IPluginContext* pCtx, cell_t iAddr, cell_t iMaxlen, const char* pszValue)
         {
             size_t written = 0;
-            pCtx->StringToLocalUTF8(nAddr, nMaxlen, pszValue ? pszValue : "", &written);
+            pCtx->StringToLocalUTF8(iAddr, iMaxlen, pszValue ? pszValue : "", &written);
             return static_cast<cell_t>(written);
         }
 
@@ -278,14 +278,14 @@ namespace sourcepawn
         }
 
         // The message behind a NetMessage handle, when it is a CMsgSource1LegacyGameEvent.
-        CNetMessagePB<CMsgSource1LegacyGameEvent>* LegacyEventMessage(IPluginContext* pCtx, cell_t nHandle)
+        CNetMessagePB<CMsgSource1LegacyGameEvent>* LegacyEventMessage(IPluginContext* pCtx, cell_t iHandle)
         {
-            auto* pb = static_cast<google::protobuf::Message*>(NetMessagePointer(pCtx, nHandle));
+            auto* pb = static_cast<google::protobuf::Message*>(NetMessagePointer(pCtx, iHandle));
             if (!pb)
                 return nullptr;
             if (pb->GetTypeName() != "CMsgSource1LegacyGameEvent")
             {
-                pCtx->ThrowNativeError("NetMessage %x is a %s, not a CMsgSource1LegacyGameEvent", nHandle, pb->GetTypeName().c_str());
+                pCtx->ThrowNativeError("NetMessage %x is a %s, not a CMsgSource1LegacyGameEvent", iHandle, pb->GetTypeName().c_str());
                 return nullptr;
             }
             // A NetMessage handle holds the protobuf part of a CNetMessagePB<T>

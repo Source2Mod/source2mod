@@ -42,13 +42,13 @@ namespace slow
 {
     double g_flWarnMs = 100.0;
 
-    void Report(const char* what, const char* name, int nOwner, double ms)
+    void Report(const char* pszWhat, const char* pszName, int iOwner, double flMs)
     {
-        const char* plugin = nOwner == 0 ? "the core" : pluginManager.NameOf(nOwner);
+        const char* plugin = iOwner == 0 ? "the core" : pluginManager.NameOf(iOwner);
 
-        if (name && *name)
-            FP_WARN("slow callback: {} '{}' of {} took {:.0f} ms -- the whole server waited for it", what, name, plugin, ms);
+        if (pszName && *pszName)
+            FP_WARN("slow callback: {} '{}' of {} took {:.0f} ms -- the whole server waited for it", pszWhat, pszName, plugin, flMs);
         else
-            FP_WARN("slow callback: {} of {} took {:.0f} ms -- the whole server waited for it", what, plugin, ms);
+            FP_WARN("slow callback: {} of {} took {:.0f} ms -- the whole server waited for it", pszWhat, plugin, flMs);
     }
 }

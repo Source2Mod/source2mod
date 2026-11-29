@@ -47,7 +47,7 @@ class PluginApi : public ISource2ModAPI
 {
 public:
     /// One per plugin (Load() gets its own); owner 0 is the core's.
-    explicit PluginApi(PluginId nOwner = 0) : m_owner(nOwner) {}
+    explicit PluginApi(PluginId iOwner = 0) : m_owner(iOwner) {}
 
     /// The plugin whose Load() is running: Source2ModFactory records what it
     /// asks for and names it in its messages. Null outside a Load().
@@ -56,22 +56,22 @@ public:
     /// Whether Source2ModFactory() would hand an interface out, without its logging (ISource2ModFeatures).
     static bool IsInterfaceServed(const char* pszIface);
 
-    void Log(const char* msg, ...) override;
+    void Log(const char* pszMsg, ...) override;
     void ConPrint(const char* pszMsg) override;
-    void ConPrintf(const char* fmt, ...) override;
+    void ConPrintf(const char* pszFmt, ...) override;
 
     void AddListener(ISource2ModListener *pListener) override;
 
-    void* QueryInterface(CreateInterfaceFn pfnFn, const char *pszIface, int nMin) override;
-    void* InterfaceSearch(CreateInterfaceFn pfnFn, const char *pszIface, int nMax, int *pRet) override;
-    int FormatIface(char pszIface[], size_t nMaxlength) override;
+    void* QueryInterface(CreateInterfaceFn pfnFn, const char *pszIface, int iMin) override;
+    void* InterfaceSearch(CreateInterfaceFn pfnFn, const char *pszIface, int iMax, int *pRet) override;
+    int FormatIface(char pszIface[], size_t uMaxlength) override;
 
     CreateInterfaceFn GetEngineFactory(bool bSyn=true) override;
     CreateInterfaceFn GetPhysicsFactory(bool bSyn=true) override;
     CreateInterfaceFn GetFileSystemFactory(bool bSyn=true) override;
     CreateInterfaceFn GetServerFactory(bool bSyn=true) override;
 
-    void* Source2ModFactory(const char *iface, int *pRet, PluginId *pId) override;
+    void* Source2ModFactory(const char *pszIface, int *pRet, PluginId *pId) override;
     void* MetaFactory(const char *pszIface, int *pRet, PluginId *pId) override;
 
     ISource2ModCommands* Commands() override;
@@ -116,8 +116,8 @@ public:
 
     const char* GetBaseDir() override;
 
-    size_t Format(char *pszBuffer, size_t nMaxlength, const char *pszFormat, ...) override;
-    size_t FormatArgs(char *pszBuffer, size_t nMaxlength, const char *pszFormat, va_list ap) override;
+    size_t Format(char *pszBuffer, size_t uMaxlength, const char *pszFormat, ...) override;
+    size_t FormatArgs(char *pszBuffer, size_t uMaxlength, const char *pszFormat, va_list ap) override;
 
     bool FollowsServerGuidelines() override;
 

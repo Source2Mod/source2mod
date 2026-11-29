@@ -35,15 +35,15 @@ namespace sourcepawn
     {
         constexpr cell_t kNoTable = -1;
 
-        INetworkStringTable* Table(cell_t nId)
+        INetworkStringTable* Table(cell_t iId)
         {
-            return g_pNetworkStringTableServer && nId >= 0 ? g_pNetworkStringTableServer->GetTable(nId) : nullptr;
+            return g_pNetworkStringTableServer && iId >= 0 ? g_pNetworkStringTableServer->GetTable(iId) : nullptr;
         }
 
-        cell_t ToBuffer(IPluginContext* pCtx, cell_t nAddr, cell_t nMaxlen, const char* pszValue)
+        cell_t ToBuffer(IPluginContext* pCtx, cell_t iAddr, cell_t iMaxlen, const char* pszValue)
         {
             size_t written = 0;
-            pCtx->StringToLocalUTF8(nAddr, nMaxlen, pszValue ? pszValue : "", &written);
+            pCtx->StringToLocalUTF8(iAddr, iMaxlen, pszValue ? pszValue : "", &written);
             return static_cast<cell_t>(written);
         }
 

@@ -88,14 +88,14 @@ namespace sourcepawn
                 Invoke(state_->onDisplay, args);
             }
 
-            void OnKeyPress(CCSPlayerController* pPlayer, int nKey) override
+            void OnKeyPress(CCSPlayerController* pPlayer, int iKey) override
             {
                 if (state_->dead || !state_->onKey)
                     return;
                 sp::CallArgs args;
                 args.PushCell(state_->handle);
                 args.PushCell(EntityCell(pPlayer));
-                args.PushCell(nKey);
+                args.PushCell(iKey);
                 args.PushCell(state_->data);
                 Invoke(state_->onKey, args);
             }
@@ -201,20 +201,20 @@ namespace sourcepawn
             return t;
         }
 
-        std::shared_ptr<State> Of(IPluginContext* pCtx, cell_t nHandle)
+        std::shared_ptr<State> Of(IPluginContext* pCtx, cell_t iHandle)
         {
-            auto* h = static_cast<MenuHandle*>(ReadHandle(pCtx, nHandle, Type()));
+            auto* h = static_cast<MenuHandle*>(ReadHandle(pCtx, iHandle, Type()));
             return h ? h->state : nullptr;
         }
 
-        CCSPlayerController* PlayerArg(IPluginContext* pCtx, cell_t nEntity)
+        CCSPlayerController* PlayerArg(IPluginContext* pCtx, cell_t iEntity)
         {
-            return static_cast<CCSPlayerController*>(EntityArg(pCtx, nEntity));
+            return static_cast<CCSPlayerController*>(EntityArg(pCtx, iEntity));
         }
 
-        bool IsUnset(cell_t nId)
+        bool IsUnset(cell_t iId)
         {
-            return nId == -1 || nId == 0;
+            return iId == -1 || iId == 0;
         }
 
         ScriptInstance* OpenFor(State& state, CCSPlayerController* pPlayer)

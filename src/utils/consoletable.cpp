@@ -48,32 +48,32 @@ namespace consoletable {
             int width;          // columns
         };
 
-        int CodePointWidth(uint32_t nCp)
+        int CodePointWidth(uint32_t uCp)
         {
-            if (nCp == 0)
+            if (uCp == 0)
                 return 0;
-            if (nCp < 0x20 || (nCp >= 0x7F && nCp < 0xA0))
+            if (uCp < 0x20 || (uCp >= 0x7F && uCp < 0xA0))
                 return 0;
 
             // Combining marks, zero-width spaces/joiners, variation selectors.
-            if ((nCp >= 0x0300 && nCp <= 0x036F) || (nCp >= 0x0483 && nCp <= 0x0489) ||
-                (nCp >= 0x0591 && nCp <= 0x05BD) || (nCp >= 0x0610 && nCp <= 0x061A) ||
-                (nCp >= 0x064B && nCp <= 0x065F) || (nCp >= 0x1AB0 && nCp <= 0x1AFF) ||
-                (nCp >= 0x1DC0 && nCp <= 0x1DFF) || (nCp >= 0x200B && nCp <= 0x200F) ||
-                (nCp >= 0x2028 && nCp <= 0x202E) || (nCp >= 0x2060 && nCp <= 0x2064) ||
-                (nCp >= 0x20D0 && nCp <= 0x20FF) || (nCp >= 0xFE00 && nCp <= 0xFE0F) ||
-                (nCp >= 0xFE20 && nCp <= 0xFE2F) || nCp == 0xFEFF ||
-                (nCp >= 0xE0100 && nCp <= 0xE01EF))
+            if ((uCp >= 0x0300 && uCp <= 0x036F) || (uCp >= 0x0483 && uCp <= 0x0489) ||
+                (uCp >= 0x0591 && uCp <= 0x05BD) || (uCp >= 0x0610 && uCp <= 0x061A) ||
+                (uCp >= 0x064B && uCp <= 0x065F) || (uCp >= 0x1AB0 && uCp <= 0x1AFF) ||
+                (uCp >= 0x1DC0 && uCp <= 0x1DFF) || (uCp >= 0x200B && uCp <= 0x200F) ||
+                (uCp >= 0x2028 && uCp <= 0x202E) || (uCp >= 0x2060 && uCp <= 0x2064) ||
+                (uCp >= 0x20D0 && uCp <= 0x20FF) || (uCp >= 0xFE00 && uCp <= 0xFE0F) ||
+                (uCp >= 0xFE20 && uCp <= 0xFE2F) || uCp == 0xFEFF ||
+                (uCp >= 0xE0100 && uCp <= 0xE01EF))
                 return 0;
 
             // East Asian wide and fullwidth, and the emoji blocks.
-            if ((nCp >= 0x1100 && nCp <= 0x115F) || nCp == 0x2329 || nCp == 0x232A ||
-                (nCp >= 0x2E80 && nCp <= 0xA4CF && nCp != 0x303F) ||
-                (nCp >= 0xAC00 && nCp <= 0xD7A3) || (nCp >= 0xF900 && nCp <= 0xFAFF) ||
-                (nCp >= 0xFE10 && nCp <= 0xFE19) || (nCp >= 0xFE30 && nCp <= 0xFE6F) ||
-                (nCp >= 0xFF00 && nCp <= 0xFF60) || (nCp >= 0xFFE0 && nCp <= 0xFFE6) ||
-                (nCp >= 0x1F300 && nCp <= 0x1F64F) || (nCp >= 0x1F900 && nCp <= 0x1F9FF) ||
-                (nCp >= 0x20000 && nCp <= 0x3FFFD))
+            if ((uCp >= 0x1100 && uCp <= 0x115F) || uCp == 0x2329 || uCp == 0x232A ||
+                (uCp >= 0x2E80 && uCp <= 0xA4CF && uCp != 0x303F) ||
+                (uCp >= 0xAC00 && uCp <= 0xD7A3) || (uCp >= 0xF900 && uCp <= 0xFAFF) ||
+                (uCp >= 0xFE10 && uCp <= 0xFE19) || (uCp >= 0xFE30 && uCp <= 0xFE6F) ||
+                (uCp >= 0xFF00 && uCp <= 0xFF60) || (uCp >= 0xFFE0 && uCp <= 0xFFE6) ||
+                (uCp >= 0x1F300 && uCp <= 0x1F64F) || (uCp >= 0x1F900 && uCp <= 0x1F9FF) ||
+                (uCp >= 0x20000 && uCp <= 0x3FFFD))
                 return 2;
 
             return 1;
@@ -134,12 +134,12 @@ namespace consoletable {
         return width;
     }
 
-    std::string Fit(std::string_view strText, size_t nWidth, Align eAlign)
+    std::string Fit(std::string_view strText, size_t uWidth, Align eAlign)
     {
         std::string body;
         size_t used = DisplayWidth(strText);
 
-        if (used <= nWidth)
+        if (used <= uWidth)
         {
             body.assign(strText);
         }
@@ -147,7 +147,7 @@ namespace consoletable {
         {
             // Keep whole pieces up to width - 3, then "...". Escapes after the
             // cut are kept so a colour that was opened gets closed again.
-            const size_t keep = nWidth >= 3 ? nWidth - 3 : 0;
+            const size_t keep = uWidth >= 3 ? uWidth - 3 : 0;
             size_t w = 0;
             bool cut = false;
             for (size_t i = 0; i < strText.size();)
@@ -164,12 +164,12 @@ namespace consoletable {
                     cut = true;
                 i += p.length;
             }
-            const size_t dots = std::min<size_t>(3, nWidth);
+            const size_t dots = std::min<size_t>(3, uWidth);
             body.append(dots, '.');
             used = w + dots;
         }
 
-        const size_t pad = nWidth > used ? nWidth - used : 0;
+        const size_t pad = uWidth > used ? uWidth - used : 0;
         size_t left = 0;
         if (eAlign == Align::Right)
             left = pad;

@@ -53,19 +53,19 @@ namespace targeting
     public:
         appsystem::SystemId GetSystemId() const override { return appsystem::SystemId::Targeting; }
 
-        int ProcessTargetString(const char* pszPattern, CPlayerSlot caller, int nFlags,
+        int ProcessTargetString(const char* pszPattern, CPlayerSlot caller, int iFlags,
                                 std::vector<CPlayerSlot>& targets, Source2ModTargetName* pName = nullptr) override;
-        int FindTarget(const char* pszPattern, CPlayerSlot caller, int nFlags, CPlayerSlot& target) override;
-        const char* GetTargetErrorPhrase(int nError) override;
-        const char* GetTargetErrorText(int nError) override;
+        int FindTarget(const char* pszPattern, CPlayerSlot caller, int iFlags, CPlayerSlot& target) override;
+        const char* GetTargetErrorPhrase(int iError) override;
+        const char* GetTargetErrorText(int iError) override;
         Source2ModTargetFilterId AddTargetFilter(const char* pszName, Source2ModTargetFilter filter, const char* pszPhrase, bool bPhraseIsTranslation) override;
-        bool RemoveTargetFilter(Source2ModTargetFilterId nId) override;
+        bool RemoveTargetFilter(Source2ModTargetFilterId iId) override;
 
         // ---- core side ----
 
         /// AddTargetFilter for an owner the callback's code does not tell (scripts).
-        Source2ModHookId AddTargetFilterFor(PluginId nOwner, const char* pszName, Source2ModTargetFilter filter, const char* pszPhrase, bool bPhraseIsTranslation);
-        void RemoveAllForPlugin(PluginId nId) override;
+        Source2ModHookId AddTargetFilterFor(PluginId iOwner, const char* pszName, Source2ModTargetFilter filter, const char* pszPhrase, bool bPhraseIsTranslation);
+        void RemoveAllForPlugin(PluginId iId) override;
 
     private:
         struct Filter

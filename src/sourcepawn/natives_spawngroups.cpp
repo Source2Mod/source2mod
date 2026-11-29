@@ -58,10 +58,10 @@ namespace sourcepawn
             return plugin ? plugin->Id() : 0;
         }
 
-        bool ReadVector(IPluginContext* pCtx, cell_t nAddr, float out[3])
+        bool ReadVector(IPluginContext* pCtx, cell_t iAddr, float out[3])
         {
             cell_t* v;
-            pCtx->LocalToPhysAddr(nAddr, &v);
+            pCtx->LocalToPhysAddr(iAddr, &v);
             if (v == pCtx->GetNullRef(SP_NULL_VECTOR))
                 return false;
             out[0] = sp_ctof(v[0]);
@@ -102,10 +102,10 @@ namespace sourcepawn
                 if (!fn)
                     return pCtx->ThrowNativeError("Invalid function id (%X)", pParams[6]);
                 const cell_t data = pParams[7];
-                callback = SpawnGroupCallback([fn, data](Source2ModSpawnGroup nGroup, bool bLoaded)
+                callback = SpawnGroupCallback([fn, data](Source2ModSpawnGroup uGroup, bool bLoaded)
                 {
                     sp::CallArgs args;
-                    args.PushCell(static_cast<cell_t>(nGroup));
+                    args.PushCell(static_cast<cell_t>(uGroup));
                     args.PushCell(bLoaded);
                     args.PushCell(data);
                     Invoke(fn, args);

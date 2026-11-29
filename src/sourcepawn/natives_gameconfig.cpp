@@ -97,11 +97,11 @@ namespace sourcepawn
 
         // ---- Source2ModGameConfig ------------------------------------------------------
 
-        cell_t ToBuffer(IPluginContext* pCtx, cell_t nAddr, cell_t nMaxlen, const char* pszValue)
+        cell_t ToBuffer(IPluginContext* pCtx, cell_t iAddr, cell_t iMaxlen, const char* pszValue)
         {
             if (!pszValue)
                 return 0;
-            pCtx->StringToLocalUTF8(nAddr, nMaxlen, pszValue, nullptr);
+            pCtx->StringToLocalUTF8(iAddr, iMaxlen, pszValue, nullptr);
             return 1;
         }
 
@@ -172,9 +172,9 @@ namespace sourcepawn
             return t;
         }
 
-        Source2ModModule* ModuleOf(IPluginContext* pCtx, cell_t nHandle)
+        Source2ModModule* ModuleOf(IPluginContext* pCtx, cell_t iHandle)
         {
-            return static_cast<Source2ModModule*>(ReadHandle(pCtx, nHandle, ModuleType()));
+            return static_cast<Source2ModModule*>(ReadHandle(pCtx, iHandle, ModuleType()));
         }
 
         cell_t Address(const ISource2ModMemory& memory)
@@ -277,14 +277,14 @@ namespace sourcepawn
 
         // ---- Source2ModMemory: stepping from an address (ISource2ModMemory) ----------
 
-        ISource2ModMemory MemoryOf(IPluginContext* pCtx, cell_t nObject)
+        ISource2ModMemory MemoryOf(IPluginContext* pCtx, cell_t iObject)
         {
-            if (nObject == 0)
+            if (iObject == 0)
             {
                 pCtx->ThrowNativeError("Null address");
                 return ISource2ModMemory();
             }
-            return ISource2ModMemory(SchemaObjectPointer(pCtx, nObject));
+            return ISource2ModMemory(SchemaObjectPointer(pCtx, iObject));
         }
 
         // Offset(object, offset)

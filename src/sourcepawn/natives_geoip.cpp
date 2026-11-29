@@ -59,35 +59,35 @@ namespace sourcepawn
             return geoip::geoIpManager;
         }
 
-        bool FieldOf(IPluginContext* pCtx, cell_t nValue, Source2ModGeoIPField& eField)
+        bool FieldOf(IPluginContext* pCtx, cell_t iValue, Source2ModGeoIPField& eField)
         {
-            if (nValue < SOURCE2MOD_GEOIP_COUNTRY_CODE || nValue > SOURCE2MOD_GEOIP_POSTAL_CODE)
+            if (iValue < SOURCE2MOD_GEOIP_COUNTRY_CODE || iValue > SOURCE2MOD_GEOIP_POSTAL_CODE)
             {
-                pCtx->ThrowNativeError("Invalid GeoIP field %d", nValue);
+                pCtx->ThrowNativeError("Invalid GeoIP field %d", iValue);
                 return false;
             }
-            eField = static_cast<Source2ModGeoIPField>(nValue);
+            eField = static_cast<Source2ModGeoIPField>(iValue);
             return true;
         }
 
         /// A CPlayerSlot argument (source2mod/*.inc pass slots, 0-based).
-        bool PlayerSlot(IPluginContext* pCtx, cell_t nValue, CPlayerSlot& slot)
+        bool PlayerSlot(IPluginContext* pCtx, cell_t iValue, CPlayerSlot& slot)
         {
-            if (nValue < 0 || nValue >= shared::MaxClients())
+            if (iValue < 0 || iValue >= shared::MaxClients())
             {
-                pCtx->ThrowNativeError("Player slot %d is invalid", nValue);
+                pCtx->ThrowNativeError("Player slot %d is invalid", iValue);
                 return false;
             }
-            slot = CPlayerSlot(nValue);
+            slot = CPlayerSlot(iValue);
             return true;
         }
 
         /// A lookup into a script buffer.
-        cell_t Field(IPluginContext* pCtx, const char* pszIp, Source2ModGeoIPField eField, cell_t nAddr, cell_t nMaxlen, const char* pszLanguage = nullptr)
+        cell_t Field(IPluginContext* pCtx, const char* pszIp, Source2ModGeoIPField eField, cell_t iAddr, cell_t iMaxlen, const char* pszLanguage = nullptr)
         {
             char value[256];
             const bool ok = Geo().Lookup(pszIp, eField, value, sizeof(value), pszLanguage);
-            pCtx->StringToLocalUTF8(nAddr, nMaxlen, ok ? value : "", nullptr);
+            pCtx->StringToLocalUTF8(iAddr, iMaxlen, ok ? value : "", nullptr);
             return ok;
         }
 

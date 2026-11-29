@@ -72,10 +72,10 @@ namespace sourcepawn
             return utils::utilsManager;
         }
 
-        cell_t ToBuffer(IPluginContext* pCtx, cell_t nAddr, cell_t nMaxlen, const char* pszValue)
+        cell_t ToBuffer(IPluginContext* pCtx, cell_t iAddr, cell_t iMaxlen, const char* pszValue)
         {
             size_t written = 0;
-            pCtx->StringToLocalUTF8(nAddr, nMaxlen, pszValue ? pszValue : "", &written);
+            pCtx->StringToLocalUTF8(iAddr, iMaxlen, pszValue ? pszValue : "", &written);
             return static_cast<cell_t>(written);
         }
 
@@ -174,14 +174,14 @@ namespace sourcepawn
         // ---- sorting --------------------------------------------------------------------
 
         template <typename Less>
-        void SortCells(cell_t* pArray, cell_t nSize, cell_t nOrder, Less less)
+        void SortCells(cell_t* pArray, cell_t iSize, cell_t iOrder, Less less)
         {
-            if (nOrder == kSortRandom)
-                std::shuffle(pArray, pArray + nSize, Rng());
-            else if (nOrder == kSortDescending)
-                std::stable_sort(pArray, pArray + nSize, [&](cell_t a, cell_t b) { return less(b, a); });
+            if (iOrder == kSortRandom)
+                std::shuffle(pArray, pArray + iSize, Rng());
+            else if (iOrder == kSortDescending)
+                std::stable_sort(pArray, pArray + iSize, [&](cell_t a, cell_t b) { return less(b, a); });
             else
-                std::stable_sort(pArray, pArray + nSize, less);
+                std::stable_sort(pArray, pArray + iSize, less);
         }
 
         // SortInts(array, size, order)
@@ -285,9 +285,9 @@ namespace sourcepawn
             return t;
         }
 
-        ISource2ModRegex* RegexOf(IPluginContext* pCtx, cell_t nHandle)
+        ISource2ModRegex* RegexOf(IPluginContext* pCtx, cell_t iHandle)
         {
-            auto* obj = static_cast<RegexObj*>(ReadHandle(pCtx, nHandle, RegexType()));
+            auto* obj = static_cast<RegexObj*>(ReadHandle(pCtx, iHandle, RegexType()));
             return obj ? obj->re : nullptr;
         }
 
@@ -375,9 +375,9 @@ namespace sourcepawn
             return t;
         }
 
-        ProfilerObj* ProfilerOf(IPluginContext* pCtx, cell_t nHandle)
+        ProfilerObj* ProfilerOf(IPluginContext* pCtx, cell_t iHandle)
         {
-            return static_cast<ProfilerObj*>(ReadHandle(pCtx, nHandle, ProfilerType()));
+            return static_cast<ProfilerObj*>(ReadHandle(pCtx, iHandle, ProfilerType()));
         }
 
         cell_t N_ProfilerNew(IPluginContext* pCtx, const cell_t*)

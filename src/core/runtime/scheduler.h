@@ -67,25 +67,25 @@ namespace scheduler
         {
             NextFrameFor(PluginId(0), std::move(task));
         }
-        void NextFrameFor(PluginId nOwner, TimerCallback task)
+        void NextFrameFor(PluginId iOwner, TimerCallback task)
         {
-            NextFrame(nOwner, std::function<void()>([task = std::move(task)]() { task(); }));
+            NextFrame(iOwner, std::function<void()>([task = std::move(task)]() { task(); }));
         }
-        Timer* AddTimer(float flInterval, TimerCallback callback, int nFlags = 0) override
+        Timer* AddTimer(float flInterval, TimerCallback callback, int iFlags = 0) override
         {
             const PluginId owner = PluginId(0);
-            return AddTimer(owner, flInterval, std::move(callback), nFlags);
+            return AddTimer(owner, flInterval, std::move(callback), iFlags);
         }
 
         // The same with the owner spelled out: what the calls above resolve
         // to, and what the core itself calls.
-        void NextFrame(PluginId nOwner, std::function<void()>&& task);
-        Timer* AddTimer(PluginId nOwner, float flInterval, TimerCallback callback, int nFlags = 0);
+        void NextFrame(PluginId iOwner, std::function<void()>&& task);
+        Timer* AddTimer(PluginId iOwner, float flInterval, TimerCallback callback, int iFlags = 0);
         void KillTimer(Timer* pTimer) override;
 
         /// Drops every timer and pending next-frame task this plugin owns.
         /// Called while its library is still mapped -- see Timer::Owner.
-        void RemoveAllForPlugin(PluginId nId) override;
+        void RemoveAllForPlugin(PluginId iId) override;
     };
 
     extern Scheduler schedulerManager;

@@ -64,16 +64,16 @@ namespace geoip
             return ip;
         }
 
-        bool Copy(const std::string& strValue, char* pszOut, size_t nMaxlen)
+        bool Copy(const std::string& strValue, char* pszOut, size_t uMaxlen)
         {
-            if (pszOut && nMaxlen)
-                utils::Format(pszOut, nMaxlen, "%s", strValue.c_str());
+            if (pszOut && uMaxlen)
+                utils::Format(pszOut, uMaxlen, "%s", strValue.c_str());
             return !strValue.empty();
         }
 
-        void Clear(char* pszOut, size_t nMaxlen)
+        void Clear(char* pszOut, size_t uMaxlen)
         {
-            if (pszOut && nMaxlen)
+            if (pszOut && uMaxlen)
                 pszOut[0] = '\0';
         }
 
@@ -199,9 +199,9 @@ namespace geoip
         return m_db && m_db->metadata.database_type ? m_db->metadata.database_type : "";
     }
 
-    bool GeoIPManager::Lookup(const char* pszIp, Source2ModGeoIPField eField, char* pszOut, size_t nMaxlen, const char* pszLanguage)
+    bool GeoIPManager::Lookup(const char* pszIp, Source2ModGeoIPField eField, char* pszOut, size_t uMaxlen, const char* pszLanguage)
     {
-        Clear(pszOut, nMaxlen);
+        Clear(pszOut, uMaxlen);
         MMDB_entry_s entry{};
         if (!Find(m_db, pszIp, entry))
             return false;
@@ -233,18 +233,18 @@ namespace geoip
         case SOURCE2MOD_GEOIP_TIMEZONE:       ok = ValueAt(entry, { "location", "time_zone" }, value); break;
         case SOURCE2MOD_GEOIP_POSTAL_CODE:    ok = ValueAt(entry, { "postal", "code" }, value); break;
         }
-        return ok && Copy(value, pszOut, nMaxlen);
+        return ok && Copy(value, pszOut, uMaxlen);
     }
 
-    bool GeoIPManager::LookupPlayer(CPlayerSlot slot, Source2ModGeoIPField eField, char* pszOut, size_t nMaxlen, const char* pszLanguage)
+    bool GeoIPManager::LookupPlayer(CPlayerSlot slot, Source2ModGeoIPField eField, char* pszOut, size_t uMaxlen, const char* pszLanguage)
     {
         char ip[64];
         if (!GetPlayerIP(slot, ip, sizeof(ip)))
         {
-            Clear(pszOut, nMaxlen);
+            Clear(pszOut, uMaxlen);
             return false;
         }
-        return Lookup(ip, eField, pszOut, nMaxlen, pszLanguage);
+        return Lookup(ip, eField, pszOut, uMaxlen, pszLanguage);
     }
 
     bool GeoIPManager::GetLocation(const char* pszIp, double& flLatitude, double& flLongitude)
@@ -263,20 +263,20 @@ namespace geoip
         return true;
     }
 
-    bool GeoIPManager::LookupPath(const char* pszIp, const char* pszPath, char* pszOut, size_t nMaxlen)
+    bool GeoIPManager::LookupPath(const char* pszIp, const char* pszPath, char* pszOut, size_t uMaxlen)
     {
-        Clear(pszOut, nMaxlen);
+        Clear(pszOut, uMaxlen);
         MMDB_entry_s entry{};
         const std::vector<std::string> keys = Split(pszPath);
         std::string value;
         if (keys.empty() || !Find(m_db, pszIp, entry) || !ValueAt(entry, keys, value))
             return false;
-        return Copy(value, pszOut, nMaxlen);
+        return Copy(value, pszOut, uMaxlen);
     }
 
-    bool GeoIPManager::GetPlayerIP(CPlayerSlot slot, char* pszOut, size_t nMaxlen)
+    bool GeoIPManager::GetPlayerIP(CPlayerSlot slot, char* pszOut, size_t uMaxlen)
     {
-        Clear(pszOut, nMaxlen);
+        Clear(pszOut, uMaxlen);
         CCSPlayerController* controller = CCSPlayerController::FromSlot(slot);
         if (!controller)
             return false;
@@ -284,6 +284,6 @@ namespace geoip
         // Bots have no address (or "loopback").
         if (ip.empty() || ip == "loopback")
             return false;
-        return Copy(ip, pszOut, nMaxlen);
+        return Copy(ip, pszOut, uMaxlen);
     }
 }

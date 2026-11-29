@@ -84,11 +84,11 @@ namespace scripts
         bool CanRunSource() override;
 
         CEntityHandle LoadAsset(const char* pszName, const char* pszAsset, bool bPersistent) override { return LoadAsset(PluginId(0), pszName, pszAsset, bPersistent); }
-        CEntityHandle LoadAsset(PluginId nOwner, const char* pszName, const char* pszAsset, bool bPersistent);
+        CEntityHandle LoadAsset(PluginId iOwner, const char* pszName, const char* pszAsset, bool bPersistent);
         CEntityHandle RunSource(const char* pszName, const char* pszVirtualPath, const char* pszSource, bool bPersistent) override { return RunSource(PluginId(0), pszName, pszVirtualPath, pszSource, bPersistent); }
-        CEntityHandle RunSource(PluginId nOwner, const char* pszName, const char* pszVirtualPath, const char* pszSource, bool bPersistent);
+        CEntityHandle RunSource(PluginId iOwner, const char* pszName, const char* pszVirtualPath, const char* pszSource, bool bPersistent);
         CEntityHandle RunFile(const char* pszName, const char* pszFilePath, bool bPersistent) override { return RunFile(PluginId(0), pszName, pszFilePath, bPersistent); }
-        CEntityHandle RunFile(PluginId nOwner, const char* pszName, const char* pszFilePath, bool bPersistent);
+        CEntityHandle RunFile(PluginId iOwner, const char* pszName, const char* pszFilePath, bool bPersistent);
         CEntityHandle Reload(const char* pszName) override;
         void Remove(const char* pszName) override;
         CEntityHandle Find(const char* pszName) override;
@@ -97,18 +97,18 @@ namespace scripts
 
         Source2ModScriptMessageHookId HookScriptMessage(const char* pszChannel, ScriptMessageHandler handler) override { const PluginId owner = PluginId(0); return HookScriptMessage(owner, pszChannel, std::move(handler)); }
         bool UnhookScriptMessage(const char* pszChannel, const ScriptMessageHandler& handler) override { return UnhookScriptMessage(PluginId(0), pszChannel, handler); }
-        bool UnhookScriptMessage(Source2ModScriptMessageHookId nId) override { return UnhookScriptMessageId(nId); }
+        bool UnhookScriptMessage(Source2ModScriptMessageHookId iId) override { return UnhookScriptMessageId(iId); }
 
         // The same with the owner spelled out: what the calls above resolve
         // to, and what the core itself calls.
-        Source2ModScriptMessageHookId HookScriptMessage(PluginId nOwner, const char* pszChannel, ScriptMessageHandler handler);
-        bool UnhookScriptMessage(PluginId nOwner, const char* pszChannel, const ScriptMessageHandler& handler);
-        bool UnhookScriptMessageId(Source2ModHookId nId);
+        Source2ModScriptMessageHookId HookScriptMessage(PluginId iOwner, const char* pszChannel, ScriptMessageHandler handler);
+        bool UnhookScriptMessage(PluginId iOwner, const char* pszChannel, const ScriptMessageHandler& handler);
+        bool UnhookScriptMessageId(Source2ModHookId iId);
 
     public:
         /// Resolves the loader and registers `source2mod_script`. Not fatal: without
         /// the loader only LoadAsset() works.
-        bool Init(char* pszError, size_t nMaxlen) override;
+        bool Init(char* pszError, size_t uMaxlen) override;
         void Shutdown() override;
 
         void OnLevelInit();
@@ -116,14 +116,14 @@ namespace scripts
         void OnGameFrame(bool bSimulating) override;
         void OnEntityDeleted(CEntityInstance* pEntity) override;
 
-        void RemoveAllForPlugin(PluginId nId) override;
+        void RemoveAllForPlugin(PluginId iId) override;
 
         /// `source2mod_script <channel> <payload>`, from the server only.
         void DispatchMessage(const char* pszChannel, const char* pszPayload);
 
     private:
-        CEntityHandle Add(PluginId nOwner, const char* pszName, Script script);
-        CEntityHandle Spawn(const std::string& name, Script& script);
+        CEntityHandle Add(PluginId iOwner, const char* pszName, Script script);
+        CEntityHandle Spawn(const std::string& strName, Script& script);
         CBaseEntity* GetEntity(const Script& script);
         void* GetScriptComponent(CBaseEntity* pEntity);
 

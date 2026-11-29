@@ -50,7 +50,7 @@ namespace snapshots {
         bool IsAvailable() override;
         const char* GetNetworkClassName(CEntityInstance* pEntity) override;
         int GetFields(CEntityInstance* pEntity, SnapshotFieldCallback callback) override;
-        bool GetField(CEntityInstance* pEntity, const char* pszName, char* pszValue, size_t nMaxlen) override;
+        bool GetField(CEntityInstance* pEntity, const char* pszName, char* pszValue, size_t uMaxlen) override;
         int Dump(CEntityInstance* pEntity, SnapshotLineCallback callback) override;
     };
 

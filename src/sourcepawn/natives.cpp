@@ -57,19 +57,19 @@ namespace sourcepawn
             return ScriptPlugin::FromContext(pCtx);
         }
 
-        const char* Str(IPluginContext* pCtx, cell_t nAddr)
+        const char* Str(IPluginContext* pCtx, cell_t iAddr)
         {
             char* s = nullptr;
-            if (pCtx->LocalToString(nAddr, &s) != SP_ERROR_NONE || !s)
+            if (pCtx->LocalToString(iAddr, &s) != SP_ERROR_NONE || !s)
                 return "";
             return s;
         }
 
-        CCSPlayerController* Controller(int nClient)
+        CCSPlayerController* Controller(int iClient)
         {
-            if (nClient < 1 || nClient > shared::MaxClients())
+            if (iClient < 1 || iClient > shared::MaxClients())
                 return nullptr;
-            return CCSPlayerController::FromSlot(nClient - 1);
+            return CCSPlayerController::FromSlot(iClient - 1);
         }
 
         bool IsConnected(CCSPlayerController* pPlayer)
@@ -87,49 +87,49 @@ namespace sourcepawn
         }
 
         // Natives that take a client check it the way SourceMod does.
-        CCSPlayerController* CheckClient(IPluginContext* pCtx, int nClient, bool bInGame)
+        CCSPlayerController* CheckClient(IPluginContext* pCtx, int iClient, bool bInGame)
         {
-            CCSPlayerController* player = Controller(nClient);
+            CCSPlayerController* player = Controller(iClient);
             if (!player || !IsConnected(player))
             {
-                pCtx->ReportError("Client index %d is invalid", nClient);
+                pCtx->ReportError("Client index %d is invalid", iClient);
                 return nullptr;
             }
             if (bInGame && !IsInGame(player))
             {
-                pCtx->ReportError("Client %d is not in game", nClient);
+                pCtx->ReportError("Client %d is not in game", iClient);
                 return nullptr;
             }
             return player;
         }
 
-        int UserIdOf(int nClient)
+        int UserIdOf(int iClient)
         {
             if (!g_pEngineServer)
                 return -1;
-            return g_pEngineServer->GetPlayerUserId(CPlayerSlot(nClient - 1)).Get();
+            return g_pEngineServer->GetPlayerUserId(CPlayerSlot(iClient - 1)).Get();
         }
 
         // name<userid><STEAM_1:Y:Z><>, SourceMod's %L.
-        std::string LogName(int nClient)
+        std::string LogName(int iClient)
         {
-            if (nClient == 0)
+            if (iClient == 0)
                 return "Console<0><Console><Console>";
-            CCSPlayerController* player = Controller(nClient);
+            CCSPlayerController* player = Controller(iClient);
             if (!player)
                 return "<unknown>";
             const uint32_t account = static_cast<uint32_t>(player->m_steamID() & 0xFFFFFFFFu);
             char buf[256];
-            utils::Format(buf, sizeof(buf), "%s<%d><STEAM_1:%u:%u><>", player->m_iszPlayerName(), UserIdOf(nClient),
+            utils::Format(buf, sizeof(buf), "%s<%d><STEAM_1:%u:%u><>", player->m_iszPlayerName(), UserIdOf(iClient),
                      account & 1u, account >> 1);
             return buf;
         }
 
         // Format into a local buffer from the given parameter on.
-        bool FormatTo(IPluginContext* pCtx, const cell_t* pParams, int nFmtParam, std::string& strOut)
+        bool FormatTo(IPluginContext* pCtx, const cell_t* pParams, int iFmtParam, std::string& strOut)
         {
             char buf[2048];
-            if (!FormatParams(pCtx, pParams, nFmtParam, buf, sizeof(buf)))
+            if (!FormatParams(pCtx, pParams, iFmtParam, buf, sizeof(buf)))
                 return false;
             strOut = buf;
             return true;
@@ -155,9 +155,9 @@ namespace sourcepawn
             bool* dontBroadcast;
         };
 
-        IGameEvent* EventOf(IPluginContext* pCtx, cell_t nHandle, bool** ppDontBroadcast = nullptr)
+        IGameEvent* EventOf(IPluginContext* pCtx, cell_t iHandle, bool** ppDontBroadcast = nullptr)
         {
-            auto* frame = static_cast<EventFrame*>(ReadHandle(pCtx, nHandle, Types().event));
+            auto* frame = static_cast<EventFrame*>(ReadHandle(pCtx, iHandle, Types().event));
             if (!frame)
                 return nullptr;
             if (ppDontBroadcast)
@@ -171,15 +171,15 @@ namespace sourcepawn
         const auto g_engineStart = std::chrono::steady_clock::now();
     }
 
-    const char* LocalString(IPluginContext* pCtx, cell_t nAddr)
+    const char* LocalString(IPluginContext* pCtx, cell_t iAddr)
     {
-        return Str(pCtx, nAddr);
+        return Str(pCtx, iAddr);
     }
 
-    void ForgetEventHooks(PluginId nId)
+    void ForgetEventHooks(PluginId iId)
     {
         // The hooks themselves went with eventManager.RemoveAllForPlugin().
-        std::erase_if(g_eventHooks, [nId](const auto& entry) { return std::get<0>(entry.first) == nId; });
+        std::erase_if(g_eventHooks, [iId](const auto& entry) { return std::get<0>(entry.first) == iId; });
     }
 
     // ---- format -------------------------------------------------------------------
@@ -189,20 +189,20 @@ namespace sourcepawn
         // Whom %t translates for: a player slot, -1 for the server.
         int g_formatTarget = -1;
 
-        bool FormatInto(IPluginContext* pCtx, const char* pszFmt, const cell_t* pParams, int& nArg, std::string& strResult, int nDepth);
+        bool FormatInto(IPluginContext* pCtx, const char* pszFmt, const cell_t* pParams, int& iArg, std::string& strResult, int iDepth);
     }
 
-    void SetFormatTarget(int nSlot)
+    void SetFormatTarget(int iSlot)
     {
-        g_formatTarget = nSlot;
+        g_formatTarget = iSlot;
     }
 
-    bool TranslateInto(IPluginContext* pCtx, const cell_t* pParams, int& nArg, int nTarget, const char* pszName, std::string& strResult, int nDepth)
+    bool TranslateInto(IPluginContext* pCtx, const cell_t* pParams, int& iArg, int iTarget, const char* pszName, std::string& strResult, int iDepth)
     {
         ScriptPlugin* plugin = ScriptPlugin::FromContext(pCtx);
         auto& tr = translations::translationsManager;
         const translations::Phrase* phrase = plugin ? tr.Find(plugin->Id(), pszName) : nullptr;
-        const std::string* text = phrase ? tr.TextFor(*phrase, CPlayerSlot(nTarget)) : nullptr;
+        const std::string* text = phrase ? tr.TextFor(*phrase, CPlayerSlot(iTarget)) : nullptr;
         // A phrase not there (yet: a script may push it later) shows as its name.
         if (!text)
         {
@@ -211,13 +211,13 @@ namespace sourcepawn
         }
 
         const int count = phrase->format.empty() ? 0 : static_cast<int>(phrase->format.size()) - 1;
-        const int first = nArg;
+        const int first = iArg;
         if (first + count - 1 > pParams[0])
         {
             pCtx->ReportError("Translation \"%s\" needs %d more argument(s)", pszName, first + count - 1 - pParams[0]);
             return false;
         }
-        nArg += count;
+        iArg += count;
 
         for (const char* p = text->c_str(); *p; ++p)
         {
@@ -230,7 +230,7 @@ namespace sourcepawn
                     const std::string spec = "%" + (phrase->format[index].empty() ? std::string("s") : phrase->format[index]);
                     const cell_t one[2] = { 1, pParams[first + index - 1] };
                     int a = 1;
-                    if (!FormatInto(pCtx, spec.c_str(), one, a, strResult, nDepth + 1))
+                    if (!FormatInto(pCtx, spec.c_str(), one, a, strResult, iDepth + 1))
                         return false;
                     p = end;
                     continue;
@@ -241,23 +241,23 @@ namespace sourcepawn
         return true;
     }
 
-    bool FormatParams(IPluginContext* pCtx, const cell_t* pParams, int nFmtParam, char* pszOut, size_t nMaxlen, size_t* pWritten)
+    bool FormatParams(IPluginContext* pCtx, const cell_t* pParams, int iFmtParam, char* pszOut, size_t uMaxlen, size_t* pWritten)
     {
-        if (nMaxlen)
+        if (uMaxlen)
             pszOut[0] = '\0';
 
         char* fmt = nullptr;
-        if (pCtx->LocalToString(pParams[nFmtParam], &fmt) != SP_ERROR_NONE || !fmt)
+        if (pCtx->LocalToString(pParams[iFmtParam], &fmt) != SP_ERROR_NONE || !fmt)
             return false;
 
-        int arg = nFmtParam + 1;
+        int arg = iFmtParam + 1;
         std::string result;
         if (!FormatInto(pCtx, fmt, pParams, arg, result, 0))
             return false;
 
-        if (nMaxlen)
+        if (uMaxlen)
         {
-            const size_t n = std::min(result.size(), nMaxlen - 1);
+            const size_t n = std::min(result.size(), uMaxlen - 1);
             memcpy(pszOut, result.data(), n);
             pszOut[n] = '\0';
             if (pWritten)
@@ -268,9 +268,9 @@ namespace sourcepawn
 
     namespace
     {
-    bool FormatInto(IPluginContext* pCtx, const char* pszFmt, const cell_t* pParams, int& nArg, std::string& strResult, int nDepth)
+    bool FormatInto(IPluginContext* pCtx, const char* pszFmt, const cell_t* pParams, int& iArg, std::string& strResult, int iDepth)
     {
-        if (nDepth > 8)
+        if (iDepth > 8)
         {
             pCtx->ReportError("Translations nest too deeply");
             return false;
@@ -308,14 +308,14 @@ namespace sourcepawn
             if (!c)
                 break;
 
-            if (nArg > numParams)
+            if (iArg > numParams)
             {
-                pCtx->ReportError("String formatted incorrectly - parameter %d (total %d)", nArg, numParams);
+                pCtx->ReportError("String formatted incorrectly - parameter %d (total %d)", iArg, numParams);
                 return false;
             }
 
             cell_t* value = nullptr;
-            if (c != 's' && pCtx->LocalToPhysAddr(pParams[nArg], &value) != SP_ERROR_NONE)
+            if (c != 's' && pCtx->LocalToPhysAddr(pParams[iArg], &value) != SP_ERROR_NONE)
                 return false;
 
             char piece[1024];
@@ -349,7 +349,7 @@ namespace sourcepawn
                     break;
                 }
                 case 's':
-                    utils::Format(piece, sizeof(piece), (spec + "s").c_str(), Str(pCtx, pParams[nArg]));
+                    utils::Format(piece, sizeof(piece), (spec + "s").c_str(), Str(pCtx, pParams[iArg]));
                     break;
                 case 'N':
                 case 'L':
@@ -375,23 +375,23 @@ namespace sourcepawn
                 {
                     // %t: the phrase for the format target; %T: phrase, then the
                     // target's player slot (-1 = the server).
-                    const char* name = Str(pCtx, pParams[nArg]);
+                    const char* name = Str(pCtx, pParams[iArg]);
                     int target = g_formatTarget;
-                    ++nArg;
+                    ++iArg;
                     if (c == 'T')
                     {
-                        if (nArg > numParams)
+                        if (iArg > numParams)
                         {
-                            pCtx->ReportError("String formatted incorrectly - parameter %d (total %d)", nArg, numParams);
+                            pCtx->ReportError("String formatted incorrectly - parameter %d (total %d)", iArg, numParams);
                             return false;
                         }
                         cell_t* t = nullptr;
-                        if (pCtx->LocalToPhysAddr(pParams[nArg], &t) != SP_ERROR_NONE)
+                        if (pCtx->LocalToPhysAddr(pParams[iArg], &t) != SP_ERROR_NONE)
                             return false;
                         target = *t;
-                        ++nArg;
+                        ++iArg;
                     }
-                    if (!TranslateInto(pCtx, pParams, nArg, target, name, strResult, nDepth))
+                    if (!TranslateInto(pCtx, pParams, iArg, target, name, strResult, iDepth))
                         return false;
                     continue;
                 }
@@ -401,7 +401,7 @@ namespace sourcepawn
             }
 
             strResult += piece;
-            ++nArg;
+            ++iArg;
         }
         return true;
     }
@@ -475,10 +475,10 @@ namespace sourcepawn
             return 0;
         }
 
-        cell_t ToBuffer(IPluginContext* pCtx, cell_t nAddr, cell_t nMaxlen, const char* pszValue)
+        cell_t ToBuffer(IPluginContext* pCtx, cell_t iAddr, cell_t iMaxlen, const char* pszValue)
         {
             size_t written = 0;
-            pCtx->StringToLocalUTF8(nAddr, nMaxlen, pszValue ? pszValue : "", &written);
+            pCtx->StringToLocalUTF8(iAddr, iMaxlen, pszValue ? pszValue : "", &written);
             return static_cast<cell_t>(written);
         }
 
@@ -606,11 +606,11 @@ namespace sourcepawn
             return 0;
         }
 
-        cell_t N_LogError(IPluginContext* ctx, const cell_t* pParams)
+        cell_t N_LogError(IPluginContext* pCtx, const cell_t* pParams)
         {
             std::string msg;
-            if (FormatTo(ctx, pParams, 1, msg))
-                FP_ERROR("[{}] {}", Plugin(ctx) ? Plugin(ctx)->FileName() : "?", msg);
+            if (FormatTo(pCtx, pParams, 1, msg))
+                FP_ERROR("[{}] {}", Plugin(pCtx) ? Plugin(pCtx)->FileName() : "?", msg);
             return 0;
         }
 
@@ -712,17 +712,17 @@ namespace sourcepawn
 
         // Source2ModScheduler.AddTimer: the callback gets (any data); a repeating
         // timer repeats until it is killed.
-        cell_t StartTimer(IPluginContext* pCtx, float flInterval, cell_t nFuncId, cell_t nData, int nFlags)
+        cell_t StartTimer(IPluginContext* pCtx, float flInterval, cell_t iFuncId, cell_t iData, int iFlags)
         {
             ScriptPlugin* plugin = Plugin(pCtx);
-            IPluginFunction* fn = pCtx->GetFunctionById(nFuncId);
+            IPluginFunction* fn = pCtx->GetFunctionById(iFuncId);
             if (!plugin || !fn)
-                return pCtx->ThrowNativeError("Invalid function id (%X)", nFuncId);
+                return pCtx->ThrowNativeError("Invalid function id (%X)", iFuncId);
 
             auto state = std::make_shared<TimerState>();
             state->owner = plugin->Id();
-            state->data = nData;
-            state->flags = nFlags;
+            state->data = iData;
+            state->flags = iFlags;
 
             auto* object = new TimerObject();
             object->state = state;
@@ -1217,21 +1217,21 @@ namespace sourcepawn
         };
     }
 
-    Timer* ScriptTimer(IPluginContext* pCtx, cell_t nHandle)
+    Timer* ScriptTimer(IPluginContext* pCtx, cell_t iHandle)
     {
-        auto* object = static_cast<TimerObject*>(ReadHandle(pCtx, nHandle, Types().timer));
+        auto* object = static_cast<TimerObject*>(ReadHandle(pCtx, iHandle, Types().timer));
         return object ? object->state->timer : nullptr;
     }
 
-    IGameEvent* ScriptEvent(IPluginContext* pCtx, cell_t nHandle)
+    IGameEvent* ScriptEvent(IPluginContext* pCtx, cell_t iHandle)
     {
-        return EventOf(pCtx, nHandle);
+        return EventOf(pCtx, iHandle);
     }
 
-    cell_t NewScriptEvent(IGameEvent* pEvent, PluginId nOwner)
+    cell_t NewScriptEvent(IGameEvent* pEvent, PluginId iOwner)
     {
         auto* frame = new EventFrame{ pEvent, nullptr };
-        const cell_t handle = Handles().Create(CreatedEventType(), frame, nOwner);
+        const cell_t handle = Handles().Create(CreatedEventType(), frame, iOwner);
         if (!handle)
         {
             shared::g_pGameEventManager->FreeEvent(pEvent);
@@ -1240,13 +1240,13 @@ namespace sourcepawn
         return handle;
     }
 
-    IGameEvent* TakeScriptEvent(IPluginContext* pCtx, cell_t nHandle)
+    IGameEvent* TakeScriptEvent(IPluginContext* pCtx, cell_t iHandle)
     {
-        auto* frame = static_cast<EventFrame*>(ReadHandle(pCtx, nHandle, CreatedEventType()));
+        auto* frame = static_cast<EventFrame*>(ReadHandle(pCtx, iHandle, CreatedEventType()));
         if (!frame)
             return nullptr;
         IGameEvent* ev = std::exchange(frame->event, nullptr);
-        Handles().Free(nHandle, 0, true);
+        Handles().Free(iHandle, 0, true);
         return ev;
     }
 

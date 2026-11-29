@@ -53,13 +53,13 @@ bool INavPhysicsInterface::Bind()
     return vTable != nullptr;
 }
 
-void INavPhysicsInterface::TraceLine(const Vector& vecStart, const Vector& vecEnd, CBaseEntity* pIgnore, uint64 nInteractsWith, uint8 nCollisionGroup, uint8 nObjectSetMask, CGameTrace* pTrace)
+void INavPhysicsInterface::TraceLine(const Vector& vecStart, const Vector& vecEnd, CBaseEntity* pIgnore, uint64 uInteractsWith, uint8 uCollisionGroup, uint8 uObjectSetMask, CGameTrace* pTrace)
 {
     if (!Bind())
         return;
 
     auto *iface = reinterpret_cast<INavPhysicsInterface *>(&vTable);
-    iface->Nav_TraceLine(vecStart, vecEnd, pIgnore, nInteractsWith, nCollisionGroup, nObjectSetMask, pTrace);
+    iface->Nav_TraceLine(vecStart, vecEnd, pIgnore, uInteractsWith, uCollisionGroup, uObjectSetMask, pTrace);
 }
 
 void INavPhysicsInterface::TraceLine(const Vector &vecStart, const Vector &vecEnd, CTraceFilter *pFilter, CGameTrace *pTraceOut)
@@ -71,13 +71,13 @@ void INavPhysicsInterface::TraceLine(const Vector &vecStart, const Vector &vecEn
     iface->Nav_TraceLine(vecStart, vecEnd, pFilter, pTraceOut);
 }
 
-void INavPhysicsInterface::TraceShape(const Ray_t& ray, const Vector& vecStart, const Vector& vecEnd, CBaseEntity* pIgnore, uint64 nInteractsWith, uint8 nCollisionGroup, uint8 nObjectSetMask, CGameTrace* pTrace)
+void INavPhysicsInterface::TraceShape(const Ray_t& ray, const Vector& vecStart, const Vector& vecEnd, CBaseEntity* pIgnore, uint64 uInteractsWith, uint8 uCollisionGroup, uint8 uObjectSetMask, CGameTrace* pTrace)
 {
     if (!Bind())
         return;
 
     auto *iface = reinterpret_cast<INavPhysicsInterface *>(&vTable);
-    iface->Nav_TraceShape(ray, vecStart, vecEnd, pIgnore, nInteractsWith, nCollisionGroup, nObjectSetMask, pTrace);
+    iface->Nav_TraceShape(ray, vecStart, vecEnd, pIgnore, uInteractsWith, uCollisionGroup, uObjectSetMask, pTrace);
 }
 
 void INavPhysicsInterface::TraceShape(const Ray_t &ray, const Vector &vecStart, const Vector &vecEnd, CTraceFilter *pFilter, CGameTrace *pTrace)
@@ -89,13 +89,13 @@ void INavPhysicsInterface::TraceShape(const Ray_t &ray, const Vector &vecStart, 
     iface->Nav_TraceShape(ray, vecStart, vecEnd, pFilter, pTrace);
 }
 
-uint64 INavPhysicsInterface::PointContents(const Vector* const pTestPos, uint64 nContentsMask)
+uint64 INavPhysicsInterface::PointContents(const Vector* const pTestPos, uint64 uContentsMask)
 {
     if (!Bind())
         return 0;
 
     auto *iface = reinterpret_cast<INavPhysicsInterface *>(&vTable);
-    return iface->Nav_PointContents(pTestPos, nContentsMask);
+    return iface->Nav_PointContents(pTestPos, uContentsMask);
 }
 
 bool INavPhysicsInterface::CheckAreaOverlappingEntity(const CCSNavArea* const pRArea, const CBaseEntity* const pREntity, bool bExtrudeHullHeight)

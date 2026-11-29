@@ -42,14 +42,14 @@ namespace geoip
 
         bool IsLoaded() override { return m_db != nullptr; }
         const char* GetDatabaseType() override;
-        bool Lookup(const char* pszIp, Source2ModGeoIPField eField, char* pszOut, size_t nMaxlen, const char* pszLanguage = nullptr) override;
-        bool LookupPlayer(CPlayerSlot slot, Source2ModGeoIPField eField, char* pszOut, size_t nMaxlen, const char* pszLanguage = nullptr) override;
+        bool Lookup(const char* pszIp, Source2ModGeoIPField eField, char* pszOut, size_t uMaxlen, const char* pszLanguage = nullptr) override;
+        bool LookupPlayer(CPlayerSlot slot, Source2ModGeoIPField eField, char* pszOut, size_t uMaxlen, const char* pszLanguage = nullptr) override;
         bool GetLocation(const char* pszIp, double& flLatitude, double& flLongitude) override;
-        bool LookupPath(const char* pszIp, const char* pszPath, char* pszOut, size_t nMaxlen) override;
-        bool GetPlayerIP(CPlayerSlot slot, char* pszOut, size_t nMaxlen) override;
+        bool LookupPath(const char* pszIp, const char* pszPath, char* pszOut, size_t uMaxlen) override;
+        bool GetPlayerIP(CPlayerSlot slot, char* pszOut, size_t uMaxlen) override;
 
         /// Opens core.json's "GeoIPDatabase"; logs where it looked when it is not there.
-        bool Init(char* pszError, size_t nMaxlen) override;
+        bool Init(char* pszError, size_t uMaxlen) override;
         void Shutdown() override;
 
     private:

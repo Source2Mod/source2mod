@@ -55,24 +55,24 @@ namespace pluginkhook
         {
         public:
             KHook::HookID_t SetupHook(void* pFunction, void* pContext, void* pRemoved_function, void* pPre, void* pPost, void* pMake_return,
-                                      void* pMake_call_original, unsigned int nStack_size, bool bAsync) override
+                                      void* pMake_call_original, unsigned int uStack_size, bool bAsync) override
             {
-                return Track(KHook::__exported__khook->SetupHook(pFunction, pContext, pRemoved_function, pPre, pPost, pMake_return, pMake_call_original, nStack_size, bAsync));
+                return Track(KHook::__exported__khook->SetupHook(pFunction, pContext, pRemoved_function, pPre, pPost, pMake_return, pMake_call_original, uStack_size, bAsync));
             }
 
-            KHook::HookID_t SetupVirtualHook(void** ppVtable, int nIndex, void* pContext, void* pRemoved_function, void* pPre, void* pPost, void* pMake_return,
-                                             void* pMake_call_original, unsigned int nStack_size, bool bAsync) override
+            KHook::HookID_t SetupVirtualHook(void** ppVtable, int iIndex, void* pContext, void* pRemoved_function, void* pPre, void* pPost, void* pMake_return,
+                                             void* pMake_call_original, unsigned int uStack_size, bool bAsync) override
             {
-                return Track(KHook::__exported__khook->SetupVirtualHook(ppVtable, nIndex, pContext, pRemoved_function, pPre, pPost, pMake_return, pMake_call_original, nStack_size, bAsync));
+                return Track(KHook::__exported__khook->SetupVirtualHook(ppVtable, iIndex, pContext, pRemoved_function, pPre, pPost, pMake_return, pMake_call_original, uStack_size, bAsync));
             }
 
-            void RemoveHook(KHook::HookID_t nId, bool bAsync, void (*pfnHook_removal_fn)(KHook::HookID_t, void*), void* pContext) override
+            void RemoveHook(KHook::HookID_t uId, bool bAsync, void (*pfnHook_removal_fn)(KHook::HookID_t, void*), void* pContext) override
             {
                 if (!bAsync)
                 {
-                    KHook::__exported__khook->RemoveHook(nId, false, pfnHook_removal_fn, pContext);
+                    KHook::__exported__khook->RemoveHook(uId, false, pfnHook_removal_fn, pContext);
                     std::lock_guard guard(m_mutex);
-                    m_hooks.erase(nId);
+                    m_hooks.erase(uId);
                     return;
                 }
 
@@ -80,14 +80,14 @@ namespace pluginkhook
                     std::lock_guard guard(m_mutex);
                     // KHook drops the callback of a second removal, and answers
                     // none for a hook it no longer has: ours would wait forever.
-                    if (!m_hooks.count(nId) || !m_removing.emplace(nId, Removal{ pfnHook_removal_fn, pContext }).second)
+                    if (!m_hooks.count(uId) || !m_removing.emplace(uId, Removal{ pfnHook_removal_fn, pContext }).second)
                     {
                         if (pfnHook_removal_fn)
-                            pfnHook_removal_fn(nId, pContext);
+                            pfnHook_removal_fn(uId, pContext);
                         return;
                     }
                 }
-                KHook::__exported__khook->RemoveHook(nId, true, &OnRemoved, this);
+                KHook::__exported__khook->RemoveHook(uId, true, &OnRemoved, this);
             }
 
             void* GetContextPtr() override { return KHook::__exported__khook->GetContextPtr(); }
@@ -97,16 +97,16 @@ namespace pluginkhook
             void* GetCurrentValuePtr(bool bPop) override { return KHook::__exported__khook->GetCurrentValuePtr(bPop); }
             void DestroyReturnValue() override { KHook::__exported__khook->DestroyReturnValue(); }
             void* FindOriginal(void* pFunction) override { return KHook::__exported__khook->FindOriginal(pFunction); }
-            void* FindOriginalVirtual(void** ppVtable, int nIndex) override { return KHook::__exported__khook->FindOriginalVirtual(ppVtable, nIndex); }
-            void* DoRecall(KHook::Action eAction, void* pPtr_to_return, std::size_t nReturn_size, void* pInit_op, void* pDeinit_op) override
+            void* FindOriginalVirtual(void** ppVtable, int iIndex) override { return KHook::__exported__khook->FindOriginalVirtual(ppVtable, iIndex); }
+            void* DoRecall(KHook::Action eAction, void* pPtr_to_return, std::size_t uReturn_size, void* pInit_op, void* pDeinit_op) override
             {
-                return KHook::__exported__khook->DoRecall(eAction, pPtr_to_return, nReturn_size, pInit_op, pDeinit_op);
+                return KHook::__exported__khook->DoRecall(eAction, pPtr_to_return, uReturn_size, pInit_op, pDeinit_op);
             }
-            void SaveReturnValue(KHook::Action eAction, void* pPtr_to_return, std::size_t nReturn_size, void* pInit_op, void* pDeinit_op, bool bOriginal) override
+            void SaveReturnValue(KHook::Action eAction, void* pPtr_to_return, std::size_t uReturn_size, void* pInit_op, void* pDeinit_op, bool bOriginal) override
             {
-                KHook::__exported__khook->SaveReturnValue(eAction, pPtr_to_return, nReturn_size, pInit_op, pDeinit_op, bOriginal);
+                KHook::__exported__khook->SaveReturnValue(eAction, pPtr_to_return, uReturn_size, pInit_op, pDeinit_op, bOriginal);
             }
-            void* LookupSignature(void* pStart, std::size_t nSize, const char* pszSignature) override { return KHook::__exported__khook->LookupSignature(pStart, nSize, pszSignature); }
+            void* LookupSignature(void* pStart, std::size_t uSize, const char* pszSignature) override { return KHook::__exported__khook->LookupSignature(pStart, uSize, pszSignature); }
             bool WasOriginalFunctionSkipped() override { return KHook::__exported__khook->WasOriginalFunctionSkipped(); }
 
             /// What is left when the plugin is done, synchronously: the same as
@@ -142,36 +142,36 @@ namespace pluginkhook
                 void* context;
             };
 
-            KHook::HookID_t Track(KHook::HookID_t nId)
+            KHook::HookID_t Track(KHook::HookID_t uId)
             {
-                if (nId != KHook::INVALID_HOOK)
+                if (uId != KHook::INVALID_HOOK)
                 {
                     std::lock_guard guard(m_mutex);
-                    m_hooks.insert(nId);
+                    m_hooks.insert(uId);
                 }
-                return nId;
+                return uId;
             }
 
             // On KHook's delete thread, or inside the call for a hook not yet inserted.
-            static void OnRemoved(KHook::HookID_t nId, void* pSelf)
+            static void OnRemoved(KHook::HookID_t uId, void* pSelf)
             {
                 auto* hook = static_cast<PluginKHook*>(pSelf);
                 Removal removal{};
                 {
                     std::lock_guard guard(hook->m_mutex);
-                    const auto it = hook->m_removing.find(nId);
+                    const auto it = hook->m_removing.find(uId);
                     if (it == hook->m_removing.end())
                         return;
                     removal = it->second;
-                    hook->m_hooks.erase(nId);
+                    hook->m_hooks.erase(uId);
                 }
                 // Unlocked: it may remove more hooks. Pending until it returned,
                 // since it runs in the library.
                 if (removal.fn)
-                    removal.fn(nId, removal.context);
+                    removal.fn(uId, removal.context);
 
                 std::lock_guard guard(hook->m_mutex);
-                hook->m_removing.erase(nId);
+                hook->m_removing.erase(uId);
             }
 
             std::mutex m_mutex;
@@ -184,50 +184,50 @@ namespace pluginkhook
         std::mutex s_mutex;
         std::unordered_map<PluginId, std::unique_ptr<PluginKHook>> s_hooks;
 
-        PluginKHook* Find(PluginId nOwner)
+        PluginKHook* Find(PluginId iOwner)
         {
             std::lock_guard guard(s_mutex);
-            const auto it = s_hooks.find(nOwner);
+            const auto it = s_hooks.find(iOwner);
             return it != s_hooks.end() ? it->second.get() : nullptr;
         }
 
         class PluginKHookSystem final : public appsystem::ISource2ModAppSystem
         {
             appsystem::SystemId GetSystemId() const override { return appsystem::SystemId::PluginKHook; }
-            void RemoveAllForPlugin(PluginId id) override
+            void RemoveAllForPlugin(PluginId iId) override
             {
-                auto* hook = Find(id);
+                auto* hook = Find(iId);
                 if (!hook)
                     return;
 
                 if (const size_t left = hook->RemoveLeftovers())
-                    FP_WARN("Plugin {} left {} KHook hook(s) behind, removed them.", id, left);
+                    FP_WARN("Plugin {} left {} KHook hook(s) behind, removed them.", iId, left);
             }
         } s_system;
     }
 
-    KHook::IKHook* ForPlugin(PluginId nOwner)
+    KHook::IKHook* ForPlugin(PluginId iOwner)
     {
-        if (nOwner == 0)
+        if (iOwner == 0)
             return KHook::__exported__khook;
 
         std::lock_guard guard(s_mutex);
-        auto& hook = s_hooks[nOwner];
+        auto& hook = s_hooks[iOwner];
         if (!hook)
             hook = std::make_unique<PluginKHook>();
         return hook.get();
     }
 
-    bool HasPendingRemovals(PluginId nOwner)
+    bool HasPendingRemovals(PluginId iOwner)
     {
-        auto* hook = Find(nOwner);
+        auto* hook = Find(iOwner);
         return hook && hook->HasPending();
     }
 
-    void WaitForRemovals(PluginId nOwner)
+    void WaitForRemovals(PluginId iOwner)
     {
         // KHook's delete thread looks every 5 ms.
-        while (HasPendingRemovals(nOwner))
+        while (HasPendingRemovals(iOwner))
             std::this_thread::sleep_for(std::chrono::milliseconds(5));
     }
 }

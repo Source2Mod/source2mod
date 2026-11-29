@@ -152,11 +152,11 @@ namespace entities
         }
     }
 
-    void EntitiesManager::AddEntityListener(PluginId nOwner, IEntityListener* pListener, const char* pszDesignerName, CEntityInstance* pEntity)
+    void EntitiesManager::AddEntityListener(PluginId iOwner, IEntityListener* pListener, const char* pszDesignerName, CEntityInstance* pEntity)
     {
         if (!pListener)
             return;
-        m_EntityListeners.push_back(EntityListenerEntry{ nOwner, pListener, pszDesignerName ? pszDesignerName : "", pEntity });
+        m_EntityListeners.push_back(EntityListenerEntry{ iOwner, pListener, pszDesignerName ? pszDesignerName : "", pEntity });
     }
 
     void EntitiesManager::RemoveEntityListener(IEntityListener* pListener)
@@ -167,11 +167,11 @@ namespace entities
         Compact();
     }
 
-    void EntitiesManager::AddEntityOutputListener(PluginId nOwner, IEntityOutputListener* pListener, const char* pszDesignerName, const char* pszOutput, CEntityInstance* pEntity)
+    void EntitiesManager::AddEntityOutputListener(PluginId iOwner, IEntityOutputListener* pListener, const char* pszDesignerName, const char* pszOutput, CEntityInstance* pEntity)
     {
         if (!pListener)
             return;
-        m_OutputListeners.push_back(OutputListenerEntry{ nOwner, pListener, pszDesignerName ? pszDesignerName : "", pszOutput ? pszOutput : "", pEntity });
+        m_OutputListeners.push_back(OutputListenerEntry{ iOwner, pListener, pszDesignerName ? pszDesignerName : "", pszOutput ? pszOutput : "", pEntity });
     }
 
     void EntitiesManager::RemoveEntityOutputListener(IEntityOutputListener* pListener)
@@ -182,13 +182,13 @@ namespace entities
         Compact();
     }
 
-    void EntitiesManager::RemoveAllForPlugin(PluginId nId)
+    void EntitiesManager::RemoveAllForPlugin(PluginId iId)
     {
         for (auto& e : m_EntityListeners)
-            if (e.owner == nId)
+            if (e.owner == iId)
                 e.removed = true;
         for (auto& e : m_OutputListeners)
-            if (e.owner == nId)
+            if (e.owner == iId)
                 e.removed = true;
         Compact();
     }

@@ -72,30 +72,30 @@ namespace sourcepawn
             return plugin ? plugin->Id() : 0;
         }
 
-        IPluginFunction* Function(IPluginContext* pCtx, cell_t nId)
+        IPluginFunction* Function(IPluginContext* pCtx, cell_t iId)
         {
-            IPluginFunction* fn = pCtx->GetFunctionById(static_cast<funcid_t>(nId));
+            IPluginFunction* fn = pCtx->GetFunctionById(static_cast<funcid_t>(iId));
             if (!fn)
-                pCtx->ThrowNativeError("Invalid function id (%X)", nId);
+                pCtx->ThrowNativeError("Invalid function id (%X)", iId);
             return fn;
         }
 
-        cell_t ToBuffer(IPluginContext* pCtx, cell_t nAddr, cell_t nMaxlen, const char* pszValue)
+        cell_t ToBuffer(IPluginContext* pCtx, cell_t iAddr, cell_t iMaxlen, const char* pszValue)
         {
             size_t written = 0;
-            pCtx->StringToLocalUTF8(nAddr, nMaxlen, pszValue ? pszValue : "", &written);
+            pCtx->StringToLocalUTF8(iAddr, iMaxlen, pszValue ? pszValue : "", &written);
             return static_cast<cell_t>(written);
         }
 
         template <typename T>
-        T* TypedEntityArg(IPluginContext* pCtx, cell_t nEntity)
+        T* TypedEntityArg(IPluginContext* pCtx, cell_t iEntity)
         {
-            return static_cast<T*>(EntityArg(pCtx, nEntity));
+            return static_cast<T*>(EntityArg(pCtx, iEntity));
         }
 
-        CCSPlayerController* PlayerArg(IPluginContext* pCtx, cell_t nEntity)
+        CCSPlayerController* PlayerArg(IPluginContext* pCtx, cell_t iEntity)
         {
-            return TypedEntityArg<CCSPlayerController>(pCtx, nEntity);
+            return TypedEntityArg<CCSPlayerController>(pCtx, iEntity);
         }
 
         // ---- CenterHtmlMenu ------------------------------------------------------------
@@ -108,7 +108,7 @@ namespace sourcepawn
         {
             ScriptCenterMenu(const char* pszTitle, ScriptMenu* pOwner) : CenterHtmlMenu(pszTitle), script(pOwner) {}
 
-            void OnOptionSelected(CCSPlayerController* pPlayer, ChatMenuOption& option, int nIndex) override;
+            void OnOptionSelected(CCSPlayerController* pPlayer, ChatMenuOption& option, int iIndex) override;
 
             ScriptMenu* script;
         };
@@ -124,7 +124,7 @@ namespace sourcepawn
             IPluginFunction* onSelect = nullptr;   // OnSelect: (player, menu, option) -> bool
         };
 
-        void ScriptCenterMenu::OnOptionSelected(CCSPlayerController* pPlayer, ChatMenuOption& option, int nIndex)
+        void ScriptCenterMenu::OnOptionSelected(CCSPlayerController* pPlayer, ChatMenuOption& option, int iIndex)
         {
             ScriptMenu* m = script;
             if (m->dead)
@@ -134,16 +134,16 @@ namespace sourcepawn
                 sp::CallArgs args;
                 args.PushCell(EntityCell(pPlayer));
                 args.PushCell(m->handle);
-                args.PushCell(nIndex);
+                args.PushCell(iIndex);
                 cell_t run = 1;
                 if (!Invoke(m->onSelect, args, &run) || m->dead || !run)
                     return;
             }
             // The option's own handler can rebuild the menu (ClearOptions), so
             // it is looked up again rather than trusting the reference.
-            if (nIndex < 0 || nIndex >= static_cast<int>(Options().size()))
+            if (iIndex < 0 || iIndex >= static_cast<int>(Options().size()))
                 return;
-            CenterHtmlMenu::OnOptionSelected(pPlayer, Options()[nIndex], nIndex);
+            CenterHtmlMenu::OnOptionSelected(pPlayer, Options()[iIndex], iIndex);
         }
 
         /// The script menus by their CenterHtmlMenu, for GetActiveMenu.
@@ -180,55 +180,55 @@ namespace sourcepawn
             return t;
         }
 
-        ScriptMenu* MenuOf(IPluginContext* pCtx, cell_t nHandle)
+        ScriptMenu* MenuOf(IPluginContext* pCtx, cell_t iHandle)
         {
-            return static_cast<ScriptMenu*>(ReadHandle(pCtx, nHandle, MenuType()));
+            return static_cast<ScriptMenu*>(ReadHandle(pCtx, iHandle, MenuType()));
         }
 
-        bool OptionOk(IPluginContext* pCtx, ScriptMenu* m, cell_t nOption)
+        bool OptionOk(IPluginContext* pCtx, ScriptMenu* m, cell_t iOption)
         {
-            if (nOption < 0 || nOption >= static_cast<cell_t>(m->menu.Options().size()))
+            if (iOption < 0 || iOption >= static_cast<cell_t>(m->menu.Options().size()))
             {
-                pCtx->ThrowNativeError("Invalid option %d (count: %d)", nOption, static_cast<int>(m->menu.Options().size()));
+                pCtx->ThrowNativeError("Invalid option %d (count: %d)", iOption, static_cast<int>(m->menu.Options().size()));
                 return false;
             }
             return true;
         }
 
         /// Calls the script's option handler: (player, menu, option, data).
-        void SelectOption(ScriptMenu* m, IPluginFunction* pFn, cell_t nOption, cell_t nData, CCSPlayerController* pPlayer)
+        void SelectOption(ScriptMenu* m, IPluginFunction* pFn, cell_t iOption, cell_t iData, CCSPlayerController* pPlayer)
         {
             if (m->dead)
                 return;
             sp::CallArgs args;
             args.PushCell(EntityCell(pPlayer));
             args.PushCell(m->handle);
-            args.PushCell(nOption);
-            args.PushCell(nData);
+            args.PushCell(iOption);
+            args.PushCell(iData);
             Invoke(pFn, args);
         }
 
         constexpr cell_t kInvalidFunction = -1;     // INVALID_FUNCTION
 
         /// An unset function argument: INVALID_FUNCTION compiles to 0 with this spcomp, -1 with others.
-        bool IsUnset(cell_t nId)
+        bool IsUnset(cell_t iId)
         {
-            return nId == kInvalidFunction || nId == 0;
+            return iId == kInvalidFunction || iId == 0;
         }
 
         /// An evaluator calling the script's (player, menu, option, data) -> bool;
         /// run each time the menu is drawn. @p whenDead answers once the menu is deleted.
-        std::function<bool(CCSPlayerController*)> Evaluator(ScriptMenu* m, IPluginFunction* pFn, cell_t nOption, cell_t nData, bool bWhenDead)
+        std::function<bool(CCSPlayerController*)> Evaluator(ScriptMenu* m, IPluginFunction* pFn, cell_t iOption, cell_t iData, bool bWhenDead)
         {
-            return [m, pFn, nOption, nData, bWhenDead](CCSPlayerController* pPlayer) -> bool
+            return [m, pFn, iOption, iData, bWhenDead](CCSPlayerController* pPlayer) -> bool
             {
                 if (m->dead)
                     return bWhenDead;
                 sp::CallArgs args;
                 args.PushCell(EntityCell(pPlayer));
                 args.PushCell(m->handle);
-                args.PushCell(nOption);
-                args.PushCell(nData);
+                args.PushCell(iOption);
+                args.PushCell(iData);
                 cell_t res = 0;
                 Invoke(pFn, args, &res);
                 return res != 0;
@@ -236,9 +236,9 @@ namespace sourcepawn
         }
 
         /// Text from the script's (player, menu, option, buffer, maxlen, data); option -1 is the title.
-        std::function<std::string(CCSPlayerController*)> TextFrom(ScriptMenu* m, IPluginFunction* pFn, cell_t nOption, cell_t nData)
+        std::function<std::string(CCSPlayerController*)> TextFrom(ScriptMenu* m, IPluginFunction* pFn, cell_t iOption, cell_t iData)
         {
-            return [m, pFn, nOption, nData](CCSPlayerController* pPlayer) -> std::string
+            return [m, pFn, iOption, iData](CCSPlayerController* pPlayer) -> std::string
             {
                 if (m->dead)
                     return {};
@@ -246,10 +246,10 @@ namespace sourcepawn
                 sp::CallArgs args;
                 args.PushCell(EntityCell(pPlayer));
                 args.PushCell(m->handle);
-                args.PushCell(nOption);
+                args.PushCell(iOption);
                 args.PushString(buffer, sizeof(buffer), SM_PARAM_STRING_UTF8 | SM_PARAM_STRING_COPY | SM_PARAM_COPYBACK);
                 args.PushCell(sizeof(buffer));
-                args.PushCell(nData);
+                args.PushCell(iData);
                 Invoke(pFn, args);
                 buffer[sizeof(buffer) - 1] = '\0';
                 return buffer;
@@ -257,13 +257,13 @@ namespace sourcepawn
         }
 
         /// The option handler for AddMenuOption-style options.
-        std::function<void(CCSPlayerController*, ChatMenuOption&)> Handler(ScriptMenu* m, IPluginFunction* pFn, cell_t nOption, cell_t nData)
+        std::function<void(CCSPlayerController*, ChatMenuOption&)> Handler(ScriptMenu* m, IPluginFunction* pFn, cell_t iOption, cell_t iData)
         {
             if (!pFn)
                 return nullptr;
-            return [m, pFn, nOption, nData](CCSPlayerController* pPlayer, ChatMenuOption&)
+            return [m, pFn, iOption, iData](CCSPlayerController* pPlayer, ChatMenuOption&)
             {
-                SelectOption(m, pFn, nOption, nData, pPlayer);
+                SelectOption(m, pFn, iOption, iData, pPlayer);
             };
         }
 
@@ -731,9 +731,9 @@ namespace sourcepawn
             return 0;
         }
 
-        std::string* ColorOf(IPluginContext* pCtx, ScriptMenu* m, cell_t nWhich)
+        std::string* ColorOf(IPluginContext* pCtx, ScriptMenu* m, cell_t iWhich)
         {
-            switch (nWhich)
+            switch (iWhich)
             {
             case 0: return &m->menu.TitleColor;
             case 1: return &m->menu.EnabledColor;
@@ -742,7 +742,7 @@ namespace sourcepawn
             case 4: return &m->menu.NextPageColor;
             case 5: return &m->menu.CloseColor;
             }
-            pCtx->ThrowNativeError("Invalid menu color %d", nWhich);
+            pCtx->ThrowNativeError("Invalid menu color %d", iWhich);
             return nullptr;
         }
 

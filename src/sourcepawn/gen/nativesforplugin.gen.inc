@@ -8,18 +8,18 @@ public:
     bool RegisterLibrary(const char* pszName) override { return g_nativesApi.RegisterLibrary(m_owner, static_cast<decltype(pszName)&&>(pszName)); }
     bool LibraryExists(const char* pszName) override { return g_nativesApi.LibraryExists(static_cast<decltype(pszName)&&>(pszName)); }
     PluginId GetScriptPlugin(SourcePawn::IPluginContext* pCtx) override { return g_nativesApi.GetScriptPlugin(static_cast<decltype(pCtx)&&>(pCtx)); }
-    bool FormatString(SourcePawn::IPluginContext* pCtx, const cell_t* pParams, int nFmtParam, char* pszBuffer, size_t nMaxlen, size_t* pWritten) override { return g_nativesApi.FormatString(static_cast<decltype(pCtx)&&>(pCtx), static_cast<decltype(pParams)&&>(pParams), static_cast<decltype(nFmtParam)&&>(nFmtParam), static_cast<decltype(pszBuffer)&&>(pszBuffer), static_cast<decltype(nMaxlen)&&>(nMaxlen), static_cast<decltype(pWritten)&&>(pWritten)); }
+    bool FormatString(SourcePawn::IPluginContext* pCtx, const cell_t* pParams, int iFmtParam, char* pszBuffer, size_t uMaxlen, size_t* pWritten) override { return g_nativesApi.FormatString(static_cast<decltype(pCtx)&&>(pCtx), static_cast<decltype(pParams)&&>(pParams), static_cast<decltype(iFmtParam)&&>(iFmtParam), static_cast<decltype(pszBuffer)&&>(pszBuffer), static_cast<decltype(uMaxlen)&&>(uMaxlen), static_cast<decltype(pWritten)&&>(pWritten)); }
     Source2ModHandleType CreateHandleType(const char* pszName, Source2ModHandleDestructor pfnDestroy) override { return g_nativesApi.CreateHandleType(m_owner, static_cast<decltype(pszName)&&>(pszName), static_cast<decltype(pfnDestroy)&&>(pfnDestroy)); }
-    cell_t CreateHandle(Source2ModHandleType nType, void* pObject, SourcePawn::IPluginContext* pCtx) override { return g_nativesApi.CreateHandle(static_cast<decltype(nType)&&>(nType), static_cast<decltype(pObject)&&>(pObject), static_cast<decltype(pCtx)&&>(pCtx)); }
-    void* ReadHandle(SourcePawn::IPluginContext* pCtx, cell_t nHandle, Source2ModHandleType nType) override { return g_nativesApi.ReadHandle(static_cast<decltype(pCtx)&&>(pCtx), static_cast<decltype(nHandle)&&>(nHandle), static_cast<decltype(nType)&&>(nType)); }
-    bool CloseHandle(cell_t nHandle) override { return g_nativesApi.CloseHandle(static_cast<decltype(nHandle)&&>(nHandle)); }
+    cell_t CreateHandle(Source2ModHandleType uType, void* pObject, SourcePawn::IPluginContext* pCtx) override { return g_nativesApi.CreateHandle(static_cast<decltype(uType)&&>(uType), static_cast<decltype(pObject)&&>(pObject), static_cast<decltype(pCtx)&&>(pCtx)); }
+    void* ReadHandle(SourcePawn::IPluginContext* pCtx, cell_t iHandle, Source2ModHandleType uType) override { return g_nativesApi.ReadHandle(static_cast<decltype(pCtx)&&>(pCtx), static_cast<decltype(iHandle)&&>(iHandle), static_cast<decltype(uType)&&>(uType)); }
+    bool CloseHandle(cell_t iHandle) override { return g_nativesApi.CloseHandle(static_cast<decltype(iHandle)&&>(iHandle)); }
     ISource2ModScriptNative* FindScriptNative(const char* pszName) override { return g_nativesApi.FindScriptNative(static_cast<decltype(pszName)&&>(pszName)); }
     ISource2ModScriptForward* FindScriptForward(const char* pszName) override { return g_nativesApi.FindScriptForward(static_cast<decltype(pszName)&&>(pszName)); }
     Source2ModHookId HookScriptForward(const char* pszName, Source2ModScriptForwardHandler handler) override { return g_nativesApi.HookScriptForward(m_owner, static_cast<decltype(pszName)&&>(pszName), static_cast<decltype(handler)&&>(handler)); }
-    bool UnhookScriptForward(Source2ModHookId nId) override { return g_nativesApi.UnhookScriptForward(static_cast<decltype(nId)&&>(nId)); }
+    bool UnhookScriptForward(Source2ModHookId iId) override { return g_nativesApi.UnhookScriptForward(static_cast<decltype(iId)&&>(iId)); }
     Source2ModHookId AddLibraryListener(Source2ModLibraryHandler handler, bool bReplay) override { return g_nativesApi.AddLibraryListener(m_owner, static_cast<decltype(handler)&&>(handler), static_cast<decltype(bReplay)&&>(bReplay)); }
-    bool RemoveLibraryListener(Source2ModHookId nId) override { return g_nativesApi.RemoveLibraryListener(static_cast<decltype(nId)&&>(nId)); }
-    CEntityInstance* EntityFromScriptCell(cell_t nValue) override { return g_nativesApi.EntityFromScriptCell(static_cast<decltype(nValue)&&>(nValue)); }
+    bool RemoveLibraryListener(Source2ModHookId iId) override { return g_nativesApi.RemoveLibraryListener(static_cast<decltype(iId)&&>(iId)); }
+    CEntityInstance* EntityFromScriptCell(cell_t iValue) override { return g_nativesApi.EntityFromScriptCell(static_cast<decltype(iValue)&&>(iValue)); }
     cell_t ScriptCellFromEntity(CEntityInstance* pEntity) override { return g_nativesApi.ScriptCellFromEntity(static_cast<decltype(pEntity)&&>(pEntity)); }
 
 private:

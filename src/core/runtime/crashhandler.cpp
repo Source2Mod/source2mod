@@ -454,19 +454,19 @@ namespace crashhandler
                     const google_breakpad::CallStack* stack = processState.threads()->at(requestingThread);
                     size_t frameCount = std::min<size_t>(stack->frames()->size(), 15);
 
-                    auto signal_safe_hex_print = [](uint64_t nNum)
+                    auto signal_safe_hex_print = [](uint64_t uNum)
                     {
                         char buffer[18];
                         char* ptr = buffer + sizeof(buffer);
 
-                        if (nNum == 0)
+                        if (uNum == 0)
                             *(--ptr) = '0';
                         else
                         {
-                            while (nNum > 0)
+                            while (uNum > 0)
                             {
-                                *(--ptr) = "0123456789abcdef"[nNum % 16];
-                                nNum /= 16;
+                                *(--ptr) = "0123456789abcdef"[uNum % 16];
+                                uNum /= 16;
                             }
                         }
 
@@ -515,7 +515,7 @@ namespace crashhandler
         Linux: symbolization
         ========================= */
 
-        bool RunCommandCapture(const char* pszCommand, char* pszOut, size_t nMaxlen)
+        bool RunCommandCapture(const char* pszCommand, char* pszOut, size_t uMaxlen)
         {
             pszOut[0] = '\0';
 
@@ -523,7 +523,7 @@ namespace crashhandler
             if (!pipe)
                 return false;
 
-            size_t total = fread(pszOut, 1, nMaxlen - 1, pipe);
+            size_t total = fread(pszOut, 1, uMaxlen - 1, pipe);
             pszOut[total] = '\0';
 
             return pclose(pipe) == 0 && total > 0;
@@ -562,7 +562,7 @@ namespace crashhandler
             return nullptr;
         }
 
-        bool SymbolizeWithTool(const char* pszTool, const char* pszModulePath, uint64_t nOffset, char* pszOut, size_t nMaxlen)
+        bool SymbolizeWithTool(const char* pszTool, const char* pszModulePath, uint64_t uOffset, char* pszOut, size_t uMaxlen)
         {
             pszOut[0] = '\0';
 
@@ -571,9 +571,9 @@ namespace crashhandler
 
             char szCommand[1024];
             if (strcmp(pszTool, "llvm-symbolizer") == 0)
-                utils::Format(szCommand, sizeof(szCommand), "llvm-symbolizer --obj='%s' 0x%llx 2>/dev/null", pszModulePath, static_cast<unsigned long long>(nOffset));
+                utils::Format(szCommand, sizeof(szCommand), "llvm-symbolizer --obj='%s' 0x%llx 2>/dev/null", pszModulePath, static_cast<unsigned long long>(uOffset));
             else
-                utils::Format(szCommand, sizeof(szCommand), "addr2line -f -C -e '%s' 0x%llx 2>/dev/null", pszModulePath, static_cast<unsigned long long>(nOffset));
+                utils::Format(szCommand, sizeof(szCommand), "addr2line -f -C -e '%s' 0x%llx 2>/dev/null", pszModulePath, static_cast<unsigned long long>(uOffset));
 
             char szOutput[1024];
             if (!RunCommandCapture(szCommand, szOutput, sizeof(szOutput)))
@@ -594,9 +594,9 @@ namespace crashhandler
                 return false;
 
             if (pszLocation && pszLocation[0] && strncmp(pszLocation, "??", 2) != 0)
-                utils::Format(pszOut, nMaxlen, "%s @ %s", pszFunction, pszLocation);
+                utils::Format(pszOut, uMaxlen, "%s @ %s", pszFunction, pszLocation);
             else
-                utils::Format(pszOut, nMaxlen, "%s", pszFunction);
+                utils::Format(pszOut, uMaxlen, "%s", pszFunction);
 
             return true;
         }
@@ -609,7 +609,7 @@ namespace crashhandler
         class AddonsSymbolizer
         {
         public:
-            void Load(const google_breakpad::CallStack* pStack, size_t nFrameCount)
+            void Load(const google_breakpad::CallStack* pStack, size_t uFrameCount)
             {
                 // Breakpad's demangler predates C++20 mangling and floods stderr with thousands of
                 // "failed to demangle" warnings on modern binaries, so stderr is muted while dumping.
@@ -618,7 +618,7 @@ namespace crashhandler
                 if (devNull != -1)
                     dup2(devNull, STDERR_FILENO);
 
-                for (size_t frameIndex = 0; frameIndex < nFrameCount; ++frameIndex)
+                for (size_t frameIndex = 0; frameIndex < uFrameCount; ++frameIndex)
                 {
                     google_breakpad::StackFrame* frame = pStack->frames()->at(frameIndex);
                     if (!frame->module || m_Resolver.HasModule(frame->module))
@@ -646,20 +646,20 @@ namespace crashhandler
                 m_pszTool = FindSymbolizerTool();
             }
 
-            bool Resolve(google_breakpad::StackFrame* pFrame, const std::string& strModulePath, uint64_t nModuleOffset, char* pszOut, size_t nMaxlen)
+            bool Resolve(google_breakpad::StackFrame* pFrame, const std::string& strModulePath, uint64_t uModuleOffset, char* pszOut, size_t uMaxlen)
             {
                 pszOut[0] = '\0';
 
                 m_Resolver.FillSourceLineInfo(pFrame, nullptr);
 
                 if (pFrame->function_name.empty())
-                    return SymbolizeWithTool(m_pszTool, strModulePath.c_str(), nModuleOffset, pszOut, nMaxlen);
+                    return SymbolizeWithTool(m_pszTool, strModulePath.c_str(), uModuleOffset, pszOut, uMaxlen);
 
                 if (!pFrame->source_file_name.empty())
-                    utils::Format(pszOut, nMaxlen, "%s @ %s:%d", pFrame->function_name.c_str(),
+                    utils::Format(pszOut, uMaxlen, "%s @ %s:%d", pFrame->function_name.c_str(),
                              google_breakpad::PathnameStripper::File(pFrame->source_file_name).c_str(), pFrame->source_line);
                 else
-                    utils::Format(pszOut, nMaxlen, "%s", pFrame->function_name.c_str());
+                    utils::Format(pszOut, uMaxlen, "%s", pFrame->function_name.c_str());
 
                 return true;
             }
@@ -920,7 +920,7 @@ namespace crashhandler
         Discord
         ========================= */
 
-        void GetServerAddress(char* pszOut, size_t nMaxlen)
+        void GetServerAddress(char* pszOut, size_t uMaxlen)
         {
             char szIp[64] = {};
             char szPort[16] = {};
@@ -943,7 +943,7 @@ namespace crashhandler
             // Fall back to the launch parameters for whatever the network system couldn't provide.
             const char* pszCmdLine = CommandLine()->GetCmdLine();
 
-            auto findArg = [pszCmdLine](const char* pszName, char* pszValue, size_t nValuelen)
+            auto findArg = [pszCmdLine](const char* pszName, char* pszValue, size_t uValuelen)
             {
                 const char* psz = strstr(pszCmdLine, pszName);
                 if (!psz)
@@ -954,7 +954,7 @@ namespace crashhandler
                     ++psz;
 
                 size_t i = 0;
-                while (*psz && *psz != ' ' && *psz != '"' && i < nValuelen - 1)
+                while (*psz && *psz != ' ' && *psz != '"' && i < uValuelen - 1)
                     pszValue[i++] = *psz++;
                 pszValue[i] = '\0';
             };
@@ -968,7 +968,7 @@ namespace crashhandler
                     findArg("+port ", szPort, sizeof(szPort));
             }
 
-            utils::Format(pszOut, nMaxlen, "%s:%s", szIp[0] ? szIp : "0.0.0.0", szPort[0] ? szPort : "27015");
+            utils::Format(pszOut, uMaxlen, "%s:%s", szIp[0] ? szIp : "0.0.0.0", szPort[0] ? szPort : "27015");
         }
 
         void FlushPendingDiscordReport()
@@ -1319,13 +1319,13 @@ namespace crashhandler
     void CrashListeners::OnSteamAPIActivated() { crashhandler::OnSteamAPIActivated(); }
 
 #if defined(__linux__)
-    bool CrashListeners::AddListener(PluginId nOwner, ISource2ModCrashListener* pListener)
+    bool CrashListeners::AddListener(PluginId iOwner, ISource2ModCrashListener* pListener)
     {
         for (CrashListenerSlot& slot : s_crashListeners)
         {
             if (!slot.listener)
             {
-                slot.owner = nOwner;
+                slot.owner = iOwner;
                 slot.listener = pListener;
                 return true;
             }
@@ -1342,11 +1342,11 @@ namespace crashhandler
         }
     }
 
-    void CrashListeners::RemoveAllForPlugin(PluginId nId)
+    void CrashListeners::RemoveAllForPlugin(PluginId iId)
     {
         for (CrashListenerSlot& slot : s_crashListeners)
         {
-            if (slot.owner == nId)
+            if (slot.owner == iId)
                 slot = {};
         }
     }
@@ -1411,16 +1411,16 @@ namespace crashhandler
         FlushPendingDiscordReport();
     }
 
-    void RegisterAppMemory(void* pPtr, size_t nLength)
+    void RegisterAppMemory(void* pPtr, size_t uLength)
     {
         for (AppMemory& memory : s_appMemory)
         {
             if (memory.ptr)
                 continue;
 
-            memory = { pPtr, nLength };
+            memory = { pPtr, uLength };
             if (s_pExceptionHandler)
-                s_pExceptionHandler->RegisterAppMemory(pPtr, nLength);
+                s_pExceptionHandler->RegisterAppMemory(pPtr, uLength);
             return;
         }
         FP_WARN("Crash handler: no room to register more app memory for the dumps.");

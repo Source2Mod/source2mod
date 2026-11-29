@@ -65,18 +65,18 @@ namespace sourcepawn
             return plugin ? plugin->Id() : 0;
         }
 
-        IPluginFunction* Function(IPluginContext* pCtx, cell_t nId)
+        IPluginFunction* Function(IPluginContext* pCtx, cell_t iId)
         {
-            IPluginFunction* fn = pCtx->GetFunctionById(static_cast<funcid_t>(nId));
+            IPluginFunction* fn = pCtx->GetFunctionById(static_cast<funcid_t>(iId));
             if (!fn)
-                pCtx->ThrowNativeError("Invalid function id (%X)", nId);
+                pCtx->ThrowNativeError("Invalid function id (%X)", iId);
             return fn;
         }
 
         template <typename T>
-        T* TypedEntityArg(IPluginContext* pCtx, cell_t nEntity)
+        T* TypedEntityArg(IPluginContext* pCtx, cell_t iEntity)
         {
-            return static_cast<T*>(EntityArg(pCtx, nEntity));
+            return static_cast<T*>(EntityArg(pCtx, iEntity));
         }
 
         // ---- Source2ModScripts ---------------------------------------------------------
@@ -172,12 +172,12 @@ namespace sourcepawn
         };
     }
 
-    void ForgetScriptHooks(PluginId nId)
+    void ForgetScriptHooks(PluginId iId)
     {
         // The core has taken these down already (it unhooks by owner); only the
         // bookkeeping is left.
         for (auto it = g_scriptHooks.begin(); it != g_scriptHooks.end();)
-            it = it->second == nId ? g_scriptHooks.erase(it) : std::next(it);
+            it = it->second == iId ? g_scriptHooks.erase(it) : std::next(it);
     }
 
     const sp_nativeinfo_t* GetScriptNatives()

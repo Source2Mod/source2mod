@@ -158,7 +158,7 @@ namespace raytrace
         return TraceResult(&trace);
     }
 
-    uint64 RayTrace::PointContents(const Vector* const pTestPos, uint64 nContentsMask)
+    uint64 RayTrace::PointContents(const Vector* const pTestPos, uint64 uContentsMask)
     {
         if (!INavPhysicsInterface::Bind())
         {
@@ -166,7 +166,7 @@ namespace raytrace
             return 0;
         }
 
-        return INavPhysicsInterface::PointContents(pTestPos, nContentsMask);
+        return INavPhysicsInterface::PointContents(pTestPos, uContentsMask);
     }
 
     bool RayTrace::CheckAreaOverlappingEntity(const CCSNavArea* const pRArea, const CBaseEntity* const pREntity,

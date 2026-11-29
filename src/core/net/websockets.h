@@ -63,7 +63,7 @@ namespace websockets {
 
         /// The same with the owner spelled out: what the call above resolves
         /// to, and what the script natives call.
-        ISource2ModWebSocket* Connect(PluginId nOwner, const char* url, ISource2ModWebSocketListener* pListener,
+        ISource2ModWebSocket* Connect(PluginId iOwner, const char* pszUrl, ISource2ModWebSocketListener* pListener,
                                       const Source2ModWebSocketOptions& options);
 
         /// ISource2ModWebSocket::Destroy. Only compares the pointer: a socket
@@ -72,7 +72,7 @@ namespace websockets {
 
         /// Destroys this plugin's sockets while its library is still mapped:
         /// a listener call into an unloaded plugin would land in nothing.
-        void RemoveAllForPlugin(PluginId nId) override;
+        void RemoveAllForPlugin(PluginId iId) override;
 
         /// Destroys every socket. On unload, before net::Shutdown().
         void Shutdown() override;

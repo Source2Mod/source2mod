@@ -59,17 +59,17 @@ namespace spawngroups {
         {
             return Load(PluginId(0), info, std::move(callback));
         }
-        Source2ModSpawnGroup Load(PluginId nOwner, const SpawnGroupLoadInfo& info, SpawnGroupCallback callback = SpawnGroupCallback());
-        bool Unload(Source2ModSpawnGroup nGroup) override;
+        Source2ModSpawnGroup Load(PluginId iOwner, const SpawnGroupLoadInfo& info, SpawnGroupCallback callback = SpawnGroupCallback());
+        bool Unload(Source2ModSpawnGroup uGroup) override;
         Source2ModSpawnGroup FindByName(const char* pszName) override;
-        bool IsLoaded(Source2ModSpawnGroup nGroup) override;
-        bool IsLoading(Source2ModSpawnGroup nGroup) override;
-        bool MakeActive(Source2ModSpawnGroup nGroup) override;
+        bool IsLoaded(Source2ModSpawnGroup uGroup) override;
+        bool IsLoading(Source2ModSpawnGroup uGroup) override;
+        bool MakeActive(Source2ModSpawnGroup uGroup) override;
         Source2ModSpawnGroup GetEntitySpawnGroup(CEntityInstance* pEntity) override;
 
         void OnGameFrame(bool bSimulating) override;
         void OnLevelShutdown() override;
-        void RemoveAllForPlugin(PluginId nOwner) override;
+        void RemoveAllForPlugin(PluginId iOwner) override;
         void Shutdown() override;
 
     private:

@@ -49,12 +49,12 @@
 namespace pluginkhook
 {
     /// The plugin's engine; @p owner 0, the core, gets metamod's own.
-    KHook::IKHook* ForPlugin(PluginId nOwner);
+    KHook::IKHook* ForPlugin(PluginId iOwner);
 
     /// An async removal the plugin asked for has not finished: its callbacks
     /// still run in the plugin's library, so that stays open.
-    bool HasPendingRemovals(PluginId nOwner);
+    bool HasPendingRemovals(PluginId iOwner);
 
     /// For the closes that cannot wait for the next frame.
-    void WaitForRemovals(PluginId nOwner);
+    void WaitForRemovals(PluginId iOwner);
 }

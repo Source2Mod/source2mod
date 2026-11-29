@@ -50,7 +50,7 @@ namespace coreconfig
     {
     public:
         appsystem::SystemId GetSystemId() const override { return appsystem::SystemId::CoreConfig; }
-        bool Init(char* pszError, size_t nMaxlen) override;
+        bool Init(char* pszError, size_t uMaxlen) override;
 
         std::vector<std::string> PublicChatTrigger = { std::string("!") };
         std::vector<std::string> SilentChatTrigger = { std::string("/") };
@@ -113,7 +113,7 @@ namespace coreconfig
 
         /// Registers <path>.json (configs/core.json) with the shipped
         /// core.example.json as its defaults; reads it now and on every change.
-        bool LoadFrom(const std::string& strPath, char* pszConf_error, int nConf_error_size);
+        bool LoadFrom(const std::string& strPath, char* pszConf_error, int iConf_error_size);
         const std::string GetPath() const;
 
         void OnConfigChanged(ISource2ModConfig* pConfig, ConfigChange eReason) override;

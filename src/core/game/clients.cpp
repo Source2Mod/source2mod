@@ -172,11 +172,11 @@ namespace clients
         return client && !client->IsFakePlayer() && client->IsFullyAuthenticated();
     }
 
-    std::string ClientsManager::FormatSteamId(uint64_t nSteamId, ESource2ModAuthId eForm)
+    std::string ClientsManager::FormatSteamId(uint64_t uSteamId, ESource2ModAuthId eForm)
     {
-        if (!nSteamId)
+        if (!uSteamId)
             return {};
-        const uint32_t account = static_cast<uint32_t>(nSteamId & 0xFFFFFFFFu);
+        const uint32_t account = static_cast<uint32_t>(uSteamId & 0xFFFFFFFFu);
         char buf[64];
         switch (eForm)
         {
@@ -184,7 +184,7 @@ namespace clients
             utils::Format(buf, sizeof(buf), "[U:1:%u]", account);
             break;
         case SOURCE2MOD_AUTHID_STEAMID64:
-            utils::Format(buf, sizeof(buf), "%" PRIu64, nSteamId);
+            utils::Format(buf, sizeof(buf), "%" PRIu64, uSteamId);
             break;
         default: // the engine form is Steam2, as SourceMod has it on CS:GO
             utils::Format(buf, sizeof(buf), "STEAM_1:%u:%u", account & 1u, account >> 1);
@@ -256,7 +256,7 @@ namespace clients
         return QueryClientConVar(owner, slot, pszName, std::move(callback));
     }
 
-    int ClientsManager::QueryClientConVar(PluginId nOwner, CPlayerSlot slot, const char* pszName, ClientConVarQueryCallback callback)
+    int ClientsManager::QueryClientConVar(PluginId iOwner, CPlayerSlot slot, const char* pszName, ClientConVarQueryCallback callback)
     {
         if (!pszName || !*pszName || !callback || !shared::g_pGameEventSystem || !g_pNetworkMessages)
             return -1;
@@ -288,7 +288,7 @@ namespace clients
         shared::g_pGameEventSystem->PostEventAbstract(-1, false, &filter, s_getCvarValue, msg, 0);
         delete msg;
 
-        m_queries.push_back({ cookie, slot, nOwner, pszName, std::move(callback) });
+        m_queries.push_back({ cookie, slot, iOwner, pszName, std::move(callback) });
         return cookie;
     }
 
@@ -340,9 +340,9 @@ namespace clients
             query.callback(slot, query.cookie, SOURCE2MOD_CVARQUERY_CANCELLED, query.name.c_str(), "");
     }
 
-    void ClientsManager::RemoveAllForPlugin(PluginId nId)
+    void ClientsManager::RemoveAllForPlugin(PluginId iId)
     {
-        std::erase_if(m_queries, [nId](const PendingQuery& q) { return q.owner == nId; });
+        std::erase_if(m_queries, [iId](const PendingQuery& q) { return q.owner == iId; });
     }
 
     bool ClientsManager::ReplicateConVar(CPlayerSlot slot, const char* pszName, const char* pszValue)
@@ -413,7 +413,7 @@ namespace clients
         ClientPrint(slot, HudDestination::Alert, pszMessage);
     }
 
-    void ClientsManager::PrintToCenterHtml(CPlayerSlot slot, const char* pszMessage, int nDuration, bool bMenu)
+    void ClientsManager::PrintToCenterHtml(CPlayerSlot slot, const char* pszMessage, int iDuration, bool bMenu)
     {
         if (!SlotInRange(slot) || !pszMessage || !shared::g_pGameEventManager)
             return;
@@ -430,7 +430,7 @@ namespace clients
             return;
 
         event->SetString("loc_token", pszMessage);
-        event->SetInt("duration", nDuration);
+        event->SetInt("duration", iDuration);
         event->SetPlayer("userid", slot);
 
         FireEventToClient(slot, event);

@@ -85,14 +85,14 @@ namespace paths
     const char* PathsManager::PluginsDirectory()  { return Cached(m_sPlugins,  &paths::GetPluginsDirectory); }
     const char* PathsManager::SharedDirectory()   { return Cached(m_sShared,   &paths::GetSharedDirectory); }
 
-    const char* PathsManager::PluginConfigDirectory(PluginId nOwner)
+    const char* PathsManager::PluginConfigDirectory(PluginId iOwner)
     {
-        if (auto it = m_PluginConfigs.find(nOwner); it != m_PluginConfigs.end())
+        if (auto it = m_PluginConfigs.find(iOwner); it != m_PluginConfigs.end())
             return it->second.c_str();
 
         for (auto& plugin : pluginManager.m_plugins)
         {
-            if (!plugin || plugin->id != nOwner || !plugin->api)
+            if (!plugin || plugin->id != iOwner || !plugin->api)
                 continue;
 
             namespace fs = std::filesystem;
@@ -129,7 +129,7 @@ namespace paths
                 }
             }
 
-            auto [iter, _] = m_PluginConfigs.emplace(nOwner, std::move(directory));
+            auto [iter, _] = m_PluginConfigs.emplace(iOwner, std::move(directory));
             return iter->second.c_str();
         }
 

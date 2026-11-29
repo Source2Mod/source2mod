@@ -54,16 +54,16 @@ namespace net
         constexpr int kMaxRedirects = 5;
         constexpr uint64_t kBodyLimit = 64ull << 20;
 
-        void Start(HttpRequest request, std::function<void(HttpResult)> done, int nRedirects);
+        void Start(HttpRequest request, std::function<void(HttpResult)> done, int iRedirects);
 
         void Finish(std::function<void(HttpResult)> done, HttpResult result)
         {
             PostToMain([done = std::move(done), result = std::move(result)]() mutable { done(std::move(result)); });
         }
 
-        bool IsRedirect(int nStatus)
+        bool IsRedirect(int iStatus)
         {
-            return nStatus == 301 || nStatus == 302 || nStatus == 303 || nStatus == 307 || nStatus == 308;
+            return iStatus == 301 || iStatus == 302 || iStatus == 303 || iStatus == 307 || iStatus == 308;
         }
 
         /// @p location against the URL it came from: absolute, host-relative
@@ -96,9 +96,9 @@ namespace net
 
         public:
             Session(asio::any_io_executor ex, Url url, HttpRequest request,
-                    std::function<void(HttpResult)> done, int nRedirects)
+                    std::function<void(HttpResult)> done, int iRedirects)
                 : m_resolver(ex), m_stream(MakeStream(ex, request.verifyPeer)), m_url(std::move(url)),
-                  m_request(std::move(request)), m_done(std::move(done)), m_redirects(nRedirects)
+                  m_request(std::move(request)), m_done(std::move(done)), m_redirects(iRedirects)
             {
             }
 
@@ -261,7 +261,7 @@ namespace net
             bhttp::response_parser<bhttp::string_body> m_parser;
         };
 
-        void Start(HttpRequest request, std::function<void(HttpResult)> done, int nRedirects)
+        void Start(HttpRequest request, std::function<void(HttpResult)> done, int iRedirects)
         {
             std::optional<Url> url = ParseUrl(request.url);
             if (!url || url->websocket)
@@ -276,13 +276,13 @@ namespace net
             if (tls)
             {
                 auto session = std::make_shared<Session<beast::ssl_stream<beast::tcp_stream>>>(
-                    ex, std::move(*url), std::move(request), std::move(done), nRedirects);
+                    ex, std::move(*url), std::move(request), std::move(done), iRedirects);
                 asio::post(ex, [session] { session->Run(); });
             }
             else
             {
                 auto session = std::make_shared<Session<beast::tcp_stream>>(
-                    ex, std::move(*url), std::move(request), std::move(done), nRedirects);
+                    ex, std::move(*url), std::move(request), std::move(done), iRedirects);
                 asio::post(ex, [session] { session->Run(); });
             }
         }

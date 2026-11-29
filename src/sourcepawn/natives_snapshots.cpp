@@ -52,18 +52,18 @@ namespace sourcepawn
 {
     namespace
     {
-        cell_t ToBuffer(IPluginContext* pCtx, cell_t nAddr, cell_t nMaxlen, const char* pszValue)
+        cell_t ToBuffer(IPluginContext* pCtx, cell_t iAddr, cell_t iMaxlen, const char* pszValue)
         {
             size_t written = 0;
-            pCtx->StringToLocalUTF8(nAddr, nMaxlen, pszValue ? pszValue : "", &written);
+            pCtx->StringToLocalUTF8(iAddr, iMaxlen, pszValue ? pszValue : "", &written);
             return static_cast<cell_t>(written);
         }
 
-        IPluginFunction* Function(IPluginContext* pCtx, cell_t nId)
+        IPluginFunction* Function(IPluginContext* pCtx, cell_t iId)
         {
-            IPluginFunction* fn = pCtx->GetFunctionById(static_cast<funcid_t>(nId));
+            IPluginFunction* fn = pCtx->GetFunctionById(static_cast<funcid_t>(iId));
             if (!fn)
-                pCtx->ThrowNativeError("Invalid function id (%X)", nId);
+                pCtx->ThrowNativeError("Invalid function id (%X)", iId);
             return fn;
         }
 
@@ -88,10 +88,10 @@ namespace sourcepawn
             if (!fn)
                 return -1;
             const cell_t data = pParams[3];
-            return snapshots::snapshotsManager.GetFields(entity, [fn, data](uint32_t nPath, const char* pszName, const char* pszType, const char* pszValue)
+            return snapshots::snapshotsManager.GetFields(entity, [fn, data](uint32_t uPath, const char* pszName, const char* pszType, const char* pszValue)
             {
                 sp::CallArgs args;
-                args.PushCell(static_cast<cell_t>(nPath));
+                args.PushCell(static_cast<cell_t>(uPath));
                 args.PushString(pszName);
                 args.PushString(pszType);
                 args.PushString(pszValue);

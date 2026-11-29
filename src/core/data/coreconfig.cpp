@@ -51,14 +51,14 @@ namespace coreconfig
 {
     CoreConfig coreConfig;
 
-    bool CoreConfig::Init(char* pszError, size_t nMaxlen)
+    bool CoreConfig::Init(char* pszError, size_t uMaxlen)
     {
         const std::string path = paths::GetConfigsDirectory() + "/core";
         char confError[255] = "";
 
         if (!LoadFrom(path, confError, sizeof(confError)))
         {
-            utils::Format(pszError, nMaxlen, "Failed to load the core config. Could not read '%s'. Error: %s", path.c_str(), confError);
+            utils::Format(pszError, uMaxlen, "Failed to load the core config. Could not read '%s'. Error: %s", path.c_str(), confError);
             return false;
         }
 
@@ -66,14 +66,14 @@ namespace coreconfig
         return true;
     }
 
-    bool CoreConfig::LoadFrom(const std::string& strPath, char* pszConf_error, int nConf_error_size)
+    bool CoreConfig::LoadFrom(const std::string& strPath, char* pszConf_error, int iConf_error_size)
     {
         m_sPath = strPath;
 
         std::string error;
         if (!configs::configsManager.RegisterCore("core", kCoreConfigDefaults, SOURCE2MOD_CONFIG_DEFAULT, this, error))
         {
-            utils::Format(pszConf_error, nConf_error_size, "%s", error.c_str());
+            utils::Format(pszConf_error, iConf_error_size, "%s", error.c_str());
             return false;
         }
 

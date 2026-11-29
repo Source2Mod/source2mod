@@ -64,31 +64,31 @@ namespace sourcepawn
             return plugin ? plugin->Id() : 0;
         }
 
-        IPluginFunction* Function(IPluginContext* pCtx, cell_t nId)
+        IPluginFunction* Function(IPluginContext* pCtx, cell_t iId)
         {
-            IPluginFunction* fn = pCtx->GetFunctionById(static_cast<funcid_t>(nId));
+            IPluginFunction* fn = pCtx->GetFunctionById(static_cast<funcid_t>(iId));
             if (!fn)
-                pCtx->ThrowNativeError("Invalid function id (%X)", nId);
+                pCtx->ThrowNativeError("Invalid function id (%X)", iId);
             return fn;
         }
 
-        cell_t ToBuffer(IPluginContext* pCtx, cell_t nAddr, cell_t nMaxlen, const char* pszValue)
+        cell_t ToBuffer(IPluginContext* pCtx, cell_t iAddr, cell_t iMaxlen, const char* pszValue)
         {
             size_t written = 0;
-            pCtx->StringToLocalUTF8(nAddr, nMaxlen, pszValue ? pszValue : "", &written);
+            pCtx->StringToLocalUTF8(iAddr, iMaxlen, pszValue ? pszValue : "", &written);
             return static_cast<cell_t>(written);
         }
 
         // ---- Source2ModPermissions -------------------------------------------------
 
-        uint64 SteamId(IPluginContext* pCtx, cell_t nAddr)
+        uint64 SteamId(IPluginContext* pCtx, cell_t iAddr)
         {
-            return std::strtoull(LocalString(pCtx, nAddr), nullptr, 10);
+            return std::strtoull(LocalString(pCtx, iAddr), nullptr, 10);
         }
 
-        CPlayerSlot Slot(cell_t nValue)
+        CPlayerSlot Slot(cell_t iValue)
         {
-            return CPlayerSlot(nValue);
+            return CPlayerSlot(iValue);
         }
 
         auto& Perms()
@@ -272,11 +272,11 @@ namespace sourcepawn
         };
     }
 
-    void ForgetPermissionHooks(PluginId nId)
+    void ForgetPermissionHooks(PluginId iId)
     {
         for (auto it = g_deniedHandlers.begin(); it != g_deniedHandlers.end();)
         {
-            if (it->second == nId)
+            if (it->second == iId)
             {
                 permissions::permissionsManager.ClearAccessDeniedHandler(it->first);
                 it = g_deniedHandlers.erase(it);

@@ -252,7 +252,7 @@ namespace configs
     }
 
     bool ConfigFile::SetString(const char* pszPointer, const char* pszValue) { return Set(pszPointer, pszValue ? pszValue : ""); }
-    bool ConfigFile::SetInt64(const char* pszPointer, int64_t nValue) { return Set(pszPointer, nValue); }
+    bool ConfigFile::SetInt64(const char* pszPointer, int64_t iValue) { return Set(pszPointer, iValue); }
     bool ConfigFile::SetDouble(const char* pszPointer, double flValue) { return Set(pszPointer, flValue); }
     bool ConfigFile::SetBool(const char* pszPointer, bool bValue) { return Set(pszPointer, bValue); }
 
@@ -314,38 +314,38 @@ namespace configs
         return true;
     }
 
-    bool ConfigFile::Save(char* pszError, size_t nMaxlen)
+    bool ConfigFile::Save(char* pszError, size_t uMaxlen)
     {
         std::string why;
         if (!Write(m_Data.dump(4) + "\n", why))
         {
-            if (pszError && nMaxlen)
-                utils::Format(pszError, nMaxlen, "%s", why.c_str());
+            if (pszError && uMaxlen)
+                utils::Format(pszError, uMaxlen, "%s", why.c_str());
             return false;
         }
         return true;
     }
 
-    bool ConfigFile::Reload(char* pszError, size_t nMaxlen)
+    bool ConfigFile::Reload(char* pszError, size_t uMaxlen)
     {
         std::string why;
         if (!Read(ConfigChange::Reload, why))
         {
-            if (pszError && nMaxlen)
-                utils::Format(pszError, nMaxlen, "%s", why.c_str());
+            if (pszError && uMaxlen)
+                utils::Format(pszError, uMaxlen, "%s", why.c_str());
             return false;
         }
         Notify(ConfigChange::Reload);
         return true;
     }
 
-    bool ConfigFile::ReloadFromCommand(char* pszError, size_t nMaxlen)
+    bool ConfigFile::ReloadFromCommand(char* pszError, size_t uMaxlen)
     {
         std::string why;
         if (!Read(ConfigChange::Command, why))
         {
-            if (pszError && nMaxlen)
-                utils::Format(pszError, nMaxlen, "%s", why.c_str());
+            if (pszError && uMaxlen)
+                utils::Format(pszError, uMaxlen, "%s", why.c_str());
             return false;
         }
         Notify(ConfigChange::Command);
@@ -371,7 +371,7 @@ namespace configs
         m_pListener->OnConfigChanged(this, eReason);
     }
 
-    bool ConfigFile::Read(ConfigChange eReason, std::string& error)
+    bool ConfigFile::Read(ConfigChange eReason, std::string& strError)
     {
         std::error_code ec;
         const bool first = !m_bLoaded;
@@ -412,13 +412,13 @@ namespace configs
 
         if (!parseError.empty())
         {
-            error = m_sPath + ": " + parseError;
+            strError = m_sPath + ": " + parseError;
             if (!first || (m_nFlags & SOURCE2MOD_CONFIG_REQUIRED))
                 return false;
 
             // The first read without a usable file: run on the defaults and
             // say so loudly, rather than leave the plugin with nothing.
-            FP_ERROR("{} -- using the defaults until it is fixed", error);
+            FP_ERROR("{} -- using the defaults until it is fixed", strError);
             data = m_Defaults;
         }
 
@@ -440,7 +440,7 @@ namespace configs
             }
             if (!ok)
             {
-                error = m_sPath + ": " + (why[0] ? why : "refused by the plugin");
+                strError = m_sPath + ": " + (why[0] ? why : "refused by the plugin");
                 return false;
             }
         }
@@ -464,7 +464,7 @@ namespace configs
 
         Publish(std::move(data));
         m_bLoaded = true;
-        m_sLastError = parseError.empty() ? Join(wrongType, "; ") : error;
+        m_sLastError = parseError.empty() ? Join(wrongType, "; ") : strError;
 
         // What the watcher compares against: this read, unless the file was
         // just rewritten above (Write remembered that one).
@@ -495,17 +495,17 @@ namespace configs
                 uint32_t flags;
             };
 
-            void Add(const char* pszName, const char* pszDefaults, uint32_t nFlags) override
+            void Add(const char* pszName, const char* pszDefaults, uint32_t uFlags) override
             {
-                entries.push_back({ pszName ? pszName : "", pszDefaults ? pszDefaults : "", nFlags });
+                entries.push_back({ pszName ? pszName : "", pszDefaults ? pszDefaults : "", uFlags });
             }
 
             std::vector<Entry> entries;
         };
     }
 
-    ConfigFile* ConfigsManager::Create(PluginId nOwner, const std::string& strDirectory, const char* pszName, const char* pszDefaults,
-                                       uint32_t nFlags, ISource2ModConfigListener* pListener, std::string& strError)
+    ConfigFile* ConfigsManager::Create(PluginId iOwner, const std::string& strDirectory, const char* pszName, const char* pszDefaults,
+                                       uint32_t uFlags, ISource2ModConfigListener* pListener, std::string& strError)
     {
         if (!ValidName(pszName))
         {
@@ -513,19 +513,19 @@ namespace configs
             return nullptr;
         }
 
-        if (Get(nOwner, pszName))
+        if (Get(iOwner, pszName))
         {
             strError = std::string("config '") + pszName + "' is already registered";
             return nullptr;
         }
 
         auto config = std::make_unique<ConfigFile>();
-        config->m_nOwner = nOwner;
+        config->m_nOwner = iOwner;
         config->m_sName = pszName;
         config->m_sPath = strDirectory + "/" + pszName + ".json";
         config->m_sExamplePath = strDirectory + "/" + pszName + ".example.json";
         config->m_sDefaultsText = pszDefaults ? pszDefaults : "";
-        config->m_nFlags = nFlags;
+        config->m_nFlags = uFlags;
         config->m_pListener = pListener;
 
         std::string why;
@@ -544,35 +544,35 @@ namespace configs
         return m_configs.back().get();
     }
 
-    bool ConfigsManager::AddListener(PluginId nOwner, ISource2ModConfigListener* pListener, char* pszError, size_t nMaxlen)
+    bool ConfigsManager::AddListener(PluginId iOwner, ISource2ModConfigListener* pListener, char* pszError, size_t uMaxlen)
     {
         auto fail = [&](const std::string& strWhy)
         {
-            if (pszError && nMaxlen)
-                utils::Format(pszError, nMaxlen, "%s", strWhy.c_str());
+            if (pszError && uMaxlen)
+                utils::Format(pszError, uMaxlen, "%s", strWhy.c_str());
             return false;
         };
 
         if (!pListener)
             return fail("AddListener: no listener");
-        if (nOwner <= 0)
+        if (iOwner <= 0)
             return fail("AddListener: the listener is not a plugin's");
 
-        const char* directory = paths::pathsManager.PluginConfigDirectory(nOwner);
+        const char* directory = paths::pathsManager.PluginConfigDirectory(iOwner);
         if (!directory)
             return fail("AddListener: the plugin has no name to keep its configs under");
 
         // A second call replaces the first: its declared configs go with it.
         for (size_t i = m_configs.size(); i-- > 0;)
         {
-            if (m_configs[i]->m_nOwner == nOwner && m_configs[i]->m_bDeclared)
+            if (m_configs[i]->m_nOwner == iOwner && m_configs[i]->m_bDeclared)
                 Unregister(m_configs[i].get());
         }
-        m_listeners[nOwner] = pListener;
+        m_listeners[iOwner] = pListener;
 
         Declarations declarations;
         {
-            slow::Guard guard("config callback", "OnDeclareConfigs", nOwner);
+            slow::Guard guard("config callback", "OnDeclareConfigs", iOwner);
             pListener->OnDeclareConfigs(&declarations);
         }
 
@@ -580,13 +580,13 @@ namespace configs
         for (const auto& entry : declarations.entries)
         {
             std::string why;
-            ConfigFile* config = Create(nOwner, directory, entry.name.c_str(), entry.defaults.c_str(), entry.flags, pListener, why);
+            ConfigFile* config = Create(iOwner, directory, entry.name.c_str(), entry.defaults.c_str(), entry.flags, pListener, why);
             if (!config)
             {
                 // All or nothing: the plugin's Load() fails on this.
                 for (ConfigFile* c : created)
                     Unregister(c);
-                m_listeners.erase(nOwner);
+                m_listeners.erase(iOwner);
                 return fail(why);
             }
             config->m_bDeclared = true;
@@ -599,44 +599,44 @@ namespace configs
         return true;
     }
 
-    void ConfigsManager::RemoveListener(PluginId nOwner, ISource2ModConfigListener* pListener)
+    void ConfigsManager::RemoveListener(PluginId iOwner, ISource2ModConfigListener* pListener)
     {
-        if (nOwner <= 0)
+        if (iOwner <= 0)
             return;
 
-        m_listeners.erase(nOwner);
+        m_listeners.erase(iOwner);
         for (auto& config : m_configs)
         {
-            if (config->m_nOwner == nOwner && config->m_bDeclared)
+            if (config->m_nOwner == iOwner && config->m_bDeclared)
                 config->m_pListener = nullptr;
         }
     }
 
-    ISource2ModConfig* ConfigsManager::Register(const char* pszName, const char* pszDefaults, uint32_t nFlags,
-                                                ISource2ModConfigListener* pListener, char* pszError, size_t nMaxlen)
+    ISource2ModConfig* ConfigsManager::Register(const char* pszName, const char* pszDefaults, uint32_t uFlags,
+                                                ISource2ModConfigListener* pListener, char* pszError, size_t uMaxlen)
     {
-        return RegisterFor(PluginId(0), pszName, pszDefaults, nFlags, pListener, pszError, nMaxlen);
+        return RegisterFor(PluginId(0), pszName, pszDefaults, uFlags, pListener, pszError, uMaxlen);
     }
 
-    ISource2ModConfig* ConfigsManager::RegisterFor(PluginId nOwner, const char* pszName, const char* pszDefaults, uint32_t nFlags,
-                                                   ISource2ModConfigListener* pListener, char* pszError, size_t nMaxlen)
+    ISource2ModConfig* ConfigsManager::RegisterFor(PluginId iOwner, const char* pszName, const char* pszDefaults, uint32_t uFlags,
+                                                   ISource2ModConfigListener* pListener, char* pszError, size_t uMaxlen)
     {
         std::string why;
         ConfigFile* config = nullptr;
 
-        const char* directory = nOwner > 0 ? paths::pathsManager.PluginConfigDirectory(nOwner) : nullptr;
+        const char* directory = iOwner > 0 ? paths::pathsManager.PluginConfigDirectory(iOwner) : nullptr;
 
-        if (nOwner <= 0)
+        if (iOwner <= 0)
             why = "Register: unknown plugin";
         else if (!directory)
             why = "Register: the plugin has no name to keep its configs under";
         else
-            config = Create(nOwner, directory, pszName, pszDefaults, nFlags, pListener, why);
+            config = Create(iOwner, directory, pszName, pszDefaults, uFlags, pListener, why);
 
         if (!config)
         {
-            if (pszError && nMaxlen)
-                utils::Format(pszError, nMaxlen, "%s", why.c_str());
+            if (pszError && uMaxlen)
+                utils::Format(pszError, uMaxlen, "%s", why.c_str());
             return nullptr;
         }
 
@@ -644,10 +644,10 @@ namespace configs
         return config;
     }
 
-    ConfigFile* ConfigsManager::RegisterCore(const char* pszName, const char* pszDefaults, uint32_t nFlags,
+    ConfigFile* ConfigsManager::RegisterCore(const char* pszName, const char* pszDefaults, uint32_t uFlags,
                                              ISource2ModConfigListener* pListener, std::string& strError)
     {
-        ConfigFile* config = Create(0, paths::GetConfigsDirectory(), pszName, pszDefaults, nFlags, pListener, strError);
+        ConfigFile* config = Create(0, paths::GetConfigsDirectory(), pszName, pszDefaults, uFlags, pListener, strError);
         if (config)
             config->Notify(ConfigChange::Loaded);
         return config;
@@ -667,14 +667,14 @@ namespace configs
         m_configs.erase(it);
     }
 
-    ISource2ModConfig* ConfigsManager::Get(PluginId nOwner, const char* pszName)
+    ISource2ModConfig* ConfigsManager::Get(PluginId iOwner, const char* pszName)
     {
         if (!pszName)
             return nullptr;
 
         for (auto& config : m_configs)
         {
-            if (config->m_nOwner == nOwner && config->m_sName == pszName)
+            if (config->m_nOwner == iOwner && config->m_sName == pszName)
                 return config.get();
         }
         return nullptr;
@@ -694,13 +694,13 @@ namespace configs
         });
     }
 
-    void ConfigsManager::RemoveAllForPlugin(PluginId nId)
+    void ConfigsManager::RemoveAllForPlugin(PluginId iId)
     {
-        m_listeners.erase(nId);
+        m_listeners.erase(iId);
 
         // Nothing of the plugin's is called from here on: the listeners are
         // its code. The documents are the core's and go right away.
-        m_configs.erase(std::remove_if(m_configs.begin(), m_configs.end(), [nId](const auto& c) { return c->m_nOwner == nId; }),
+        m_configs.erase(std::remove_if(m_configs.begin(), m_configs.end(), [iId](const auto& c) { return c->m_nOwner == iId; }),
                         m_configs.end());
     }
 

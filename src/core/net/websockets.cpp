@@ -47,8 +47,8 @@ namespace websockets
     class Socket final : public ISource2ModWebSocket, public net::WebSocketHandler, public std::enable_shared_from_this<Socket>
     {
     public:
-        Socket(PluginId nOwner, std::string strUrl, ISource2ModWebSocketListener* pListener)
-            : m_owner(nOwner), m_url(std::move(strUrl)), m_pListener(pListener)
+        Socket(PluginId iOwner, std::string strUrl, ISource2ModWebSocketListener* pListener)
+            : m_owner(iOwner), m_url(std::move(strUrl)), m_pListener(pListener)
         {
         }
 
@@ -59,16 +59,16 @@ namespace websockets
             return m_pSocket && pszText && m_pSocket->Send(pszText, false);
         }
 
-        bool SendBinary(const void* pData, size_t nLength) override
+        bool SendBinary(const void* pData, size_t uLength) override
         {
-            return m_pSocket && (pData || !nLength) &&
-                   m_pSocket->Send(std::string(static_cast<const char*>(pData), pData ? nLength : 0), true);
+            return m_pSocket && (pData || !uLength) &&
+                   m_pSocket->Send(std::string(static_cast<const char*>(pData), pData ? uLength : 0), true);
         }
 
-        void Close(int nCode, const char* pszReason) override
+        void Close(int iCode, const char* pszReason) override
         {
             if (m_pSocket)
-                m_pSocket->Close(nCode, pszReason ? pszReason : "");
+                m_pSocket->Close(iCode, pszReason ? pszReason : "");
         }
 
         ESource2ModWebSocketState GetState() const override
@@ -100,15 +100,15 @@ namespace websockets
             Call("WebSocket message", [&](ISource2ModWebSocketListener* l) { l->OnWebSocketMessage(this, strData.c_str(), strData.size(), bBinary); });
         }
 
-        void OnWsClose(int nCode, std::string strReason) override
+        void OnWsClose(int iCode, std::string strReason) override
         {
-            Call("WebSocket close", [&](ISource2ModWebSocketListener* l) { l->OnWebSocketClose(this, nCode, strReason.c_str()); });
+            Call("WebSocket close", [&](ISource2ModWebSocketListener* l) { l->OnWebSocketClose(this, iCode, strReason.c_str()); });
         }
 
-        void OnWsError(std::string error) override
+        void OnWsError(std::string strError) override
         {
-            FP_DEBUG("WebSocket {}: {}", m_url, error);
-            Call("WebSocket error", [&](ISource2ModWebSocketListener* l) { l->OnWebSocketError(this, error.c_str()); });
+            FP_DEBUG("WebSocket {}: {}", m_url, strError);
+            Call("WebSocket error", [&](ISource2ModWebSocketListener* l) { l->OnWebSocketError(this, strError.c_str()); });
         }
 
     private:
@@ -137,14 +137,14 @@ namespace websockets
         std::unique_ptr<net::WebSocket> m_pSocket;
     };
 
-    ISource2ModWebSocket* WebSocketsManager::Connect(PluginId nOwner, const char* url, ISource2ModWebSocketListener* pListener,
+    ISource2ModWebSocket* WebSocketsManager::Connect(PluginId iOwner, const char* pszUrl, ISource2ModWebSocketListener* pListener,
                                                      const Source2ModWebSocketOptions& options)
     {
-        if (!url || !pListener)
+        if (!pszUrl || !pListener)
             return nullptr;
 
         net::WebSocketConfig config;
-        config.url = url;
+        config.url = pszUrl;
         for (const auto& header : options.m_Headers)
             config.headers.emplace_back(header.m_sName, header.m_sValue);
         config.autoReconnect = options.m_bAutoReconnect;
@@ -152,11 +152,11 @@ namespace websockets
         config.verifyPeer = options.m_bVerifyPeer;
         config.maxMessageSize = options.m_nMaxMessageSize;
 
-        auto socket = std::make_shared<Socket>(nOwner, url, pListener);
+        auto socket = std::make_shared<Socket>(iOwner, pszUrl, pListener);
         socket->m_pSocket = net::WebSocket::Connect(std::move(config), socket);
         if (!socket->m_pSocket)
         {
-            FP_WARN("WebSocket: '{}' is not a ws:// or wss:// URL", url);
+            FP_WARN("WebSocket: '{}' is not a ws:// or wss:// URL", pszUrl);
             return nullptr;
         }
 
@@ -176,12 +176,12 @@ namespace websockets
         going->Detach();
     }
 
-    void WebSocketsManager::RemoveAllForPlugin(PluginId nId)
+    void WebSocketsManager::RemoveAllForPlugin(PluginId iId)
     {
         std::vector<std::shared_ptr<Socket>> going;
         for (auto it = m_sockets.begin(); it != m_sockets.end();)
         {
-            if ((*it)->m_owner == nId)
+            if ((*it)->m_owner == iId)
             {
                 going.push_back(std::move(*it));
                 it = m_sockets.erase(it);

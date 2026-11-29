@@ -96,36 +96,36 @@
 PluginManager pluginManager;
 
 // The base of the module an address lies in, or nullptr.
-static LibHandle OpenLib(const char* path, std::string& outError)
+static LibHandle OpenLib(const char* pszPath, std::string& strOutError)
 {
 #ifdef _WIN32
-    auto lib = LoadLibraryA(path);
+    auto lib = LoadLibraryA(pszPath);
     if (!lib)
     {
-        outError = "LoadLibrary failed";
+        strOutError = "LoadLibrary failed";
     }
     return lib;
 #else
     dlerror();
 
-    void* lib = dlopen(path, RTLD_NOW);
+    void* lib = dlopen(pszPath, RTLD_NOW);
     if (!lib)
     {
         const char* err = dlerror();
-        outError = err ? err : "unknown dlopen error";
+        strOutError = err ? err : "unknown dlopen error";
     }
 
     return lib;
 #endif
 }
 
-static void CloseLib(LibHandle lib)
+static void CloseLib(LibHandle pLib)
 {
 #ifdef _WIN32
     // Loaded from a private copy (ShadowCopy): it goes with the library.
     char path[MAX_PATH]{};
-    const DWORD length = GetModuleFileNameA(lib, path, sizeof(path));
-    FreeLibrary(lib);
+    const DWORD length = GetModuleFileNameA(pLib, path, sizeof(path));
+    FreeLibrary(pLib);
 
     if (length > 0 && length < sizeof(path))
     {
@@ -135,7 +135,7 @@ static void CloseLib(LibHandle lib)
             std::filesystem::remove(file, ec);
     }
 #else
-    dlclose(lib);
+    dlclose(pLib);
 #endif
 }
 
@@ -184,12 +184,12 @@ static std::string ShadowCopy(const char* pszFullPath, std::string& strOutError)
     return copy.string();
 }
 
-static void* GetSymbol(LibHandle lib, const char* name)
+static void* GetSymbol(LibHandle pLib, const char* pszName)
 {
 #ifdef _WIN32
-    return (void*)GetProcAddress(lib, name);
+    return (void*)GetProcAddress(pLib, pszName);
 #else
-    return dlsym(lib, name);
+    return dlsym(pLib, pszName);
 #endif
 }
 
@@ -213,11 +213,11 @@ static std::vector<std::filesystem::path> ListPluginFiles(const std::filesystem:
 
     std::sort(files.begin(), files.end(), [](const fs::path& a, const fs::path& b) {
         const std::string x = a.filename().string(), y = b.filename().string();
-        const bool less = std::lexicographical_compare(x.begin(), x.end(), y.begin(), y.end(), [](unsigned char nC1, unsigned char nC2) {
-            return std::tolower(nC1) < std::tolower(nC2);
+        const bool less = std::lexicographical_compare(x.begin(), x.end(), y.begin(), y.end(), [](unsigned char uC1, unsigned char uC2) {
+            return std::tolower(uC1) < std::tolower(uC2);
         });
-        const bool greater = std::lexicographical_compare(y.begin(), y.end(), x.begin(), x.end(), [](unsigned char nC1, unsigned char nC2) {
-            return std::tolower(nC1) < std::tolower(nC2);
+        const bool greater = std::lexicographical_compare(y.begin(), y.end(), x.begin(), x.end(), [](unsigned char uC1, unsigned char uC2) {
+            return std::tolower(uC1) < std::tolower(uC2);
         });
         return less || (!greater && x < y);
     });
@@ -301,20 +301,20 @@ bool PluginManager::IsPluginLoaded(const std::string& strFullPath)
     return false;
 }
 
-bool PluginManager::LoadPluginFromPath(const char* fullPath, char* error, size_t maxlen, bool bHotReload)
+bool PluginManager::LoadPluginFromPath(const char* pszFullPath, char* error, size_t maxlen, bool bHotReload)
 {
     // One extension for both kinds: a SourcePawn binary starts with the SMX
     // magic, anything else is a native plugin and goes to the loader.
-    if (sourcepawn::IsScriptFile(fullPath))
-        return LoadScriptFromPath(fullPath, error, maxlen, bHotReload);
+    if (sourcepawn::IsScriptFile(pszFullPath))
+        return LoadScriptFromPath(pszFullPath, error, maxlen, bHotReload);
 
     std::string dlErr;
     std::string copyErr;
-    const std::string loadPath = ShadowCopy(fullPath, copyErr);
+    const std::string loadPath = ShadowCopy(pszFullPath, copyErr);
     if (loadPath.empty())
-        FP_WARN("No private copy of {} ({}); loading it in place, so it must not be overwritten while loaded", fullPath, copyErr);
+        FP_WARN("No private copy of {} ({}); loading it in place, so it must not be overwritten while loaded", pszFullPath, copyErr);
 
-    auto lib = OpenLib(loadPath.empty() ? fullPath : loadPath.c_str(), dlErr);
+    auto lib = OpenLib(loadPath.empty() ? pszFullPath : loadPath.c_str(), dlErr);
 
     if (!loadPath.empty())
     {
@@ -332,15 +332,15 @@ bool PluginManager::LoadPluginFromPath(const char* fullPath, char* error, size_t
         if (error && maxlen)
             utils::Format(error, maxlen, "%s", dlErr.c_str());
 
-        FP_ERROR("Failed to load {}: {}", fullPath, dlErr);
+        FP_ERROR("Failed to load {}: {}", pszFullPath, dlErr);
         return false;
     }
 
     auto fn = (CreateInterfaceFn)GetSymbol(lib, "CreateInterface");
     if (!fn)
     {
-        FP_ERROR("Failed to load {}: no CreateInterface export", fullPath);
-        FAILF("CreateInterface not found in %s", fullPath);
+        FP_ERROR("Failed to load {}: no CreateInterface export", pszFullPath);
+        FAILF("CreateInterface not found in %s", pszFullPath);
     }
 
     int ret = 0;
@@ -348,37 +348,37 @@ bool PluginManager::LoadPluginFromPath(const char* fullPath, char* error, size_t
 
     if (!plugin || ret != SOURCE2MOD_IFACE_OK)
     {
-        FP_ERROR("Failed to load {}: it does not expose " SOURCE2MOD_PLAPI_NAME, fullPath);
+        FP_ERROR("Failed to load {}: it does not expose " SOURCE2MOD_PLAPI_NAME, pszFullPath);
         FAIL("Invalid plugin interface");
     }
 
-    return AddPlugin(fullPath, lib, plugin, nullptr, error, maxlen, bHotReload);
+    return AddPlugin(pszFullPath, lib, plugin, nullptr, error, maxlen, bHotReload);
 }
 
-bool PluginManager::LoadScriptFromPath(const char* fullPath, char* pszError, size_t nMaxlen, bool bHotReload)
+bool PluginManager::LoadScriptFromPath(const char* pszFullPath, char* pszError, size_t uMaxlen, bool bHotReload)
 {
     std::string err;
-    auto script = sourcepawn::Open(fullPath, err);
+    auto script = sourcepawn::Open(pszFullPath, err);
     if (!script)
     {
-        FP_ERROR("Failed to load {}: {}", fullPath, err);
-        if (pszError && nMaxlen)
-            utils::Format(pszError, nMaxlen, "%s", err.c_str());
+        FP_ERROR("Failed to load {}: {}", pszFullPath, err);
+        if (pszError && uMaxlen)
+            utils::Format(pszError, uMaxlen, "%s", err.c_str());
         return false;
     }
 
     ISource2ModPlugin* plugin = script.get();
-    return AddPlugin(fullPath, nullptr, plugin, std::move(script), pszError, nMaxlen, bHotReload);
+    return AddPlugin(pszFullPath, nullptr, plugin, std::move(script), pszError, uMaxlen, bHotReload);
 }
 
-bool PluginManager::AddPlugin(const char* fullPath, LibHandle lib, ISource2ModPlugin* plugin,
+bool PluginManager::AddPlugin(const char* pszFullPath, LibHandle lib, ISource2ModPlugin* pPlugin,
                               std::shared_ptr<sourcepawn::ScriptPlugin> script, char* error, size_t maxlen, bool bHotReload)
 {
 
     // Newer would ask this core for things it does not have.
-    if (plugin->GetApiVersion() > SOURCE2MOD_PLAPI_VERSION)
+    if (pPlugin->GetApiVersion() > SOURCE2MOD_PLAPI_VERSION)
     {
-        FP_ERROR("Failed to load {}: plugin API version {} but this core speaks {}", fullPath, plugin->GetApiVersion(), SOURCE2MOD_PLAPI_VERSION);
+        FP_ERROR("Failed to load {}: plugin API version {} but this core speaks {}", pszFullPath, pPlugin->GetApiVersion(), SOURCE2MOD_PLAPI_VERSION);
         FAIL("Plugin built against a newer SDK than this core");
     }
 
@@ -386,19 +386,19 @@ bool PluginManager::AddPlugin(const char* fullPath, LibHandle lib, ISource2ModPl
     // were reordered and ISource2ModCommands went to 003, so an older plugin
     // would be called through the wrong vtable slots and handed no commands
     // interface. Its GetApiVersion() is the first slot and safe to ask.
-    if (plugin->GetApiVersion() < SOURCE2MOD_PLAPI_MIN)
+    if (pPlugin->GetApiVersion() < SOURCE2MOD_PLAPI_MIN)
     {
         FP_ERROR("Failed to load {}: plugin API version {} but this core needs {} -- update the plugin or rebuild it against the current SDK",
-                 fullPath, plugin->GetApiVersion(), SOURCE2MOD_PLAPI_MIN);
+                 pszFullPath, pPlugin->GetApiVersion(), SOURCE2MOD_PLAPI_MIN);
         FAIL("Plugin built against an older SDK than this core");
     }
 
     auto pl = std::make_unique<Source2ModPlugin>();
     pl->id = m_nextId++;
     pl->lib = lib;
-    pl->api = plugin;
-    pl->apiVersion = plugin->GetApiVersion();
-    pl->path = fullPath;
+    pl->api = pPlugin;
+    pl->apiVersion = pPlugin->GetApiVersion();
+    pl->path = pszFullPath;
     pl->script = std::move(script);
 
     m_plugins.push_back(std::move(pl));
@@ -415,7 +415,7 @@ bool PluginManager::AddPlugin(const char* fullPath, LibHandle lib, ISource2ModPl
     if (stored->script)
         stored->script->SetId(stored->id);
     stored->coreApi = std::make_unique<PluginApi>(stored->id);
-    const bool loaded = plugin->Load(stored->coreApi.get(), err, sizeof(err), late);
+    const bool loaded = pPlugin->Load(stored->coreApi.get(), err, sizeof(err), late);
     PluginApi::SetLoadingPlugin(nullptr);
 
     if (!loaded)
@@ -436,7 +436,7 @@ bool PluginManager::AddPlugin(const char* fullPath, LibHandle lib, ISource2ModPl
 
         // Said out loud: a plugin that refuses to load is otherwise invisible,
         // LoadAll() has nobody to hand the error to.
-        FP_ERROR("Plugin {} refused to load: {}", std::filesystem::path(fullPath).stem().string(), err[0] ? err : "(no reason given)");
+        FP_ERROR("Plugin {} refused to load: {}", std::filesystem::path(pszFullPath).stem().string(), err[0] ? err : "(no reason given)");
 
         FAILF("Plugin load failed: %s", err);
     }
@@ -470,25 +470,25 @@ bool PluginManager::AddPlugin(const char* fullPath, LibHandle lib, ISource2ModPl
     }
 
     if (bHotReload)
-        FP_INFO("Hot reloaded plugin {}", std::filesystem::path(fullPath).stem().string());
+        FP_INFO("Hot reloaded plugin {}", std::filesystem::path(pszFullPath).stem().string());
     else
-        FP_DEBUG("Loaded plugin {}", std::filesystem::path(fullPath).stem().string());
+        FP_DEBUG("Loaded plugin {}", std::filesystem::path(pszFullPath).stem().string());
     return true;
 }
 
-bool PluginManager::LoadPlugin(const char* pszPath, char* pszError, size_t nMaxlen)
+bool PluginManager::LoadPlugin(const char* pszPath, char* pszError, size_t uMaxlen)
 {
     std::string ambiguous;
     std::string fullPath = FindPluginBinary(pszPath, ambiguous);
 
     if (fullPath.empty())
     {
-        if (pszError && nMaxlen)
+        if (pszError && uMaxlen)
         {
             if (ambiguous.empty())
-                utils::Format(pszError, nMaxlen, "Plugin '%s' not found", pszPath);
+                utils::Format(pszError, uMaxlen, "Plugin '%s' not found", pszPath);
             else
-                utils::Format(pszError, nMaxlen, "'%s' matches several plugins (%s); give the full name", pszPath, ambiguous.c_str());
+                utils::Format(pszError, uMaxlen, "'%s' matches several plugins (%s); give the full name", pszPath, ambiguous.c_str());
         }
 
         return false;
@@ -502,13 +502,13 @@ bool PluginManager::LoadPlugin(const char* pszPath, char* pszError, size_t nMaxl
 
         if (existing == normalized)
         {
-            if (pszError && nMaxlen)
-                utils::Format(pszError, nMaxlen, "Plugin already loaded (same file)");
+            if (pszError && uMaxlen)
+                utils::Format(pszError, uMaxlen, "Plugin already loaded (same file)");
             return false;
         }
     }
 
-    return LoadPluginFromPath(fullPath.c_str(), pszError, nMaxlen, false);
+    return LoadPluginFromPath(fullPath.c_str(), pszError, uMaxlen, false);
 }
 
 namespace
@@ -523,13 +523,13 @@ namespace
     // therefore waits for the next frame, when everything has unwound, and
     // for the async removals still calling back into the library. A
     // SourcePawn plugin has no library; its runtime is what waits instead.
-    void CloseLibNextFrame(PluginId nId, LibHandle pLib, std::shared_ptr<sourcepawn::ScriptPlugin> script, std::string strReloadPath)
+    void CloseLibNextFrame(PluginId iId, LibHandle pLib, std::shared_ptr<sourcepawn::ScriptPlugin> script, std::string strReloadPath)
     {
-        scheduler::schedulerManager.NextFrame(0, [nId, pLib, script = std::move(script), reloadPath = std::move(strReloadPath)]() mutable
+        scheduler::schedulerManager.NextFrame(0, [iId, pLib, script = std::move(script), reloadPath = std::move(strReloadPath)]() mutable
         {
-            if (pluginkhook::HasPendingRemovals(nId))
+            if (pluginkhook::HasPendingRemovals(iId))
             {
-                CloseLibNextFrame(nId, pLib, std::move(script), std::move(reloadPath));
+                CloseLibNextFrame(iId, pLib, std::move(script), std::move(reloadPath));
                 return;
             }
 
@@ -555,25 +555,25 @@ namespace
     }
 }
 
-bool PluginManager::ReloadPlugin(int nId)
+bool PluginManager::ReloadPlugin(int iId)
 {
     std::string path;
 
     for (auto it = m_plugins.begin(); it != m_plugins.end(); ++it)
     {
-        if ((*it)->id != nId)
+        if ((*it)->id != iId)
             continue;
 
         path = (*it)->path;
 
         for (auto& other : m_plugins)
             for (auto* l : other->listeners)
-                l->OnPluginUnload(nId, (*it)->api->GetName());
+                l->OnPluginUnload(iId, (*it)->api->GetName());
 
         char err[128]{};
         (*it)->api->Unload(err, sizeof(err));
         (*it)->listeners.clear();
-        appsystem::RemoveAllForPlugin(nId);
+        appsystem::RemoveAllForPlugin(iId);
 
         CloseLibNextFrame(**it, path);
 
@@ -599,27 +599,27 @@ bool PluginManager::ReloadPluginByPath(const std::string& strFullPath)
     return false;
 }
 
-bool PluginManager::UnloadPlugin(PluginId nId)
+bool PluginManager::UnloadPlugin(PluginId iId)
 {
     for (auto it = m_plugins.begin(); it != m_plugins.end(); ++it)
     {
         auto& p = *it;
 
-        if (p->id != nId)
+        if (p->id != iId)
             continue;
 
         // notify listeners FIRST
         for (auto& other : m_plugins)
         {
             for (auto* l : other->listeners)
-                l->OnPluginUnload(nId, p->api->GetName());
+                l->OnPluginUnload(iId, p->api->GetName());
         }
 
         char err[128]{};
         p->api->Unload(err, sizeof(err));
 
         p->listeners.clear();
-        appsystem::RemoveAllForPlugin(nId);
+        appsystem::RemoveAllForPlugin(iId);
 
         CloseLibNextFrame(*p);
 
@@ -857,10 +857,10 @@ void PluginManager::StartFileWatcher()
         const std::filesystem::path dirPath(dir);
         HotReloadDebounce debounce;
 
-        auto queueReload = [this](const std::string& name, const std::filesystem::path& path)
+        auto queueReload = [this](const std::string& strName, const std::filesystem::path& path)
         {
             std::string fullPath = path.string();
-            FP_INFO("Detected change in {}, queuing hot reload...", name);
+            FP_INFO("Detected change in {}, queuing hot reload...", strName);
             // Owner 0: Source2Mod's own, so the reload it is
             // about to do does not throw the task away.
             // Off the watcher thread first, then to the command
@@ -1033,21 +1033,21 @@ void PluginManager::AddListener(ISource2ModPlugin* pPlugin, ISource2ModListener*
     }
 }
 
-void PluginManager::FireMetamodPluginLoaded(SourceMM::PluginId nId)
+void PluginManager::FireMetamodPluginLoaded(SourceMM::PluginId iId)
 {
     for (auto& p : pluginManager.m_plugins)
     {
         for (auto* l : p->listeners)
-            l->OnMetamodPluginLoad(nId);
+            l->OnMetamodPluginLoad(iId);
     }
 }
 
-void PluginManager::FireMetamodPluginUnloaded(SourceMM::PluginId nId)
+void PluginManager::FireMetamodPluginUnloaded(SourceMM::PluginId iId)
 {
     for (auto& p : pluginManager.m_plugins)
     {
         for (auto* l : p->listeners)
-            l->OnMetamodPluginUnload(nId);
+            l->OnMetamodPluginUnload(iId);
     }
 }
 
@@ -1081,15 +1081,15 @@ void PluginManager::QueuePending()
     g_pEngineServer->ServerCommand("s2m _pending\n");
 }
 
-bool PluginManager::RequestUnload(int nId)
+bool PluginManager::RequestUnload(int iId)
 {
     if (m_bUnloadingAll)
         return true;
 
-    const bool known = std::any_of(m_plugins.begin(), m_plugins.end(), [nId](const auto& p) { return p->id == nId; });
+    const bool known = std::any_of(m_plugins.begin(), m_plugins.end(), [iId](const auto& p) { return p->id == iId; });
     if (known)
     {
-        m_unloadRequests.push_back(nId);
+        m_unloadRequests.push_back(iId);
         QueuePending();
     }
     return known;
@@ -1135,30 +1135,30 @@ void PluginManager::RunPending()
         } \
     }
 
-const char* PluginManager::NameOf(int nId) const
+const char* PluginManager::NameOf(int iId) const
 {
     for (const auto& p : m_plugins)
     {
-        if (p->id == nId && p->api)
+        if (p->id == iId && p->api)
             return p->api->GetName();
     }
 
     return "an unloaded plugin";
 }
 
-void PluginManager::OnClientAuthorized(CPlayerSlot slot, uint64 steamId)
+void PluginManager::OnClientAuthorized(CPlayerSlot slot, uint64 uSteamId)
 {
-    PLUGINS_FANOUT(3, OnClientAuthorized(slot, steamId))
+    PLUGINS_FANOUT(3, OnClientAuthorized(slot, uSteamId))
 }
 
-void PluginManager::OnClientAuthorizeFailed(CPlayerSlot slot, uint64 steamId)
+void PluginManager::OnClientAuthorizeFailed(CPlayerSlot slot, uint64 uSteamId)
 {
-    PLUGINS_FANOUT(3, OnClientAuthorizeFailed(slot, steamId))
+    PLUGINS_FANOUT(3, OnClientAuthorizeFailed(slot, uSteamId))
 }
 
-void PluginManager::OnPermissionsChanged(uint64 steamId)
+void PluginManager::OnPermissionsChanged(uint64 uSteamId)
 {
-    PLUGINS_FANOUT(3, OnPermissionsChanged(steamId))
+    PLUGINS_FANOUT(3, OnPermissionsChanged(uSteamId))
 }
 
 #undef PLUGINS_FANOUT

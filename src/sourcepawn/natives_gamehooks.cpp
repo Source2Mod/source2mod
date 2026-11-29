@@ -86,22 +86,22 @@ namespace sourcepawn
             return plugin ? plugin->Id() : 0;
         }
 
-        IPluginFunction* Function(IPluginContext* pCtx, cell_t nId)
+        IPluginFunction* Function(IPluginContext* pCtx, cell_t iId)
         {
-            IPluginFunction* fn = pCtx->GetFunctionById(static_cast<funcid_t>(nId));
+            IPluginFunction* fn = pCtx->GetFunctionById(static_cast<funcid_t>(iId));
             if (!fn)
-                pCtx->ThrowNativeError("Invalid function id (%X)", nId);
+                pCtx->ThrowNativeError("Invalid function id (%X)", iId);
             return fn;
         }
 
-        CEntityInstance* EntityAt(IPluginContext* pCtx, cell_t nEntity)
+        CEntityInstance* EntityAt(IPluginContext* pCtx, cell_t iEntity)
         {
-            return EntityArg(pCtx, nEntity);
+            return EntityArg(pCtx, iEntity);
         }
 
-        Action ToAction(cell_t nRes)
+        Action ToAction(cell_t iRes)
         {
-            return static_cast<Action>(std::clamp<cell_t>(nRes, 0, 2));
+            return static_cast<Action>(std::clamp<cell_t>(iRes, 0, 2));
         }
 
         HandleType FrameType(const char* pszName)
@@ -130,17 +130,17 @@ namespace sourcepawn
         };
         std::vector<Frame*> g_frames;
 
-        cell_t Lend(HandleType nType, void* pObject)
+        cell_t Lend(HandleType uType, void* pObject)
         {
             if (!pObject || g_frames.empty())
                 return 0;
             Frame* f = g_frames.back();
             for (const Frame::Lent& l : f->lent)
-                if (l.object == pObject && l.type == nType)
+                if (l.object == pObject && l.type == uType)
                     return l.handle;
-            const cell_t h = Handles().Create(nType, pObject, f->owner);
+            const cell_t h = Handles().Create(uType, pObject, f->owner);
             if (h)
-                f->lent.push_back({ pObject, nType, h });
+                f->lent.push_back({ pObject, uType, h });
             return h;
         }
 
@@ -241,12 +241,12 @@ namespace sourcepawn
         }
 
         template <typename C>
-        HookReturn<typename C::Return> RunHandler(IPluginFunction* pFn, PluginId nOwner, C& c, bool bPost)
+        HookReturn<typename C::Return> RunHandler(IPluginFunction* pFn, PluginId iOwner, C& c, bool bPost)
         {
             using R = typename C::Return;
-            Frame frame{ &c, nOwner, {} };
+            Frame frame{ &c, iOwner, {} };
             g_frames.push_back(&frame);
-            const cell_t handle = Handles().Create(CtxType<C>(), &frame, nOwner);
+            const cell_t handle = Handles().Create(CtxType<C>(), &frame, iOwner);
 
             sp::CallArgs args;
             args.PushCell(handle);
@@ -292,22 +292,22 @@ namespace sourcepawn
         std::map<Source2ModHookId, PluginId> g_hooks;
 
         template <typename C>
-        Source2ModHookId AddScriptHook(IPluginFunction* pFn, PluginId nOwner, HookPointId ePoint, const HookTarget& target,
+        Source2ModHookId AddScriptHook(IPluginFunction* pFn, PluginId iOwner, HookPointId ePoint, const HookTarget& target,
                                        const HookFilter& filter, bool bPost)
         {
-            HookHandler<C> handler([pFn, nOwner](C& c, bool p) -> HookReturn<typename C::Return>
+            HookHandler<C> handler([pFn, iOwner](C& c, bool p) -> HookReturn<typename C::Return>
             {
-                return RunHandler(pFn, nOwner, c, p);
+                return RunHandler(pFn, iOwner, c, p);
             });
-            return hooks::hooksManager.AddHookFor(nOwner, ePoint, nullptr, target, filter, &handler, bPost);
+            return hooks::hooksManager.AddHookFor(iOwner, ePoint, nullptr, target, filter, &handler, bPost);
         }
 
-        Source2ModHookId AddForPoint(IPluginFunction* fn, PluginId owner, HookPointId point, const HookTarget& target,
-                                     const HookFilter& filter, bool post)
+        Source2ModHookId AddForPoint(IPluginFunction* pFn, PluginId iOwner, HookPointId ePoint, const HookTarget& target,
+                                     const HookFilter& filter, bool bPost)
         {
-            switch (point)
+            switch (ePoint)
             {
-#define S2M_POINT(P, C) case HookPointId::P: return AddScriptHook<C>(fn, owner, point, target, filter, post);
+#define S2M_POINT(P, C) case HookPointId::P: return AddScriptHook<C>(pFn, iOwner, ePoint, target, filter, bPost);
                 S2M_POINT(TakeDamage, TakeDamageContext)
                 S2M_POINT(CanAcquire, CanAcquireContext)
                 S2M_POINT(CanMove, CanMoveContext)
@@ -375,32 +375,32 @@ namespace sourcepawn
 
         // The object behind an instance argument: an entity (handle) or a
         // SchemaObject (services, game rules, ...).
-        void* InstanceArg(IPluginContext* pCtx, cell_t nValue)
+        void* InstanceArg(IPluginContext* pCtx, cell_t iValue)
         {
-            if (IsEntityCell(nValue))
-                return EntityArg(pCtx, nValue);
-            return nValue ? SchemaObjectPointer(pCtx, nValue) : nullptr;
+            if (IsEntityCell(iValue))
+                return EntityArg(pCtx, iValue);
+            return iValue ? SchemaObjectPointer(pCtx, iValue) : nullptr;
         }
 
-        HookFilter FilterArgs(IPluginContext* pCtx, const cell_t* pParams, int nFirst)
+        HookFilter FilterArgs(IPluginContext* pCtx, const cell_t* pParams, int iFirst)
         {
             HookFilter f;
-            f.designerName = pParams[0] >= nFirst ? LocalString(pCtx, pParams[nFirst]) : "";
-            f.name = pParams[0] >= nFirst + 1 ? LocalString(pCtx, pParams[nFirst + 1]) : "";
+            f.designerName = pParams[0] >= iFirst ? LocalString(pCtx, pParams[iFirst]) : "";
+            f.name = pParams[0] >= iFirst + 1 ? LocalString(pCtx, pParams[iFirst + 1]) : "";
             return f;
         }
 
-        cell_t AddNative(IPluginContext* pCtx, cell_t nPoint, cell_t nFnId, bool bPost, const HookTarget& target, const HookFilter& filter)
+        cell_t AddNative(IPluginContext* pCtx, cell_t iPoint, cell_t iFnId, bool bPost, const HookTarget& target, const HookFilter& filter)
         {
-            IPluginFunction* fn = Function(pCtx, nFnId);
+            IPluginFunction* fn = Function(pCtx, iFnId);
             if (!fn)
                 return 0;
-            if (nPoint == static_cast<cell_t>(HookPointId::Function))
+            if (iPoint == static_cast<cell_t>(HookPointId::Function))
                 return pCtx->ThrowNativeError("HookPoint_Function: use Source2ModHooks.HookFunction");
             const PluginId owner = CallerId(pCtx);
-            const Source2ModHookId id = AddForPoint(fn, owner, static_cast<HookPointId>(nPoint), target, filter, bPost);
+            const Source2ModHookId id = AddForPoint(fn, owner, static_cast<HookPointId>(iPoint), target, filter, bPost);
             if (!id)
-                return pCtx->ThrowNativeError("Hook point %d cannot be hooked this way (unknown point, or a target it does not take)", nPoint);
+                return pCtx->ThrowNativeError("Hook point %d cannot be hooked this way (unknown point, or a target it does not take)", iPoint);
             g_hooks[id] = owner;
             return id;
         }
@@ -426,10 +426,10 @@ namespace sourcepawn
             return AddNative(pCtx, pParams[1], pParams[3], pParams[4] != 0, HookTarget::Class(LocalString(pCtx, pParams[2])), FilterArgs(pCtx, pParams, 5));
         }
 
-        bool UnhookScript(Source2ModHookId nId)
+        bool UnhookScript(Source2ModHookId iId)
         {
-            g_hooks.erase(nId);
-            return hooks::hooksManager.Unhook(nId);
+            g_hooks.erase(iId);
+            return hooks::hooksManager.Unhook(iId);
         }
 
         cell_t N_HooksUnhook(IPluginContext* pCtx, const cell_t* pParams)
@@ -448,9 +448,9 @@ namespace sourcepawn
         }
 
         template <typename C>
-        C* Ctx(IPluginContext* pCtx, cell_t nHandle)
+        C* Ctx(IPluginContext* pCtx, cell_t iHandle)
         {
-            auto* f = static_cast<Frame*>(ReadHandle(pCtx, nHandle, CtxType<C>()));
+            auto* f = static_cast<Frame*>(ReadHandle(pCtx, iHandle, CtxType<C>()));
             return f ? static_cast<C*>(f->ctx) : nullptr;
         }
 
@@ -474,19 +474,19 @@ namespace sourcepawn
                 return static_cast<cell_t>(c->CallOriginal());
         }
 
-        cell_t VecOut(IPluginContext* pCtx, cell_t nAddr, const float* v, int n = 3)
+        cell_t VecOut(IPluginContext* pCtx, cell_t iAddr, const float* v, int n = 3)
         {
             cell_t* out;
-            pCtx->LocalToPhysAddr(nAddr, &out);
+            pCtx->LocalToPhysAddr(iAddr, &out);
             for (int i = 0; i < 3; i++)
                 out[i] = i < n ? sp_ftoc(v[i]) : sp_ftoc(0.0f);
             return 1;
         }
 
-        cell_t VecIn(IPluginContext* pCtx, cell_t nAddr, float* v, int n = 3)
+        cell_t VecIn(IPluginContext* pCtx, cell_t iAddr, float* v, int n = 3)
         {
             cell_t* in;
-            pCtx->LocalToPhysAddr(nAddr, &in);
+            pCtx->LocalToPhysAddr(iAddr, &in);
             for (int i = 0; i < n; i++)
                 v[i] = sp_ctof(in[i]);
             return 1;
@@ -704,9 +704,9 @@ namespace sourcepawn
 
         // The fields read every tick, without reflection or a handle per message.
         template <typename C>
-        const CBaseUserCmdPB* CommandBase(IPluginContext* pCtx, cell_t nHandle)
+        const CBaseUserCmdPB* CommandBase(IPluginContext* pCtx, cell_t iHandle)
         {
-            C* c = Ctx<C>(pCtx, nHandle);
+            C* c = Ctx<C>(pCtx, iHandle);
             return c && c->cmd ? &static_cast<CUserCmd*>(c->cmd)->base() : nullptr;
         }
 
@@ -717,10 +717,10 @@ namespace sourcepawn
             return c ? LendCommand(c->cmd) : 0;
         }
 
-        void WriteCells(cell_t* pOut, uint64 nValue)
+        void WriteCells(cell_t* pOut, uint64 uValue)
         {
-            pOut[0] = static_cast<cell_t>(nValue & 0xFFFFFFFFu);
-            pOut[1] = static_cast<cell_t>(nValue >> 32);
+            pOut[0] = static_cast<cell_t>(uValue & 0xFFFFFFFFu);
+            pOut[1] = static_cast<cell_t>(uValue >> 32);
         }
 
         // GetButtons(int held[2], int changed[2], int scroll[2])
@@ -875,23 +875,23 @@ namespace sourcepawn
         // ---- CTakeDamageInfo / CTakeDamageResult / CMoveData fields -----------------
 
         template <typename T>
-        T* Lent(IPluginContext* pCtx, cell_t nHandle, HandleType nType)
+        T* Lent(IPluginContext* pCtx, cell_t iHandle, HandleType uType)
         {
-            return static_cast<T*>(ReadHandle(pCtx, nHandle, nType));
+            return static_cast<T*>(ReadHandle(pCtx, iHandle, uType));
         }
 
-        void WriteMask64(IPluginContext* pCtx, cell_t nAddr, uint64_t v)
+        void WriteMask64(IPluginContext* pCtx, cell_t iAddr, uint64_t v)
         {
             cell_t* out;
-            pCtx->LocalToPhysAddr(nAddr, &out);
+            pCtx->LocalToPhysAddr(iAddr, &out);
             out[0] = static_cast<cell_t>(v & 0xFFFFFFFFu);
             out[1] = static_cast<cell_t>(v >> 32);
         }
 
-        uint64_t ReadMask64(IPluginContext* pCtx, cell_t nAddr)
+        uint64_t ReadMask64(IPluginContext* pCtx, cell_t iAddr)
         {
             cell_t* in;
-            pCtx->LocalToPhysAddr(nAddr, &in);
+            pCtx->LocalToPhysAddr(iAddr, &in);
             return static_cast<uint32_t>(in[0]) | (static_cast<uint64_t>(static_cast<uint32_t>(in[1])) << 32);
         }
 
@@ -934,9 +934,9 @@ namespace sourcepawn
 #define S2M_ENTITY(v) EntityCell((v).Get())
 #define S2M_HANDLE(v) CHandle<CBaseEntity>(static_cast<CBaseEntity*>(OptionalEntityAt(ctx, v)))
 
-        CEntityInstance* OptionalEntityAt(IPluginContext* pCtx, cell_t nIndex)
+        CEntityInstance* OptionalEntityAt(IPluginContext* pCtx, cell_t iIndex)
         {
-            return nIndex == -1 ? nullptr : EntityAt(pCtx, nIndex);
+            return iIndex == -1 ? nullptr : EntityAt(pCtx, iIndex);
         }
 
         // CTakeDamageInfo
@@ -1486,11 +1486,11 @@ namespace sourcepawn
         };
     }
 
-    void ForgetGameHooks(PluginId nId)
+    void ForgetGameHooks(PluginId iId)
     {
         std::vector<Source2ModHookId> ids;
         for (const auto& [hookId, owner] : g_hooks)
-            if (owner == nId)
+            if (owner == iId)
                 ids.push_back(hookId);
         for (Source2ModHookId hookId : ids)
             UnhookScript(hookId);

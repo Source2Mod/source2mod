@@ -275,11 +275,11 @@ namespace files
         return n->m_text.c_str();
     }
 
-    int KeyValues::GetInt(const char* pszKey, int nDef)
+    int KeyValues::GetInt(const char* pszKey, int iDef)
     {
         auto* n = static_cast<KeyValues*>(FindKey(pszKey));
         if (!n || n->IsSection())
-            return nDef;
+            return iDef;
         switch (n->m_type)
         {
         case SOURCE2MOD_KV_STRING: return std::atoi(n->m_string.c_str());
@@ -301,11 +301,11 @@ namespace files
         }
     }
 
-    uint64_t KeyValues::GetUint64(const char* pszKey, uint64_t nDef)
+    uint64_t KeyValues::GetUint64(const char* pszKey, uint64_t uDef)
     {
         auto* n = static_cast<KeyValues*>(FindKey(pszKey));
         if (!n || n->IsSection())
-            return nDef;
+            return uDef;
         switch (n->m_type)
         {
         case SOURCE2MOD_KV_STRING: return std::strtoull(n->m_string.c_str(), nullptr, 10);
@@ -314,16 +314,16 @@ namespace files
         }
     }
 
-    uint32_t KeyValues::GetColor(const char* pszKey, uint32_t nDef)
+    uint32_t KeyValues::GetColor(const char* pszKey, uint32_t uDef)
     {
         auto* n = static_cast<KeyValues*>(FindKey(pszKey));
         if (!n || n->IsSection())
-            return nDef;
+            return uDef;
         if (n->m_type == SOURCE2MOD_KV_STRING)
         {
             int r = 0, g = 0, b = 0, a = 0;
             if (std::sscanf(n->m_string.c_str(), "%d %d %d %d", &r, &g, &b, &a) < 3)
-                return nDef;
+                return uDef;
             return (r & 0xFF) | ((g & 0xFF) << 8) | ((b & 0xFF) << 16) | (static_cast<uint32_t>(a & 0xFF) << 24);
         }
         return static_cast<uint32_t>(n->m_int);
@@ -342,11 +342,11 @@ namespace files
         n->m_string = pszValue ? pszValue : "";
     }
 
-    void KeyValues::SetInt(const char* pszKey, int nValue)
+    void KeyValues::SetInt(const char* pszKey, int iValue)
     {
         auto* n = static_cast<KeyValues*>(FindKey(pszKey, true));
         n->SetValue(SOURCE2MOD_KV_INT);
-        n->m_int = nValue;
+        n->m_int = iValue;
     }
 
     void KeyValues::SetFloat(const char* pszKey, float flValue)
@@ -356,18 +356,18 @@ namespace files
         n->m_float = flValue;
     }
 
-    void KeyValues::SetUint64(const char* pszKey, uint64_t nValue)
+    void KeyValues::SetUint64(const char* pszKey, uint64_t uValue)
     {
         auto* n = static_cast<KeyValues*>(FindKey(pszKey, true));
         n->SetValue(SOURCE2MOD_KV_UINT64);
-        n->m_int = static_cast<int64_t>(nValue);
+        n->m_int = static_cast<int64_t>(uValue);
     }
 
-    void KeyValues::SetColor(const char* pszKey, uint32_t nRgba)
+    void KeyValues::SetColor(const char* pszKey, uint32_t uRgba)
     {
         auto* n = static_cast<KeyValues*>(FindKey(pszKey, true));
         n->SetValue(SOURCE2MOD_KV_COLOR);
-        n->m_int = nRgba;
+        n->m_int = uRgba;
     }
 
     bool KeyValues::RemoveKey(const char* pszKey)
@@ -446,14 +446,14 @@ namespace files
         return true;
     }
 
-    void KeyValues::Write(std::string& strOut, int nDepth, bool bEscapes) const
+    void KeyValues::Write(std::string& strOut, int iDepth, bool bEscapes) const
     {
-        const std::string tabs(nDepth, '\t');
+        const std::string tabs(iDepth, '\t');
         if (IsSection())
         {
             strOut += tabs + Quote(m_name, bEscapes) + "\n" + tabs + "{\n";
             for (const auto& c : m_children)
-                c->Write(strOut, nDepth + 1, bEscapes);
+                c->Write(strOut, iDepth + 1, bEscapes);
             strOut += tabs + "}\n";
         }
         else
@@ -473,12 +473,12 @@ namespace files
         return filesManager.WriteFile(pszPath, text.data(), text.size());
     }
 
-    size_t KeyValues::SaveToString(char* pszBuffer, size_t nMaxlen, bool bEscapes)
+    size_t KeyValues::SaveToString(char* pszBuffer, size_t uMaxlen, bool bEscapes)
     {
         const std::string text = ToText(bEscapes);
-        if (pszBuffer && nMaxlen)
+        if (pszBuffer && uMaxlen)
         {
-            const size_t n = std::min(text.size(), nMaxlen - 1);
+            const size_t n = std::min(text.size(), uMaxlen - 1);
             std::memcpy(pszBuffer, text.data(), n);
             pszBuffer[n] = '\0';
         }
@@ -540,7 +540,7 @@ namespace files
         return true;
     }
 
-    bool FilesManager::WriteFile(const char* pszPath, const void* pData, size_t nSize, bool bAppend)
+    bool FilesManager::WriteFile(const char* pszPath, const void* pData, size_t uSize, bool bAppend)
     {
         const fs::path p = Resolve(pszPath);
         std::error_code ec;
@@ -549,7 +549,7 @@ namespace files
         std::ofstream out(p, std::ios::binary | (bAppend ? std::ios::app : std::ios::trunc));
         if (!out)
             return false;
-        out.write(static_cast<const char*>(pData), static_cast<std::streamsize>(nSize));
+        out.write(static_cast<const char*>(pData), static_cast<std::streamsize>(uSize));
         return out.good();
     }
 

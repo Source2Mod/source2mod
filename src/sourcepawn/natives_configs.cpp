@@ -58,26 +58,26 @@ namespace sourcepawn
             return plugin ? plugin->Id() : 0;
         }
 
-        cell_t ToBuffer(IPluginContext* pCtx, cell_t nAddr, cell_t nMaxlen, const char* pszValue)
+        cell_t ToBuffer(IPluginContext* pCtx, cell_t iAddr, cell_t iMaxlen, const char* pszValue)
         {
-            if (nMaxlen <= 0)
+            if (iMaxlen <= 0)
                 return 0;
             size_t written = 0;
-            pCtx->StringToLocalUTF8(nAddr, nMaxlen, pszValue ? pszValue : "", &written);
+            pCtx->StringToLocalUTF8(iAddr, iMaxlen, pszValue ? pszValue : "", &written);
             return static_cast<cell_t>(written);
         }
 
         /// An unset function argument: INVALID_FUNCTION compiles to 0 with this spcomp, -1 with others.
-        bool IsUnset(cell_t nId)
+        bool IsUnset(cell_t iId)
         {
-            return nId == -1 || nId == 0;
+            return iId == -1 || iId == 0;
         }
 
-        ISource2ModPlugin* PluginOf(PluginId nId)
+        ISource2ModPlugin* PluginOf(PluginId iId)
         {
             for (auto& p : pluginManager.m_plugins)
             {
-                if (p && p->id == nId)
+                if (p && p->id == iId)
                     return p->api;
             }
             return nullptr;
@@ -105,7 +105,7 @@ namespace sourcepawn
                     configs::configsManager.Unregister(config);
             }
 
-            bool OnConfigValidate(ISource2ModConfig* pChanged, const ISource2ModJSONValue* pRoot, char* pszError, size_t nMaxlen) override
+            bool OnConfigValidate(ISource2ModConfig* pChanged, const ISource2ModJSONValue* pRoot, char* pszError, size_t uMaxlen) override
             {
                 if (!validator || !handle)
                     return true;
@@ -122,8 +122,8 @@ namespace sourcepawn
                 lent.FreeAll();
                 if (ran && ok)
                     return true;
-                if (pszError && nMaxlen)
-                    utils::Format(pszError, nMaxlen, "%s", ran ? reason : "the script's validator raised an error");
+                if (pszError && uMaxlen)
+                    utils::Format(pszError, uMaxlen, "%s", ran ? reason : "the script's validator raised an error");
                 return false;
             }
 
@@ -146,14 +146,14 @@ namespace sourcepawn
             return t;
         }
 
-        Config* ConfigOf(IPluginContext* pCtx, cell_t nHandle)
+        Config* ConfigOf(IPluginContext* pCtx, cell_t iHandle)
         {
-            auto* c = static_cast<Config*>(ReadHandle(pCtx, nHandle, ConfigType()));
+            auto* c = static_cast<Config*>(ReadHandle(pCtx, iHandle, ConfigType()));
             return c && c->config ? c : nullptr;
         }
 
         /// What Source2ModConfig.Register and Source2ModConfigDefaults.Register share.
-        cell_t RegisterConfig(IPluginContext* pCtx, const char* pszName, const char* pszDefaults, cell_t nCallback, cell_t nFlags, cell_t nValidator = 0)
+        cell_t RegisterConfig(IPluginContext* pCtx, const char* pszName, const char* pszDefaults, cell_t iCallback, cell_t iFlags, cell_t iValidator = 0)
         {
             const PluginId owner = CallerId(pCtx);
             ISource2ModPlugin* plugin = PluginOf(owner);
@@ -161,18 +161,18 @@ namespace sourcepawn
                 return pCtx->ThrowNativeError("Source2ModConfig.Register: the calling plugin is not loaded");
 
             IPluginFunction* fn = nullptr;
-            if (!IsUnset(nCallback))
+            if (!IsUnset(iCallback))
             {
-                fn = pCtx->GetFunctionById(static_cast<funcid_t>(nCallback));
+                fn = pCtx->GetFunctionById(static_cast<funcid_t>(iCallback));
                 if (!fn)
-                    return pCtx->ThrowNativeError("Invalid function id (%X)", nCallback);
+                    return pCtx->ThrowNativeError("Invalid function id (%X)", iCallback);
             }
 
             auto* c = new Config();
             c->owner = owner;
             c->name = pszName;
             c->callback = fn;
-            c->validator = IsUnset(nValidator) ? nullptr : pCtx->GetFunctionById(static_cast<funcid_t>(nValidator));
+            c->validator = IsUnset(iValidator) ? nullptr : pCtx->GetFunctionById(static_cast<funcid_t>(iValidator));
             c->values.owner = owner;
             c->handle = Handles().Create(ConfigType(), c, owner);
             if (!c->handle)
@@ -182,7 +182,7 @@ namespace sourcepawn
             }
 
             char error[512] = "";
-            ISource2ModConfig* config = configs::configsManager.RegisterFor(owner, pszName, pszDefaults, static_cast<uint32_t>(nFlags), c, error, sizeof(error));
+            ISource2ModConfig* config = configs::configsManager.RegisterFor(owner, pszName, pszDefaults, static_cast<uint32_t>(iFlags), c, error, sizeof(error));
             if (!config)
             {
                 Handles().Free(c->handle, 0, true);
@@ -212,17 +212,17 @@ namespace sourcepawn
             return t;
         }
 
-        Defaults* DefaultsOf(IPluginContext* pCtx, cell_t nHandle)
+        Defaults* DefaultsOf(IPluginContext* pCtx, cell_t iHandle)
         {
-            return static_cast<Defaults*>(ReadHandle(pCtx, nHandle, DefaultsType()));
+            return static_cast<Defaults*>(ReadHandle(pCtx, iHandle, DefaultsType()));
         }
 
         /// The optional comment argument; null when it is "" or absent.
-        const char* CommentArg(IPluginContext* pCtx, const cell_t* pParams, int nIndex)
+        const char* CommentArg(IPluginContext* pCtx, const cell_t* pParams, int iIndex)
         {
-            if (pParams[0] < nIndex)
+            if (pParams[0] < iIndex)
                 return nullptr;
-            const char* comment = LocalString(pCtx, pParams[nIndex]);
+            const char* comment = LocalString(pCtx, pParams[iIndex]);
             return *comment ? comment : nullptr;
         }
 

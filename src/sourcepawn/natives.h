@@ -126,15 +126,15 @@ namespace sourcepawn
 
     /// A Source2ModHTTPHeaders argument (null allowed); false after a script
     /// error (natives_http.cpp).
-    bool HttpHeadersArg(SourcePawn::IPluginContext* pCtx, cell_t nHandle, const std::vector<Source2ModHTTPHeader>** ppOut);
+    bool HttpHeadersArg(SourcePawn::IPluginContext* pCtx, cell_t iHandle, const std::vector<Source2ModHTTPHeader>** ppOut);
 
     /// The core function behind a Source2ModFunction handle (natives_functions.cpp).
-    ISource2ModFunction* DescribedFunction(SourcePawn::IPluginContext* pCtx, cell_t nHandle);
+    ISource2ModFunction* DescribedFunction(SourcePawn::IPluginContext* pCtx, cell_t iHandle);
 
     /// Drops the function hooks a script made (natives_dynamichooks.cpp).
-    void ForgetFunctionHooks(PluginId nId);
-    void ForgetEntityListeners(PluginId nId);
-    bool UnhookFunctionHook(PluginId nOwner, Source2ModHookId nId);
+    void ForgetFunctionHooks(PluginId iId);
+    void ForgetEntityListeners(PluginId iId);
+    bool UnhookFunctionHook(PluginId iOwner, Source2ModHookId iId);
     /// A float operator native the x64 JIT cannot inline: bound with SP_NTVFLAG_EPHEMERAL.
     bool IsEphemeralMathNative(const char* pszName);
 
@@ -144,40 +144,40 @@ namespace sourcepawn
      * %s %c %N %L %%, with -, 0, width and precision. Reports a script error
      * and returns false on a bad format or a missing argument.
      */
-    bool FormatParams(SourcePawn::IPluginContext* pCtx, const cell_t* pParams, int nFmtParam, char* pszOut, size_t nMaxlen, size_t* pWritten = nullptr);
+    bool FormatParams(SourcePawn::IPluginContext* pCtx, const cell_t* pParams, int iFmtParam, char* pszOut, size_t uMaxlen, size_t* pWritten = nullptr);
 
     /// Whom Format's %t translates for (a player slot, -1 = the server).
-    void SetFormatTarget(int nSlot);
+    void SetFormatTarget(int iSlot);
 
     /**
      * The translated text of phrase `name` for `target` into `result`, its
      * {n} placeholders formatted from params[arg...] (arg moves past them) by
      * the phrase's #format specs. A phrase not there shows as its name.
      */
-    bool TranslateInto(SourcePawn::IPluginContext* pCtx, const cell_t* pParams, int& nArg, int nTarget, const char* pszName, std::string& strResult, int nDepth = 0);
+    bool TranslateInto(SourcePawn::IPluginContext* pCtx, const cell_t* pParams, int& iArg, int iTarget, const char* pszName, std::string& strResult, int iDepth = 0);
 
     /// A string argument; "" when the address is bad.
-    const char* LocalString(SourcePawn::IPluginContext* pCtx, cell_t nAddr);
+    const char* LocalString(SourcePawn::IPluginContext* pCtx, cell_t iAddr);
 
     // Per-area cleanup when a plugin goes (RemoveAllForPlugin calls these).
-    void ForgetEventHooks(PluginId nId);     // natives.cpp
-    void ForgetConVarHooks(PluginId nId);    // natives_convars.cpp
-    void ForgetGameHooks(PluginId nId);            // natives_gamehooks.cpp
-    void ForgetPermissionHooks(PluginId nId);      // natives_permissions.cpp
-    void ForgetCustomHudHooks(PluginId nId);       // natives_customhud.cpp
-    void ForgetScriptHooks(PluginId nId);          // natives_scripts.cpp
-    void ForgetNetworkMessageHooks(PluginId nId);  // natives_networkmessages.cpp
-    void ForgetSoundHooks(PluginId nId);           // natives_sounds.cpp
-    void ForgetConsoleListeners(PluginId nId);     // natives_console.cpp
+    void ForgetEventHooks(PluginId iId);     // natives.cpp
+    void ForgetConVarHooks(PluginId iId);    // natives_convars.cpp
+    void ForgetGameHooks(PluginId iId);            // natives_gamehooks.cpp
+    void ForgetPermissionHooks(PluginId iId);      // natives_permissions.cpp
+    void ForgetCustomHudHooks(PluginId iId);       // natives_customhud.cpp
+    void ForgetScriptHooks(PluginId iId);          // natives_scripts.cpp
+    void ForgetNetworkMessageHooks(PluginId iId);  // natives_networkmessages.cpp
+    void ForgetSoundHooks(PluginId iId);           // natives_sounds.cpp
+    void ForgetConsoleListeners(PluginId iId);     // natives_console.cpp
     void ShutdownConsoleListeners();              // natives_console.cpp
 
     /// ISource2ModNatives001, for native plugins (pluginsys.cpp).
     ISource2ModNatives* NativesInterface();
     /// A plugin's own instance of it.
-    ISource2ModNatives* CreateNativesForPlugin(PluginId nOwner);
+    ISource2ModNatives* CreateNativesForPlugin(PluginId iOwner);
 
     /// The object behind a SchemaObject handle, nullptr (and a script error) when it is gone.
-    void* SchemaObjectPointer(SourcePawn::IPluginContext* pCtx, cell_t nHandle);
+    void* SchemaObjectPointer(SourcePawn::IPluginContext* pCtx, cell_t iHandle);
     /// A SchemaObject for a raw pointer; 0 for nullptr.
     cell_t SchemaObjectForPointer(void* pPtr);
 
@@ -186,13 +186,13 @@ namespace sourcepawn
      * a script cannot close it or send it, and reading a nested message the
      * field does not have answers null instead of creating it. The caller frees it.
      */
-    cell_t LendGameMessage(void* pMsg, PluginId nOwner);
+    cell_t LendGameMessage(void* pMsg, PluginId iOwner);
 
     /// A Source2ModCommandArgs handle for `args`; the caller frees it (Handles().Free) before args goes.
-    cell_t LendCommandArgs(const ::Source2ModCommandArgs* pArgs, PluginId nOwner);
+    cell_t LendCommandArgs(const ::Source2ModCommandArgs* pArgs, PluginId iOwner);
 
     /// A Source2ModCommandContext handle for `context`; the caller frees it (Handles().Free) before it goes.
-    cell_t LendCommandContext(const ::Source2ModCommandContext* pContext, PluginId nOwner);
+    cell_t LendCommandContext(const ::Source2ModCommandContext* pContext, PluginId iOwner);
 
     /// The function behind a Source2ModAddress (addresses.inc); nullptr when not resolved, and a script error for a bad value.
 
@@ -200,36 +200,36 @@ namespace sourcepawn
     cell_t NewTraceResult(SourcePawn::IPluginContext* pCtx, const CGameTrace* pTrace);
 
     /// The scheduler's timer behind a timer handle; nullptr once it has ended (or a script error for a bad handle) (natives.cpp).
-    Timer* ScriptTimer(SourcePawn::IPluginContext* pCtx, cell_t nHandle);
+    Timer* ScriptTimer(SourcePawn::IPluginContext* pCtx, cell_t iHandle);
 
     /// The event behind an Event handle (hooked or created); nullptr and a script error when it is none (natives.cpp).
-    IGameEvent* ScriptEvent(SourcePawn::IPluginContext* pCtx, cell_t nHandle);
+    IGameEvent* ScriptEvent(SourcePawn::IPluginContext* pCtx, cell_t iHandle);
     /// A created-event handle (IGameEventManager2.CreateEvent's kind) owning `event`; frees the event on failure.
-    cell_t NewScriptEvent(IGameEvent* pEvent, PluginId nOwner);
+    cell_t NewScriptEvent(IGameEvent* pEvent, PluginId iOwner);
     /// Takes the event out of a created-event handle and closes the handle; nullptr (and a script error) for another handle.
-    IGameEvent* TakeScriptEvent(SourcePawn::IPluginContext* pCtx, cell_t nHandle);
+    IGameEvent* TakeScriptEvent(SourcePawn::IPluginContext* pCtx, cell_t iHandle);
 
     /// The message behind a NetMessage handle (a protobuf Message*); nullptr and a script error when empty (natives_netsound.cpp).
-    void* NetMessagePointer(SourcePawn::IPluginContext* pCtx, cell_t nHandle);
+    void* NetMessagePointer(SourcePawn::IPluginContext* pCtx, cell_t iHandle);
 
     /// A new ArrayList (block size 1) holding `items`, owned by `owner` (natives_adt.cpp).
-    cell_t NewCellList(const std::vector<cell_t>& items, PluginId nOwner);
+    cell_t NewCellList(const std::vector<cell_t>& items, PluginId iOwner);
 
     /**
      * Strings into an ArrayList (natives_adt.cpp): into `handle` when it is
      * one (cleared first with `clear`), else into a new one of `blocksize`
      * cells owned by `owner`. Returns the handle, 0 after a script error.
      */
-    cell_t FillStringList(SourcePawn::IPluginContext* pCtx, cell_t nHandle, const std::vector<std::string>& items, bool bClear, cell_t nBlocksize, PluginId nOwner);
+    cell_t FillStringList(SourcePawn::IPluginContext* pCtx, cell_t iHandle, const std::vector<std::string>& items, bool bClear, cell_t iBlocksize, PluginId iOwner);
 
     /// The items of an ArrayList read as strings (natives_adt.cpp); false (and a script error) for a bad handle.
-    bool ReadStringList(SourcePawn::IPluginContext* pCtx, cell_t nHandle, std::vector<std::string>& items);
+    bool ReadStringList(SourcePawn::IPluginContext* pCtx, cell_t iHandle, std::vector<std::string>& items);
 
     /// The first cell of each item of an ArrayList (natives_adt.cpp); false (and a script error) for a bad handle.
-    bool ReadCellList(SourcePawn::IPluginContext* pCtx, cell_t nHandle, std::vector<cell_t>& items);
+    bool ReadCellList(SourcePawn::IPluginContext* pCtx, cell_t iHandle, std::vector<cell_t>& items);
 
     /// A StringMap's string and cell (as decimal) entries; false (and a script error) for a bad handle (natives_adt.cpp).
-    bool StringMapStrings(SourcePawn::IPluginContext* pCtx, cell_t nHandle, std::vector<std::pair<std::string, std::string>>& out);
+    bool StringMapStrings(SourcePawn::IPluginContext* pCtx, cell_t iHandle, std::vector<std::pair<std::string, std::string>>& out);
 
     /**
      * Entities on the script side (natives_entities.cpp): every entity
@@ -241,25 +241,25 @@ namespace sourcepawn
     cell_t EntityCell(CEntityInstance* pInst);
     cell_t EntityCell(CEntityHandle handle);
     /// Whether `value` has an entity cell's shape (NULL_ENTITY does not); says nothing about the entity being alive.
-    bool IsEntityCell(cell_t nValue);
+    bool IsEntityCell(cell_t iValue);
     /// The entity index an entity cell carries, alive or not; -1 for NULL_ENTITY and anything else.
-    cell_t EntityCellIndex(cell_t nValue);
+    cell_t EntityCellIndex(cell_t iValue);
     /// The live entity an entity cell names; nullptr for NULL_ENTITY, a removed entity, or anything else.
-    CEntityInstance* EntityFromCell(cell_t nValue);
+    CEntityInstance* EntityFromCell(cell_t iValue);
     template <typename T>
-    T* EntityFromCell(cell_t nValue)
+    T* EntityFromCell(cell_t iValue)
     {
-        return static_cast<T*>(EntityFromCell(nValue));
+        return static_cast<T*>(EntityFromCell(iValue));
     }
     /// An entity argument: the live entity, or nullptr after a script error (null, not an entity, removed).
-    CEntityInstance* EntityArg(SourcePawn::IPluginContext* pCtx, cell_t nValue);
+    CEntityInstance* EntityArg(SourcePawn::IPluginContext* pCtx, cell_t iValue);
     /// An argument that may be NULL_ENTITY (nullptr, *ok true); *ok is false after a script error.
-    CEntityInstance* OptionalEntityArg(SourcePawn::IPluginContext* pCtx, cell_t nValue, bool* pOk);
+    CEntityInstance* OptionalEntityArg(SourcePawn::IPluginContext* pCtx, cell_t iValue, bool* pOk);
     /// The handle of the live entity a cell names; an empty one for NULL_ENTITY or a removed entity.
-    CEntityHandle HandleFromCell(cell_t nValue);
+    CEntityHandle HandleFromCell(cell_t iValue);
 
     /// The ConVar handle for an access index, made on first use.
-    cell_t ConVarHandle(uint16_t nAccessIndex);
+    cell_t ConVarHandle(uint16_t uAccessIndex);
 
     namespace pluginsys
     {
@@ -271,15 +271,15 @@ namespace sourcepawn
         bool LibraryAvailable(const char* pszName);
 
         /// Binds the native at `index` if a plugin registered one by that name.
-        bool BindNative(sp::BaseRuntime* pRuntime, uint32_t nIndex, const char* pszName);
+        bool BindNative(sp::BaseRuntime* pRuntime, uint32_t uIndex, const char* pszName);
 
         /// A script that could not load for want of plugin natives: tried
         /// again when some plugin registers natives.
         void NoteWaiting(const std::string& strPath);
 
         /// The plugin finished loading: its libraries are announced.
-        void OnPluginLoaded(PluginId nId);
+        void OnPluginLoaded(PluginId iId);
 
-        void RemoveAllForPlugin(PluginId nId);
+        void RemoveAllForPlugin(PluginId iId);
     }
 }

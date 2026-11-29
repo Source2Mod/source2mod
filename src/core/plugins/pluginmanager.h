@@ -96,15 +96,15 @@ class PluginManager
 public:
     bool IsPluginLoaded(const std::string& strFullPath);
 
-    bool LoadPlugin(const char* pszPath, char* pszError, size_t nMaxlen);
+    bool LoadPlugin(const char* pszPath, char* pszError, size_t uMaxlen);
 
     // Public because the deferred reload in pluginmanager.cpp runs from a
     // next-frame task rather than from inside the manager.
-    bool LoadPluginFromPath(const char* fullPath, char* error, size_t maxlen, bool bHotReload);
-    bool LoadScriptFromPath(const char* fullPath, char* pszError, size_t nMaxlen, bool bHotReload);
+    bool LoadPluginFromPath(const char* pszFullPath, char* error, size_t maxlen, bool bHotReload);
+    bool LoadScriptFromPath(const char* pszFullPath, char* pszError, size_t uMaxlen, bool bHotReload);
 
-    bool UnloadPlugin(int nId);
-    bool ReloadPlugin(int nId);
+    bool UnloadPlugin(int iId);
+    bool ReloadPlugin(int iId);
 
     bool LoadMissing();
 
@@ -124,16 +124,16 @@ public:
     // Metamod's own plugin events, not Source2Mod's. Named apart because they
     // carry a Metamod plugin id, which is a different numbering from the one
     // OnPluginLoad/OnPluginUnload report for .smx plugins.
-    void FireMetamodPluginLoaded(SourceMM::PluginId nId);
-    void FireMetamodPluginUnloaded(SourceMM::PluginId nId);
+    void FireMetamodPluginLoaded(SourceMM::PluginId iId);
+    void FireMetamodPluginUnloaded(SourceMM::PluginId iId);
     void OnLevelInit(char const* pszMapName, char const* pszMapEntities, char const* pszOldLevel, char const* pszLandmarkName, bool bLoadGame, bool bBackground);
     void OnLevelShutdown();
 
     // Engine callbacks (plugin API 2), fanned out from virtualhooks.
     // False: a plugin refused the connection (and wrote rejectReason).
-    void OnClientAuthorized(CPlayerSlot slot, uint64 steamId);
-    void OnClientAuthorizeFailed(CPlayerSlot slot, uint64 steamId);
-    void OnPermissionsChanged(uint64 steamId);
+    void OnClientAuthorized(CPlayerSlot slot, uint64 uSteamId);
+    void OnClientAuthorizeFailed(CPlayerSlot slot, uint64 uSteamId);
+    void OnPermissionsChanged(uint64 uSteamId);
 
     /// Deferred unload / reload. A plugin cannot take its own KHook hooks
     /// down from inside a dispatch of the hooked function (the capsule's
@@ -143,14 +143,14 @@ public:
     /// request is queued and "s2m _pending" is pushed into the server
     /// command buffer, which the engine runs between frames, outside every
     /// hooked function. RequestUnload is false when no plugin has that id.
-    bool RequestUnload(int nId);
+    bool RequestUnload(int iId);
     void RequestReload(const std::string& strFullPath);
 
     /// Runs the queued requests; only from the "s2m _pending" command.
     void RunPending();
 
     /// The plugin's GetName(), or a placeholder for an id that is not loaded.
-    const char* NameOf(int nId) const;
+    const char* NameOf(int iId) const;
 
     /// Whose code an address is: the plugin whose library it lies in, or 0
     /// (the core, or no plugin) -- how every source2mod call that takes a handler
@@ -177,7 +177,7 @@ private:
     size_t m_listGeneration = 0;        // bumped on every add / remove
 
     // Either kind once it is open: lists it, runs its Load(), tells the others.
-    bool AddPlugin(const char* fullPath, LibHandle lib, ISource2ModPlugin* plugin,
+    bool AddPlugin(const char* pszFullPath, LibHandle lib, ISource2ModPlugin* pPlugin,
                    std::shared_ptr<sourcepawn::ScriptPlugin> script, char* error, size_t maxlen, bool bHotReload);
 
     std::vector<int> m_unloadRequests;

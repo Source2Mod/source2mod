@@ -71,7 +71,7 @@ namespace appsystem
 
         /// False stops the load; @p error says why. What a server can run
         /// without reports nothing and answers true.
-        virtual bool Init(char* pszError, size_t nMaxlen) { return true; }
+        virtual bool Init(char* pszError, size_t uMaxlen) { return true; }
         virtual void Shutdown() {}
 
         virtual void OnGameFrame(bool bSimulating) {}
@@ -83,21 +83,21 @@ namespace appsystem
         virtual void OnSteamAPIActivated() {}
         virtual void OnSteamAPIDeactivated() {}
         /// Ahead of the plugins' hooks.
-        virtual void OnClientPutInServer(CPlayerSlot slot, int nType, uint64 nXuid) {}
+        virtual void OnClientPutInServer(CPlayerSlot slot, int iType, uint64 uXuid) {}
         /// Ahead of the plugins' hooks.
         virtual void OnClientDisconnect(CPlayerSlot slot) {}
         /// After them: theirs is the last look at who the player was.
         virtual void OnClientDisconnectPost(CPlayerSlot slot) {}
         virtual void OnEntityDeleted(CEntityInstance* pEntity) {}
         /// Whatever plugin @p id left here holds code in its library.
-        virtual void RemoveAllForPlugin(PluginId nId) {}
+        virtual void RemoveAllForPlugin(PluginId iId) {}
 
     private:
         friend struct Registry;
         ISource2ModAppSystem* m_pNext;
     };
 
-    bool InitAll(char* pszError, size_t nMaxlen);
+    bool InitAll(char* pszError, size_t uMaxlen);
     void ShutdownAll();
 
     void GameFrame(bool bSimulating);
@@ -107,9 +107,9 @@ namespace appsystem
     void LevelShutdown();
     void SteamAPIActivated();
     void SteamAPIDeactivated();
-    void ClientPutInServer(CPlayerSlot slot, int nType, uint64 nXuid);
+    void ClientPutInServer(CPlayerSlot slot, int iType, uint64 uXuid);
     void ClientDisconnect(CPlayerSlot slot);
     void ClientDisconnectPost(CPlayerSlot slot);
     void EntityDeleted(CEntityInstance* pEntity);
-    void RemoveAllForPlugin(PluginId nId);
+    void RemoveAllForPlugin(PluginId iId);
 }

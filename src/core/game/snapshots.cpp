@@ -217,9 +217,9 @@ namespace snapshots
         return count;
     }
 
-    bool SnapshotsManager::GetField(CEntityInstance* pEntity, const char* pszName, char* pszValue, size_t nMaxlen)
+    bool SnapshotsManager::GetField(CEntityInstance* pEntity, const char* pszName, char* pszValue, size_t uMaxlen)
     {
-        if (!pszName || !pszValue || !nMaxlen)
+        if (!pszName || !pszValue || !uMaxlen)
             return false;
         bool found = false;
         GetFields(pEntity, [&](uint32_t, const char* pszField, const char*, const char* pszText)
@@ -227,7 +227,7 @@ namespace snapshots
             if (!found && !strcmp(pszField, pszName))
             {
                 found = true;
-                utils::Format(pszValue, nMaxlen, "%s", pszText);
+                utils::Format(pszValue, uMaxlen, "%s", pszText);
             }
         });
         return found;

@@ -99,7 +99,7 @@ namespace hooks
     void SetHookDebug(const char* pszName);
     const char* GetHookDebug();
     bool DebugOn(const char* pszPointName);
-    std::string OwnerName(PluginId nOwner);
+    std::string OwnerName(PluginId iOwner);
     const char* ActionName(Action a);
 
     template <typename CONTEXT>
@@ -117,8 +117,8 @@ namespace hooks
     {
     public:
         virtual ~IPointList() = default;
-        virtual bool Remove(Source2ModHookId nId) = 0;
-        virtual void RemoveOwner(PluginId nOwner) = 0;
+        virtual bool Remove(Source2ModHookId iId) = 0;
+        virtual void RemoveOwner(PluginId iOwner) = 0;
         /// Drops the hooks on HookTarget::Instance(instance).
         virtual void RemoveInstance(const void* pInstance) = 0;
         virtual bool Empty() const = 0;
@@ -130,22 +130,22 @@ namespace hooks
     class PointList final : public IPointList
     {
     public:
-        Source2ModHookId Add(PluginId nOwner, HookHandler<CONTEXT> handler, bool bPost, const HookTarget& target, const HookFilter& filter)
+        Source2ModHookId Add(PluginId iOwner, HookHandler<CONTEXT> handler, bool bPost, const HookTarget& target, const HookFilter& filter)
         {
             const Source2ModHookId id = NextId();
-            (bPost ? m_post : m_pre).push_back({ id, nOwner, std::move(handler), StoredTarget::From(target), StoredFilter::From(filter) });
+            (bPost ? m_post : m_pre).push_back({ id, iOwner, std::move(handler), StoredTarget::From(target), StoredFilter::From(filter) });
             return id;
         }
 
-        bool Remove(Source2ModHookId nId) override
+        bool Remove(Source2ModHookId iId) override
         {
-            const auto match = [nId](const Entry<CONTEXT>& e) { return e.id == nId; };
+            const auto match = [iId](const Entry<CONTEXT>& e) { return e.id == iId; };
             return std::erase_if(m_pre, match) + std::erase_if(m_post, match) > 0;
         }
 
-        void RemoveOwner(PluginId nOwner) override
+        void RemoveOwner(PluginId iOwner) override
         {
-            const auto match = [nOwner](const Entry<CONTEXT>& e) { return e.owner == nOwner; };
+            const auto match = [iOwner](const Entry<CONTEXT>& e) { return e.owner == iOwner; };
             std::erase_if(m_pre, match);
             std::erase_if(m_post, match);
         }
@@ -222,18 +222,18 @@ namespace hooks
         }
 
     private:
-        static void LogAnswer(const char* pszPointName, bool bPost, PluginId nOwner, Action a);
+        static void LogAnswer(const char* pszPointName, bool bPost, PluginId iOwner, Action a);
 
         std::vector<Entry<CONTEXT>> m_pre;
         std::vector<Entry<CONTEXT>> m_post;
     };
 
-    void LogHookAnswer(const char* pointName, bool post, PluginId owner, Action a);
+    void LogHookAnswer(const char* pszPointName, bool bPost, PluginId iOwner, Action a);
 
     template <typename CONTEXT>
-    void PointList<CONTEXT>::LogAnswer(const char* pszPointName, bool bPost, PluginId nOwner, Action a)
+    void PointList<CONTEXT>::LogAnswer(const char* pszPointName, bool bPost, PluginId iOwner, Action a)
     {
-        LogHookAnswer(pszPointName, bPost, nOwner, a);
+        LogHookAnswer(pszPointName, bPost, iOwner, a);
     }
 
     class HooksManager final : public ISource2ModHooks, public appsystem::ISource2ModAppSystem
@@ -245,15 +245,15 @@ namespace hooks
 
         Source2ModHookId AddHook(HookPointId ePoint, ISource2ModFunction* pFunction, const HookTarget& target,
                                  const HookFilter& filter, const void* pHandler, bool bPost) override;
-        bool Unhook(Source2ModHookId nId) override;
+        bool Unhook(Source2ModHookId iId) override;
         bool IsAvailable(HookPointId ePoint) override;
 
         /// Hook() with the owner given: the SourcePawn natives, whose
         /// handlers are the core's code.
-        Source2ModHookId AddHookFor(PluginId nOwner, HookPointId point, ISource2ModFunction* pFunction, const HookTarget& target,
+        Source2ModHookId AddHookFor(PluginId iOwner, HookPointId ePoint, ISource2ModFunction* pFunction, const HookTarget& target,
                                     const HookFilter& filter, const void* pHandler, bool bPost);
 
-        void RemoveAllForPlugin(PluginId nId) override;
+        void RemoveAllForPlugin(PluginId iId) override;
         void RemoveInstance(const void* pInstance);
 
         /// The list of an engine or entity point.

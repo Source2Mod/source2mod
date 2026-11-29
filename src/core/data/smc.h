@@ -78,7 +78,7 @@ namespace smc
         virtual Result EnterSection(const char* pszName, bool bQuoted) { return Result::Continue; }
         virtual Result KeyValue(const char* pszKey, const char* pszValue, bool bKeyQuoted, bool bValueQuoted) { return Result::Continue; }
         virtual Result LeaveSection() { return Result::Continue; }
-        virtual Result RawLine(const char* pszLine, int nLineNo) { return Result::Continue; }
+        virtual Result RawLine(const char* pszLine, int iLineNo) { return Result::Continue; }
         virtual void End(bool bHalted, bool bFailed) {}
     };
 

@@ -83,7 +83,7 @@ namespace commands {
     /// Takes a command out of CCvar (callbacks, name table, list), so the name
     /// is free again; false when the table does not look as expected, or when
     /// @p expectedIndex is given and the name now belongs to another command.
-    bool ReleaseConCommandName(const char* name, uint16 nExpectedIndex = 0xFFFF);
+    bool ReleaseConCommandName(const char* pszName, uint16 uExpectedIndex = 0xFFFF);
 
     class CommandsManager : public ISource2ModCommands, public appsystem::ISource2ModAppSystem
     {
@@ -95,37 +95,37 @@ namespace commands {
 
         Source2ModChatListenerId RegisterChatListener(const char* pszName, ChatHandler handler, const char* pszPermission) override { const PluginId owner = PluginId(0); return RegisterChatListener(owner, pszName, std::move(handler), pszPermission); }
         bool UnregisterChatListener(const char* pszName, const ChatHandler& handler) override { return UnregisterChatListener(PluginId(0), pszName, handler); }
-        bool UnregisterChatListener(Source2ModChatListenerId nId) override { return Unregister(nId); }
+        bool UnregisterChatListener(Source2ModChatListenerId iId) override { return Unregister(iId); }
         Source2ModCommandId RegisterConCommand(const char* pszName, ChatHandler handler, const char* pszPermission) override { const PluginId owner = PluginId(0); return RegisterConCommand(owner, pszName, std::move(handler), pszPermission); }
         bool UnregisterConCommand(const char* pszName, const ChatHandler& handler) override { return UnregisterConCommand(PluginId(0), pszName, handler); }
-        bool UnregisterConCommand(Source2ModCommandId nId) override { return Unregister(nId); }
+        bool UnregisterConCommand(Source2ModCommandId iId) override { return Unregister(iId); }
         Source2ModCommandHookId HookConCommand(const char* pszName, CommandHandler handler, bool bPost) override { const PluginId owner = PluginId(0); return HookConCommand(owner, pszName, std::move(handler), bPost); }
         bool UnhookConCommand(const char* pszName, const CommandHandler& handler, bool bPost) override { return UnhookConCommand(PluginId(0), pszName, handler, bPost); }
-        bool UnhookConCommand(Source2ModCommandHookId nId) override { return Unregister(nId); }
+        bool UnhookConCommand(Source2ModCommandHookId iId) override { return Unregister(iId); }
         void ReplyToCommand(const Source2ModCommandContext& ctx, const char* pszMessage) override;
         void ExecuteClientCommand(CPlayerSlot slot, const char* pszCommand) override;
         void ExecuteClientCommandFromServer(CPlayerSlot slot, const char* pszCommand) override;
 
         // The same with the owner spelled out: what the calls above resolve
         // to, and what the core itself calls.
-        Source2ModChatListenerId RegisterChatListener(PluginId nOwner, const char* pszName, ChatHandler handler, const char* pszPermission = nullptr);
-        bool UnregisterChatListener(PluginId nOwner, const char* pszName, const ChatHandler& handler);
-        Source2ModCommandId RegisterConCommand(PluginId nOwner, const char* pchName, ChatHandler handler, const char* pszPermission = nullptr);
-        bool UnregisterConCommand(PluginId nOwner, const char* pszName, const ChatHandler& handler);
-        Source2ModCommandHookId HookConCommand(PluginId nOwner, const char* pszName, CommandHandler handler, bool bPost);
-        bool UnhookConCommand(PluginId nOwner, const char* pszName, const CommandHandler& handler, bool bPost);
-        bool Unregister(Source2ModHookId nId);
+        Source2ModChatListenerId RegisterChatListener(PluginId iOwner, const char* pszName, ChatHandler handler, const char* pszPermission = nullptr);
+        bool UnregisterChatListener(PluginId iOwner, const char* pszName, const ChatHandler& handler);
+        Source2ModCommandId RegisterConCommand(PluginId iOwner, const char* pszName, ChatHandler handler, const char* pszPermission = nullptr);
+        bool UnregisterConCommand(PluginId iOwner, const char* pszName, const ChatHandler& handler);
+        Source2ModCommandHookId HookConCommand(PluginId iOwner, const char* pszName, CommandHandler handler, bool bPost);
+        bool UnhookConCommand(PluginId iOwner, const char* pszName, const CommandHandler& handler, bool bPost);
+        bool Unregister(Source2ModHookId iId);
     public:
-        void RemoveAllForPlugin(PluginId nId) override;
+        void RemoveAllForPlugin(PluginId iId) override;
         void UnlockConCommands();
 
     private:
         // The three names a chat command / ConCommand listens on.
-        static void AddAliases(PluginId nOwner, Source2ModHookId nId, const char* pszName, const ChatHandler& handler, const char* pszPermission, bool bChatOnly,
+        static void AddAliases(PluginId iOwner, Source2ModHookId iId, const char* pszName, const ChatHandler& handler, const char* pszPermission, bool bChatOnly,
                                const std::vector<std::string>& consoleAliases = {});
         // A console alias (sm_<name>, s2m_<name>) on a free name; false when it is taken.
-        static bool ClaimConsoleAlias(PluginId nOwner, const std::string& strAlias);
-        static bool RemoveAliases(PluginId nOwner, const char* pszName, const ChatHandler& handler);
+        static bool ClaimConsoleAlias(PluginId iOwner, const std::string& strAlias);
+        static bool RemoveAliases(PluginId iOwner, const char* pszName, const ChatHandler& handler);
     };
 
     extern CommandsManager commandsManager;

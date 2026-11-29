@@ -51,29 +51,29 @@ namespace gameconfig
     {
     public:
         appsystem::SystemId GetSystemId() const override { return appsystem::SystemId::GameConfig; }
-        bool Init(char* pszError, size_t nMaxlen) override;
+        bool Init(char* pszError, size_t uMaxlen) override;
 
         using json = nlohmann::json;
-        bool LoadSingle(const std::string& strPath, char* pszConf_error, int nConf_error_size);
-        bool InitAll(const std::string& folder, char* pszConf_error, int nConf_error_size);
+        bool LoadSingle(const std::string& strPath, char* pszConf_error, int iConf_error_size);
+        bool InitAll(const std::string& strFolder, char* pszConf_error, int iConf_error_size);
         const std::string GetPath();
         const char* GetLibrary(const char* pszName) override;
         const char* GetSignature(const char* pszName) override;
-        const char* GetSymbol(const char* pchName) override;
+        const char* GetSymbol(const char* pszName) override;
         const char* GetPatch(const char* pszName) override;
 
     public:
         /// Whether the gamedata entry is a symbol (an "@"-prefixed name) rather
         /// than a byte pattern.
-        bool IsSymbol(const char* pchName) override;
+        bool IsSymbol(const char* pszName) override;
 
         /// The module named by the entry's "library" field, loaded on first use.
         /// Null when the entry names no library, or one that is not loaded.
-        DynLibUtils::CModule* GetModule(const char* pchName);
+        DynLibUtils::CModule* GetModule(const char* pszName);
 
         /// Resolves a gamedata entry to an address: by exported symbol when the
         /// entry is "@"-prefixed, by pattern scan otherwise.
-        ISource2ModMemory ResolveSignature(const char* pchName) override;
+        ISource2ModMemory ResolveSignature(const char* pszName) override;
 
         /// Keeps an address found by a scan of its own (addresses::FindSignature),
         /// so a later ResolveSignature of the name does not scan again.

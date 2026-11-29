@@ -38,16 +38,16 @@
 
 #include <cstddef>
 
-CGameEventDescriptor* CGameEventManager::GetEventDescriptor(int nEventId)
+CGameEventDescriptor* CGameEventManager::GetEventDescriptor(int iEventId)
 {
 	static_assert(offsetof(CGameEventManager, m_GameEvents) == 8, "CGameEventManager::m_GameEvents - not at 8 on this compiler");
 	static_assert(offsetof(CGameEventManager, m_EventMap) == 184, "CGameEventManager::m_EventMap - not at 184 on this compiler");
 	static_assert(offsetof(CGameEventManager, m_Mutex) == 224, "CGameEventManager::m_Mutex - not at 224 on this compiler");
 
-	if (nEventId < 0 || nEventId >= m_GameEvents.Count())
+	if (iEventId < 0 || iEventId >= m_GameEvents.Count())
 		return nullptr;
 
-	return &m_GameEvents[nEventId];
+	return &m_GameEvents[iEventId];
 }
 
 CGameEventDescriptor* CGameEventManager::GetEventDescriptor(const char* pszName)

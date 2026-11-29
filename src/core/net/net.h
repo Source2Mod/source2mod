@@ -103,7 +103,7 @@ namespace net {
         /// The connection is gone: closed by either side (@p code is the close
         /// code, 1006 when there was none), or lost. A reconnect follows unless
         /// it was closed from here or reconnecting is off.
-        virtual void OnWsClose(int nCode, std::string strReason) = 0;
+        virtual void OnWsClose(int iCode, std::string strReason) = 0;
         /// Why connecting or the connection failed, for the log. OnWsClose
         /// follows for a connection that was open.
         virtual void OnWsError(std::string strError) = 0;
@@ -138,7 +138,7 @@ namespace net {
 
         /// A close handshake with @p code; no reconnect after it. OnWsClose
         /// reports when it is done.
-        void Close(int nCode, std::string strReason);
+        void Close(int iCode, std::string strReason);
 
         WebSocketState State() const;
 

@@ -229,7 +229,7 @@ namespace virtualpoints
     }
 
 
-    Source2ModHookId Add(HookPointId ePoint, PluginId nOwner, const void* pHandler, bool bPost, const HookTarget& target,
+    Source2ModHookId Add(HookPointId ePoint, PluginId iOwner, const void* pHandler, bool bPost, const HookTarget& target,
                          const HookFilter& filter)
     {
         const Def* def = DefOf(ePoint);
@@ -257,6 +257,6 @@ namespace virtualpoints
 
         HookHandler<FunctionContext> adapted =
             WithContext(ePoint, [pHandler](auto* pTag) { return Adapt<std::remove_pointer_t<decltype(pTag)>>(pHandler); });
-        return dynamichooks::dynamicHooksManager.Add(function, nOwner, std::move(adapted), bPost, where, filter);
+        return dynamichooks::dynamicHooksManager.Add(function, iOwner, std::move(adapted), bPost, where, filter);
     }
 }

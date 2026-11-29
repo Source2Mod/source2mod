@@ -8,10 +8,10 @@
 namespace pluginifaces
 {
     /// A new instance for this plugin; null for an interface that does not care.
-    void* Create(const char* pszIface, PluginId nOwner);
+    void* Create(const char* pszIface, PluginId iOwner);
 
     /// This plugin's instance, or @p shared when the interface has only that
     /// one. Instances stay until the core goes: a plugin's globals point at
     /// them while its library closes.
-    void* ForPlugin(const char* pszIface, PluginId nOwner, void* pShared);
+    void* ForPlugin(const char* pszIface, PluginId iOwner, void* pShared);
 }

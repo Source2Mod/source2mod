@@ -63,23 +63,23 @@ namespace customhud {
 
         Source2ModCustomHudHookId HookCustomHudClick(CCSCustomHudLayout* pLayout, CustomHudClickHandler handler) override { const PluginId owner = PluginId(0); return HookCustomHudClick(owner, pLayout, std::move(handler)); }
         bool UnhookCustomHudClick(CCSCustomHudLayout* pLayout, const CustomHudClickHandler& handler) override { return UnhookCustomHudClick(PluginId(0), pLayout, handler); }
-        bool UnhookCustomHudClick(Source2ModCustomHudHookId nId) override { return UnhookCustomHudClickId(nId); }
+        bool UnhookCustomHudClick(Source2ModCustomHudHookId iId) override { return UnhookCustomHudClickId(iId); }
 
         // The same with the owner spelled out: what the calls above resolve
         // to, and what the core itself calls.
-        Source2ModCustomHudHookId HookCustomHudClick(PluginId nOwner, CCSCustomHudLayout* pLayout, CustomHudClickHandler handler);
-        bool UnhookCustomHudClick(PluginId nOwner, CCSCustomHudLayout* pLayout, const CustomHudClickHandler& handler);
-        bool UnhookCustomHudClickId(Source2ModHookId nId);
+        Source2ModCustomHudHookId HookCustomHudClick(PluginId iOwner, CCSCustomHudLayout* pLayout, CustomHudClickHandler handler);
+        bool UnhookCustomHudClick(PluginId iOwner, CCSCustomHudLayout* pLayout, const CustomHudClickHandler& handler);
+        bool UnhookCustomHudClickId(Source2ModHookId iId);
         void UnhookCustomHudClick(CCSCustomHudLayout* pLayout) override;
     public:
         /// Routes one CS_UM_CustomHudClicked payload to the callbacks of the
         /// layout it names. Stale entries are dropped on the way through.
-        void HandleClick(CCSPlayerController* pController, const void* pBuffer, uint32 nSize);
+        void HandleClick(CCSPlayerController* pController, const void* pBuffer, uint32 uSize);
 
         /// A callback outlives neither its plugin nor the entity it points at:
         /// the handler is a std::function holding code inside the plugin's
         /// library, so it has to go before that library is closed.
-        void RemoveAllForPlugin(PluginId nId) override;
+        void RemoveAllForPlugin(PluginId iId) override;
         void Clear();
     protected:
         std::vector<ClickCallbackEntry> m_callbacks;

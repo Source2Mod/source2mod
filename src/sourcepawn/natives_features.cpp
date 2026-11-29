@@ -54,14 +54,14 @@ namespace sourcepawn
 {
     namespace
     {
-        bool TypeOf(IPluginContext* pCtx, cell_t nValue, Source2ModFeatureType& eType)
+        bool TypeOf(IPluginContext* pCtx, cell_t iValue, Source2ModFeatureType& eType)
         {
-            if (nValue < SOURCE2MOD_FEATURE_NATIVE || nValue > SOURCE2MOD_FEATURE_LIBRARY)
+            if (iValue < SOURCE2MOD_FEATURE_NATIVE || iValue > SOURCE2MOD_FEATURE_LIBRARY)
             {
-                pCtx->ThrowNativeError("Invalid feature type %d", nValue);
+                pCtx->ThrowNativeError("Invalid feature type %d", iValue);
                 return false;
             }
-            eType = static_cast<Source2ModFeatureType>(nValue);
+            eType = static_cast<Source2ModFeatureType>(iValue);
             return true;
         }
 

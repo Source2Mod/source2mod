@@ -62,33 +62,33 @@ namespace sourcepawn
     class HandleSystem
     {
     public:
-        HandleType CreateType(const char* pszName, std::function<void(void*)> destroy, HandleType nParent = 0,
-                              bool bClosable = true, PluginId nOwner = 0);
+        HandleType CreateType(const char* pszName, std::function<void(void*)> destroy, HandleType uParent = 0,
+                              bool bClosable = true, PluginId iOwner = 0);
         HandleType FindType(const char* pszName) const;
-        const HandleTypeInfo* TypeInfo(HandleType nType) const;
+        const HandleTypeInfo* TypeInfo(HandleType uType) const;
 
         /// A new handle to a new object; 0 when the table is full.
-        cell_t Create(HandleType nType, void* pObject, PluginId nOwner);
+        cell_t Create(HandleType uType, void* pObject, PluginId iOwner);
 
         /// The object behind a handle of this type (or one derived from it;
         /// 0 takes any type), nullptr and the reason otherwise.
-        void* Read(cell_t nHandle, HandleType nType, HandleError* pError = nullptr) const;
+        void* Read(cell_t iHandle, HandleType uType, HandleError* pError = nullptr) const;
 
-        HandleType TypeOf(cell_t nHandle) const;
-        bool OwnerOf(cell_t nHandle, PluginId* pOwner) const;
+        HandleType TypeOf(cell_t iHandle) const;
+        bool OwnerOf(cell_t iHandle, PluginId* pOwner) const;
 
         /// Drops one handle; the object goes with its last one. `by` must own
         /// it unless `force`, and the type must be closable unless `force`.
-        HandleError Free(cell_t nHandle, PluginId nBy, bool bForce = false);
+        HandleError Free(cell_t iHandle, PluginId iBy, bool bForce = false);
 
         /// A second handle to the same object, owned by `newOwner`.
-        cell_t Clone(cell_t nHandle, PluginId nNewOwner, HandleError* pError = nullptr);
+        cell_t Clone(cell_t iHandle, PluginId iNewOwner, HandleError* pError = nullptr);
 
         /// Everything the plugin owns, newest first, then whatever types its
         /// code destroys (with every handle of them, whoever owns it).
-        void RemoveAllForPlugin(PluginId nOwner);
+        void RemoveAllForPlugin(PluginId iOwner);
 
-        size_t CountOwned(PluginId nOwner) const;
+        size_t CountOwned(PluginId iOwner) const;
 
     private:
         struct Object
@@ -106,9 +106,9 @@ namespace sourcepawn
             uint64_t order = 0;
         };
 
-        Entry* Lookup(cell_t nHandle, HandleError* pError) const;
-        cell_t Encode(uint32_t nIndex) const;
-        bool TypeMatches(HandleType nGiven, HandleType nWanted) const;
+        Entry* Lookup(cell_t iHandle, HandleError* pError) const;
+        cell_t Encode(uint32_t uIndex) const;
+        bool TypeMatches(HandleType uGiven, HandleType uWanted) const;
 
         std::vector<HandleTypeInfo> m_types{ HandleTypeInfo{} };   // 0 = no type
         mutable std::vector<Entry> m_entries{ Entry{} };            // 0 = invalid handle
@@ -121,10 +121,10 @@ namespace sourcepawn
     HandleSystem& Handles();
 
     /// Reads a handle for a native, raising SourceMod's error in the script on failure.
-    void* ReadHandle(SourcePawn::IPluginContext* pCtx, cell_t nHandle, HandleType nType, HandleError* pError = nullptr);
+    void* ReadHandle(SourcePawn::IPluginContext* pCtx, cell_t iHandle, HandleType uType, HandleError* pError = nullptr);
 
     /// Reports a handle error the way SourceMod words it.
-    cell_t ReportHandleError(SourcePawn::IPluginContext* pCtx, cell_t nHandle, HandleError eError);
+    cell_t ReportHandleError(SourcePawn::IPluginContext* pCtx, cell_t iHandle, HandleError eError);
 
     /// What the core's own handle types hold: deleted with the last handle.
     struct HandleObject

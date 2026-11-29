@@ -80,7 +80,7 @@ namespace mysql
     class SQLiteConnection : public ISource2ModSQLConnection
     {
     public:
-        SQLiteConnection(PluginId nOwner, const Source2ModSQLConnectionInfo& info);
+        SQLiteConnection(PluginId iOwner, const Source2ModSQLConnectionInfo& info);
         ~SQLiteConnection() override;
 
         PluginId Owner() const { return m_owner; }

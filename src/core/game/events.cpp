@@ -83,7 +83,7 @@ namespace events {
         }
     }
 
-    Source2ModEventHookId EventManager::HookGameEvent(PluginId nOwner, const char* pszName, GameEventHandler handler, bool bPost)
+    Source2ModEventHookId EventManager::HookGameEvent(PluginId iOwner, const char* pszName, GameEventHandler handler, bool bPost)
     {
         // 0 for an event the game does not have: a listener on a name that
         // never fires would only sit there.
@@ -91,12 +91,12 @@ namespace events {
             return 0;
 
         const Source2ModHookId id = hookid::Next();
-        gameEvents[pszName].push_back({ nOwner, std::move(handler), bPost, id });
+        gameEvents[pszName].push_back({ iOwner, std::move(handler), bPost, id });
         RegisterListenerIfNeeded(pszName);
         return id;
     }
 
-    bool EventManager::UnhookGameEvent(PluginId nOwner, const char* pszName, const GameEventHandler& handler, bool bPost)
+    bool EventManager::UnhookGameEvent(PluginId iOwner, const char* pszName, const GameEventHandler& handler, bool bPost)
     {
         if (!handler.HasIdentity())
             return false;
@@ -105,9 +105,9 @@ namespace events {
         if (it == gameEvents.end())
             return false;
 
-        const bool found = std::erase_if(it->second, [nOwner, bPost, &handler](const EventEntry& e)
+        const bool found = std::erase_if(it->second, [iOwner, bPost, &handler](const EventEntry& e)
         {
-            return e.owner == nOwner && e.post == bPost && handler.SameAs(e.handler);
+            return e.owner == iOwner && e.post == bPost && handler.SameAs(e.handler);
         }) > 0;
 
         if (it->second.empty())
@@ -115,11 +115,11 @@ namespace events {
         return found;
     }
 
-    bool EventManager::Unhook(Source2ModHookId nId)
+    bool EventManager::Unhook(Source2ModHookId iId)
     {
         for (auto it = gameEvents.begin(); it != gameEvents.end(); ++it)
         {
-            if (std::erase_if(it->second, [nId](const EventEntry& e) { return e.id == nId; }) > 0)
+            if (std::erase_if(it->second, [iId](const EventEntry& e) { return e.id == iId; }) > 0)
             {
                 if (it->second.empty())
                     gameEvents.erase(it);
@@ -140,10 +140,10 @@ namespace events {
         return manager ? manager->GetEventCount() : 0;
     }
 
-    const char* EventManager::GetEventName(int nEventId)
+    const char* EventManager::GetEventName(int iEventId)
     {
         CGameEventManager* manager = GameEventManager();
-        return manager ? manager->GetEventName(manager->GetEventDescriptor(nEventId)) : nullptr;
+        return manager ? manager->GetEventName(manager->GetEventDescriptor(iEventId)) : nullptr;
     }
 
     int EventManager::GetEventID(const char* pszName)
@@ -207,14 +207,14 @@ namespace events {
 
     void EventManager::Shutdown() { DestructEvents(); }
 
-    void EventManager::RemoveAllForPlugin(PluginId nId)
+    void EventManager::RemoveAllForPlugin(PluginId iId)
     {
         for (auto it = gameEvents.begin(); it != gameEvents.end(); )
         {
             auto& vec = it->second;
 
-            std::erase_if(vec, [nId](const EventEntry& e) {
-                return e.owner == nId;
+            std::erase_if(vec, [iId](const EventEntry& e) {
+                return e.owner == iId;
             });
 
             if (vec.empty())

@@ -165,17 +165,17 @@ namespace gamehooks
 
             const char* Name() const override { return m_pszName; }
 
-            Source2ModHookId Add(PluginId nOwner, const void* pHandler, bool bPost, const HookTarget& target, const HookFilter& filter) override
+            Source2ModHookId Add(PluginId iOwner, const void* pHandler, bool bPost, const HookTarget& target, const HookFilter& filter) override
             {
-                const Source2ModHookId id = m_listeners.Add(nOwner, *static_cast<const HookHandler<CONTEXT>*>(pHandler), bPost, target, filter);
+                const Source2ModHookId id = m_listeners.Add(iOwner, *static_cast<const HookHandler<CONTEXT>*>(pHandler), bPost, target, filter);
                 Install();
                 return id;
             }
 
 
-            bool Remove(Source2ModHookId nId) override { return m_listeners.Remove(nId); }
+            bool Remove(Source2ModHookId iId) override { return m_listeners.Remove(iId); }
 
-            void RemoveAll(PluginId nOwner) override { m_listeners.RemoveOwner(nOwner); }
+            void RemoveAll(PluginId iOwner) override { m_listeners.RemoveOwner(iOwner); }
 
             void RemoveInstance(const void* pInstance) override { m_listeners.RemoveInstance(pInstance); }
 
@@ -546,7 +546,7 @@ namespace gamehooks
         slot(HookPointId::PostThink, new PostThinkHook("CCSPlayerPawn::PostThink",
             [](CCSPlayerPawnBase* pPawn) { return PostThinkContext{ pPawn }; }, nullptr));
         slot(HookPointId::ProcessUsercmds, new ProcessUsercmdsHook("CCSPlayerController::ProcessUserCmd",
-            [](CCSPlayerController* c, void* pCmds, int nCount, bool bPaused, float flMargin) { return ProcessUsercmdsContext{ c, pCmds, nCount, bPaused, flMargin, nullptr }; },
+            [](CCSPlayerController* c, void* pCmds, int iCount, bool bPaused, float flMargin) { return ProcessUsercmdsContext{ c, pCmds, iCount, bPaused, flMargin, nullptr }; },
             &ProcessUsercmdsContext::result));
         slot(HookPointId::SimulateUserCommands, new SimulateUserCommandsHook("CBasePlayerController::OnSimulateUserCommands",
             [](CBasePlayerController* c) { return SimulateUserCommandsContext{ c }; }, nullptr));
@@ -600,11 +600,11 @@ namespace gamehooks
         slot(HookPointId::CheckJumpButtonModern, new ModernJumpHook("CCSPlayerModernJump::CheckJumpButton",
             [](CCSPlayerModernJump* j, CMoveData* pMv) { return ModernJumpContext{ j, pMv }; }, nullptr));
         slot(HookPointId::PlayerChat, new PlayerChatHook("Host_Say",
-            [](CEntityInstance* pController, CCommand* pArgs, bool bTeamOnly, int nUnk1, const char* pszUnk2) {
+            [](CEntityInstance* pController, CCommand* pArgs, bool bTeamOnly, int iUnk1, const char* pszUnk2) {
                 // A client sends its line quoted (one argument); "say a b c" typed
                 // without quotes is the whole argument string.
                 const char* message = !pArgs || pArgs->ArgC() < 2 ? "" : pArgs->ArgC() == 2 ? pArgs->Arg(1) : pArgs->ArgS();
-                return PlayerChatContext{ static_cast<CCSPlayerController*>(pController), pArgs, message, bTeamOnly, nUnk1, pszUnk2 };
+                return PlayerChatContext{ static_cast<CCSPlayerController*>(pController), pArgs, message, bTeamOnly, iUnk1, pszUnk2 };
             }, nullptr));
     }
 
@@ -616,11 +616,11 @@ namespace gamehooks
             hook->Uninstall();
     }
 
-    void GameHooksManager::RemoveAllForPlugin(PluginId nId)
+    void GameHooksManager::RemoveAllForPlugin(PluginId iId)
     {
         // Only the handlers go; the detour stays (gamehooks.h).
         for (auto& hook : m_hooks)
-            hook->RemoveAll(nId);
+            hook->RemoveAll(iId);
     }
 
     namespace
@@ -631,12 +631,12 @@ namespace gamehooks
         }
     }
 
-    Source2ModHookId GameHooksManager::Add(HookPointId ePoint, PluginId nOwner, const void* pHandler, bool bPost,
+    Source2ModHookId GameHooksManager::Add(HookPointId ePoint, PluginId iOwner, const void* pHandler, bool bPost,
                                            const HookTarget& target, const HookFilter& filter)
     {
         if (!InTable(ePoint))
             return 0;
-        return m_hooks[static_cast<size_t>(ePoint)]->Add(nOwner, pHandler, bPost, target, filter);
+        return m_hooks[static_cast<size_t>(ePoint)]->Add(iOwner, pHandler, bPost, target, filter);
     }
 
 
@@ -648,10 +648,10 @@ namespace gamehooks
             m_hooks[static_cast<size_t>(ePoint)]->InstallNow();
     }
 
-    bool GameHooksManager::Remove(Source2ModHookId nId)
+    bool GameHooksManager::Remove(Source2ModHookId iId)
     {
         for (auto& hook : m_hooks)
-            if (hook->Remove(nId))
+            if (hook->Remove(iId))
                 return true;
         return false;
     }

@@ -70,24 +70,24 @@ namespace json
         bool Has(const char* pszKey) const override;
         const ISource2ModJSONValue* Get(const char* pszKey) const override;
         int Count() const override;
-        const ISource2ModJSONValue* At(int nIndex) const override;
-        const char* KeyAt(int nIndex) const override;
+        const ISource2ModJSONValue* At(int iIndex) const override;
+        const char* KeyAt(int iIndex) const override;
 
         const char* AsString(const char* pszDefault = "") const override;
-        int64_t AsInt64(int64_t nDefault = 0) const override;
-        int AsInt(int nDefault = 0) const override;
+        int64_t AsInt64(int64_t iDefault = 0) const override;
+        int AsInt(int iDefault = 0) const override;
         double AsDouble(double flDefault = 0.0) const override;
         float AsFloat(float flDefault = 0.0f) const override;
         bool AsBool(bool bDefault = false) const override;
 
         const char* GetString(const char* pszKey, const char* pszDefault = "") const override;
-        int64_t GetInt64(const char* pszKey, int64_t nDefault = 0) const override;
-        int GetInt(const char* pszKey, int nDefault = 0) const override;
+        int64_t GetInt64(const char* pszKey, int64_t iDefault = 0) const override;
+        int GetInt(const char* pszKey, int iDefault = 0) const override;
         double GetDouble(const char* pszKey, double flDefault = 0.0) const override;
         float GetFloat(const char* pszKey, float flDefault = 0.0f) const override;
         bool GetBool(const char* pszKey, bool bDefault = false) const override;
 
-        const char* Dump(int nIndent = -1) const override;
+        const char* Dump(int iIndent = -1) const override;
 
         /// The node this wraps; the same node is wrapped anew by every Get/At.
         const nlohmann::json* Node() const { return m_pNode; }
@@ -100,7 +100,7 @@ namespace json
     class CJSONDocument final : public ISource2ModJSONDocument
     {
     public:
-        CJSONDocument(const char* pszText, int nLength);
+        CJSONDocument(const char* pszText, int iLength);
 
         bool IsValid() const override { return m_bValid; }
         const char* GetError() const override { return m_sError.c_str(); }
@@ -128,7 +128,7 @@ namespace json
     class JSONManager final : public ISource2ModJSON
     {
     public:
-        ISource2ModJSONDocument* Parse(const char* pszText, int nLength = -1) override;
+        ISource2ModJSONDocument* Parse(const char* pszText, int iLength = -1) override;
     };
 
     extern JSONManager jsonManager;

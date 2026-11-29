@@ -39,9 +39,9 @@ namespace sourcepawn
             return plugin ? plugin->Id() : 0;
         }
 
-        cell_t NewHandle(IPluginContext* pCtx, HandleType nType, HandleObject* pObject)
+        cell_t NewHandle(IPluginContext* pCtx, HandleType uType, HandleObject* pObject)
         {
-            const cell_t handle = Handles().Create(nType, pObject, OwnerOfCaller(pCtx));
+            const cell_t handle = Handles().Create(uType, pObject, OwnerOfCaller(pCtx));
             if (!handle)
             {
                 delete pObject;
@@ -55,68 +55,68 @@ namespace sourcepawn
         // `blocksize` cells per item, back to back.
         struct CellArray : HandleObject
         {
-            explicit CellArray(size_t nBlocksize) : blocksize(nBlocksize) {}
+            explicit CellArray(size_t uBlocksize) : blocksize(uBlocksize) {}
 
             size_t blocksize;
             std::vector<cell_t> data;
 
             size_t size() const { return data.size() / blocksize; }
-            cell_t* at(size_t nIndex) { return data.data() + nIndex * blocksize; }
+            cell_t* at(size_t uIndex) { return data.data() + uIndex * blocksize; }
             cell_t* push()
             {
                 data.resize(data.size() + blocksize, 0);
                 return at(size() - 1);
             }
-            void resize(size_t nItems) { data.resize(nItems * blocksize, 0); }
+            void resize(size_t uItems) { data.resize(uItems * blocksize, 0); }
         };
 
-        CellArray* ArrayOf(IPluginContext* pCtx, cell_t nHandle)
+        CellArray* ArrayOf(IPluginContext* pCtx, cell_t iHandle)
         {
-            return static_cast<CellArray*>(ReadHandle(pCtx, nHandle, Types().arrayList));
+            return static_cast<CellArray*>(ReadHandle(pCtx, iHandle, Types().arrayList));
         }
 
-        CellArray* StackOf(IPluginContext* pCtx, cell_t nHandle)
+        CellArray* StackOf(IPluginContext* pCtx, cell_t iHandle)
         {
-            return static_cast<CellArray*>(ReadHandle(pCtx, nHandle, Types().arrayStack));
+            return static_cast<CellArray*>(ReadHandle(pCtx, iHandle, Types().arrayStack));
         }
 
-        bool CheckIndex(IPluginContext* pCtx, CellArray* pArray, cell_t nIndex)
+        bool CheckIndex(IPluginContext* pCtx, CellArray* pArray, cell_t iIndex)
         {
-            if (nIndex < 0 || static_cast<size_t>(nIndex) >= pArray->size())
+            if (iIndex < 0 || static_cast<size_t>(iIndex) >= pArray->size())
             {
-                pCtx->ThrowNativeError("Invalid index %d (count: %d)", nIndex, static_cast<int>(pArray->size()));
+                pCtx->ThrowNativeError("Invalid index %d (count: %d)", iIndex, static_cast<int>(pArray->size()));
                 return false;
             }
             return true;
         }
 
         // A cell of an item, or with asChar a byte of it.
-        bool ReadBlock(IPluginContext* pCtx, CellArray* pArray, cell_t* pBlk, cell_t nBlock, bool bAsChar, cell_t& nOut)
+        bool ReadBlock(IPluginContext* pCtx, CellArray* pArray, cell_t* pBlk, cell_t iBlock, bool bAsChar, cell_t& iOut)
         {
             if (bAsChar)
             {
-                if (nBlock < 0 || static_cast<size_t>(nBlock) >= pArray->blocksize * sizeof(cell_t))
+                if (iBlock < 0 || static_cast<size_t>(iBlock) >= pArray->blocksize * sizeof(cell_t))
                 {
-                    pCtx->ThrowNativeError("Invalid byte %d (blocksize: %d bytes)", nBlock, static_cast<int>(pArray->blocksize * sizeof(cell_t)));
+                    pCtx->ThrowNativeError("Invalid byte %d (blocksize: %d bytes)", iBlock, static_cast<int>(pArray->blocksize * sizeof(cell_t)));
                     return false;
                 }
-                nOut = static_cast<cell_t>(reinterpret_cast<char*>(pBlk)[nBlock]);
+                iOut = static_cast<cell_t>(reinterpret_cast<char*>(pBlk)[iBlock]);
                 return true;
             }
-            if (nBlock < 0 || static_cast<size_t>(nBlock) >= pArray->blocksize)
+            if (iBlock < 0 || static_cast<size_t>(iBlock) >= pArray->blocksize)
             {
-                pCtx->ThrowNativeError("Invalid block %d (blocksize: %d)", nBlock, static_cast<int>(pArray->blocksize));
+                pCtx->ThrowNativeError("Invalid block %d (blocksize: %d)", iBlock, static_cast<int>(pArray->blocksize));
                 return false;
             }
-            nOut = pBlk[nBlock];
+            iOut = pBlk[iBlock];
             return true;
         }
 
         // A string into an item: the whole block is the buffer.
-        size_t WriteStringBlock(CellArray* pArray, cell_t* pBlk, size_t nBlock, const char* pszStr, size_t nMaxBytes)
+        size_t WriteStringBlock(CellArray* pArray, cell_t* pBlk, size_t uBlock, const char* pszStr, size_t uMaxBytes)
         {
-            char* dest = reinterpret_cast<char*>(pBlk + nBlock);
-            const size_t room = std::min((pArray->blocksize - nBlock) * sizeof(cell_t), nMaxBytes);
+            char* dest = reinterpret_cast<char*>(pBlk + uBlock);
+            const size_t room = std::min((pArray->blocksize - uBlock) * sizeof(cell_t), uMaxBytes);
             if (room == 0)
                 return 0;
             const size_t len = std::min(strlen(pszStr), room - 1);
@@ -125,14 +125,14 @@ namespace sourcepawn
             return len;
         }
 
-        size_t WriteArrayBlock(IPluginContext* pCtx, CellArray* pArray, cell_t* pBlk, size_t nBlock, cell_t nAddr, cell_t nSize)
+        size_t WriteArrayBlock(IPluginContext* pCtx, CellArray* pArray, cell_t* pBlk, size_t uBlock, cell_t iAddr, cell_t iSize)
         {
             cell_t* src;
-            pCtx->LocalToPhysAddr(nAddr, &src);
-            size_t count = pArray->blocksize - nBlock;
-            if (nSize >= 0 && static_cast<size_t>(nSize) < count)
-                count = static_cast<size_t>(nSize);
-            memcpy(pBlk + nBlock, src, count * sizeof(cell_t));
+            pCtx->LocalToPhysAddr(iAddr, &src);
+            size_t count = pArray->blocksize - uBlock;
+            if (iSize >= 0 && static_cast<size_t>(iSize) < count)
+                count = static_cast<size_t>(iSize);
+            memcpy(pBlk + uBlock, src, count * sizeof(cell_t));
             return count;
         }
 
@@ -648,9 +648,9 @@ namespace sourcepawn
             std::vector<std::string> keys;
         };
 
-        StringMap* MapOf(IPluginContext* pCtx, cell_t nHandle)
+        StringMap* MapOf(IPluginContext* pCtx, cell_t iHandle)
         {
-            return static_cast<StringMap*>(ReadHandle(pCtx, nHandle, Types().stringMap));
+            return static_cast<StringMap*>(ReadHandle(pCtx, iHandle, Types().stringMap));
         }
 
         cell_t N_StringMap(IPluginContext* pCtx, const cell_t*)
@@ -854,9 +854,9 @@ namespace sourcepawn
             return NewHandle(pCtx, Types().snapshot, snap);
         }
 
-        Snapshot* SnapshotOf(IPluginContext* pCtx, cell_t nHandle)
+        Snapshot* SnapshotOf(IPluginContext* pCtx, cell_t iHandle)
         {
-            return static_cast<Snapshot*>(ReadHandle(pCtx, nHandle, Types().snapshot));
+            return static_cast<Snapshot*>(ReadHandle(pCtx, iHandle, Types().snapshot));
         }
 
         cell_t N_SnapshotLength(IPluginContext* pCtx, const cell_t* pParams)
@@ -865,14 +865,14 @@ namespace sourcepawn
             return snap ? static_cast<cell_t>(snap->keys.size()) : 0;
         }
 
-        const std::string* SnapshotKey(IPluginContext* pCtx, Snapshot* pSnap, cell_t nIndex)
+        const std::string* SnapshotKey(IPluginContext* pCtx, Snapshot* pSnap, cell_t iIndex)
         {
-            if (nIndex < 0 || static_cast<size_t>(nIndex) >= pSnap->keys.size())
+            if (iIndex < 0 || static_cast<size_t>(iIndex) >= pSnap->keys.size())
             {
-                pCtx->ThrowNativeError("Invalid index %d", nIndex);
+                pCtx->ThrowNativeError("Invalid index %d", iIndex);
                 return nullptr;
             }
-            return &pSnap->keys[nIndex];
+            return &pSnap->keys[iIndex];
         }
 
         cell_t N_SnapshotKeyBufferSize(IPluginContext* pCtx, const cell_t* pParams)
@@ -930,9 +930,9 @@ namespace sourcepawn
             }
         };
 
-        DataPack* PackOf(IPluginContext* pCtx, cell_t nHandle)
+        DataPack* PackOf(IPluginContext* pCtx, cell_t iHandle)
         {
-            return static_cast<DataPack*>(ReadHandle(pCtx, nHandle, Types().dataPack));
+            return static_cast<DataPack*>(ReadHandle(pCtx, iHandle, Types().dataPack));
         }
 
         // The element a Read* takes, or a script error.
@@ -953,9 +953,9 @@ namespace sourcepawn
             return &e;
         }
 
-        bool InsertFlag(const cell_t* pParams, int nAt)
+        bool InsertFlag(const cell_t* pParams, int iAt)
         {
-            return pParams[0] >= nAt && pParams[nAt];
+            return pParams[0] >= iAt && pParams[iAt];
         }
 
         cell_t N_DataPack(IPluginContext* pCtx, const cell_t*)
@@ -1142,15 +1142,15 @@ namespace sourcepawn
             return t;
         }
 
-        IntMapObj* IntMapOf(IPluginContext* pCtx, cell_t nHandle)
+        IntMapObj* IntMapOf(IPluginContext* pCtx, cell_t iHandle)
         {
-            return static_cast<IntMapObj*>(ReadHandle(pCtx, nHandle, IntMapType()));
+            return static_cast<IntMapObj*>(ReadHandle(pCtx, iHandle, IntMapType()));
         }
 
         template <typename T>
-        cell_t NewObject(IPluginContext* pCtx, HandleType nType, T* pObj)
+        cell_t NewObject(IPluginContext* pCtx, HandleType uType, T* pObj)
         {
-            const cell_t h = Handles().Create(nType, pObj, CallerId(pCtx));
+            const cell_t h = Handles().Create(uType, pObj, CallerId(pCtx));
             if (!h)
             {
                 delete pObj;
@@ -1175,9 +1175,9 @@ namespace sourcepawn
         }
 
         // Where a Set* writes: nullptr when the key is taken and replace is false.
-        IntEntry* IntSlot(IntMapObj* pMap, cell_t nKey, bool bReplace)
+        IntEntry* IntSlot(IntMapObj* pMap, cell_t iKey, bool bReplace)
         {
-            auto [it, inserted] = pMap->map.try_emplace(nKey);
+            auto [it, inserted] = pMap->map.try_emplace(iKey);
             if (!inserted && !bReplace)
                 return nullptr;
             it->second = IntEntry{};
@@ -1229,17 +1229,17 @@ namespace sourcepawn
             return 1;
         }
 
-        const IntEntry* IntFind(IntMapObj* pMap, cell_t nKey)
+        const IntEntry* IntFind(IntMapObj* pMap, cell_t iKey)
         {
-            auto it = pMap->map.find(nKey);
+            auto it = pMap->map.find(iKey);
             return it != pMap->map.end() ? &it->second : nullptr;
         }
 
-        void WriteSize(IPluginContext* pCtx, const cell_t* pParams, int nIndex, size_t nValue)
+        void WriteSize(IPluginContext* pCtx, const cell_t* pParams, int iIndex, size_t uValue)
         {
             cell_t* out;
-            if (pParams[0] >= nIndex && pCtx->LocalToPhysAddr(pParams[nIndex], &out) == SP_ERROR_NONE)
-                *out = static_cast<cell_t>(nValue);
+            if (pParams[0] >= iIndex && pCtx->LocalToPhysAddr(pParams[iIndex], &out) == SP_ERROR_NONE)
+                *out = static_cast<cell_t>(uValue);
         }
 
         // GetValue(key, &value): a one-cell array reads as a value, as with StringMap.
@@ -1457,31 +1457,31 @@ namespace sourcepawn
         };
     }
 
-    cell_t NewCellList(const std::vector<cell_t>& items, PluginId nOwner)
+    cell_t NewCellList(const std::vector<cell_t>& items, PluginId iOwner)
     {
         auto* array = new CellArray(1);
         array->data = items;
-        const cell_t h = Handles().Create(Types().arrayList, array, nOwner);
+        const cell_t h = Handles().Create(Types().arrayList, array, iOwner);
         if (!h)
             delete array;
         return h;
     }
 
-    cell_t FillStringList(IPluginContext* pCtx, cell_t nHandle, const std::vector<std::string>& items, bool bClear, cell_t nBlocksize, PluginId nOwner)
+    cell_t FillStringList(IPluginContext* pCtx, cell_t iHandle, const std::vector<std::string>& items, bool bClear, cell_t iBlocksize, PluginId iOwner)
     {
         CellArray* array = nullptr;
-        cell_t result = nHandle;
-        if (nHandle != kInvalidHandle)
+        cell_t result = iHandle;
+        if (iHandle != kInvalidHandle)
         {
-            if (!(array = ArrayOf(pCtx, nHandle)))
+            if (!(array = ArrayOf(pCtx, iHandle)))
                 return 0;
             if (bClear)
                 array->data.clear();
         }
         else
         {
-            array = new CellArray(static_cast<size_t>(nBlocksize > 0 ? nBlocksize : 1));
-            if (!(result = Handles().Create(Types().arrayList, array, nOwner)))
+            array = new CellArray(static_cast<size_t>(iBlocksize > 0 ? iBlocksize : 1));
+            if (!(result = Handles().Create(Types().arrayList, array, iOwner)))
             {
                 delete array;
                 return pCtx->ThrowNativeError("Handle limit reached");
@@ -1492,9 +1492,9 @@ namespace sourcepawn
         return result;
     }
 
-    bool ReadStringList(IPluginContext* pCtx, cell_t nHandle, std::vector<std::string>& items)
+    bool ReadStringList(IPluginContext* pCtx, cell_t iHandle, std::vector<std::string>& items)
     {
-        CellArray* array = ArrayOf(pCtx, nHandle);
+        CellArray* array = ArrayOf(pCtx, iHandle);
         if (!array)
             return false;
         const size_t bytes = array->blocksize * sizeof(cell_t);
@@ -1506,9 +1506,9 @@ namespace sourcepawn
         return true;
     }
 
-    bool ReadCellList(IPluginContext* pCtx, cell_t nHandle, std::vector<cell_t>& items)
+    bool ReadCellList(IPluginContext* pCtx, cell_t iHandle, std::vector<cell_t>& items)
     {
-        CellArray* array = ArrayOf(pCtx, nHandle);
+        CellArray* array = ArrayOf(pCtx, iHandle);
         if (!array)
             return false;
         for (size_t i = 0; i < array->size(); i++)
@@ -1516,9 +1516,9 @@ namespace sourcepawn
         return true;
     }
 
-    bool StringMapStrings(IPluginContext* pCtx, cell_t nHandle, std::vector<std::pair<std::string, std::string>>& out)
+    bool StringMapStrings(IPluginContext* pCtx, cell_t iHandle, std::vector<std::pair<std::string, std::string>>& out)
     {
-        StringMap* map = MapOf(pCtx, nHandle);
+        StringMap* map = MapOf(pCtx, iHandle);
         if (!map)
             return false;
         for (const auto& [key, entry] : map->map)

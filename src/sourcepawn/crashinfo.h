@@ -97,7 +97,7 @@ namespace sourcepawn::crashinfo
      * not be read. Reads only what was prepared before the crash; no
      * allocation, no locks.
      */
-    size_t Describe(char* pszOut, size_t nMaxlen, const StackCopy* pStack);
+    size_t Describe(char* pszOut, size_t uMaxlen, const StackCopy* pStack);
 
     /// One memory region of a dump.
     struct DumpRegion
@@ -112,5 +112,5 @@ namespace sourcepawn::crashinfo
      * found among its memory regions by their magic. Returns 0 when the dump
      * has no plugin table (no script was loaded, or a core without it).
      */
-    size_t DescribeFromDump(char* pszOut, size_t nMaxlen, const DumpRegion* pRegions, size_t nCount, const StackCopy* pStack);
+    size_t DescribeFromDump(char* pszOut, size_t uMaxlen, const DumpRegion* pRegions, size_t uCount, const StackCopy* pStack);
 }

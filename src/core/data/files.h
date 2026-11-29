@@ -65,16 +65,16 @@ namespace files
 
         ESource2ModKvType GetDataType(const char* pszKey = nullptr) override;
         const char* GetString(const char* pszKey = nullptr, const char* pszDef = "") override;
-        int GetInt(const char* pszKey = nullptr, int nDef = 0) override;
+        int GetInt(const char* pszKey = nullptr, int iDef = 0) override;
         float GetFloat(const char* pszKey = nullptr, float flDef = 0.0f) override;
-        uint64_t GetUint64(const char* pszKey = nullptr, uint64_t nDef = 0) override;
-        uint32_t GetColor(const char* pszKey = nullptr, uint32_t nDef = 0) override;
+        uint64_t GetUint64(const char* pszKey = nullptr, uint64_t uDef = 0) override;
+        uint32_t GetColor(const char* pszKey = nullptr, uint32_t uDef = 0) override;
 
         void SetString(const char* pszKey, const char* pszValue) override;
-        void SetInt(const char* pszKey, int nValue) override;
+        void SetInt(const char* pszKey, int iValue) override;
         void SetFloat(const char* pszKey, float flValue) override;
-        void SetUint64(const char* pszKey, uint64_t nValue) override;
-        void SetColor(const char* pszKey, uint32_t nRgba) override;
+        void SetUint64(const char* pszKey, uint64_t uValue) override;
+        void SetColor(const char* pszKey, uint32_t uRgba) override;
 
         bool RemoveKey(const char* pszKey) override;
         void CopySubkeys(ISource2ModKeyValues* pFrom) override;
@@ -84,7 +84,7 @@ namespace files
         bool LoadFromFile(const char* pszPath, bool bEscapes = false) override;
         bool LoadFromString(const char* pszText, bool bEscapes = false) override;
         bool SaveToFile(const char* pszPath, bool bEscapes = false) override;
-        size_t SaveToString(char* pszBuffer, size_t nMaxlen, bool bEscapes = false) override;
+        size_t SaveToString(char* pszBuffer, size_t uMaxlen, bool bEscapes = false) override;
 
         void Release() override;
 
@@ -106,7 +106,7 @@ namespace files
         KeyValues* Next(bool bSections, bool bValues) const;
         KeyValues* First(bool bSections, bool bValues) const;
         void SetValue(ESource2ModKvType eType);
-        void Write(std::string& strOut, int nDepth, bool bEscapes) const;
+        void Write(std::string& strOut, int iDepth, bool bEscapes) const;
 
         std::string m_name;
         ESource2ModKvType m_type = SOURCE2MOD_KV_NONE;
@@ -127,7 +127,7 @@ namespace files
         int64_t FileSize(const char* pszPath) override;
         int64_t FileTime(const char* pszPath) override;
         bool ReadFile(const char* pszPath, std::string& strContents) override;
-        bool WriteFile(const char* pszPath, const void* pData, size_t nSize, bool bAppend = false) override;
+        bool WriteFile(const char* pszPath, const void* pData, size_t uSize, bool bAppend = false) override;
         bool DeleteFile(const char* pszPath) override;
         bool RenameFile(const char* pszFrom, const char* pszTo) override;
         bool CreateDirectory(const char* pszPath) override;

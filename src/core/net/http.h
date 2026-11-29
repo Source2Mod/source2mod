@@ -86,19 +86,19 @@ namespace http {
 
         // The same with the owner spelled out: what the calls above resolve
         // to, and what the core itself calls.
-        void Request(PluginId nOwner, ESource2ModHTTPMethod eMethod, const char* pszUrl, const char* pszBody,
+        void Request(PluginId iOwner, ESource2ModHTTPMethod eMethod, const char* pszUrl, const char* pszBody,
                      Source2ModHTTPCallback callback,
                      const std::vector<Source2ModHTTPHeader>* pHeaders);
 
-        void Get(PluginId nOwner, const char* pszUrl, Source2ModHTTPCallback callback,
+        void Get(PluginId iOwner, const char* pszUrl, Source2ModHTTPCallback callback,
                  const std::vector<Source2ModHTTPHeader>* pHeaders);
-        void Post(PluginId nOwner, const char* pszUrl, const char* pszBody, Source2ModHTTPCallback callback,
+        void Post(PluginId iOwner, const char* pszUrl, const char* pszBody, Source2ModHTTPCallback callback,
                   const std::vector<Source2ModHTTPHeader>* pHeaders);
-        void Put(PluginId nOwner, const char* pszUrl, const char* pszBody, Source2ModHTTPCallback callback,
+        void Put(PluginId iOwner, const char* pszUrl, const char* pszBody, Source2ModHTTPCallback callback,
                  const std::vector<Source2ModHTTPHeader>* pHeaders);
-        void Patch(PluginId nOwner, const char* pszUrl, const char* pszBody, Source2ModHTTPCallback callback,
+        void Patch(PluginId iOwner, const char* pszUrl, const char* pszBody, Source2ModHTTPCallback callback,
                    const std::vector<Source2ModHTTPHeader>* pHeaders);
-        void Delete(PluginId nOwner, const char* pszUrl, const char* pszBody, Source2ModHTTPCallback callback,
+        void Delete(PluginId iOwner, const char* pszUrl, const char* pszBody, Source2ModHTTPCallback callback,
                     const std::vector<Source2ModHTTPHeader>* pHeaders);
 
     public:
@@ -108,8 +108,8 @@ namespace http {
         /// multipart uploads. Not queued: without Steam's HTTP client it goes
         /// through Beast, or, with HttpFallback off, returns false and the
         /// caller keeps its payload.
-        bool PostRaw(PluginId nOwner, const char* pszUrl, const char* pszContentType,
-                     const void* pData, size_t nSize, Source2ModHTTPCallback callback);
+        bool PostRaw(PluginId iOwner, const char* pszUrl, const char* pszContentType,
+                     const void* pData, size_t uSize, Source2ModHTTPCallback callback);
 
         /// Steam handed its HTTP client over -- sends whatever was queued while
         /// it was not there yet. Driven by the ISource2Server vtable hook.
@@ -125,7 +125,7 @@ namespace http {
         /// Cancels this plugin's requests, in flight and queued alike, while
         /// its library is still mapped. A request that outlived its plugin
         /// would land on a callback that is no longer there.
-        void RemoveAllForPlugin(PluginId nId) override;
+        void RemoveAllForPlugin(PluginId iId) override;
 
     private:
         /// One request Steam is already working on. Owns its own call result,
@@ -135,7 +135,7 @@ namespace http {
             /// @p fallback is the same request for Beast, sent instead of
             /// failing when Steam's call does not come back; empty url for a
             /// request that must not go out twice (POST, PATCH).
-            TrackedRequest(PluginId nOwner, HTTPRequestHandle nRequest, SteamAPICall_t nCall,
+            TrackedRequest(PluginId iOwner, HTTPRequestHandle uRequest, SteamAPICall_t uCall,
                            Source2ModHTTPCallback callback, net::HttpRequest fallback);
             TrackedRequest(const TrackedRequest&) = delete;
             TrackedRequest& operator=(const TrackedRequest&) = delete;
@@ -174,14 +174,14 @@ namespace http {
             std::vector<Source2ModHTTPHeader> headers;
         };
 
-        void Send(PluginId nOwner, ESource2ModHTTPMethod eMethod, const char* pszUrl, const char* pszBody,
+        void Send(PluginId iOwner, ESource2ModHTTPMethod eMethod, const char* pszUrl, const char* pszBody,
                   bool bHasBody, Source2ModHTTPCallback callback,
                   const std::vector<Source2ModHTTPHeader>* pHeaders);
 
         /// Hands @p request to Beast; @p callback runs on the main thread with
         /// the result, unless the owner unloads first.
-        void SendViaBeast(PluginId nOwner, net::HttpRequest request, Source2ModHTTPCallback callback);
-        void OnBeastCompleted(uint64_t nId, net::HttpResult result);
+        void SendViaBeast(PluginId iOwner, net::HttpRequest request, Source2ModHTTPCallback callback);
+        void OnBeastCompleted(uint64_t uId, net::HttpResult result);
 
         std::vector<QueuedRequest> m_QueuedRequests;
 

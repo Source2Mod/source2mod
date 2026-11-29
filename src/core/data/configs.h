@@ -56,16 +56,16 @@ namespace configs
         const char* GetLastError() const override { return m_sLastError.c_str(); }
 
         bool SetString(const char* pszPointer, const char* pszValue) override;
-        bool SetInt64(const char* pszPointer, int64_t nValue) override;
+        bool SetInt64(const char* pszPointer, int64_t iValue) override;
         bool SetDouble(const char* pszPointer, double flValue) override;
         bool SetBool(const char* pszPointer, bool bValue) override;
         bool SetJSON(const char* pszPointer, const char* pszJson) override;
         bool Remove(const char* pszPointer) override;
 
-        bool Save(char* pszError, size_t nMaxlen) override;
-        bool Reload(char* pszError, size_t nMaxlen) override;
+        bool Save(char* pszError, size_t uMaxlen) override;
+        bool Reload(char* pszError, size_t uMaxlen) override;
         /// Reload() for "s2m config reload": the listener hears ConfigChange::Command.
-        bool ReloadFromCommand(char* pszError, size_t nMaxlen);
+        bool ReloadFromCommand(char* pszError, size_t uMaxlen);
 
         /// The merged document itself, for the core's own readers.
         const nlohmann::ordered_json& Data() const { return m_Data; }
@@ -78,7 +78,7 @@ namespace configs
         /// Reads the file (example and first-run copy included) into a new
         /// generation. False with `error` when it did not go live; the first
         /// read falls back to the defaults unless the config is REQUIRED.
-        bool Read(ConfigChange eReason, std::string& error);
+        bool Read(ConfigChange eReason, std::string& strError);
         /// Swaps a new document in; the old one is freed next frame.
         void Publish(nlohmann::ordered_json data);
         bool Set(const char* pszPointer, nlohmann::ordered_json value);
@@ -117,22 +117,22 @@ namespace configs
     public:
         appsystem::SystemId GetSystemId() const override { return appsystem::SystemId::Configs; }
 
-        bool AddListener(ISource2ModConfigListener* pListener, char* pszError, size_t nMaxlen) override { return AddListener(PluginId(0), pListener, pszError, nMaxlen); }
-        bool AddListener(PluginId nOwner, ISource2ModConfigListener* pListener, char* pszError, size_t nMaxlen);
+        bool AddListener(ISource2ModConfigListener* pListener, char* pszError, size_t uMaxlen) override { return AddListener(PluginId(0), pListener, pszError, uMaxlen); }
+        bool AddListener(PluginId iOwner, ISource2ModConfigListener* pListener, char* pszError, size_t uMaxlen);
         void RemoveListener(ISource2ModConfigListener* pListener) override { RemoveListener(PluginId(0), pListener); }
-        void RemoveListener(PluginId nOwner, ISource2ModConfigListener* pListener);
-        ISource2ModConfig* Register(const char* pszName, const char* pszDefaults, uint32_t nFlags,
-            ISource2ModConfigListener* pListener, char* pszError, size_t nMaxlen) override;
+        void RemoveListener(PluginId iOwner, ISource2ModConfigListener* pListener);
+        ISource2ModConfig* Register(const char* pszName, const char* pszDefaults, uint32_t uFlags,
+            ISource2ModConfigListener* pListener, char* pszError, size_t uMaxlen) override;
         /// Register() for the core's own callers, which know whose it is: a
         /// SourcePawn plugin's natives run in the core's code.
-        ISource2ModConfig* RegisterFor(PluginId nOwner, const char* pszName, const char* pszDefaults, uint32_t nFlags,
-            ISource2ModConfigListener* pListener, char* pszError, size_t nMaxlen);
+        ISource2ModConfig* RegisterFor(PluginId iOwner, const char* pszName, const char* pszDefaults, uint32_t uFlags,
+            ISource2ModConfigListener* pListener, char* pszError, size_t uMaxlen);
         void Unregister(ISource2ModConfig* pConfig) override;
         ISource2ModConfig* Get(const char* pszName) override { return Get(PluginId(0), pszName); }
-        ISource2ModConfig* Get(PluginId nOwner, const char* pszName);
+        ISource2ModConfig* Get(PluginId iOwner, const char* pszName);
 
         /// One of the core's own files, directly in configs/ (owner 0).
-        ConfigFile* RegisterCore(const char* pszName, const char* pszDefaults, uint32_t nFlags,
+        ConfigFile* RegisterCore(const char* pszName, const char* pszDefaults, uint32_t uFlags,
                                  ISource2ModConfigListener* pListener, std::string& strError);
 
         /// Every config, for "s2m config".
@@ -141,14 +141,14 @@ namespace configs
         /// Polls the watched files once a second (core.json ConfigHotReloadEnabled).
         void StartWatching();
         void Shutdown() override;
-        void RemoveAllForPlugin(PluginId nId) override;
+        void RemoveAllForPlugin(PluginId iId) override;
 
         /// Keeps a replaced document readable until the next frame.
         void Retire(std::unique_ptr<json::CJSONDocument> doc);
 
     private:
-        ConfigFile* Create(PluginId nOwner, const std::string& strDirectory, const char* pszName, const char* pszDefaults,
-                           uint32_t nFlags, ISource2ModConfigListener* pListener, std::string& strError);
+        ConfigFile* Create(PluginId iOwner, const std::string& strDirectory, const char* pszName, const char* pszDefaults,
+                           uint32_t uFlags, ISource2ModConfigListener* pListener, std::string& strError);
         void Poll();
 
         std::vector<std::unique_ptr<ConfigFile>> m_configs;

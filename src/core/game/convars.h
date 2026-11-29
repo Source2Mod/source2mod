@@ -55,69 +55,69 @@ namespace convars {
         appsystem::SystemId GetSystemId() const override { return appsystem::SystemId::ConVars; }
 
         uint16 GetConvarAccessIndexByName(const char* pszName) override;
-        ConVarRefAbstract GetConvarRef(uint16 nAccessIndex) override;
+        ConVarRefAbstract GetConvarRef(uint16 uAccessIndex) override;
 
-        const char* GetName(uint16 nAccessIndex) override;
-        const char* GetHelpText(uint16 nAccessIndex) override;
+        const char* GetName(uint16 uAccessIndex) override;
+        const char* GetHelpText(uint16 uAccessIndex) override;
 
-        EConVarType GetType(uint16 nAccessIndex) override;
+        EConVarType GetType(uint16 uAccessIndex) override;
 
-        uint64 GetFlags(uint16 nAccessIndex) override;
-        void SetFlags(uint16 accessIndex, uint64 nFlags) override;
+        uint64 GetFlags(uint16 uAccessIndex) override;
+        void SetFlags(uint16 uAccessIndex, uint64 uFlags) override;
 
-        void* GetValueAddress(uint16 accessIndex, CSplitScreenSlot slot) override;
+        void* GetValueAddress(uint16 uAccessIndex, CSplitScreenSlot slot) override;
 
-        const char* GetString(uint16 accessIndex, CSplitScreenSlot slot) override;
-        void SetString(uint16 accessIndex, const char* pszValue, CSplitScreenSlot slot) override;
+        const char* GetString(uint16 uAccessIndex, CSplitScreenSlot slot) override;
+        void SetString(uint16 uAccessIndex, const char* pszValue, CSplitScreenSlot slot) override;
 
-        bool GetBool(uint16 accessIndex, CSplitScreenSlot slot) override;
-        int32 GetInt(uint16 accessIndex, CSplitScreenSlot slot) override;
-        float GetFloat(uint16 accessIndex, CSplitScreenSlot slot) override;
-        double GetDouble(uint16 accessIndex, CSplitScreenSlot slot) override;
+        bool GetBool(uint16 uAccessIndex, CSplitScreenSlot slot) override;
+        int32 GetInt(uint16 uAccessIndex, CSplitScreenSlot slot) override;
+        float GetFloat(uint16 uAccessIndex, CSplitScreenSlot slot) override;
+        double GetDouble(uint16 uAccessIndex, CSplitScreenSlot slot) override;
 
-        void SetBool(uint16 accessIndex, bool bValue, CSplitScreenSlot slot) override;
-        void SetInt(uint16 accessIndex, int32 nValue, CSplitScreenSlot slot) override;
-        void SetFloat(uint16 accessIndex, float flValue, CSplitScreenSlot slot) override;
-        void SetDouble(uint16 accessIndex, double flValue, CSplitScreenSlot slot) override;
+        void SetBool(uint16 uAccessIndex, bool bValue, CSplitScreenSlot slot) override;
+        void SetInt(uint16 uAccessIndex, int32 iValue, CSplitScreenSlot slot) override;
+        void SetFloat(uint16 uAccessIndex, float flValue, CSplitScreenSlot slot) override;
+        void SetDouble(uint16 uAccessIndex, double flValue, CSplitScreenSlot slot) override;
 
-        Vector2D GetVector2(uint16 accessIndex, CSplitScreenSlot slot) override;
-        Vector GetVector3(uint16 accessIndex, CSplitScreenSlot slot) override;
-        Vector4D GetVector4(uint16 accessIndex, CSplitScreenSlot slot) override;
-        QAngle GetQAngle(uint16 accessIndex, CSplitScreenSlot slot) override;
-        Color GetColor(uint16 accessIndex, CSplitScreenSlot slot) override;
+        Vector2D GetVector2(uint16 uAccessIndex, CSplitScreenSlot slot) override;
+        Vector GetVector3(uint16 uAccessIndex, CSplitScreenSlot slot) override;
+        Vector4D GetVector4(uint16 uAccessIndex, CSplitScreenSlot slot) override;
+        QAngle GetQAngle(uint16 uAccessIndex, CSplitScreenSlot slot) override;
+        Color GetColor(uint16 uAccessIndex, CSplitScreenSlot slot) override;
 
-        void SetVector2(uint16 accessIndex, const Vector2D& vecValue, CSplitScreenSlot slot) override;
-        void SetVector3(uint16 accessIndex, const Vector& vecValue, CSplitScreenSlot slot) override;
-        void SetVector4(uint16 accessIndex, const Vector4D& vecValue, CSplitScreenSlot slot) override;
-        void SetQAngle(uint16 accessIndex, const QAngle& angValue, CSplitScreenSlot slot) override;
-        void SetColor(uint16 accessIndex, const Color& clrValue, CSplitScreenSlot slot) override;
+        void SetVector2(uint16 uAccessIndex, const Vector2D& vecValue, CSplitScreenSlot slot) override;
+        void SetVector3(uint16 uAccessIndex, const Vector& vecValue, CSplitScreenSlot slot) override;
+        void SetVector4(uint16 uAccessIndex, const Vector4D& vecValue, CSplitScreenSlot slot) override;
+        void SetQAngle(uint16 uAccessIndex, const QAngle& angValue, CSplitScreenSlot slot) override;
+        void SetColor(uint16 uAccessIndex, const Color& clrValue, CSplitScreenSlot slot) override;
 
-        void GetValue(uint16 accessIndex, void* pOutValue, CSplitScreenSlot slot) override;
-        void SetValue(uint16 accessIndex, const void* pValue, CSplitScreenSlot slot) override;
+        void GetValue(uint16 uAccessIndex, void* pOutValue, CSplitScreenSlot slot) override;
+        void SetValue(uint16 uAccessIndex, const void* pValue, CSplitScreenSlot slot) override;
 
-        uint16 CreateConVar(const char* name, EConVarType type, const char* help, uint64 flags,
+        uint16 CreateConVar(const char* name, EConVarType eType, const char* help, uint64 flags,
                             bool hasMin, bool hasMax,
                             void* defaultValue, const void* minValue, const void* maxValue) override;
 
-        void DeleteConVar(uint16 accessIndex) override;
+        void DeleteConVar(uint16 uAccessIndex) override;
 
         void TrackConVar(ConVarRefAbstract* pRef) override { return TrackConVar(PluginId(0), pRef); }
-        void TrackConVar(PluginId nOwner, ConVarRefAbstract* pRef);
+        void TrackConVar(PluginId iOwner, ConVarRefAbstract* pRef);
         void TrackConCommand(ConCommandRef* pRef) override { return TrackConCommand(PluginId(0), pRef); }
-        void TrackConCommand(PluginId nOwner, ConCommandRef* pRef);
+        void TrackConCommand(PluginId iOwner, ConCommandRef* pRef);
 
         int QueryClientConVar(CPlayerSlot slot, const char* pszName, ClientConVarQueryCallback callback) override;
         bool ReplicateConVar(CPlayerSlot slot, const char* pszName, const char* pszValue) override;
 
         Source2ModConVarHookId HookConVarChange(ConVarChangeHandler handler) override { const PluginId owner = PluginId(0); return HookConVarChange(owner, std::move(handler)); }
         bool UnhookConVarChange(const ConVarChangeHandler& handler) override { return UnhookConVarChange(PluginId(0), handler); }
-        bool UnhookConVarChange(Source2ModConVarHookId nId) override { return UnhookConVarChangeId(nId); }
+        bool UnhookConVarChange(Source2ModConVarHookId iId) override { return UnhookConVarChangeId(iId); }
 
         // The same with the owner spelled out: what the calls above resolve
         // to, and what the core itself calls.
-        Source2ModConVarHookId HookConVarChange(PluginId nOwner, ConVarChangeHandler handler);
-        bool UnhookConVarChange(PluginId nOwner, const ConVarChangeHandler& handler);
-        bool UnhookConVarChangeId(Source2ModHookId nId);
+        Source2ModConVarHookId HookConVarChange(PluginId iOwner, ConVarChangeHandler handler);
+        bool UnhookConVarChange(PluginId iOwner, const ConVarChangeHandler& handler);
+        bool UnhookConVarChangeId(Source2ModHookId iId);
 
     public:
         void UnlockConVars();
@@ -128,12 +128,12 @@ namespace convars {
 
         // A handler is a std::function holding code inside the plugin's library,
         // so it cannot outlive it.
-        void RemoveAllForPlugin(PluginId nId) override;
+        void RemoveAllForPlugin(PluginId iId) override;
         void Shutdown() override;
 
     private:
         void EnsureGlobalCallbackInstalled();
-        static bool ReleaseConVarName(const char* name, uint16 nAccessIndex);
+        static bool ReleaseConVarName(const char* pszName, uint16 uAccessIndex);
         void RemoveGlobalCallbackIfIdle();
 
         std::vector<ConVarChangeEntry> m_changeHandlers;
@@ -158,9 +158,9 @@ namespace convars {
         std::vector<PluginConVar> m_pluginConVars;
         std::vector<PluginConCommand> m_pluginConCommands;
 
-        inline ConVarRefAbstract GetRef(uint16 nIdx)
+        inline ConVarRefAbstract GetRef(uint16 uIdx)
         {
-            return ConVarRefAbstract(nIdx);
+            return ConVarRefAbstract(uIdx);
         }
     };
 

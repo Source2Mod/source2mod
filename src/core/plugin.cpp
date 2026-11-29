@@ -169,7 +169,7 @@ bool Source2ModCore::Load(PluginId id, ISmmAPI* ismm, char* error, size_t maxlen
     return true;
 }
 
-bool Source2ModCore::Unload(char* pszError, size_t nMaxlen)
+bool Source2ModCore::Unload(char* pszError, size_t uMaxlen)
 {
     pluginManager.StopFileWatcher();
 
@@ -199,14 +199,14 @@ void Source2ModCore::AllPluginsLoaded()
 // These two are IMetamodListener's, so the id is a Metamod plugin's -- they go
 // to Source2Mod's own OnMetamodPluginLoad/Unload, not to the callbacks that
 // report .smx plugins coming and going.
-void Source2ModCore::OnPluginLoad(PluginId nId)
+void Source2ModCore::OnPluginLoad(PluginId iId)
 {
-    pluginManager.FireMetamodPluginLoaded(nId);
+    pluginManager.FireMetamodPluginLoaded(iId);
 }
 
-void Source2ModCore::OnPluginUnload(PluginId nId)
+void Source2ModCore::OnPluginUnload(PluginId iId)
 {
-    pluginManager.FireMetamodPluginUnloaded(nId);
+    pluginManager.FireMetamodPluginUnloaded(iId);
 }
 
 void Source2ModCore::OnLevelInit(char const* pszMapName, char const* pszMapEntities, char const* pszOldLevel,

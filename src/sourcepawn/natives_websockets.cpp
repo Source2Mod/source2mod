@@ -63,11 +63,11 @@ namespace sourcepawn
         }
 
         /// An unset function argument: INVALID_FUNCTION compiles to 0 with this spcomp, -1 with others.
-        IPluginFunction* OptionalFunction(IPluginContext* pCtx, cell_t nId)
+        IPluginFunction* OptionalFunction(IPluginContext* pCtx, cell_t iId)
         {
-            if (nId == -1 || nId == 0)
+            if (iId == -1 || iId == 0)
                 return nullptr;
-            return pCtx->GetFunctionById(static_cast<funcid_t>(nId));
+            return pCtx->GetFunctionById(static_cast<funcid_t>(iId));
         }
 
         /// The script's side of a socket: the handle's object, and the
@@ -92,28 +92,28 @@ namespace sourcepawn
                 Invoke(onOpen, args);
             }
 
-            void OnWebSocketMessage(ISource2ModWebSocket*, const char* pszMessage, size_t nLength, bool bBinary) override
+            void OnWebSocketMessage(ISource2ModWebSocket*, const char* pszMessage, size_t uLength, bool bBinary) override
             {
                 if (!onMessage)
                     return;
                 // A copy the VM reads as binary: the data may hold zeros.
-                std::string copy(pszMessage, nLength);
+                std::string copy(pszMessage, uLength);
                 sp::CallArgs args;
                 args.PushCell(handle);
                 args.PushString(copy.data(), copy.size() + 1, SM_PARAM_STRING_COPY | SM_PARAM_STRING_BINARY);
-                args.PushCell(static_cast<cell_t>(nLength));
+                args.PushCell(static_cast<cell_t>(uLength));
                 args.PushCell(bBinary);
                 args.PushCell(data);
                 Invoke(onMessage, args);
             }
 
-            void OnWebSocketClose(ISource2ModWebSocket*, int nCode, const char* pszReason) override
+            void OnWebSocketClose(ISource2ModWebSocket*, int iCode, const char* pszReason) override
             {
                 if (!onClose)
                     return;
                 sp::CallArgs args;
                 args.PushCell(handle);
-                args.PushCell(nCode);
+                args.PushCell(iCode);
                 args.PushString(pszReason);
                 args.PushCell(data);
                 Invoke(onClose, args);
@@ -145,9 +145,9 @@ namespace sourcepawn
             return t;
         }
 
-        ScriptSocket* SocketOf(IPluginContext* pCtx, cell_t nHandle)
+        ScriptSocket* SocketOf(IPluginContext* pCtx, cell_t iHandle)
         {
-            return static_cast<ScriptSocket*>(ReadHandle(pCtx, nHandle, SocketType()));
+            return static_cast<ScriptSocket*>(ReadHandle(pCtx, iHandle, SocketType()));
         }
 
         // Source2ModWebSocket(url, onMessage, onOpen, onClose, onError, data, headers, autoReconnect, verifyPeer, pingInterval)

@@ -70,11 +70,11 @@ namespace events {
 
         Source2ModEventHookId HookGameEvent(const char* pszName, GameEventHandler handler, bool bPost) override { const PluginId owner = PluginId(0); return HookGameEvent(owner, pszName, std::move(handler), bPost); }
         bool UnhookGameEvent(const char* pszName, const GameEventHandler& handler, bool bPost) override { return UnhookGameEvent(PluginId(0), pszName, handler, bPost); }
-        bool UnhookGameEvent(Source2ModEventHookId nId) override { return Unhook(nId); }
+        bool UnhookGameEvent(Source2ModEventHookId iId) override { return Unhook(iId); }
         void FireEventToClient(CPlayerSlot slot, IGameEvent* pEvent) override;
 
         int GetEventCount() override;
-        const char* GetEventName(int nEventId) override;
+        const char* GetEventName(int iEventId) override;
         int GetEventID(const char* pszName) override;
         int GetEventListenerCount(const char* pszName, Source2ModEventListenerType eType) override;
         bool IsClientListening(CPlayerSlot slot, const char* pszName) override;
@@ -84,11 +84,11 @@ namespace events {
 
         // The same with the owner spelled out: what the calls above resolve
         // to, and what the core itself calls.
-        Source2ModEventHookId HookGameEvent(PluginId nOwner, const char* pszName, GameEventHandler handler, bool bPost);
-        bool UnhookGameEvent(PluginId nOwner, const char* pszName, const GameEventHandler& handler, bool bPost);
-        bool Unhook(Source2ModHookId nId);
+        Source2ModEventHookId HookGameEvent(PluginId iOwner, const char* pszName, GameEventHandler handler, bool bPost);
+        bool UnhookGameEvent(PluginId iOwner, const char* pszName, const GameEventHandler& handler, bool bPost);
+        bool Unhook(Source2ModHookId iId);
     public:
-        void RemoveAllForPlugin(PluginId nId) override;
+        void RemoveAllForPlugin(PluginId iId) override;
     };
 
     extern EventManager eventManager;

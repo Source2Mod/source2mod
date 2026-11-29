@@ -46,10 +46,10 @@ namespace maps
         Source2ModFindMapResult FindMap(const char* pszMap, std::string& strFound) override;
         bool SetNextMap(const char* pszMap) override;
         const char* GetNextMap() override;
-        bool ChangeLevel(const char* map, const char* pszReason) override;
+        bool ChangeLevel(const char* pszMap, const char* pszReason) override;
         int GetMapHistorySize() override;
-        bool GetMapHistory(int nIndex, Source2ModMapHistoryEntry& entry) override;
-        bool ReadMapList(const char* pszName, std::vector<std::string>& maps, int nFlags) override;
+        bool GetMapHistory(int iIndex, Source2ModMapHistoryEntry& entry) override;
+        bool ReadMapList(const char* pszName, std::vector<std::string>& maps, int iFlags) override;
 
         /// Takes the match end hook back out.
         void Shutdown() override;
@@ -61,7 +61,7 @@ namespace maps
         static bool WorkshopId(const char* pszMap, std::string& strId);
 
     private:
-        bool ReadNamedList(const std::string& name, std::vector<std::string>& maps, int nDepth);
+        bool ReadNamedList(const std::string& strName, std::vector<std::string>& maps, int iDepth);
         void HookMatchEnd();
         void OnMatchEnd();
 

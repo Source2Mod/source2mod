@@ -77,17 +77,17 @@ namespace sourcepawn
             return plugin ? plugin->Id() : 0;
         }
 
-        IPluginFunction* Function(IPluginContext* pCtx, cell_t nId)
+        IPluginFunction* Function(IPluginContext* pCtx, cell_t iId)
         {
-            IPluginFunction* fn = pCtx->GetFunctionById(static_cast<funcid_t>(nId));
+            IPluginFunction* fn = pCtx->GetFunctionById(static_cast<funcid_t>(iId));
             if (!fn)
-                pCtx->ThrowNativeError("Invalid function id (%X)", nId);
+                pCtx->ThrowNativeError("Invalid function id (%X)", iId);
             return fn;
         }
 
-        CEntityInstance* EntityAt(IPluginContext* pCtx, cell_t nEntity)
+        CEntityInstance* EntityAt(IPluginContext* pCtx, cell_t iEntity)
         {
-            return EntityArg(pCtx, nEntity);
+            return EntityArg(pCtx, iEntity);
         }
 
         HandleType FrameType(const char* pszName)
@@ -202,17 +202,17 @@ namespace sourcepawn
             if (!fn)
                 return 0;
             const PluginId owner = CallerId(pCtx);
-            CheckTransmitHook handler([fn, owner](ISource2ModTransmitInfo* const* ppInfos, int nInfoCount, const uint16_t* pIndices, int nEntityCount)
+            CheckTransmitHook handler([fn, owner](ISource2ModTransmitInfo* const* ppInfos, int iInfoCount, const uint16_t* pIndices, int iEntityCount)
             {
-                InfoList list{ ppInfos, nInfoCount, owner, std::vector<cell_t>(static_cast<size_t>(std::max(nInfoCount, 0)), 0) };
+                InfoList list{ ppInfos, iInfoCount, owner, std::vector<cell_t>(static_cast<size_t>(std::max(iInfoCount, 0)), 0) };
                 const cell_t listHandle = Handles().Create(InfoListType(), &list, owner);
 
-                std::vector<cell_t> cells(pIndices, pIndices + std::max(nEntityCount, 0));
+                std::vector<cell_t> cells(pIndices, pIndices + std::max(iEntityCount, 0));
                 sp::CallArgs args;
                 args.PushCell(listHandle);
-                args.PushCell(nInfoCount);
+                args.PushCell(iInfoCount);
                 args.PushArray(cells.data(), static_cast<unsigned>(cells.size()));
-                args.PushCell(nEntityCount);
+                args.PushCell(iEntityCount);
                 Invoke(fn, args);
 
                 for (cell_t h : list.handles)
@@ -241,9 +241,9 @@ namespace sourcepawn
             return list->handles[i];
         }
 
-        ISource2ModTransmitInfo* InfoOf(IPluginContext* pCtx, cell_t nHandle)
+        ISource2ModTransmitInfo* InfoOf(IPluginContext* pCtx, cell_t iHandle)
         {
-            return static_cast<ISource2ModTransmitInfo*>(ReadHandle(pCtx, nHandle, TransmitInfoType()));
+            return static_cast<ISource2ModTransmitInfo*>(ReadHandle(pCtx, iHandle, TransmitInfoType()));
         }
 
         cell_t N_InfoGetPlayerSlot(IPluginContext* pCtx, const cell_t* pParams)

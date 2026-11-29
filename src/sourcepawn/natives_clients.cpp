@@ -64,16 +64,16 @@ namespace sourcepawn
             return clients::clientsManager;
         }
 
-        cell_t ToBuffer(IPluginContext* pCtx, cell_t nAddr, cell_t nMaxlen, const char* pszValue)
+        cell_t ToBuffer(IPluginContext* pCtx, cell_t iAddr, cell_t iMaxlen, const char* pszValue)
         {
             size_t written = 0;
-            pCtx->StringToLocalUTF8(nAddr, nMaxlen, pszValue ? pszValue : "", &written);
+            pCtx->StringToLocalUTF8(iAddr, iMaxlen, pszValue ? pszValue : "", &written);
             return static_cast<cell_t>(written);
         }
 
-        ESource2ModAuthId Form(cell_t nForm)
+        ESource2ModAuthId Form(cell_t iForm)
         {
-            return (nForm >= SOURCE2MOD_AUTHID_ENGINE && nForm <= SOURCE2MOD_AUTHID_STEAMID64) ? static_cast<ESource2ModAuthId>(nForm)
+            return (iForm >= SOURCE2MOD_AUTHID_ENGINE && iForm <= SOURCE2MOD_AUTHID_STEAMID64) ? static_cast<ESource2ModAuthId>(iForm)
                                                                                             : SOURCE2MOD_AUTHID_ENGINE;
         }
 
@@ -266,9 +266,9 @@ namespace sourcepawn
             return client ? client->GetNetChannel() : nullptr;
         }
 
-        bool ValidFlow(cell_t nFlow)
+        bool ValidFlow(cell_t iFlow)
         {
-            return nFlow == FLOW_OUTGOING || nFlow == FLOW_INCOMING;
+            return iFlow == FLOW_OUTGOING || iFlow == FLOW_INCOMING;
         }
 
         // GetAvgLoss(flow) and the like
@@ -456,11 +456,11 @@ namespace sourcepawn
 
             // Dropped with the script's other registrations when it unloads,
             // so fn never outlives it.
-            ClientConVarQueryCallback callback([fn, value](CPlayerSlot slot, int nCookie, ESource2ModConVarQueryResult eResult,
+            ClientConVarQueryCallback callback([fn, value](CPlayerSlot slot, int iCookie, ESource2ModConVarQueryResult eResult,
                                                            const char* pszName, const char* pszCvarValue)
             {
                 sp::CallArgs args;
-                args.PushCell(nCookie);
+                args.PushCell(iCookie);
                 args.PushCell(slot.Get());
                 args.PushCell(static_cast<cell_t>(eResult));
                 args.PushString(pszName);

@@ -89,9 +89,9 @@ namespace mysql
 
     namespace
     {
-        int SqliteType(int nType)
+        int SqliteType(int iType)
         {
-            switch (nType)
+            switch (iType)
             {
                 case SQLITE_INTEGER: return SOURCE2MOD_SQL_TYPE_LONGLONG;
                 case SQLITE_FLOAT: return SOURCE2MOD_SQL_TYPE_DOUBLE;
@@ -290,8 +290,8 @@ namespace mysql
         return true;
     }
 
-    SQLiteConnection::SQLiteConnection(PluginId nOwner, const Source2ModSQLConnectionInfo& info)
-        : m_info(info), m_owner(nOwner)
+    SQLiteConnection::SQLiteConnection(PluginId iOwner, const Source2ModSQLConnectionInfo& info)
+        : m_info(info), m_owner(iOwner)
     {
         m_info.m_eDriver = SOURCE2MOD_SQL_DRIVER_SQLITE;
     }

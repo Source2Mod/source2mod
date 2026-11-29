@@ -210,22 +210,22 @@ namespace mysql {
         int GetRowCount() override;
         int GetFieldCount() override;
         bool FieldNameToNum(const char *pszName, unsigned int *pColumnId) override;
-        const char *FieldNumToName(unsigned int nColId) override;
+        const char *FieldNumToName(unsigned int uColId) override;
         bool MoreRows() override;
         ISource2ModSQLRow *FetchRow() override;
         ISource2ModSQLRow *CurrentRow() override;
         bool Rewind() override;
-        int GetFieldType(unsigned int nField) override;
-        const char *GetString(unsigned int nColumnId, size_t *pLength = nullptr) override;
-        size_t GetDataSize(unsigned int nColumnId) override;
-        float GetFloat(unsigned int nColumnId) override;
-        int GetInt(unsigned int nColumnId) override;
-        bool IsNull(unsigned int nColumnId) override;
-        int64_t GetInt64(unsigned int nColumnId) override;
+        int GetFieldType(unsigned int uField) override;
+        const char *GetString(unsigned int uColumnId, size_t *pLength = nullptr) override;
+        size_t GetDataSize(unsigned int uColumnId) override;
+        float GetFloat(unsigned int uColumnId) override;
+        int GetInt(unsigned int uColumnId) override;
+        bool IsNull(unsigned int uColumnId) override;
+        int64_t GetInt64(unsigned int uColumnId) override;
 
     private:
         /// The cell the cursor is on, or null when it is off either end.
-        const MySQLResultSet::Cell *Cell(unsigned int nColumnId) const;
+        const MySQLResultSet::Cell *Cell(unsigned int uColumnId) const;
 
         const MySQLResultSet *m_pSet;
         unsigned int m_CurRow = 0;
@@ -237,7 +237,7 @@ namespace mysql {
     class CMySQLStoredQuery final : public ISource2ModSQLQuery
     {
     public:
-        CMySQLStoredQuery(std::vector<MySQLResultSet> sets, unsigned int nInsertId, unsigned int nAffectedRows);
+        CMySQLStoredQuery(std::vector<MySQLResultSet> sets, unsigned int uInsertId, unsigned int uAffectedRows);
 
         ISource2ModSQLResult *GetResultSet() override;
         bool FetchMoreResults() override;
@@ -255,7 +255,7 @@ namespace mysql {
     class MySQLConnection : public ISource2ModSQLConnection
     {
     public:
-        MySQLConnection(PluginId nOwner, const Source2ModSQLConnectionInfo info);
+        MySQLConnection(PluginId iOwner, const Source2ModSQLConnectionInfo info);
         ~MySQLConnection() override;
 
         PluginId Owner() const { return m_Owner; }
@@ -331,8 +331,8 @@ namespace mysql {
     class ServerlessHandle final : public ISource2ModSQLServerless
     {
     public:
-        ServerlessHandle(PluginId nOwner, uint32_t nId, const Source2ModSQLConnectionInfo &info)
-            : m_Owner(nOwner), m_Id(nId), m_Info(info)
+        ServerlessHandle(PluginId iOwner, uint32_t uId, const Source2ModSQLConnectionInfo &info)
+            : m_Owner(iOwner), m_Id(uId), m_Info(info)
         {
         }
 
@@ -356,9 +356,9 @@ namespace mysql {
         void OnPostSimulate() override { RunFrame(); }
 
         ISource2ModSQLConnection* CreateConnection(Source2ModSQLConnectionInfo info) override { return CreateConnection(PluginId(0), info); }
-        ISource2ModSQLConnection* CreateConnection(PluginId nOwner, Source2ModSQLConnectionInfo info);
+        ISource2ModSQLConnection* CreateConnection(PluginId iOwner, Source2ModSQLConnectionInfo info);
         ISource2ModSQLServerless* CreateServerless(Source2ModSQLConnectionInfo info) override { return CreateServerless(PluginId(0), info); }
-        ISource2ModSQLServerless* CreateServerless(PluginId nOwner, Source2ModSQLConnectionInfo info);
+        ISource2ModSQLServerless* CreateServerless(PluginId iOwner, Source2ModSQLConnectionInfo info);
         bool GetNamedConnection(const char* pszName, Source2ModSQLConnectionInfo& info) override;
 
     public:
@@ -372,7 +372,7 @@ namespace mysql {
         /// in the air. Has to run while its library is still mapped: the
         /// worker threads are running code from it, and every pending callback
         /// is a std::function holding more of it.
-        void RemoveAllForPlugin(PluginId nId) override;
+        void RemoveAllForPlugin(PluginId iId) override;
 
         /// Same for whatever is left, Source2Mod's own included. The worker
         /// threads would otherwise outlive Source2Mod library itself.

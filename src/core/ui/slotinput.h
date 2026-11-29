@@ -76,7 +76,7 @@ namespace slotinput {
     // A "1".."9" command, before the menu gets it. False: the same press
     // already went to the menu through its slot key ("slotN;N" whose slot
     // half arrived first), so the menu must not get it again.
-    bool OnMenuCommand(CPlayerSlot slot, int nKey);
+    bool OnMenuCommand(CPlayerSlot slot, int iKey);
 
     void ResetPlayer(CPlayerSlot slot);
 
