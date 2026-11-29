@@ -1,32 +1,39 @@
 # Gamedata validation
 
-CS2 build **26879581** · Linux manifest `4380993310429599899` · Windows manifest `319757798029483889` · 2026-11-27T20:47:19+00:00
+CS2 build **26879581** · Linux manifest `4380993310429599899` · Windows manifest `319757798029483889` · 2026-11-29T13:30:40+00:00
 
 | | Windows | Linux |
 |---|---|---|
-| Signatures | 🟢 75 | 🟢 75 |
-| Offsets | 🟢 49 ⚪ 2 | 🟢 49 ⚪ 2 |
+| Signatures | 🟢 78 🟡 1 | 🟢 78 🟡 1 |
+| Offsets | 🟢 50 ⚪ 2 | 🟢 50 ⚪ 2 |
 
-## Everything resolves
+## Needs attention
 
+- 🟡 **CBaseModelEntity::SetBodygroupByName** (windows): 2 matches, the first is used
+- 🟡 **CBaseModelEntity::SetBodygroupByName** (linux): 2 matches, the first is used
 
 <details><summary>All entries (Windows, Linux)</summary>
 
 - 🟢🟢 `BotNavIgnore1`
 - 🟢🟢 `CAttributeList::SetOrAddAttributeValueByName`
 - 🟢🟢 `CBaseEntity::Blocked` — W 155/238 · L 154/239
+- 🟢🟢 `CBaseEntity::CalcAbsoluteVelocity`
 - 🟢🟢 `CBaseEntity::CollisionRulesChanged` — W 188/238 · L 187/239
 - 🟢🟢 `CBaseEntity::DispatchSpawn`
 - 🟢🟢 `CBaseEntity::EndTouch` — W 152/238 · L 151/239
 - 🟢🟢 `CBaseEntity::Event_Killed` — W 131/238 · L 130/239
+- 🟢🟢 `CBaseEntity::SetAbsOrigin`
+- 🟢🟢 `CBaseEntity::SetAbsVelocity`
 - 🟢🟢 `CBaseEntity::Spawn` — W 9/238 · L 10/239
 - 🟢🟢 `CBaseEntity::StartTouch` — W 150/238 · L 149/239
 - 🟢🟢 `CBaseEntity::TakeDamageOld`
 - 🟢🟢 `CBaseEntity::Teleport` — W 165/238 · L 164/239
 - 🟢🟢 `CBaseEntity::Think` — W 160/238 · L 159/239
 - 🟢🟢 `CBaseEntity::Touch` — W 151/238 · L 150/239
+- 🟢🟢 `CBaseEntity::UpdateActualMoveType` — W 86/238 · L 85/239
 - 🟢🟢 `CBaseEntity::UpdateSubclassVData`
 - 🟢🟢 `CBaseEntity::Use` — W 147/238 · L 146/239
+- 🟡🟡 `CBaseModelEntity::SetBodygroupByName`
 - 🟢🟢 `CBaseModelEntity::SetModel`
 - 🟢🟢 `CBasePlayerController::OnSimulateUserCommands`
 - 🟢🟢 `CBasePlayerController::SetPawn`

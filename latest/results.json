@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-27T20:47:19+00:00",
+  "generated_at": "2026-11-29T13:30:40+00:00",
   "build": {
     "buildid": "26879581",
     "linux_manifest": "4380993310429599899",
@@ -49,6 +49,20 @@
         "class": "CBaseEntity",
         "library": "server",
         "vtable_size": 239,
+        "status": "ok"
+      }
+    },
+    {
+      "name": "CBaseEntity::CalcAbsoluteVelocity",
+      "kind": "signature",
+      "windows": {
+        "matches": 1,
+        "address": "0x180cdfa10",
+        "status": "ok"
+      },
+      "linux": {
+        "matches": 1,
+        "address": "0x1851070",
         "status": "ok"
       }
     },
@@ -117,6 +131,34 @@
         "class": "CBaseEntity",
         "library": "server",
         "vtable_size": 239,
+        "status": "ok"
+      }
+    },
+    {
+      "name": "CBaseEntity::SetAbsOrigin",
+      "kind": "signature",
+      "windows": {
+        "matches": 1,
+        "address": "0x1803e7e40",
+        "status": "ok"
+      },
+      "linux": {
+        "matches": 1,
+        "address": "0xd3d470",
+        "status": "ok"
+      }
+    },
+    {
+      "name": "CBaseEntity::SetAbsVelocity",
+      "kind": "signature",
+      "windows": {
+        "matches": 1,
+        "address": "0x1803e7f30",
+        "status": "ok"
+      },
+      "linux": {
+        "matches": 1,
+        "address": "0xd3f3f0",
         "status": "ok"
       }
     },
@@ -225,6 +267,24 @@
       }
     },
     {
+      "name": "CBaseEntity::UpdateActualMoveType",
+      "kind": "offset",
+      "windows": {
+        "value": 86,
+        "class": "CBaseEntity",
+        "library": "server",
+        "vtable_size": 238,
+        "status": "ok"
+      },
+      "linux": {
+        "value": 85,
+        "class": "CBaseEntity",
+        "library": "server",
+        "vtable_size": 239,
+        "status": "ok"
+      }
+    },
+    {
       "name": "CBaseEntity::UpdateSubclassVData",
       "kind": "signature",
       "windows": {
@@ -254,6 +314,22 @@
         "library": "server",
         "vtable_size": 239,
         "status": "ok"
+      }
+    },
+    {
+      "name": "CBaseModelEntity::SetBodygroupByName",
+      "kind": "signature",
+      "windows": {
+        "matches": 2,
+        "address": "0x180b71530",
+        "status": "ambiguous",
+        "detail": "2 matches, the first is used"
+      },
+      "linux": {
+        "matches": 2,
+        "address": "0x1670800",
+        "status": "ambiguous",
+        "detail": "2 matches, the first is used"
       }
     },
     {
