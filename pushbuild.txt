@@ -68,3 +68,4 @@ Plugin API 14 (g_iPluginId), the rest of the SourcePawn parity natives, the Serv
 Chat listeners (RegisterChatListener) answer chat triggers only: a listener on a name the engine has, such as exec, no longer runs for the console or for the engine running it itself (every cfg at start).
 core.json is grouped like the source (Plugins, Data, Game, Net, Runtime; core.example.json shows it); an older flat core.json keeps working unchanged, and one log line names its old keys.
 Commands answer to sm_ and s2m_ as SourceMod admins type them: a bare command also as sm_<name> / s2m_<name> on the console, an sm_-prefixed one as !<name> in chat; one registered both ways runs once.
+A command name several plugins share answers to its sm_/s2m_ alias in all of them; two different handlers on one name both run again.
