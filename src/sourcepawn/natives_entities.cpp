@@ -1897,10 +1897,10 @@ namespace sourcepawn
             return 0;
         }
 
-        cell_t N_ModelSetBodyGroup(IPluginContext* pCtx, const cell_t* pParams)
+        cell_t N_ModelSetBodyGroupByName(IPluginContext* pCtx, const cell_t* pParams)
         {
             if (CBaseModelEntity* ent = As<CBaseModelEntity>(pCtx, pParams[1]))
-                ent->SetBodyGroup(LocalString(pCtx, pParams[2]), pParams[3]);
+                ent->SetBodyGroupByName(LocalString(pCtx, pParams[2]), pParams[3]);
             return 0;
         }
 
@@ -2835,7 +2835,7 @@ namespace sourcepawn
             { "CBaseModelEntity.GetModelName", N_ModelGetModelName },
             { "CBaseModelEntity.GetEyePosition", N_ModelGetEyePosition },
             { "CBaseModelEntity.SetModel", N_ModelSetModel },
-            { "CBaseModelEntity.SetBodyGroup", N_ModelSetBodyGroup },
+            { "CBaseModelEntity.SetBodyGroup", N_ModelSetBodyGroupByName },
             { "CBasePlayerController.SetPawn", N_PCSetPawn },
             { "CBasePlayerController.GetPawn", N_PCGetPawn },
             { "CBasePlayerController.PrintToConsole", N_PCPrint<&CBasePlayerController::PrintToConsole> },
