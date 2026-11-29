@@ -55,6 +55,13 @@ namespace consoletable {
             if (uCp < 0x20 || (uCp >= 0x7F && uCp < 0xA0))
                 return 0;
 
+            // Arabic-Indic digits: the CS2 console's font has no glyph for them and draws
+            // nothing, so a table there lines up only when they take no column (the
+            // author string's U+0660). A terminal shows them one column wide, there the
+            // row ends that much short instead.
+            if (uCp >= 0x0660 && uCp <= 0x0669)
+                return 0;
+
             // Combining marks, zero-width spaces/joiners, variation selectors.
             if ((uCp >= 0x0300 && uCp <= 0x036F) || (uCp >= 0x0483 && uCp <= 0x0489) ||
                 (uCp >= 0x0591 && uCp <= 0x05BD) || (uCp >= 0x0610 && uCp <= 0x061A) ||
