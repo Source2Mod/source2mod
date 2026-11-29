@@ -1,34 +1,55 @@
 # To-do
 
 What Source2Mod does not have yet. The core and its C++ / SourcePawn API are
-worked on in this repository; the plugins below are meant for the community --
-they live in repositories of their own and build on the API.
+worked on in this repository; plugins live in repositories of their own and
+build on the API.
 
-## Community plugins
+## Base plugins
 
 SourceMod shipped a set of base plugins that made it work "out of the box".
-Source2Mod's equivalents are open for anyone to write:
+Source2Mod's equivalents are written, each a SourcePawn plugin in a repository
+of its own, translated into every language of `configs/languages.cfg`:
 
-- **Admin plugin** -- admin commands (kick, slay, slap, team, map, rcon, cvar,
-  exec, who), an admin menu built with the core's menu builder, and admins
-  loaded from the core's permissions (`configs/permissions.json`). Targeting
-  (`@all`, `@ct`, `#userid`, ...) comes from the core.
-- **Bans** -- banning by SteamID / IP with durations and reasons, stored through
-  the core's SQL layer, checked on connect; a web panel is a plus.
-- **Chat** -- admin say / chat / center / hint messages, private messages.
-- **Communication** -- mute / gag / silence (voice and chat), timed.
-- **Fun commands** -- beacon, freeze, burn, slap, noclip, gravity, ...
-- **Votes** -- generic votes (kick, ban, map) on the core's menu builder.
-- **Map voting** -- rock the vote, nominations, end-of-map vote and next map,
-  on the core's map list and next map API.
-- **Reserved slots** -- slots kept free for players with a permission.
-- **Anti-flood** -- chat and command rate limits.
+- [AdminCommands_s2m](https://github.com/SlynxCZ/AdminCommands_s2m) -- kick,
+  slay, slap, respawn, team, swap, map, rcon, cvar, exec, who and an admin
+  menu (basecommands, playercommands, adminmenu).
+- [Bans_s2m](https://github.com/SlynxCZ/Bans_s2m) -- bans by SteamID or IP
+  with a duration and a reason, in SQLite or MySQL, checked on connect
+  (basebans).
+- [AdminChat_s2m](https://github.com/SlynxCZ/AdminChat_s2m) -- announcements
+  in chat, center and hint, admin chat, private messages, the `@` shortcuts
+  (basechat).
+- [Comms_s2m](https://github.com/SlynxCZ/Comms_s2m) -- mute, gag and silence,
+  for the session or timed, in SQLite or MySQL (basecomm).
+- [FunCommands_s2m](https://github.com/SlynxCZ/FunCommands_s2m) -- beacon,
+  freeze, burn, the bombs, gravity, blind, noclip (funcommands).
+- [Votes_s2m](https://github.com/SlynxCZ/Votes_s2m) -- custom votes, vote
+  kick, vote ban and vote map on center menus (basevotes).
+- [MapChooser_s2m](https://github.com/SlynxCZ/MapChooser_s2m) -- rock the
+  vote, nominations, the end-of-map vote and the next map (mapchooser,
+  rockthevote, nominations, nextmap).
+- [ReservedSlots_s2m](https://github.com/SlynxCZ/ReservedSlots_s2m) -- slots
+  kept for players with `admin.reservation` (reservedslots).
+- [AntiFlood_s2m](https://github.com/SlynxCZ/AntiFlood_s2m) -- chat flood
+  protection (antiflood).
+
+Still open:
+
+- **Command rate limit** -- AntiFlood_s2m limits chat lines only, as
+  SourceMod's antiflood does; console commands have no rate limit.
+- **Bans web panel** -- Bans_s2m keeps its bans in the database, but nothing
+  shows or edits them on the web yet.
+- **Not yet tested with real clients** -- ReservedSlots_s2m turning a player
+  away and making room on connect (bots do not connect through that path), and
+  AntiFlood_s2m blocking a real player's chat line.
 
 ## Starter bundle
 
 A set of first plugins to ship next to the core, so a fresh server has
-something to run: helpers like the HUD manager (on-screen texts, toasts,
-timers and HUD menus), plus the community plugins above as they appear.
+something to run: helpers like the HUD manager
+([CustomhudManager_s2m](https://github.com/SlynxCZ/CustomhudManager_s2m):
+on-screen texts, toasts, timers and HUD menus), plus the base plugins above.
+Each of them is released on its own; there is no bundle yet.
 
 ## Core
 
