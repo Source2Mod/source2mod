@@ -900,14 +900,18 @@ namespace commands {
         {
             // One command once per name: a plugin that registers both kick and
             // sm_kick itself (what plugins did before the core did it for
-            // them) would otherwise run it twice. Within a plugin the two are
-            // one command, so names compare without their prefix. A chat-only
-            // entry that meets the full one becomes full.
+            // them) would otherwise run it twice -- within a plugin the two
+            // are one command. The same handler under the same name twice is
+            // one too. Two different handlers on one name both run, as ever.
+            // A chat-only entry that meets the full one becomes full.
             auto& entries = consoleListeners[name];
             const std::string key = CommandKey(pchName);
-            auto same = std::find_if(entries.begin(), entries.end(), [owner, &key](const CommandEntry& e)
+            const std::string full = pchName ? pchName : "";
+            auto same = std::find_if(entries.begin(), entries.end(), [owner, &key, &full, &handler](const CommandEntry& e)
             {
-                return e.owner == owner && !e.command.empty() && CommandKey(e.command.c_str()) == key;
+                if (e.owner != owner || e.command.empty() || CommandKey(e.command.c_str()) != key)
+                    return false;
+                return e.command != full || (handler.HasIdentity() && handler.SameAs(e.chatSource));
             });
             if (same != entries.end())
             {
@@ -926,9 +930,17 @@ namespace commands {
     // from before a reload) is taken back.
     bool CommandsManager::ClaimConsoleAlias(PluginId owner, const std::string& alias)
     {
+        // Another plugin's command of that name is in the way, unless it is
+        // the same command (its alias, or its sm_kick next to our kick):
+        // several plugins share a name, and the alias then reaches them all,
+        // as the bare name does.
+        const std::string key = CommandKey(alias.c_str());
         auto listeners = consoleListeners.find(alias);
         if (listeners != consoleListeners.end() &&
-            std::any_of(listeners->second.begin(), listeners->second.end(), [owner](const CommandEntry& e) { return !e.command.empty() && e.owner != owner; }))
+            std::any_of(listeners->second.begin(), listeners->second.end(), [owner, &key](const CommandEntry& e)
+            {
+                return !e.command.empty() && e.owner != owner && CommandKey(e.command.c_str()) != key;
+            }))
             return false;
 
         if (auto it = registeredCommands.find(alias); it != registeredCommands.end())
