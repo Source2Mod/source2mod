@@ -23,6 +23,7 @@
 #include "core/runtime/shared.h"
 #include "utils/log.h"
 #include "utils/paths.h"
+#include "utils/format.h"
 
 #include <base-runtime.h>
 #include <environment.h>
@@ -50,14 +51,14 @@ namespace sourcepawn
         // MaxClients is a public the host fills in: the server's slot count,
         // so again at every level init -- a script loaded before the server
         // existed starts out at 0.
-        void SetMaxClients(IPluginRuntime* runtime)
+        void SetMaxClients(IPluginRuntime* pRuntime)
         {
             uint32_t idx;
-            if (!runtime || runtime->FindPubvarByName("MaxClients", &idx) != SP_ERROR_NONE)
+            if (!pRuntime || pRuntime->FindPubvarByName("MaxClients", &idx) != SP_ERROR_NONE)
                 return;
             cell_t local;
             cell_t* addr;
-            if (runtime->GetPubvarAddrs(idx, &local, &addr) == SP_ERROR_NONE)
+            if (pRuntime->GetPubvarAddrs(idx, &local, &addr) == SP_ERROR_NONE)
                 *addr = shared::MaxClients();
         }
 
@@ -66,7 +67,7 @@ namespace sourcepawn
         class DebugListener : public IDebugListener
         {
         public:
-            void OnDebugSpew(const char* msg, ...) override {}
+            void OnDebugSpew(const char* pszMsg, ...) override {}
 
             void ReportError(const IErrorReport& report, IFrameIterator& iter) override
             {
@@ -117,22 +118,22 @@ namespace sourcepawn
         }
     }
 
-    bool Invoke(IPluginFunction* fn, const sp::CallArgs& args, cell_t* result)
+    bool Invoke(IPluginFunction* pFn, const sp::CallArgs& args, cell_t* pResult)
     {
-        if (!fn)
+        if (!pFn)
             return false;
 
         // The error has been reported to the debug listener by the time
         // Invoke() returns; the handler only keeps it from unwinding the
         // script whose native brought us here.
-        ExceptionHandler eh(fn->GetParentRuntime()->GetDefaultContext());
-        crashinfo::CallScope call(fn);
-        return fn->Invoke(args, result);
+        ExceptionHandler eh(pFn->GetParentRuntime()->GetDefaultContext());
+        crashinfo::CallScope call(pFn);
+        return pFn->Invoke(args, pResult);
     }
 
-    bool IsScriptFile(const char* path)
+    bool IsScriptFile(const char* pszPath)
     {
-        FILE* fp = fopen(path, "rb");
+        FILE* fp = fopen(pszPath, "rb");
         if (!fp)
             return false;
 
@@ -164,54 +165,54 @@ namespace sourcepawn
         g_pEnv = nullptr;
     }
 
-    void RemoveAllForPlugin(PluginId id)
+    void RemoveAllForPlugin(PluginId nId)
     {
         for (ScriptPlugin* script : g_scripts)
         {
-            if (script->Id() == id && script->Handle())
+            if (script->Id() == nId && script->Handle())
                 Handles().Free(script->Handle(), 0, true);
         }
 
-        pluginsys::RemoveAllForPlugin(id);
-        ForgetEventHooks(id);
-        ForgetConVarHooks(id);
-        ForgetGameHooks(id);
-        ForgetFunctionHooks(id);
-        ForgetEntityListeners(id);
-        ForgetPermissionHooks(id);
-        ForgetCustomHudHooks(id);
-        ForgetScriptHooks(id);
-        ForgetNetworkMessageHooks(id);
-        ForgetSoundHooks(id);
-        ForgetConsoleListeners(id);
-        Handles().RemoveAllForPlugin(id);
+        pluginsys::RemoveAllForPlugin(nId);
+        ForgetEventHooks(nId);
+        ForgetConVarHooks(nId);
+        ForgetGameHooks(nId);
+        ForgetFunctionHooks(nId);
+        ForgetEntityListeners(nId);
+        ForgetPermissionHooks(nId);
+        ForgetCustomHudHooks(nId);
+        ForgetScriptHooks(nId);
+        ForgetNetworkMessageHooks(nId);
+        ForgetSoundHooks(nId);
+        ForgetConsoleListeners(nId);
+        Handles().RemoveAllForPlugin(nId);
     }
 
-    std::shared_ptr<ScriptPlugin> Open(const char* path, std::string& error)
+    std::shared_ptr<ScriptPlugin> Open(const char* pszPath, std::string& strError)
     {
         sp::Environment* env = Env();
         if (!env)
         {
-            error = "the SourcePawn VM could not be created";
+            strError = "the SourcePawn VM could not be created";
             return nullptr;
         }
 
         // The loader reports why through the environment's exception scope.
         SourcePawn::ExceptionHandler eh(env);
-        std::unique_ptr<sp::BaseRuntime> runtime(env->LoadBinaryFromFile(path));
+        std::unique_ptr<sp::BaseRuntime> runtime(env->LoadBinaryFromFile(pszPath));
         if (!runtime)
         {
-            error = eh.HasException() ? eh.Message() : "not a valid SourcePawn binary";
+            strError = eh.HasException() ? eh.Message() : "not a valid SourcePawn binary";
             return nullptr;
         }
 
-        return std::make_shared<ScriptPlugin>(std::move(runtime), path);
+        return std::make_shared<ScriptPlugin>(std::move(runtime), pszPath);
     }
 
     // ---- ScriptPlugin -----------------------------------------------------------
 
-    ScriptPlugin::ScriptPlugin(std::unique_ptr<sp::BaseRuntime> runtime, std::string path)
-        : m_runtime(std::move(runtime)), m_path(std::move(path))
+    ScriptPlugin::ScriptPlugin(std::unique_ptr<sp::BaseRuntime> runtime, std::string strPath)
+        : m_runtime(std::move(runtime)), m_path(std::move(strPath))
     {
         m_file = std::filesystem::path(m_path).filename().string();
         g_byContext[Context()] = this;
@@ -238,17 +239,17 @@ namespace sourcepawn
         return m_runtime.get();
     }
 
-    ScriptPlugin* ScriptPlugin::FromContext(IPluginContext* ctx)
+    ScriptPlugin* ScriptPlugin::FromContext(IPluginContext* pCtx)
     {
-        auto it = g_byContext.find(ctx);
+        auto it = g_byContext.find(pCtx);
         return it != g_byContext.end() ? it->second : nullptr;
     }
 
-    ScriptPlugin* ScriptPlugin::FromHandle(IPluginContext* ctx, cell_t handle)
+    ScriptPlugin* ScriptPlugin::FromHandle(IPluginContext* pCtx, cell_t nHandle)
     {
-        if (handle == kInvalidHandle)
-            return FromContext(ctx);
-        return static_cast<ScriptPlugin*>(ReadHandle(ctx, handle, Types().plugin));
+        if (nHandle == kInvalidHandle)
+            return FromContext(pCtx);
+        return static_cast<ScriptPlugin*>(ReadHandle(pCtx, nHandle, Types().plugin));
     }
 
     std::vector<ScriptPlugin*> ScriptPlugin::Running()
@@ -274,10 +275,10 @@ namespace sourcepawn
             const sp::smx_pstruct_global* myinfo = image ? image->FindPstructGlobal("myinfo") : nullptr;
             if (!myinfo)
                 return;
-            auto field = [image, myinfo](const char* name) -> std::string
+            auto field = [image, myinfo](const char* pszName) -> std::string
             {
                 std::variant<std::string, cell_t> value;
-                if (image->GetPstructValue(myinfo, name, &value) != SP_ERROR_NONE)
+                if (image->GetPstructValue(myinfo, pszName, &value) != SP_ERROR_NONE)
                     return {};
                 const std::string* s = std::get_if<std::string>(&value);
                 return s ? *s : std::string();
@@ -300,10 +301,10 @@ namespace sourcepawn
         if (m_runtime->GetPubvarAddrs(idx, &local, &info) != SP_ERROR_NONE)
             return;
 
-        auto str = [this](cell_t addr) -> std::string
+        auto str = [this](cell_t nAddr) -> std::string
         {
             char* s = nullptr;
-            if (m_runtime->LocalToString(addr, &s) != SP_ERROR_NONE || !s)
+            if (m_runtime->LocalToString(nAddr, &s) != SP_ERROR_NONE || !s)
                 return {};
             return s;
         };
@@ -360,7 +361,7 @@ namespace sourcepawn
         }
     }
 
-    bool ScriptPlugin::CheckNatives(char* error, size_t maxlen, bool& missing)
+    bool ScriptPlugin::CheckNatives(char* pszError, size_t nMaxlen, bool& bOnlyPluginNatives)
     {
         // Natives a plugin made in its AskPluginLoad2 -- this one included --
         // are there now.
@@ -379,16 +380,16 @@ namespace sourcepawn
             list += native->name;
         }
 
-        missing = !list.empty();
-        if (missing)
+        bOnlyPluginNatives = !list.empty();
+        if (bOnlyPluginNatives)
         {
-            snprintf(error, maxlen, "Native(s) not found: %s", list.c_str());
+            utils::Format(pszError, nMaxlen, "Native(s) not found: %s", list.c_str());
             return false;
         }
         return true;
     }
 
-    bool ScriptPlugin::Load(ISource2ModAPI* api, char* error, size_t maxlen, bool late)
+    bool ScriptPlugin::Load(ISource2ModAPI* pApi, char* pszError, size_t nMaxlen, bool bLate)
     {
         m_handle = Handles().Create(Types().plugin, this, 0);
 
@@ -403,31 +404,31 @@ namespace sourcepawn
             char reason[256]{};
             sp::CallArgs args;
             args.PushCell(m_handle);
-            args.PushCell(late ? 1 : 0);
+            args.PushCell(bLate ? 1 : 0);
             args.PushString(reason, sizeof(reason), SM_PARAM_STRING_UTF8 | SM_PARAM_STRING_COPY);
             args.PushCell(sizeof(reason));
 
             cell_t res = 0;
             if (!Invoke(ask, args, &res))
             {
-                snprintf(error, maxlen, "AskPluginLoad2 failed");
+                utils::Format(pszError, nMaxlen, "AskPluginLoad2 failed");
                 return false;
             }
             // APLRes_Success = 0, APLRes_Failure, APLRes_SilentFailure
             if (res == 1)
             {
-                snprintf(error, maxlen, "%s", reason[0] ? reason : "AskPluginLoad2 refused the load");
+                utils::Format(pszError, nMaxlen, "%s", reason[0] ? reason : "AskPluginLoad2 refused the load");
                 return false;
             }
             if (res == 2)
             {
-                snprintf(error, maxlen, "%s", reason[0] ? reason : "(silent)");
+                utils::Format(pszError, nMaxlen, "%s", reason[0] ? reason : "(silent)");
                 return false;
             }
         }
 
         bool missing = false;
-        if (!CheckNatives(error, maxlen, missing))
+        if (!CheckNatives(pszError, nMaxlen, missing))
         {
             // Maybe a plugin that loads later has them.
             if (missing)
@@ -442,7 +443,7 @@ namespace sourcepawn
             if (!Invoke(start, sp::CallArgs()))
             {
                 m_running = false;
-                snprintf(error, maxlen, "Error detected in plugin startup (see the error above)");
+                utils::Format(pszError, nMaxlen, "Error detected in plugin startup (see the error above)");
                 return false;
             }
         }
@@ -451,7 +452,7 @@ namespace sourcepawn
         pluginsys::OnPluginLoaded(m_id);
 
         // A plugin loaded into a running server gets what it missed.
-        if (late)
+        if (bLate)
         {
             CallForward("Source2Mod_OnAllSource2ModPluginsLoaded");
             if (pluginApi.GetGlobalVars())
@@ -465,7 +466,7 @@ namespace sourcepawn
         return true;
     }
 
-    bool ScriptPlugin::Unload(char* error, size_t maxlen)
+    bool ScriptPlugin::Unload(char* pszError, size_t nMaxlen)
     {
         if (m_running)
             CallForward("OnPluginEnd");
@@ -473,28 +474,28 @@ namespace sourcepawn
         return true;
     }
 
-    void ScriptPlugin::CallForward(const char* name)
+    void ScriptPlugin::CallForward(const char* pszName)
     {
-        if (IPluginFunction* fn = m_runtime->GetFunctionByName(name))
+        if (IPluginFunction* fn = m_runtime->GetFunctionByName(pszName))
             Invoke(fn, sp::CallArgs());
     }
 
-    void ScriptPlugin::CallForwardClient(const char* name, int client)
+    void ScriptPlugin::CallForwardClient(const char* pszName, int nClient)
     {
-        if (IPluginFunction* fn = m_runtime->GetFunctionByName(name))
+        if (IPluginFunction* fn = m_runtime->GetFunctionByName(pszName))
         {
             sp::CallArgs args;
-            args.PushCell(client);
+            args.PushCell(nClient);
             Invoke(fn, args);
         }
     }
 
-    void ScriptPlugin::CallForwardString(const char* name, const char* value)
+    void ScriptPlugin::CallForwardString(const char* pszName, const char* pszValue)
     {
-        if (IPluginFunction* fn = m_runtime->GetFunctionByName(name))
+        if (IPluginFunction* fn = m_runtime->GetFunctionByName(pszName))
         {
             sp::CallArgs args;
-            args.PushString(value);
+            args.PushString(pszValue);
             Invoke(fn, args);
         }
     }
@@ -504,19 +505,19 @@ namespace sourcepawn
         CallForward("Source2Mod_OnAllSource2ModPluginsLoaded");
     }
 
-    void ScriptPlugin::OnLevelInit(const char* mapName, const char* mapEntities, const char* oldLevel, const char* landmarkName, bool loadGame, bool background)
+    void ScriptPlugin::OnLevelInit(const char* pszMapName, const char* pszMapEntities, const char* pszOldLevel, const char* pszLandmarkName, bool bLoadGame, bool bBackground)
     {
         SetMaxClients(m_runtime.get());
 
         if (IPluginFunction* fn = m_runtime->GetFunctionByName("Source2Mod_OnLevelInit"))
         {
             sp::CallArgs args;
-            args.PushString(mapName ? mapName : "");
-            args.PushString(mapEntities ? mapEntities : "");
-            args.PushString(oldLevel ? oldLevel : "");
-            args.PushString(landmarkName ? landmarkName : "");
-            args.PushCell(loadGame ? 1 : 0);
-            args.PushCell(background ? 1 : 0);
+            args.PushString(pszMapName ? pszMapName : "");
+            args.PushString(pszMapEntities ? pszMapEntities : "");
+            args.PushString(pszOldLevel ? pszOldLevel : "");
+            args.PushString(pszLandmarkName ? pszLandmarkName : "");
+            args.PushCell(bLoadGame ? 1 : 0);
+            args.PushCell(bBackground ? 1 : 0);
             Invoke(fn, args);
         }
         ExecAutoConfig();
@@ -529,11 +530,11 @@ namespace sourcepawn
         CallForward("Source2Mod_OnLevelShutdown");
     }
 
-    void ScriptPlugin::OnClientAuthorized(CPlayerSlot slot, uint64 steamId)
+    void ScriptPlugin::OnClientAuthorized(CPlayerSlot slot, uint64 nSteamId)
     {
         if (IPluginFunction* fn = m_runtime->GetFunctionByName("Source2Mod_OnClientAuthorized"))
         {
-            const std::string id = std::to_string(steamId);
+            const std::string id = std::to_string(nSteamId);
             sp::CallArgs args;
             args.PushCell(slot.Get());
             args.PushString(id.c_str());
@@ -541,11 +542,11 @@ namespace sourcepawn
         }
     }
 
-    void ScriptPlugin::OnClientAuthorizeFailed(CPlayerSlot slot, uint64 steamId)
+    void ScriptPlugin::OnClientAuthorizeFailed(CPlayerSlot slot, uint64 nSteamId)
     {
         if (IPluginFunction* fn = m_runtime->GetFunctionByName("Source2Mod_OnClientAuthorizeFailed"))
         {
-            const std::string id = std::to_string(steamId);
+            const std::string id = std::to_string(nSteamId);
             sp::CallArgs args;
             args.PushCell(slot.Get());
             args.PushString(id.c_str());
@@ -553,41 +554,41 @@ namespace sourcepawn
         }
     }
 
-    void ScriptPlugin::OnPermissionsChanged(uint64 steamId)
+    void ScriptPlugin::OnPermissionsChanged(uint64 nSteamId)
     {
-        CallForwardString("Source2Mod_OnPermissionsChanged", std::to_string(steamId).c_str());
+        CallForwardString("Source2Mod_OnPermissionsChanged", std::to_string(nSteamId).c_str());
     }
 
-    void ScriptPlugin::CallForwardPlugin(const char* name, PluginId id, const char* pluginName)
+    void ScriptPlugin::CallForwardPlugin(const char* pszName, PluginId nId, const char* pszPluginName)
     {
-        if (IPluginFunction* fn = m_runtime->GetFunctionByName(name))
+        if (IPluginFunction* fn = m_runtime->GetFunctionByName(pszName))
         {
             sp::CallArgs args;
-            args.PushCell(id);
-            if (pluginName)
-                args.PushString(pluginName);
+            args.PushCell(nId);
+            if (pszPluginName)
+                args.PushString(pszPluginName);
             Invoke(fn, args);
         }
     }
 
-    void ScriptPlugin::OnPluginLoad(PluginId id, const char* name)
+    void ScriptPlugin::OnPluginLoad(PluginId nId, const char* pszName)
     {
-        CallForwardPlugin("Source2Mod_OnPluginLoad", id, name ? name : "");
+        CallForwardPlugin("Source2Mod_OnPluginLoad", nId, pszName ? pszName : "");
     }
 
-    void ScriptPlugin::OnPluginUnload(PluginId id, const char* name)
+    void ScriptPlugin::OnPluginUnload(PluginId nId, const char* pszName)
     {
-        CallForwardPlugin("Source2Mod_OnPluginUnload", id, name ? name : "");
+        CallForwardPlugin("Source2Mod_OnPluginUnload", nId, pszName ? pszName : "");
     }
 
-    void ScriptPlugin::OnMetamodPluginLoad(PluginId id)
+    void ScriptPlugin::OnMetamodPluginLoad(PluginId nId)
     {
-        CallForwardPlugin("Source2Mod_OnMetamodPluginLoad", id, nullptr);
+        CallForwardPlugin("Source2Mod_OnMetamodPluginLoad", nId, nullptr);
     }
 
-    void ScriptPlugin::OnMetamodPluginUnload(PluginId id)
+    void ScriptPlugin::OnMetamodPluginUnload(PluginId nId)
     {
-        CallForwardPlugin("Source2Mod_OnMetamodPluginUnload", id, nullptr);
+        CallForwardPlugin("Source2Mod_OnMetamodPluginUnload", nId, nullptr);
     }
 
     void ScriptPlugin::OnAllMetamodPluginsLoaded()
@@ -605,12 +606,12 @@ namespace sourcepawn
         m_createdConVars.push_back(std::move(cvar));
     }
 
-    void ScriptPlugin::RequestAutoExecConfig(bool autoCreate, std::string name, std::string folder)
+    void ScriptPlugin::RequestAutoExecConfig(bool bAutoCreate, std::string strName, std::string strFolder)
     {
         m_autoExec = true;
-        m_autoCreate = autoCreate;
-        m_autoName = std::move(name);
-        m_autoFolder = std::move(folder);
+        m_autoCreate = bAutoCreate;
+        m_autoName = std::move(strName);
+        m_autoFolder = std::move(strFolder);
     }
 
     void ScriptPlugin::ExecAutoConfig()
@@ -655,12 +656,12 @@ namespace sourcepawn
                 char bound[64];
                 if (c.hasMin)
                 {
-                    snprintf(bound, sizeof(bound), "%f", c.min);
+                    utils::Format(bound, sizeof(bound), "%f", c.min);
                     out << "// Minimum: \"" << bound << "\"\n";
                 }
                 if (c.hasMax)
                 {
-                    snprintf(bound, sizeof(bound), "%f", c.max);
+                    utils::Format(bound, sizeof(bound), "%f", c.max);
                     out << "// Maximum: \"" << bound << "\"\n";
                 }
                 out << c.name << " \"" << c.defaultValue << "\"\n\n";

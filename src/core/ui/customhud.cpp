@@ -49,31 +49,31 @@ namespace customhud
 {
     CustomHudManager customHudManager;
 
-    Source2ModCustomHudHookId CustomHudManager::HookCustomHudClick(PluginId owner, CCSCustomHudLayout* pLayout, CustomHudClickHandler handler)
+    Source2ModCustomHudHookId CustomHudManager::HookCustomHudClick(PluginId nOwner, CCSCustomHudLayout* pLayout, CustomHudClickHandler handler)
     {
         if (!pLayout || !handler)
             return 0;
 
         const Source2ModHookId id = hookid::Next();
-        m_callbacks.push_back({ owner, CHandle<CCSCustomHudLayout>(pLayout), std::move(handler), id });
+        m_callbacks.push_back({ nOwner, CHandle<CCSCustomHudLayout>(pLayout), std::move(handler), id });
         return id;
     }
 
-    bool CustomHudManager::UnhookCustomHudClick(PluginId owner, CCSCustomHudLayout* pLayout, const CustomHudClickHandler& handler)
+    bool CustomHudManager::UnhookCustomHudClick(PluginId nOwner, CCSCustomHudLayout* pLayout, const CustomHudClickHandler& handler)
     {
         if (!pLayout || !handler.HasIdentity())
             return false;
 
         const CHandle<CCSCustomHudLayout> handle(pLayout);
-        return std::erase_if(m_callbacks, [owner, &handle, &handler](const ClickCallbackEntry& e)
+        return std::erase_if(m_callbacks, [nOwner, &handle, &handler](const ClickCallbackEntry& e)
         {
-            return e.owner == owner && e.layout == handle && handler.SameAs(e.handler);
+            return e.owner == nOwner && e.layout == handle && handler.SameAs(e.handler);
         }) > 0;
     }
 
-    bool CustomHudManager::UnhookCustomHudClickId(Source2ModHookId id)
+    bool CustomHudManager::UnhookCustomHudClickId(Source2ModHookId nId)
     {
-        return std::erase_if(m_callbacks, [id](const ClickCallbackEntry& e) { return e.id == id; }) > 0;
+        return std::erase_if(m_callbacks, [nId](const ClickCallbackEntry& e) { return e.id == nId; }) > 0;
     }
 
     void CustomHudManager::UnhookCustomHudClick(CCSCustomHudLayout* pLayout)
@@ -91,13 +91,13 @@ namespace customhud
 
     namespace
     {
-        bool ReadVarint(const uint8_t*& p, const uint8_t* end, uint64_t& out)
+        bool ReadVarint(const uint8_t*& p, const uint8_t* pEnd, uint64_t& nOut)
         {
-            out = 0;
-            for (int shift = 0; p < end && shift < 64; shift += 7)
+            nOut = 0;
+            for (int shift = 0; p < pEnd && shift < 64; shift += 7)
             {
                 const uint8_t b = *p++;
-                out |= static_cast<uint64_t>(b & 0x7F) << shift;
+                nOut |= static_cast<uint64_t>(b & 0x7F) << shift;
                 if (!(b & 0x80))
                     return true;
             }
@@ -106,7 +106,7 @@ namespace customhud
 
         /// Wire-format decode of CCSUsrMsg_CustomHudClicked; unknown fields
         /// are skipped so a field Valve adds later does not break it.
-        bool DecodeClick(const uint8_t* p, uint32 nSize, uint32& nHandle, std::string& sButtonId)
+        bool DecodeClick(const uint8_t* p, uint32 nSize, uint32& nHandle, std::string& strSButtonId)
         {
             const uint8_t* end = p + nSize;
             while (p < end)
@@ -126,7 +126,7 @@ namespace customhud
                 {
                     uint64_t len;
                     if (!ReadVarint(p, end, len) || len > static_cast<uint64_t>(end - p)) return false;
-                    if (field == 2) sButtonId.assign(reinterpret_cast<const char*>(p), static_cast<size_t>(len));
+                    if (field == 2) strSButtonId.assign(reinterpret_cast<const char*>(p), static_cast<size_t>(len));
                     p += len;
                 }
                 else if (wire == 5) { if (end - p < 4) return false; p += 4; }
@@ -189,11 +189,11 @@ namespace customhud
             handler(pController, pLayout, sButtonId.c_str());
     }
 
-    void CustomHudManager::RemoveAllForPlugin(PluginId id)
+    void CustomHudManager::RemoveAllForPlugin(PluginId nId)
     {
-        std::erase_if(m_callbacks, [id](const ClickCallbackEntry& e)
+        std::erase_if(m_callbacks, [nId](const ClickCallbackEntry& e)
         {
-            return e.owner == id;
+            return e.owner == nId;
         });
     }
 

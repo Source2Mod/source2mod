@@ -61,10 +61,10 @@ namespace events {
             gamesystems::gameSystemsManager.FindByName("CSource1LegacyGameEventGameSystem"));
     }
 
-    static CGameEventDescriptor* FindDescriptor(const char* name)
+    static CGameEventDescriptor* FindDescriptor(const char* pszName)
     {
         CGameEventManager* manager = GameEventManager();
-        return manager ? manager->GetEventDescriptor(name) : nullptr;
+        return manager ? manager->GetEventDescriptor(pszName) : nullptr;
     }
 
     static std::unordered_map<std::string, std::vector<EventEntry> > gameEvents;
@@ -72,42 +72,42 @@ namespace events {
 
     EventManager eventManager;
 
-    static void RegisterListenerIfNeeded(const std::string& name)
+    static void RegisterListenerIfNeeded(const std::string& strName)
     {
         if (!shared::g_pGameEventManager)
             return;
 
-        if (!shared::g_pGameEventManager->FindListener(&eventListener, name.c_str()))
+        if (!shared::g_pGameEventManager->FindListener(&eventListener, strName.c_str()))
         {
-            shared::g_pGameEventManager->AddListener(&eventListener, name.c_str(), true);
+            shared::g_pGameEventManager->AddListener(&eventListener, strName.c_str(), true);
         }
     }
 
-    Source2ModEventHookId EventManager::HookGameEvent(PluginId owner, const char* name, GameEventHandler handler, bool post)
+    Source2ModEventHookId EventManager::HookGameEvent(PluginId nOwner, const char* pszName, GameEventHandler handler, bool bPost)
     {
         // 0 for an event the game does not have: a listener on a name that
         // never fires would only sit there.
-        if (!name || !*name || (shared::g_pGameEventManager && !shared::g_pGameEventManager->HasEventDescriptor(name)))
+        if (!pszName || !*pszName || (shared::g_pGameEventManager && !shared::g_pGameEventManager->HasEventDescriptor(pszName)))
             return 0;
 
         const Source2ModHookId id = hookid::Next();
-        gameEvents[name].push_back({ owner, std::move(handler), post, id });
-        RegisterListenerIfNeeded(name);
+        gameEvents[pszName].push_back({ nOwner, std::move(handler), bPost, id });
+        RegisterListenerIfNeeded(pszName);
         return id;
     }
 
-    bool EventManager::UnhookGameEvent(PluginId owner, const char* name, const GameEventHandler& handler, bool post)
+    bool EventManager::UnhookGameEvent(PluginId nOwner, const char* pszName, const GameEventHandler& handler, bool bPost)
     {
         if (!handler.HasIdentity())
             return false;
 
-        auto it = gameEvents.find(name);
+        auto it = gameEvents.find(pszName);
         if (it == gameEvents.end())
             return false;
 
-        const bool found = std::erase_if(it->second, [owner, post, &handler](const EventEntry& e)
+        const bool found = std::erase_if(it->second, [nOwner, bPost, &handler](const EventEntry& e)
         {
-            return e.owner == owner && e.post == post && handler.SameAs(e.handler);
+            return e.owner == nOwner && e.post == bPost && handler.SameAs(e.handler);
         }) > 0;
 
         if (it->second.empty())
@@ -115,11 +115,11 @@ namespace events {
         return found;
     }
 
-    bool EventManager::Unhook(Source2ModHookId id)
+    bool EventManager::Unhook(Source2ModHookId nId)
     {
         for (auto it = gameEvents.begin(); it != gameEvents.end(); ++it)
         {
-            if (std::erase_if(it->second, [id](const EventEntry& e) { return e.id == id; }) > 0)
+            if (std::erase_if(it->second, [nId](const EventEntry& e) { return e.id == nId; }) > 0)
             {
                 if (it->second.empty())
                     gameEvents.erase(it);
@@ -129,9 +129,9 @@ namespace events {
         return false;
     }
 
-    void EventManager::FireEventToClient(CPlayerSlot slot, IGameEvent* event)
+    void EventManager::FireEventToClient(CPlayerSlot slot, IGameEvent* pEvent)
     {
-        clients::clientsManager.FireEventToClient(slot, event);
+        clients::clientsManager.FireEventToClient(slot, pEvent);
     }
 
     int EventManager::GetEventCount()
@@ -140,41 +140,41 @@ namespace events {
         return manager ? manager->GetEventCount() : 0;
     }
 
-    const char* EventManager::GetEventName(int eventId)
+    const char* EventManager::GetEventName(int nEventId)
     {
         CGameEventManager* manager = GameEventManager();
-        return manager ? manager->GetEventName(manager->GetEventDescriptor(eventId)) : nullptr;
+        return manager ? manager->GetEventName(manager->GetEventDescriptor(nEventId)) : nullptr;
     }
 
-    int EventManager::GetEventID(const char* pchName)
+    int EventManager::GetEventID(const char* pszName)
     {
-        CGameEventDescriptor* descriptor = FindDescriptor(pchName);
+        CGameEventDescriptor* descriptor = FindDescriptor(pszName);
         return descriptor ? descriptor->m_nEventId : -1;
     }
 
-    int EventManager::GetEventListenerCount(const char* pchName, Source2ModEventListenerType type)
+    int EventManager::GetEventListenerCount(const char* pszName, Source2ModEventListenerType eType)
     {
-        CGameEventDescriptor* descriptor = FindDescriptor(pchName);
+        CGameEventDescriptor* descriptor = FindDescriptor(pszName);
         if (!descriptor)
             return -1;
 
-        if (type == Source2ModEventListenerType::Any)
+        if (eType == Source2ModEventListenerType::Any)
             return descriptor->m_Listeners.Count();
 
         int count = 0;
         for (const CGameEventCallback* callback : descriptor->m_Listeners)
         {
-            if (callback && callback->m_nListenerType == static_cast<int>(type))
+            if (callback && callback->m_nListenerType == static_cast<int>(eType))
                 count++;
         }
         return count;
     }
 
-    bool EventManager::IsClientListening(CPlayerSlot slot, const char* pchName)
+    bool EventManager::IsClientListening(CPlayerSlot slot, const char* pszName)
     {
         CSource1LegacyGameEventGameSystem* legacySystem = LegacyGameEventSystem();
         auto* proxy = legacySystem ? legacySystem->GetClientProxy(slot) : nullptr;
-        CGameEventDescriptor* descriptor = proxy ? FindDescriptor(pchName) : nullptr;
+        CGameEventDescriptor* descriptor = proxy ? FindDescriptor(pszName) : nullptr;
         if (!descriptor)
             return false;
 
@@ -187,34 +187,34 @@ namespace events {
         return false;
     }
 
-    const char* EventManager::GetEventFile(const char* pchName)
+    const char* EventManager::GetEventFile(const char* pszName)
     {
-        CGameEventDescriptor* descriptor = FindDescriptor(pchName);
+        CGameEventDescriptor* descriptor = FindDescriptor(pszName);
         return descriptor ? descriptor->m_pszFilename : nullptr;
     }
 
-    bool EventManager::IsEventLocal(const char* pchName)
+    bool EventManager::IsEventLocal(const char* pszName)
     {
-        CGameEventDescriptor* descriptor = FindDescriptor(pchName);
+        CGameEventDescriptor* descriptor = FindDescriptor(pszName);
         return descriptor && descriptor->m_bLocal;
     }
 
-    bool EventManager::IsEventReliable(const char* pchName)
+    bool EventManager::IsEventReliable(const char* pszName)
     {
-        CGameEventDescriptor* descriptor = FindDescriptor(pchName);
+        CGameEventDescriptor* descriptor = FindDescriptor(pszName);
         return descriptor && descriptor->m_bReliable;
     }
 
     void EventManager::Shutdown() { DestructEvents(); }
 
-    void EventManager::RemoveAllForPlugin(PluginId id)
+    void EventManager::RemoveAllForPlugin(PluginId nId)
     {
         for (auto it = gameEvents.begin(); it != gameEvents.end(); )
         {
             auto& vec = it->second;
 
-            std::erase_if(vec, [id](const EventEntry& e) {
-                return e.owner == id;
+            std::erase_if(vec, [nId](const EventEntry& e) {
+                return e.owner == nId;
             });
 
             if (vec.empty())
@@ -244,8 +244,8 @@ namespace events {
         gameEvents.clear();
     }
 
-    bool DispatchGameEvent(IGameEvent *event, bool post, bool &dontBroadcast) {
-        const char *name = event->GetName();
+    bool DispatchGameEvent(IGameEvent *pEvent, bool bPost, bool &bDontBroadcast) {
+        const char *name = pEvent->GetName();
         auto it = gameEvents.find(name);
         if (it == gameEvents.end())
             return true;
@@ -254,13 +254,13 @@ namespace events {
         slotinput::HiddenFromPlugins hidden;
 
         for (const auto &hook: it->second) {
-            if (hook.post != post)
+            if (hook.post != bPost)
                 continue;
 
             Action result;
             {
                 ::slow::Guard slowGuard("game event handler", name, hook.owner);
-                result = hook.handler(event, post, dontBroadcast);
+                result = hook.handler(pEvent, bPost, bDontBroadcast);
             }
 
             if (result == Action::Supersede)

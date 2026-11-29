@@ -71,17 +71,17 @@ namespace scheduler
 {
     Scheduler schedulerManager;
 
-    void Scheduler::NextFrame(PluginId owner, std::function<void()>&& task)
+    void Scheduler::NextFrame(PluginId nOwner, std::function<void()>&& task)
     {
         std::lock_guard lock(nextFrameMutex);
-        nextFrameQueue.emplace(NextFrameTask{ owner, std::move(task) });
+        nextFrameQueue.emplace(NextFrameTask{ nOwner, std::move(task) });
     }
 
-    Timer* Scheduler::AddTimer(PluginId owner, float interval, TimerCallback callback, int flags)
+    Timer* Scheduler::AddTimer(PluginId nOwner, float flInterval, TimerCallback callback, int nFlags)
     {
-        Timer* timer = new Timer(owner, interval, g_dUniversalTime + interval, std::move(callback), flags);
+        Timer* timer = new Timer(nOwner, flInterval, g_dUniversalTime + flInterval, std::move(callback), nFlags);
 
-        if (flags & TIMER_FLAG_REPEAT)
+        if (nFlags & TIMER_FLAG_REPEAT)
             repeat_timers.push_back(timer);
         else
             once_off_timers.push_back(timer);
@@ -89,41 +89,41 @@ namespace scheduler
         return timer;
     }
 
-    void Scheduler::KillTimer(Timer* timer)
+    void Scheduler::KillTimer(Timer* pTimer)
     {
-        if (!timer) return;
+        if (!pTimer) return;
 
-        auto killFrom = [](std::vector<Timer*>& list, Timer* target)
+        auto killFrom = [](std::vector<Timer*>& list, Timer* pTarget)
         {
-            auto it = std::remove_if(list.begin(), list.end(), [=](Timer* t) { return t == target; });
+            auto it = std::remove_if(list.begin(), list.end(), [=](Timer* t) { return t == pTarget; });
             if (it != list.end())
             {
-                delete target;
+                delete pTarget;
                 list.erase(it, list.end());
             }
         };
 
-        if (timer->InExec)
+        if (pTimer->InExec)
         {
-            timer->KillMe = true;
+            pTimer->KillMe = true;
             return;
         }
 
-        if (timer->Flags & TIMER_FLAG_REPEAT)
-            killFrom(repeat_timers, timer);
+        if (pTimer->Flags & TIMER_FLAG_REPEAT)
+            killFrom(repeat_timers, pTimer);
         else
-            killFrom(once_off_timers, timer);
+            killFrom(once_off_timers, pTimer);
     }
 
-    void Scheduler::RemoveAllForPlugin(PluginId id)
+    void Scheduler::RemoveAllForPlugin(PluginId nId)
     {
-        auto purge = [id](std::vector<Timer*>& list)
+        auto purge = [nId](std::vector<Timer*>& list)
         {
             for (int i = static_cast<int>(list.size()) - 1; i >= 0; --i)
             {
                 Timer* timer = list[i];
 
-                if (timer->Owner != id)
+                if (timer->Owner != nId)
                     continue;
 
                 // Same rule KillTimer follows: a callback that is running right
@@ -148,7 +148,7 @@ namespace scheduler
 
         while (!nextFrameQueue.empty())
         {
-            if (nextFrameQueue.front().owner != id)
+            if (nextFrameQueue.front().owner != nId)
                 kept.emplace(std::move(nextFrameQueue.front()));
 
             nextFrameQueue.pop();
@@ -177,7 +177,7 @@ namespace scheduler
         std::swap(nextFrameQueue, empty);
     }
 
-    void Tick(bool simulating)
+    void Tick(bool bSimulating)
     {
         FP_VPROF("Source2Mod::Scheduler::Tick");
 
@@ -220,7 +220,7 @@ namespace scheduler
         // maps, so a step backwards (or the first frame) counts as one frame.
         // g_dLastTickTime is the curtime of the last frame, 0 before the first.
         CGlobalVars* globals = pluginApi.GetGlobalVars();
-        if (simulating && globals)
+        if (bSimulating && globals)
         {
             const double now = globals->curtime;
             double step = now - g_dLastTickTime;

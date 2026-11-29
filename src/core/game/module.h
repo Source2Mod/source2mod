@@ -53,7 +53,7 @@
 /// through its CreateInterface. Metamod's loader is a server.dll /
 /// libserver.so of its own and is loaded first; on Windows GetModuleHandle
 /// returns that one. Every by-name module lookup in the core goes through here.
-bool InitModuleFromName(DynLibUtils::CModule& module, std::string_view name, bool extension = false);
+bool InitModuleFromName(DynLibUtils::CModule& module, std::string_view strName, bool bExtension = false);
 
 // windows.h can land after the SDK header dropped this macro, which would rename the method below.
 #ifdef GetModuleHandle
@@ -64,28 +64,28 @@ class Source2ModModule : public ISource2ModModule
 {
 public:
     Source2ModModule() = default;
-    explicit Source2ModModule(const char* name);
-    explicit Source2ModModule(uintptr_t ptr);
+    explicit Source2ModModule(const char* pszName);
+    explicit Source2ModModule(uintptr_t nPtr);
 
-    bool InitFromName(const char* name, bool extension = false);
-    bool InitFromMemory(uintptr_t ptr);
+    bool InitFromName(const char* pszName, bool bExtension = false);
+    bool InitFromMemory(uintptr_t nPtr);
 
     DynLibUtils::CModule& Raw() { return m_module; }
 
-    ISource2ModMemory FindPattern(const char* pattern, ISource2ModMemory startAddress = ISource2ModMemory()) const override;
-    ISource2ModMemory FindPatternInSection(const char* pattern, const char* section, ISource2ModMemory startAddress = ISource2ModMemory()) const override;
+    ISource2ModMemory FindPattern(const char* pszPattern, ISource2ModMemory startAddress = ISource2ModMemory()) const override;
+    ISource2ModMemory FindPatternInSection(const char* pszPattern, const char* pszSection, ISource2ModMemory startAddress = ISource2ModMemory()) const override;
 
-    ISource2ModMemory GetVirtualTableByName(const char* name, bool decorated = false) const override;
-    ISource2ModMemory GetFunctionByName(const char* name) const override;
+    ISource2ModMemory GetVirtualTableByName(const char* pszName, bool bDecorated = false) const override;
+    ISource2ModMemory GetFunctionByName(const char* pszName) const override;
 
-    SectionInfo GetSectionByName(const char* name) const override;
+    SectionInfo GetSectionByName(const char* pszName) const override;
     void* GetModuleHandle() const override;
     ISource2ModMemory GetModuleBase() const override;
     const char* GetModulePath() const override;
     const char* GetModuleName() const override;
 
-    ISource2ModMemory GetVirtualTableByOffset(const char* name, std::ptrdiff_t offset, bool decorated = false) const override;
-    ISource2ModMemory GetVirtualTableByBase(const char* name, const char* baseName, bool decorated = false) const override;
+    ISource2ModMemory GetVirtualTableByOffset(const char* pszName, std::ptrdiff_t nOffset, bool bDecorated = false) const override;
+    ISource2ModMemory GetVirtualTableByBase(const char* pszName, const char* pszBaseName, bool bDecorated = false) const override;
 
 private:
     DynLibUtils::CModule m_module;
@@ -103,13 +103,13 @@ namespace modules
         bool Init(char*, size_t) override { return true; }
         void Shutdown() override;
 
-        Source2ModModule* Get(Source2ModModuleId id) override;
-        Source2ModModule* Get(const char* name) override;
-        Source2ModModule* GetFromAddress(const void* address) override;
+        Source2ModModule* Get(Source2ModModuleId eId) override;
+        Source2ModModule* Get(const char* pszName) override;
+        Source2ModModule* GetFromAddress(const void* pAddress) override;
 
         /// A class's vtable in the common modules, the first that has it; with
         /// the module it was found in. Says so when a later one has it too.
-        void** FindVirtualTable(const char* className, const char* baseName = nullptr, ISource2ModModule** found = nullptr);
+        void** FindVirtualTable(const char* className, const char* pszBaseName = nullptr, ISource2ModModule** ppFound = nullptr);
 
     private:
         Source2ModModule* Keep(std::unique_ptr<Source2ModModule> module);

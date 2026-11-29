@@ -57,7 +57,7 @@ namespace sourcepawn
         std::unordered_map<const void*, cell_t> handles;
 
         /// The handle for `value`: the same node gives the same handle.
-        cell_t For(const ISource2ModJSONValue* value);
+        cell_t For(const ISource2ModJSONValue* pValue);
 
         /// Frees every handle taken; they go with the document or response.
         void FreeAll();

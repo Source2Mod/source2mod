@@ -82,6 +82,7 @@
 #include "compat/compat.h"
 #include "sourcepawn/natives.h"
 #include "utils/log.h"
+#include "utils/format.h"
 
 #include <source2mod/ISource2ModCommands.h>
 #include <source2mod/ISource2ModConVars.h>
@@ -147,9 +148,9 @@ void PluginApi::SetFailState(const char* pszReason)
         pluginManager.RequestUnload(m_owner);
 }
 
-void PluginApi::ConPrint(const char* msg)
+void PluginApi::ConPrint(const char* pszMsg)
 {
-    g_SMAPI->ConPrint(msg);
+    g_SMAPI->ConPrint(pszMsg);
 }
 
 void PluginApi::ConPrintf(const char* fmt, ...)
@@ -174,10 +175,10 @@ void PluginApi::AddListener(ISource2ModListener* pListener)
     }
 }
 
-void* PluginApi::QueryInterface(CreateInterfaceFn fn, const char* iface, int min)
+void* PluginApi::QueryInterface(CreateInterfaceFn pfnFn, const char* pszIface, int nMin)
 {
     char buffer[256]; /* assume no interface will go beyond this */
-    size_t len = strlen(iface);
+    size_t len = strlen(pszIface);
     int ret; /* just in case something doesn't handle NULL properly */
 
     if (len > sizeof(buffer) - 4)
@@ -185,9 +186,9 @@ void* PluginApi::QueryInterface(CreateInterfaceFn fn, const char* iface, int min
         return NULL;
     }
 
-    strcpy(buffer, iface);
+    strcpy(buffer, pszIface);
 
-    if (min != -1)
+    if (nMin != -1)
     {
         char* ptr = &buffer[len - 1];
         int digits = 0;
@@ -200,50 +201,50 @@ void* PluginApi::QueryInterface(CreateInterfaceFn fn, const char* iface, int min
         if (digits != 3)
         {
             /* for now, assume this is an error */
-            strcpy(buffer, iface);
+            strcpy(buffer, pszIface);
         }
         else
         {
             char num[4];
-            min = (min == 0) ? 1 : min;
-            snprintf(num, sizeof(num), "%03d", min);
+            nMin = (nMin == 0) ? 1 : nMin;
+            utils::Format(num, sizeof(num), "%03d", nMin);
             strcat(buffer, num);
         }
     }
 
-    return InterfaceSearch(fn, buffer, IFACE_MAXNUM, &ret);
+    return InterfaceSearch(pfnFn, buffer, IFACE_MAXNUM, &ret);
 }
 
-void* PluginApi::InterfaceSearch(CreateInterfaceFn fn, const char* iface, int max, int* ret)
+void* PluginApi::InterfaceSearch(CreateInterfaceFn pfnFn, const char* pszIface, int nMax, int* pRet)
 {
     char _if[256]; /* assume no interface goes beyond this */
-    size_t len = strlen(iface);
+    size_t len = strlen(pszIface);
     int num = 0;
     void* pf = NULL;
 
-    if (max > 999)
+    if (nMax > 999)
     {
-        max = 999;
+        nMax = 999;
     }
 
     if (len + 4 > sizeof(_if))
     {
-        if (ret)
+        if (pRet)
         {
-            *ret = META_IFACE_FAILED;
+            *pRet = META_IFACE_FAILED;
         }
         return NULL;
     }
 
-    strcpy(_if, iface);
+    strcpy(_if, pszIface);
 
     do
     {
-        if ((pf = (fn)(_if, ret)) != NULL)
+        if ((pf = (pfnFn)(_if, pRet)) != NULL)
         {
             break;
         }
-        if (num > max)
+        if (num > nMax)
         {
             break;
         }
@@ -253,15 +254,15 @@ void* PluginApi::InterfaceSearch(CreateInterfaceFn fn, const char* iface, int ma
     return pf;
 }
 
-int PluginApi::FormatIface(char iface[], size_t maxlength)
+int PluginApi::FormatIface(char pszIface[], size_t nMaxlength)
 {
-    size_t length = strlen(iface);
+    size_t length = strlen(pszIface);
     size_t i;
     int num = 0;
 
     for (i = length - 1; i + 1 > 0; i--)
     {
-        if (!isdigit(iface[i]))
+        if (!isdigit(pszIface[i]))
         {
             if (i != length - 1)
             {
@@ -271,48 +272,48 @@ int PluginApi::FormatIface(char iface[], size_t maxlength)
         }
     }
 
-    if ((num && (maxlength <= length)) || (!num && (maxlength <= length + 3)))
+    if ((num && (nMaxlength <= length)) || (!num && (nMaxlength <= length + 3)))
     {
         return -1;
     }
 
     if (i != length - 1)
     {
-        num = atoi(&(iface[++i]));
+        num = atoi(&(pszIface[++i]));
     }
 
     num++;
 
-    snprintf(&(iface[i]), 4, "%03d", num);
+    utils::Format(&(pszIface[i]), 4, "%03d", num);
 
     return num;
 }
 
-CreateInterfaceFn PluginApi::GetEngineFactory(bool syn/* =true */)
+CreateInterfaceFn PluginApi::GetEngineFactory(bool bSyn/* =true */)
 {
-    return g_SMAPI->GetEngineFactory(syn);
+    return g_SMAPI->GetEngineFactory(bSyn);
 }
 
-CreateInterfaceFn PluginApi::GetPhysicsFactory(bool syn/* =true */)
+CreateInterfaceFn PluginApi::GetPhysicsFactory(bool bSyn/* =true */)
 {
-    return g_SMAPI->GetPhysicsFactory(syn);
+    return g_SMAPI->GetPhysicsFactory(bSyn);
 }
 
-CreateInterfaceFn PluginApi::GetFileSystemFactory(bool syn/* =true */)
+CreateInterfaceFn PluginApi::GetFileSystemFactory(bool bSyn/* =true */)
 {
-    return g_SMAPI->GetFileSystemFactory(syn);
+    return g_SMAPI->GetFileSystemFactory(bSyn);
 }
 
-CreateInterfaceFn PluginApi::GetServerFactory(bool syn/* =true */)
+CreateInterfaceFn PluginApi::GetServerFactory(bool bSyn/* =true */)
 {
-    return g_SMAPI->GetServerFactory(syn);
+    return g_SMAPI->GetServerFactory(bSyn);
 }
 
 static Source2ModPlugin* s_pLoadingPlugin = nullptr;
 
-void PluginApi::SetLoadingPlugin(Source2ModPlugin* plugin)
+void PluginApi::SetLoadingPlugin(Source2ModPlugin* pPlugin)
 {
-    s_pLoadingPlugin = plugin;
+    s_pLoadingPlugin = pPlugin;
 }
 
 // Every Source2Mod interface the core serves at its current revision, with the
@@ -368,7 +369,7 @@ namespace
 
     // Every source2mod interface at its current revision. Built on first use,
     // after the core's Load() filled the pointers in.
-    const CurrentInterface* CurrentInterfaces(size_t& count)
+    const CurrentInterface* CurrentInterfaces(size_t& nCount)
     {
 #define SOURCE2MOD_TABLE_ENTRY(name, type, iface, object) { iface, static_cast<type*>(object) },
         static const CurrentInterface s_current[] = {
@@ -377,18 +378,18 @@ namespace
             { SOURCE2MOD_SNAPSHOTS_INTERFACE, static_cast<ISource2ModSnapshots*>(&snapshots::snapshotsManager) },
         };
 #undef SOURCE2MOD_TABLE_ENTRY
-        count = sizeof(s_current) / sizeof(s_current[0]);
+        nCount = sizeof(s_current) / sizeof(s_current[0]);
         return s_current;
     }
 
     // What a plugin asked for while it loaded, for "s2m info"; once each.
-    void RecordUse(const char* iface)
+    void RecordUse(const char* pszIface)
     {
         if (!s_pLoadingPlugin)
             return;
         auto& used = s_pLoadingPlugin->ifaces;
-        if (std::find(used.begin(), used.end(), iface) == used.end())
-            used.emplace_back(iface);
+        if (std::find(used.begin(), used.end(), pszIface) == used.end())
+            used.emplace_back(pszIface);
     }
 
     // The plugin's instance of a current interface: its own object where the
@@ -396,77 +397,77 @@ namespace
     // hooks, overrides, ... that go when it unloads), the shared one otherwise
     // and for the core itself (owner 0).
     template <typename T>
-    T* ForOwner(PluginId owner, const char* iface, T* shared)
+    T* ForOwner(PluginId nOwner, const char* pszIface, T* pShared)
     {
-        if (!shared)
+        if (!pShared)
             return nullptr;
-        RecordUse(iface);
-        return owner ? static_cast<T*>(pluginifaces::ForPlugin(iface, owner, shared)) : shared;
+        RecordUse(pszIface);
+        return nOwner ? static_cast<T*>(pluginifaces::ForPlugin(pszIface, nOwner, pShared)) : pShared;
     }
 
     // The current revision by its exact version string; what a frozen
     // revision's adapter forwards to.
-    void* CurrentInterfaceByName(const char* iface, int owner)
+    void* CurrentInterfaceByName(const char* pszIface, int nOwner)
     {
         size_t count = 0;
         const CurrentInterface* current = CurrentInterfaces(count);
         for (size_t i = 0; i < count; i++)
         {
-            if (!strcmp(iface, current[i].iface))
+            if (!strcmp(pszIface, current[i].iface))
             {
                 if (!current[i].ptr)
                     return nullptr;
-                return owner ? pluginifaces::ForPlugin(iface, owner, current[i].ptr) : current[i].ptr;
+                return nOwner ? pluginifaces::ForPlugin(pszIface, nOwner, current[i].ptr) : current[i].ptr;
             }
         }
         return nullptr;
     }
 
     // An older revision still served through its adapter (src/compat/).
-    void* FrozenInterfaceByName(const char* iface, PluginId owner = 0)
+    void* FrozenInterfaceByName(const char* pszIface, PluginId nOwner = 0)
     {
         size_t count = 0;
         const compat::FrozenInterface* frozen = compat::FrozenInterfaces(count);
         for (size_t i = 0; i < count; i++)
         {
-            if (!strcmp(iface, frozen[i].iface))
-                return frozen[i].get(&CurrentInterfaceByName, owner);
+            if (!strcmp(pszIface, frozen[i].iface))
+                return frozen[i].get(&CurrentInterfaceByName, nOwner);
         }
         return nullptr;
     }
 
     // "ISource2ModMenus002" -> revision 2, and the length of the name before it.
-    bool SplitRevision(const char* iface, size_t& nameLen, int& revision)
+    bool SplitRevision(const char* pszIface, size_t& nNameLen, int& nRevision)
     {
-        const size_t len = strlen(iface);
+        const size_t len = strlen(pszIface);
         if (len < 4)
             return false;
         for (size_t i = len - 3; i < len; i++)
-            if (iface[i] < '0' || iface[i] > '9')
+            if (pszIface[i] < '0' || pszIface[i] > '9')
                 return false;
-        nameLen = len - 3;
-        revision = atoi(iface + nameLen);
+        nNameLen = len - 3;
+        nRevision = atoi(pszIface + nNameLen);
         return true;
     }
 }
 
-bool PluginApi::IsInterfaceServed(const char* iface)
+bool PluginApi::IsInterfaceServed(const char* pszIface)
 {
-    if (!iface || !*iface)
+    if (!pszIface || !*pszIface)
         return false;
 
-    if (!strcmp(iface, SOURCE2MOD_KHOOK_INTERFACE) || !strcmp(iface, SOURCE2MOD_KHOOK_HEADER_INTERFACE) || !strcmp(iface, SOURCE2MOD_KHOOK_VERSION_INTERFACE))
+    if (!strcmp(pszIface, SOURCE2MOD_KHOOK_INTERFACE) || !strcmp(pszIface, SOURCE2MOD_KHOOK_HEADER_INTERFACE) || !strcmp(pszIface, SOURCE2MOD_KHOOK_VERSION_INTERFACE))
         return true;
 
     size_t count = 0;
     const CurrentInterface* current = CurrentInterfaces(count);
     for (size_t i = 0; i < count; i++)
     {
-        if (!strcmp(iface, current[i].iface))
+        if (!strcmp(pszIface, current[i].iface))
             return current[i].ptr != nullptr;
     }
 
-    if (FrozenInterfaceByName(iface))
+    if (FrozenInterfaceByName(pszIface))
         return true;
 
     // A plugin's: asked the way Source2ModFactory() asks, minus the logging
@@ -476,14 +477,14 @@ bool PluginApi::IsInterfaceServed(const char* iface)
         for (auto* l : p->listeners)
         {
             int ret = SOURCE2MOD_IFACE_FAILED;
-            if (l->OnSource2ModQuery(iface, &ret))
+            if (l->OnSource2ModQuery(pszIface, &ret))
                 return true;
         }
     }
     return false;
 }
 
-void* PluginApi::Source2ModFactory(const char* iface, int* ret, PluginId* id)
+void* PluginApi::Source2ModFactory(const char* iface, int* pRet, PluginId* pId)
 {
     void* ptr = nullptr;
     const char* who = s_pLoadingPlugin && s_pLoadingPlugin->api ? s_pLoadingPlugin->api->GetName() : "A plugin";
@@ -549,7 +550,7 @@ void* PluginApi::Source2ModFactory(const char* iface, int* ret, PluginId* id)
     if (ptr)
     {
         RecordUse(iface);
-        if (ret) *ret = SOURCE2MOD_IFACE_OK;
+        if (pRet) *pRet = SOURCE2MOD_IFACE_OK;
         return ptr;
     }
 
@@ -557,21 +558,21 @@ void* PluginApi::Source2ModFactory(const char* iface, int* ret, PluginId* id)
     {
         for (auto* l : p->listeners)
         {
-            if (auto res = l->OnSource2ModQuery(iface, ret))
+            if (auto res = l->OnSource2ModQuery(iface, pRet))
             {
-                if (id) *id = p->id;
+                if (pId) *pId = p->id;
                 return res;
             }
         }
     }
 
-    if (ret) *ret = SOURCE2MOD_IFACE_FAILED;
+    if (pRet) *pRet = SOURCE2MOD_IFACE_FAILED;
     return nullptr;
 }
 
-void* PluginApi::MetaFactory(const char* iface, int* ret, PluginId* id)
+void* PluginApi::MetaFactory(const char* pszIface, int* pRet, PluginId* pId)
 {
-    return g_SMAPI->MetaFactory(iface, ret, id);
+    return g_SMAPI->MetaFactory(pszIface, pRet, pId);
 }
 
 // ---- Source2Mod interfaces ------------------------------------------------------
@@ -703,21 +704,19 @@ const char* PluginApi::GetBaseDir()
     return g_SMAPI->GetBaseDir();
 }
 
-size_t PluginApi::Format(char* buffer, size_t maxlength, const char* format, ...)
+// The core's own utils::Format: plugins and the core format alike.
+size_t PluginApi::Format(char* pszBuffer, size_t nMaxlength, const char* pszFormat, ...)
 {
     va_list ap;
-    size_t result;
-
-    va_start(ap, format);
-    result = FormatArgs(buffer, maxlength, format, ap);
+    va_start(ap, pszFormat);
+    const size_t nWritten = utils::FormatArgs(pszBuffer, nMaxlength, pszFormat, ap);
     va_end(ap);
-
-    return result;
+    return nWritten;
 }
 
-size_t PluginApi::FormatArgs(char* buffer, size_t maxlength, const char* format, va_list ap)
+size_t PluginApi::FormatArgs(char* pszBuffer, size_t nMaxlength, const char* pszFormat, va_list ap)
 {
-    return g_SMAPI->FormatArgs(buffer, maxlength, format, ap);
+    return utils::FormatArgs(pszBuffer, nMaxlength, pszFormat, ap);
 }
 
 bool PluginApi::FollowsServerGuidelines()

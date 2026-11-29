@@ -62,9 +62,9 @@ namespace sourcepawn
 {
     namespace
     {
-        PluginId CallerId(IPluginContext* ctx)
+        PluginId CallerId(IPluginContext* pCtx)
         {
-            ScriptPlugin* plugin = ScriptPlugin::FromContext(ctx);
+            ScriptPlugin* plugin = ScriptPlugin::FromContext(pCtx);
             return plugin ? plugin->Id() : 0;
         }
 
@@ -73,93 +73,93 @@ namespace sourcepawn
             return files::filesManager;
         }
 
-        cell_t ToBuffer(IPluginContext* ctx, cell_t addr, cell_t maxlen, const char* value)
+        cell_t ToBuffer(IPluginContext* pCtx, cell_t nAddr, cell_t nMaxlen, const char* pszValue)
         {
             size_t written = 0;
-            ctx->StringToLocalUTF8(addr, maxlen, value ? value : "", &written);
+            pCtx->StringToLocalUTF8(nAddr, nMaxlen, pszValue ? pszValue : "", &written);
             return static_cast<cell_t>(written);
         }
 
         /// Cells an ArrayList block needs for strings up to `longest` bytes.
-        cell_t BlockFor(size_t longest)
+        cell_t BlockFor(size_t nLongest)
         {
-            return static_cast<cell_t>((longest + 1 + sizeof(cell_t) - 1) / sizeof(cell_t));
+            return static_cast<cell_t>((nLongest + 1 + sizeof(cell_t) - 1) / sizeof(cell_t));
         }
 
         // ---- Source2ModFiles ------------------------------------------------------------
 
-        cell_t N_ResolvePath(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ResolvePath(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return ToBuffer(ctx, params[2], params[3], Files().ResolvePath(LocalString(ctx, params[1])).c_str());
+            return ToBuffer(pCtx, pParams[2], pParams[3], Files().ResolvePath(LocalString(pCtx, pParams[1])).c_str());
         }
 
-        cell_t N_FileExists(IPluginContext* ctx, const cell_t* params)
+        cell_t N_FileExists(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return Files().FileExists(LocalString(ctx, params[1]));
+            return Files().FileExists(LocalString(pCtx, pParams[1]));
         }
 
-        cell_t N_DirExists(IPluginContext* ctx, const cell_t* params)
+        cell_t N_DirExists(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return Files().DirExists(LocalString(ctx, params[1]));
+            return Files().DirExists(LocalString(pCtx, pParams[1]));
         }
 
-        cell_t N_FileSize(IPluginContext* ctx, const cell_t* params)
+        cell_t N_FileSize(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return static_cast<cell_t>(Files().FileSize(LocalString(ctx, params[1])));
+            return static_cast<cell_t>(Files().FileSize(LocalString(pCtx, pParams[1])));
         }
 
-        cell_t N_FileTime(IPluginContext* ctx, const cell_t* params)
+        cell_t N_FileTime(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return static_cast<cell_t>(Files().FileTime(LocalString(ctx, params[1])));
+            return static_cast<cell_t>(Files().FileTime(LocalString(pCtx, pParams[1])));
         }
 
-        cell_t N_ReadFile(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ReadFile(IPluginContext* pCtx, const cell_t* pParams)
         {
             std::string contents;
-            if (!Files().ReadFile(LocalString(ctx, params[1]), contents))
+            if (!Files().ReadFile(LocalString(pCtx, pParams[1]), contents))
                 return -1;
-            return ToBuffer(ctx, params[2], params[3], contents.c_str());
+            return ToBuffer(pCtx, pParams[2], pParams[3], contents.c_str());
         }
 
-        cell_t N_WriteFile(IPluginContext* ctx, const cell_t* params)
+        cell_t N_WriteFile(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const char* text = LocalString(ctx, params[2]);
-            return Files().WriteFile(LocalString(ctx, params[1]), text, std::strlen(text), params[0] >= 3 && params[3]);
+            const char* text = LocalString(pCtx, pParams[2]);
+            return Files().WriteFile(LocalString(pCtx, pParams[1]), text, std::strlen(text), pParams[0] >= 3 && pParams[3]);
         }
 
-        cell_t N_DeleteFile(IPluginContext* ctx, const cell_t* params)
+        cell_t N_DeleteFile(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return Files().DeleteFile(LocalString(ctx, params[1]));
+            return Files().DeleteFile(LocalString(pCtx, pParams[1]));
         }
 
-        cell_t N_RenameFile(IPluginContext* ctx, const cell_t* params)
+        cell_t N_RenameFile(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return Files().RenameFile(LocalString(ctx, params[1]), LocalString(ctx, params[2]));
+            return Files().RenameFile(LocalString(pCtx, pParams[1]), LocalString(pCtx, pParams[2]));
         }
 
-        cell_t N_CreateDirectory(IPluginContext* ctx, const cell_t* params)
+        cell_t N_CreateDirectory(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return Files().CreateDirectory(LocalString(ctx, params[1]));
+            return Files().CreateDirectory(LocalString(pCtx, pParams[1]));
         }
 
-        cell_t N_RemoveDirectory(IPluginContext* ctx, const cell_t* params)
+        cell_t N_RemoveDirectory(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return Files().RemoveDirectory(LocalString(ctx, params[1]));
+            return Files().RemoveDirectory(LocalString(pCtx, pParams[1]));
         }
 
-        cell_t N_ListDirectory(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ListDirectory(IPluginContext* pCtx, const cell_t* pParams)
         {
             std::vector<std::string> entries;
             size_t longest = 0;
-            const bool ok = Files().ListDirectory(LocalString(ctx, params[1]), [&](const char* name, bool directory)
+            const bool ok = Files().ListDirectory(LocalString(pCtx, pParams[1]), [&](const char* pszName, bool bDirectory)
             {
-                entries.emplace_back(std::string(name) + (directory ? "/" : ""));
+                entries.emplace_back(std::string(pszName) + (bDirectory ? "/" : ""));
                 longest = std::max(longest, entries.back().size());
                 return true;
             });
             if (!ok)
                 return 0;
-            return FillStringList(ctx, 0, entries, false, BlockFor(longest), CallerId(ctx));
+            return FillStringList(pCtx, 0, entries, false, BlockFor(longest), CallerId(pCtx));
         }
 
         // ---- Source2ModFile -------------------------------------------------------------
@@ -180,16 +180,16 @@ namespace sourcepawn
             return t;
         }
 
-        FileObj* FileOf(IPluginContext* ctx, cell_t handle)
+        FileObj* FileOf(IPluginContext* pCtx, cell_t nHandle)
         {
-            return static_cast<FileObj*>(ReadHandle(ctx, handle, FileType()));
+            return static_cast<FileObj*>(ReadHandle(pCtx, nHandle, FileType()));
         }
 
         // Open(path, mode)
-        cell_t N_FileOpen(IPluginContext* ctx, const cell_t* params)
+        cell_t N_FileOpen(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const std::string path = Files().ResolvePath(LocalString(ctx, params[1]));
-            const char* mode = LocalString(ctx, params[2]);
+            const std::string path = Files().ResolvePath(LocalString(pCtx, pParams[1]));
+            const char* mode = LocalString(pCtx, pParams[2]);
             if (std::strchr(mode, 'w') || std::strchr(mode, 'a'))
             {
                 std::error_code ec;
@@ -200,16 +200,16 @@ namespace sourcepawn
                 return 0;
             auto* obj = new FileObj();
             obj->file = file;
-            const cell_t h = Handles().Create(FileType(), obj, CallerId(ctx));
+            const cell_t h = Handles().Create(FileType(), obj, CallerId(pCtx));
             if (!h)
                 delete obj;
             return h;
         }
 
         // ReadLine(buffer, maxlen)
-        cell_t N_FileReadLine(IPluginContext* ctx, const cell_t* params)
+        cell_t N_FileReadLine(IPluginContext* pCtx, const cell_t* pParams)
         {
-            FileObj* f = FileOf(ctx, params[1]);
+            FileObj* f = FileOf(pCtx, pParams[1]);
             if (!f)
                 return 0;
             std::string line;
@@ -226,36 +226,36 @@ namespace sourcepawn
                 return 0;
             while (!line.empty() && (line.back() == '\n' || line.back() == '\r'))
                 line.pop_back();
-            ToBuffer(ctx, params[2], params[3], line.c_str());
+            ToBuffer(pCtx, pParams[2], pParams[3], line.c_str());
             return 1;
         }
 
-        cell_t N_FileWriteString(IPluginContext* ctx, const cell_t* params)
+        cell_t N_FileWriteString(IPluginContext* pCtx, const cell_t* pParams)
         {
-            FileObj* f = FileOf(ctx, params[1]);
+            FileObj* f = FileOf(pCtx, pParams[1]);
             if (!f)
                 return 0;
-            const char* text = LocalString(ctx, params[2]);
+            const char* text = LocalString(pCtx, pParams[2]);
             const size_t len = std::strlen(text);
             return std::fwrite(text, 1, len, f->file) == len;
         }
 
         // WriteLine(format, ...)
-        cell_t N_FileWriteLine(IPluginContext* ctx, const cell_t* params)
+        cell_t N_FileWriteLine(IPluginContext* pCtx, const cell_t* pParams)
         {
-            FileObj* f = FileOf(ctx, params[1]);
+            FileObj* f = FileOf(pCtx, pParams[1]);
             if (!f)
                 return 0;
             std::vector<char> buffer(8192);
             size_t written = 0;
-            if (!FormatParams(ctx, params, 2, buffer.data(), buffer.size(), &written))
+            if (!FormatParams(pCtx, pParams, 2, buffer.data(), buffer.size(), &written))
                 return 0;
             return std::fwrite(buffer.data(), 1, written, f->file) == written && std::fputc('\n', f->file) != EOF;
         }
 
-        cell_t N_FileEndOfFile(IPluginContext* ctx, const cell_t* params)
+        cell_t N_FileEndOfFile(IPluginContext* pCtx, const cell_t* pParams)
         {
-            FileObj* f = FileOf(ctx, params[1]);
+            FileObj* f = FileOf(pCtx, pParams[1]);
             if (!f)
                 return 1;
             const int c = std::fgetc(f->file);
@@ -265,24 +265,24 @@ namespace sourcepawn
             return 0;
         }
 
-        cell_t N_FileSeek(IPluginContext* ctx, const cell_t* params)
+        cell_t N_FileSeek(IPluginContext* pCtx, const cell_t* pParams)
         {
-            FileObj* f = FileOf(ctx, params[1]);
+            FileObj* f = FileOf(pCtx, pParams[1]);
             if (!f)
                 return 0;
-            const int whence = params[0] >= 3 ? params[3] : 0;
-            return std::fseek(f->file, params[2], whence == 1 ? SEEK_CUR : whence == 2 ? SEEK_END : SEEK_SET) == 0;
+            const int whence = pParams[0] >= 3 ? pParams[3] : 0;
+            return std::fseek(f->file, pParams[2], whence == 1 ? SEEK_CUR : whence == 2 ? SEEK_END : SEEK_SET) == 0;
         }
 
-        cell_t N_FilePosition(IPluginContext* ctx, const cell_t* params)
+        cell_t N_FilePosition(IPluginContext* pCtx, const cell_t* pParams)
         {
-            FileObj* f = FileOf(ctx, params[1]);
+            FileObj* f = FileOf(pCtx, pParams[1]);
             return f ? static_cast<cell_t>(std::ftell(f->file)) : -1;
         }
 
-        cell_t N_FileFlush(IPluginContext* ctx, const cell_t* params)
+        cell_t N_FileFlush(IPluginContext* pCtx, const cell_t* pParams)
         {
-            FileObj* f = FileOf(ctx, params[1]);
+            FileObj* f = FileOf(pCtx, pParams[1]);
             return f && std::fflush(f->file) == 0;
         }
 
@@ -290,45 +290,45 @@ namespace sourcepawn
         // 1- and 2-byte items read as unsigned (SourceMod's File.Read does the
         // same); a write keeps the low bytes of each cell.
 
-        bool ValidItemSize(cell_t size)
+        bool ValidItemSize(cell_t nSize)
         {
-            return size == 1 || size == 2 || size == 4;
+            return nSize == 1 || nSize == 2 || nSize == 4;
         }
 
-        bool ReadItem(FILE* file, cell_t size, cell_t& out)
+        bool ReadItem(FILE* pFile, cell_t nSize, cell_t& nOut)
         {
             uint8_t bytes[4] = {};
-            if (std::fread(bytes, 1, static_cast<size_t>(size), file) != static_cast<size_t>(size))
+            if (std::fread(bytes, 1, static_cast<size_t>(nSize), pFile) != static_cast<size_t>(nSize))
                 return false;
             uint32_t value = 0;
-            for (cell_t i = 0; i < size; ++i)
+            for (cell_t i = 0; i < nSize; ++i)
                 value |= static_cast<uint32_t>(bytes[i]) << (8 * i);
-            out = static_cast<cell_t>(value);
+            nOut = static_cast<cell_t>(value);
             return true;
         }
 
-        bool WriteItem(FILE* file, cell_t size, cell_t value)
+        bool WriteItem(FILE* pFile, cell_t nSize, cell_t nValue)
         {
             uint8_t bytes[4];
-            const auto v = static_cast<uint32_t>(value);
-            for (cell_t i = 0; i < size; ++i)
+            const auto v = static_cast<uint32_t>(nValue);
+            for (cell_t i = 0; i < nSize; ++i)
                 bytes[i] = static_cast<uint8_t>(v >> (8 * i));
-            return std::fwrite(bytes, 1, static_cast<size_t>(size), file) == static_cast<size_t>(size);
+            return std::fwrite(bytes, 1, static_cast<size_t>(nSize), pFile) == static_cast<size_t>(nSize);
         }
 
         // Read(any[] items, int count, int size) -> items read, -1 on a bad handle
-        cell_t N_FileRead(IPluginContext* ctx, const cell_t* params)
+        cell_t N_FileRead(IPluginContext* pCtx, const cell_t* pParams)
         {
-            FileObj* f = FileOf(ctx, params[1]);
+            FileObj* f = FileOf(pCtx, pParams[1]);
             if (!f)
                 return -1;
-            const cell_t count = params[3], size = params[4];
+            const cell_t count = pParams[3], size = pParams[4];
             if (!ValidItemSize(size))
-                return ctx->ThrowNativeError("Invalid item size %d (1, 2 or 4)", size);
+                return pCtx->ThrowNativeError("Invalid item size %d (1, 2 or 4)", size);
             if (count < 0)
-                return ctx->ThrowNativeError("Invalid item count %d", count);
+                return pCtx->ThrowNativeError("Invalid item count %d", count);
             cell_t* items = nullptr;
-            if (ctx->LocalToPhysAddr(params[2], &items) != SP_ERROR_NONE)
+            if (pCtx->LocalToPhysAddr(pParams[2], &items) != SP_ERROR_NONE)
                 return -1;
             cell_t read = 0;
             while (read < count && ReadItem(f->file, size, items[read]))
@@ -337,18 +337,18 @@ namespace sourcepawn
         }
 
         // Write(const any[] items, int count, int size)
-        cell_t N_FileWrite(IPluginContext* ctx, const cell_t* params)
+        cell_t N_FileWrite(IPluginContext* pCtx, const cell_t* pParams)
         {
-            FileObj* f = FileOf(ctx, params[1]);
+            FileObj* f = FileOf(pCtx, pParams[1]);
             if (!f)
                 return 0;
-            const cell_t count = params[3], size = params[4];
+            const cell_t count = pParams[3], size = pParams[4];
             if (!ValidItemSize(size))
-                return ctx->ThrowNativeError("Invalid item size %d (1, 2 or 4)", size);
+                return pCtx->ThrowNativeError("Invalid item size %d (1, 2 or 4)", size);
             if (count < 0)
-                return ctx->ThrowNativeError("Invalid item count %d", count);
+                return pCtx->ThrowNativeError("Invalid item count %d", count);
             cell_t* items = nullptr;
-            if (ctx->LocalToPhysAddr(params[2], &items) != SP_ERROR_NONE)
+            if (pCtx->LocalToPhysAddr(pParams[2], &items) != SP_ERROR_NONE)
                 return 0;
             for (cell_t i = 0; i < count; ++i)
                 if (!WriteItem(f->file, size, items[i]))
@@ -358,26 +358,26 @@ namespace sourcepawn
 
         // ReadInt8/16/32(int &value): the size is the native's own.
         template <cell_t Size>
-        cell_t N_FileReadInt(IPluginContext* ctx, const cell_t* params)
+        cell_t N_FileReadInt(IPluginContext* pCtx, const cell_t* pParams)
         {
-            FileObj* f = FileOf(ctx, params[1]);
+            FileObj* f = FileOf(pCtx, pParams[1]);
             cell_t* out = nullptr;
-            if (!f || ctx->LocalToPhysAddr(params[2], &out) != SP_ERROR_NONE)
+            if (!f || pCtx->LocalToPhysAddr(pParams[2], &out) != SP_ERROR_NONE)
                 return 0;
             cell_t value = 0;
             if (!ReadItem(f->file, Size, value))
                 return 0;
-            if (params[0] >= 3 && params[3] && Size < 4)  // signed
+            if (pParams[0] >= 3 && pParams[3] && Size < 4)  // signed
                 value = Size == 1 ? static_cast<int8_t>(value) : static_cast<int16_t>(value);
             *out = value;
             return 1;
         }
 
         template <cell_t Size>
-        cell_t N_FileWriteInt(IPluginContext* ctx, const cell_t* params)
+        cell_t N_FileWriteInt(IPluginContext* pCtx, const cell_t* pParams)
         {
-            FileObj* f = FileOf(ctx, params[1]);
-            return f && WriteItem(f->file, Size, params[2]);
+            FileObj* f = FileOf(pCtx, pParams[1]);
+            return f && WriteItem(f->file, Size, pParams[2]);
         }
 
         // ---- Source2ModKeyValues ---------------------------------------------------------
@@ -399,90 +399,90 @@ namespace sourcepawn
             return t;
         }
 
-        KvObj* KvOf(IPluginContext* ctx, cell_t handle)
+        KvObj* KvOf(IPluginContext* pCtx, cell_t nHandle)
         {
-            return static_cast<KvObj*>(ReadHandle(ctx, handle, KvType()));
+            return static_cast<KvObj*>(ReadHandle(pCtx, nHandle, KvType()));
         }
 
-        cell_t NewKv(IPluginContext* ctx, files::KeyValues* tree)
+        cell_t NewKv(IPluginContext* pCtx, files::KeyValues* pTree)
         {
             auto* obj = new KvObj();
-            obj->root.reset(tree);
-            const cell_t h = Handles().Create(KvType(), obj, CallerId(ctx));
+            obj->root.reset(pTree);
+            const cell_t h = Handles().Create(KvType(), obj, CallerId(pCtx));
             if (!h)
                 delete obj;
             return h;
         }
 
-        files::KeyValues* CurOf(IPluginContext* ctx, cell_t handle)
+        files::KeyValues* CurOf(IPluginContext* pCtx, cell_t nHandle)
         {
-            KvObj* kv = KvOf(ctx, handle);
+            KvObj* kv = KvOf(pCtx, nHandle);
             return kv ? kv->Cur() : nullptr;
         }
 
-        cell_t N_KvNew(IPluginContext* ctx, const cell_t* params)
+        cell_t N_KvNew(IPluginContext* pCtx, const cell_t* pParams)
         {
             auto* tree = new files::KeyValues();
-            tree->SetName(LocalString(ctx, params[1]));
-            return NewKv(ctx, tree);
+            tree->SetName(LocalString(pCtx, pParams[1]));
+            return NewKv(pCtx, tree);
         }
 
-        cell_t N_KvLoadFromFile(IPluginContext* ctx, const cell_t* params)
+        cell_t N_KvLoadFromFile(IPluginContext* pCtx, const cell_t* pParams)
         {
-            KvObj* kv = KvOf(ctx, params[1]);
+            KvObj* kv = KvOf(pCtx, pParams[1]);
             if (!kv)
                 return 0;
             kv->stack.clear();
-            return kv->root->LoadFromFile(LocalString(ctx, params[2]), params[0] >= 3 && params[3]);
+            return kv->root->LoadFromFile(LocalString(pCtx, pParams[2]), pParams[0] >= 3 && pParams[3]);
         }
 
-        cell_t N_KvLoadFromString(IPluginContext* ctx, const cell_t* params)
+        cell_t N_KvLoadFromString(IPluginContext* pCtx, const cell_t* pParams)
         {
-            KvObj* kv = KvOf(ctx, params[1]);
+            KvObj* kv = KvOf(pCtx, pParams[1]);
             if (!kv)
                 return 0;
             kv->stack.clear();
-            return kv->root->LoadFromString(LocalString(ctx, params[2]), params[0] >= 3 && params[3]);
+            return kv->root->LoadFromString(LocalString(pCtx, pParams[2]), pParams[0] >= 3 && pParams[3]);
         }
 
-        cell_t N_KvSaveToFile(IPluginContext* ctx, const cell_t* params)
+        cell_t N_KvSaveToFile(IPluginContext* pCtx, const cell_t* pParams)
         {
-            files::KeyValues* cur = CurOf(ctx, params[1]);
-            return cur && cur->SaveToFile(LocalString(ctx, params[2]), params[0] >= 3 && params[3]);
+            files::KeyValues* cur = CurOf(pCtx, pParams[1]);
+            return cur && cur->SaveToFile(LocalString(pCtx, pParams[2]), pParams[0] >= 3 && pParams[3]);
         }
 
-        cell_t N_KvSaveToString(IPluginContext* ctx, const cell_t* params)
+        cell_t N_KvSaveToString(IPluginContext* pCtx, const cell_t* pParams)
         {
-            files::KeyValues* cur = CurOf(ctx, params[1]);
+            files::KeyValues* cur = CurOf(pCtx, pParams[1]);
             if (!cur)
                 return 0;
-            const std::string text = cur->ToText(params[0] >= 4 && params[4]);
-            ToBuffer(ctx, params[2], params[3], text.c_str());
+            const std::string text = cur->ToText(pParams[0] >= 4 && pParams[4]);
+            ToBuffer(pCtx, pParams[2], pParams[3], text.c_str());
             return static_cast<cell_t>(text.size());
         }
 
-        cell_t N_KvGetSectionName(IPluginContext* ctx, const cell_t* params)
+        cell_t N_KvGetSectionName(IPluginContext* pCtx, const cell_t* pParams)
         {
-            files::KeyValues* cur = CurOf(ctx, params[1]);
+            files::KeyValues* cur = CurOf(pCtx, pParams[1]);
             if (cur)
-                ToBuffer(ctx, params[2], params[3], cur->GetName());
+                ToBuffer(pCtx, pParams[2], pParams[3], cur->GetName());
             return 0;
         }
 
-        cell_t N_KvSetSectionName(IPluginContext* ctx, const cell_t* params)
+        cell_t N_KvSetSectionName(IPluginContext* pCtx, const cell_t* pParams)
         {
-            if (files::KeyValues* cur = CurOf(ctx, params[1]))
-                cur->SetName(LocalString(ctx, params[2]));
+            if (files::KeyValues* cur = CurOf(pCtx, pParams[1]))
+                cur->SetName(LocalString(pCtx, pParams[2]));
             return 0;
         }
 
-        cell_t N_KvJumpToKey(IPluginContext* ctx, const cell_t* params)
+        cell_t N_KvJumpToKey(IPluginContext* pCtx, const cell_t* pParams)
         {
-            KvObj* kv = KvOf(ctx, params[1]);
+            KvObj* kv = KvOf(pCtx, pParams[1]);
             if (!kv)
                 return 0;
-            const char* key = LocalString(ctx, params[2]);
-            const bool create = params[0] >= 3 && params[3];
+            const char* key = LocalString(pCtx, pParams[2]);
+            const bool create = pParams[0] >= 3 && pParams[3];
 
             // Every key of the path goes on the stack, so GoBack walks it back.
             files::KeyValues* node = kv->Cur();
@@ -506,12 +506,12 @@ namespace sourcepawn
             return 1;
         }
 
-        cell_t N_KvGotoFirstSubKey(IPluginContext* ctx, const cell_t* params)
+        cell_t N_KvGotoFirstSubKey(IPluginContext* pCtx, const cell_t* pParams)
         {
-            KvObj* kv = KvOf(ctx, params[1]);
+            KvObj* kv = KvOf(pCtx, pParams[1]);
             if (!kv)
                 return 0;
-            const bool keysOnly = params[0] < 2 || params[2];
+            const bool keysOnly = pParams[0] < 2 || pParams[2];
             auto* next = static_cast<files::KeyValues*>(keysOnly ? kv->Cur()->GetFirstTrueSubKey() : kv->Cur()->GetFirstSubKey());
             if (!next)
                 return 0;
@@ -519,12 +519,12 @@ namespace sourcepawn
             return 1;
         }
 
-        cell_t N_KvGotoNextKey(IPluginContext* ctx, const cell_t* params)
+        cell_t N_KvGotoNextKey(IPluginContext* pCtx, const cell_t* pParams)
         {
-            KvObj* kv = KvOf(ctx, params[1]);
+            KvObj* kv = KvOf(pCtx, pParams[1]);
             if (!kv || kv->stack.empty())
                 return 0;
-            const bool keysOnly = params[0] < 2 || params[2];
+            const bool keysOnly = pParams[0] < 2 || pParams[2];
             auto* next = static_cast<files::KeyValues*>(keysOnly ? kv->Cur()->GetNextTrueSubKey() : kv->Cur()->GetNextKey());
             if (!next)
                 return 0;
@@ -532,134 +532,134 @@ namespace sourcepawn
             return 1;
         }
 
-        cell_t N_KvGoBack(IPluginContext* ctx, const cell_t* params)
+        cell_t N_KvGoBack(IPluginContext* pCtx, const cell_t* pParams)
         {
-            KvObj* kv = KvOf(ctx, params[1]);
+            KvObj* kv = KvOf(pCtx, pParams[1]);
             if (!kv || kv->stack.empty())
                 return 0;
             kv->stack.pop_back();
             return 1;
         }
 
-        cell_t N_KvRewind(IPluginContext* ctx, const cell_t* params)
+        cell_t N_KvRewind(IPluginContext* pCtx, const cell_t* pParams)
         {
-            if (KvObj* kv = KvOf(ctx, params[1]))
+            if (KvObj* kv = KvOf(pCtx, pParams[1]))
                 kv->stack.clear();
             return 0;
         }
 
-        cell_t N_KvNodesInStack(IPluginContext* ctx, const cell_t* params)
+        cell_t N_KvNodesInStack(IPluginContext* pCtx, const cell_t* pParams)
         {
-            KvObj* kv = KvOf(ctx, params[1]);
+            KvObj* kv = KvOf(pCtx, pParams[1]);
             return kv ? static_cast<cell_t>(kv->stack.size()) : 0;
         }
 
-        cell_t N_KvGetDataType(IPluginContext* ctx, const cell_t* params)
+        cell_t N_KvGetDataType(IPluginContext* pCtx, const cell_t* pParams)
         {
-            files::KeyValues* cur = CurOf(ctx, params[1]);
-            return cur ? cur->GetDataType(LocalString(ctx, params[2])) : 0;
+            files::KeyValues* cur = CurOf(pCtx, pParams[1]);
+            return cur ? cur->GetDataType(LocalString(pCtx, pParams[2])) : 0;
         }
 
         // GetString(key, buffer, maxlen, defvalue)
-        cell_t N_KvGetString(IPluginContext* ctx, const cell_t* params)
+        cell_t N_KvGetString(IPluginContext* pCtx, const cell_t* pParams)
         {
-            files::KeyValues* cur = CurOf(ctx, params[1]);
+            files::KeyValues* cur = CurOf(pCtx, pParams[1]);
             if (!cur)
                 return 0;
-            const std::string def = params[0] >= 5 ? LocalString(ctx, params[5]) : "";
-            return ToBuffer(ctx, params[3], params[4], cur->GetString(LocalString(ctx, params[2]), def.c_str()));
+            const std::string def = pParams[0] >= 5 ? LocalString(pCtx, pParams[5]) : "";
+            return ToBuffer(pCtx, pParams[3], pParams[4], cur->GetString(LocalString(pCtx, pParams[2]), def.c_str()));
         }
 
-        cell_t N_KvGetNum(IPluginContext* ctx, const cell_t* params)
+        cell_t N_KvGetNum(IPluginContext* pCtx, const cell_t* pParams)
         {
-            files::KeyValues* cur = CurOf(ctx, params[1]);
-            return cur ? cur->GetInt(LocalString(ctx, params[2]), params[0] >= 3 ? params[3] : 0) : 0;
+            files::KeyValues* cur = CurOf(pCtx, pParams[1]);
+            return cur ? cur->GetInt(LocalString(pCtx, pParams[2]), pParams[0] >= 3 ? pParams[3] : 0) : 0;
         }
 
-        cell_t N_KvGetFloat(IPluginContext* ctx, const cell_t* params)
+        cell_t N_KvGetFloat(IPluginContext* pCtx, const cell_t* pParams)
         {
-            files::KeyValues* cur = CurOf(ctx, params[1]);
-            const float def = params[0] >= 3 ? sp_ctof(params[3]) : 0.0f;
-            return sp_ftoc(cur ? cur->GetFloat(LocalString(ctx, params[2]), def) : def);
+            files::KeyValues* cur = CurOf(pCtx, pParams[1]);
+            const float def = pParams[0] >= 3 ? sp_ctof(pParams[3]) : 0.0f;
+            return sp_ftoc(cur ? cur->GetFloat(LocalString(pCtx, pParams[2]), def) : def);
         }
 
         // GetUInt64(key, buffer, maxlen, defvalue)
-        cell_t N_KvGetUInt64(IPluginContext* ctx, const cell_t* params)
+        cell_t N_KvGetUInt64(IPluginContext* pCtx, const cell_t* pParams)
         {
-            files::KeyValues* cur = CurOf(ctx, params[1]);
+            files::KeyValues* cur = CurOf(pCtx, pParams[1]);
             if (!cur)
                 return 0;
-            const uint64_t def = params[0] >= 5 ? std::strtoull(LocalString(ctx, params[5]), nullptr, 10) : 0;
-            const std::string text = std::to_string(cur->GetUint64(LocalString(ctx, params[2]), def));
-            return ToBuffer(ctx, params[3], params[4], text.c_str());
+            const uint64_t def = pParams[0] >= 5 ? std::strtoull(LocalString(pCtx, pParams[5]), nullptr, 10) : 0;
+            const std::string text = std::to_string(cur->GetUint64(LocalString(pCtx, pParams[2]), def));
+            return ToBuffer(pCtx, pParams[3], pParams[4], text.c_str());
         }
 
-        cell_t N_KvGetColor(IPluginContext* ctx, const cell_t* params)
+        cell_t N_KvGetColor(IPluginContext* pCtx, const cell_t* pParams)
         {
-            files::KeyValues* cur = CurOf(ctx, params[1]);
+            files::KeyValues* cur = CurOf(pCtx, pParams[1]);
             if (!cur)
                 return 0;
-            const uint32_t rgba = cur->GetColor(LocalString(ctx, params[2]), 0);
+            const uint32_t rgba = cur->GetColor(LocalString(pCtx, pParams[2]), 0);
             cell_t* out;
-            ctx->LocalToPhysAddr(params[3], &out);
+            pCtx->LocalToPhysAddr(pParams[3], &out);
             for (int i = 0; i < 4; i++)
                 out[i] = static_cast<cell_t>((rgba >> (8 * i)) & 0xFF);
             return 0;
         }
 
-        cell_t N_KvSetString(IPluginContext* ctx, const cell_t* params)
+        cell_t N_KvSetString(IPluginContext* pCtx, const cell_t* pParams)
         {
-            if (files::KeyValues* cur = CurOf(ctx, params[1]))
-                cur->SetString(LocalString(ctx, params[2]), LocalString(ctx, params[3]));
+            if (files::KeyValues* cur = CurOf(pCtx, pParams[1]))
+                cur->SetString(LocalString(pCtx, pParams[2]), LocalString(pCtx, pParams[3]));
             return 0;
         }
 
-        cell_t N_KvSetNum(IPluginContext* ctx, const cell_t* params)
+        cell_t N_KvSetNum(IPluginContext* pCtx, const cell_t* pParams)
         {
-            if (files::KeyValues* cur = CurOf(ctx, params[1]))
-                cur->SetInt(LocalString(ctx, params[2]), params[3]);
+            if (files::KeyValues* cur = CurOf(pCtx, pParams[1]))
+                cur->SetInt(LocalString(pCtx, pParams[2]), pParams[3]);
             return 0;
         }
 
-        cell_t N_KvSetFloat(IPluginContext* ctx, const cell_t* params)
+        cell_t N_KvSetFloat(IPluginContext* pCtx, const cell_t* pParams)
         {
-            if (files::KeyValues* cur = CurOf(ctx, params[1]))
-                cur->SetFloat(LocalString(ctx, params[2]), sp_ctof(params[3]));
+            if (files::KeyValues* cur = CurOf(pCtx, pParams[1]))
+                cur->SetFloat(LocalString(pCtx, pParams[2]), sp_ctof(pParams[3]));
             return 0;
         }
 
-        cell_t N_KvSetUInt64(IPluginContext* ctx, const cell_t* params)
+        cell_t N_KvSetUInt64(IPluginContext* pCtx, const cell_t* pParams)
         {
-            if (files::KeyValues* cur = CurOf(ctx, params[1]))
-                cur->SetUint64(LocalString(ctx, params[2]), std::strtoull(LocalString(ctx, params[3]), nullptr, 10));
+            if (files::KeyValues* cur = CurOf(pCtx, pParams[1]))
+                cur->SetUint64(LocalString(pCtx, pParams[2]), std::strtoull(LocalString(pCtx, pParams[3]), nullptr, 10));
             return 0;
         }
 
-        cell_t N_KvSetColor(IPluginContext* ctx, const cell_t* params)
+        cell_t N_KvSetColor(IPluginContext* pCtx, const cell_t* pParams)
         {
-            files::KeyValues* cur = CurOf(ctx, params[1]);
+            files::KeyValues* cur = CurOf(pCtx, pParams[1]);
             if (!cur)
                 return 0;
             cell_t* in;
-            ctx->LocalToPhysAddr(params[3], &in);
+            pCtx->LocalToPhysAddr(pParams[3], &in);
             uint32_t rgba = 0;
             for (int i = 0; i < 4; i++)
                 rgba |= static_cast<uint32_t>(in[i] & 0xFF) << (8 * i);
-            cur->SetColor(LocalString(ctx, params[2]), rgba);
+            cur->SetColor(LocalString(pCtx, pParams[2]), rgba);
             return 0;
         }
 
-        cell_t N_KvDeleteKey(IPluginContext* ctx, const cell_t* params)
+        cell_t N_KvDeleteKey(IPluginContext* pCtx, const cell_t* pParams)
         {
-            files::KeyValues* cur = CurOf(ctx, params[1]);
-            const char* key = LocalString(ctx, params[2]);
+            files::KeyValues* cur = CurOf(pCtx, pParams[1]);
+            const char* key = LocalString(pCtx, pParams[2]);
             // "" would be the cursor itself: that is DeleteThis.
             return cur && *key && cur->RemoveKey(key);
         }
 
-        cell_t N_KvDeleteThis(IPluginContext* ctx, const cell_t* params)
+        cell_t N_KvDeleteThis(IPluginContext* pCtx, const cell_t* pParams)
         {
-            KvObj* kv = KvOf(ctx, params[1]);
+            KvObj* kv = KvOf(pCtx, pParams[1]);
             if (!kv || kv->stack.empty())
                 return 0;
             files::KeyValues* node = kv->stack.back();
@@ -667,10 +667,10 @@ namespace sourcepawn
             return kv->Cur()->RemoveChild(node);
         }
 
-        cell_t N_KvImport(IPluginContext* ctx, const cell_t* params)
+        cell_t N_KvImport(IPluginContext* pCtx, const cell_t* pParams)
         {
-            files::KeyValues* cur = CurOf(ctx, params[1]);
-            files::KeyValues* from = cur ? CurOf(ctx, params[2]) : nullptr;
+            files::KeyValues* cur = CurOf(pCtx, pParams[1]);
+            files::KeyValues* from = cur ? CurOf(pCtx, pParams[2]) : nullptr;
             if (from && from != cur)
             {
                 // Through a copy: from may be under cur in the same tree.
@@ -681,10 +681,10 @@ namespace sourcepawn
             return 0;
         }
 
-        cell_t N_KvMerge(IPluginContext* ctx, const cell_t* params)
+        cell_t N_KvMerge(IPluginContext* pCtx, const cell_t* pParams)
         {
-            files::KeyValues* cur = CurOf(ctx, params[1]);
-            files::KeyValues* from = cur ? CurOf(ctx, params[2]) : nullptr;
+            files::KeyValues* cur = CurOf(pCtx, pParams[1]);
+            files::KeyValues* from = cur ? CurOf(pCtx, pParams[2]) : nullptr;
             if (from && from != cur)
             {
                 files::KeyValues copy;
@@ -694,10 +694,10 @@ namespace sourcepawn
             return 0;
         }
 
-        cell_t N_KvClone(IPluginContext* ctx, const cell_t* params)
+        cell_t N_KvClone(IPluginContext* pCtx, const cell_t* pParams)
         {
-            files::KeyValues* cur = CurOf(ctx, params[1]);
-            return cur ? NewKv(ctx, static_cast<files::KeyValues*>(cur->Clone())) : 0;
+            files::KeyValues* cur = CurOf(pCtx, pParams[1]);
+            return cur ? NewKv(pCtx, static_cast<files::KeyValues*>(cur->Clone())) : 0;
         }
 
         // ---- Source2ModKvParser ---------------------------------------------------------
@@ -718,16 +718,16 @@ namespace sourcepawn
             return t;
         }
 
-        ParserObj* ParserOf(IPluginContext* ctx, cell_t handle)
+        ParserObj* ParserOf(IPluginContext* pCtx, cell_t nHandle)
         {
-            return static_cast<ParserObj*>(ReadHandle(ctx, handle, ParserType()));
+            return static_cast<ParserObj*>(ReadHandle(pCtx, nHandle, ParserType()));
         }
 
         /// Calls the script's callbacks; a failed call stops the read like HALT_FAIL.
         class ScriptListener final : public ISource2ModKvListener
         {
         public:
-            ScriptListener(ParserObj* parser, cell_t handle) : m_parser(parser), m_handle(handle) {}
+            ScriptListener(ParserObj* pParser, cell_t nHandle) : m_parser(pParser), m_handle(nHandle) {}
 
             void OnStart() override
             {
@@ -738,27 +738,27 @@ namespace sourcepawn
                 Invoke(m_parser->onStart, args);
             }
 
-            ESource2ModKvParseResult OnEnterSection(const char* name, bool quoted) override
+            ESource2ModKvParseResult OnEnterSection(const char* pszName, bool bQuoted) override
             {
                 if (!m_parser->onEnter)
                     return SOURCE2MOD_KVPARSE_CONTINUE;
                 sp::CallArgs args;
                 args.PushCell(m_handle);
-                args.PushString(name);
-                args.PushCell(quoted);
+                args.PushString(pszName);
+                args.PushCell(bQuoted);
                 return Call(m_parser->onEnter, args);
             }
 
-            ESource2ModKvParseResult OnKeyValue(const char* key, const char* value, bool keyQuoted, bool valueQuoted) override
+            ESource2ModKvParseResult OnKeyValue(const char* pszKey, const char* pszValue, bool bKeyQuoted, bool bValueQuoted) override
             {
                 if (!m_parser->onKeyValue)
                     return SOURCE2MOD_KVPARSE_CONTINUE;
                 sp::CallArgs args;
                 args.PushCell(m_handle);
-                args.PushString(key);
-                args.PushString(value);
-                args.PushCell(keyQuoted);
-                args.PushCell(valueQuoted);
+                args.PushString(pszKey);
+                args.PushString(pszValue);
+                args.PushCell(bKeyQuoted);
+                args.PushCell(bValueQuoted);
                 return Call(m_parser->onKeyValue, args);
             }
 
@@ -771,33 +771,33 @@ namespace sourcepawn
                 return Call(m_parser->onLeave, args);
             }
 
-            ESource2ModKvParseResult OnRawLine(const char* line, int lineNumber) override
+            ESource2ModKvParseResult OnRawLine(const char* pszLine, int nLineNumber) override
             {
                 if (!m_parser->onRawLine)
                     return SOURCE2MOD_KVPARSE_CONTINUE;
                 sp::CallArgs args;
                 args.PushCell(m_handle);
-                args.PushString(line);
-                args.PushCell(lineNumber);
+                args.PushString(pszLine);
+                args.PushCell(nLineNumber);
                 return Call(m_parser->onRawLine, args);
             }
 
-            void OnEnd(bool halted, bool failed) override
+            void OnEnd(bool bHalted, bool bFailed) override
             {
                 if (!m_parser->onEnd)
                     return;
                 sp::CallArgs args;
                 args.PushCell(m_handle);
-                args.PushCell(halted);
-                args.PushCell(failed);
+                args.PushCell(bHalted);
+                args.PushCell(bFailed);
                 Invoke(m_parser->onEnd, args);
             }
 
         private:
-            static ESource2ModKvParseResult Call(IPluginFunction* fn, const sp::CallArgs& args)
+            static ESource2ModKvParseResult Call(IPluginFunction* pFn, const sp::CallArgs& args)
             {
                 cell_t result = SOURCE2MOD_KVPARSE_CONTINUE;
-                if (!Invoke(fn, args, &result))
+                if (!Invoke(pFn, args, &result))
                     return SOURCE2MOD_KVPARSE_HALT_FAIL;
                 return static_cast<ESource2ModKvParseResult>(result);
             }
@@ -806,69 +806,69 @@ namespace sourcepawn
             cell_t m_handle;
         };
 
-        cell_t N_ParserNew(IPluginContext* ctx, const cell_t*)
+        cell_t N_ParserNew(IPluginContext* pCtx, const cell_t*)
         {
             auto* obj = new ParserObj();
-            const cell_t h = Handles().Create(ParserType(), obj, CallerId(ctx));
+            const cell_t h = Handles().Create(ParserType(), obj, CallerId(pCtx));
             if (!h)
                 delete obj;
             return h;
         }
 
-        IPluginFunction* FunctionOrNull(IPluginContext* ctx, cell_t id)
+        IPluginFunction* FunctionOrNull(IPluginContext* pCtx, cell_t nId)
         {
             // An unset typedef'd function is -1 (INVALID_FUNCTION) or 0.
-            return (id == -1 || id == 0) ? nullptr : ctx->GetFunctionById(static_cast<funcid_t>(id));
+            return (nId == -1 || nId == 0) ? nullptr : pCtx->GetFunctionById(static_cast<funcid_t>(nId));
         }
 
         template <IPluginFunction* ParserObj::*Field>
-        cell_t N_ParserSet(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ParserSet(IPluginContext* pCtx, const cell_t* pParams)
         {
-            if (ParserObj* p = ParserOf(ctx, params[1]))
-                p->*Field = FunctionOrNull(ctx, params[2]);
+            if (ParserObj* p = ParserOf(pCtx, pParams[1]))
+                p->*Field = FunctionOrNull(pCtx, pParams[2]);
             return 0;
         }
 
-        cell_t ParseWith(IPluginContext* ctx, const cell_t* params, bool file)
+        cell_t ParseWith(IPluginContext* pCtx, const cell_t* pParams, bool bFile)
         {
-            ParserObj* p = ParserOf(ctx, params[1]);
+            ParserObj* p = ParserOf(pCtx, pParams[1]);
             if (!p)
                 return SOURCE2MOD_KVERROR_STREAM_ERROR;
-            ScriptListener listener(p, params[1]);
+            ScriptListener listener(p, pParams[1]);
             int line = 0, col = 0;
-            const bool escapes = params[0] < 5 || params[5];
-            const char* source = LocalString(ctx, params[2]);
+            const bool escapes = pParams[0] < 5 || pParams[5];
+            const char* source = LocalString(pCtx, pParams[2]);
             // The text is copied: a callback may change the script's buffer.
             const std::string text = source;
-            const ESource2ModKvError err = file ? Files().ParseKeyValuesFile(text.c_str(), &listener, &line, &col, escapes)
+            const ESource2ModKvError err = bFile ? Files().ParseKeyValuesFile(text.c_str(), &listener, &line, &col, escapes)
                                                 : Files().ParseKeyValues(text.c_str(), &listener, &line, &col, escapes);
             cell_t* out;
-            if (params[0] >= 3 && ctx->LocalToPhysAddr(params[3], &out) == SP_ERROR_NONE)
+            if (pParams[0] >= 3 && pCtx->LocalToPhysAddr(pParams[3], &out) == SP_ERROR_NONE)
                 *out = line;
-            if (params[0] >= 4 && ctx->LocalToPhysAddr(params[4], &out) == SP_ERROR_NONE)
+            if (pParams[0] >= 4 && pCtx->LocalToPhysAddr(pParams[4], &out) == SP_ERROR_NONE)
                 *out = col;
             return err;
         }
 
-        cell_t N_ParserParseFile(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ParserParseFile(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return ParseWith(ctx, params, true);
+            return ParseWith(pCtx, pParams, true);
         }
 
-        cell_t N_ParserParseString(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ParserParseString(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return ParseWith(ctx, params, false);
+            return ParseWith(pCtx, pParams, false);
         }
 
-        cell_t N_ParserGetErrorString(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ParserGetErrorString(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return ToBuffer(ctx, params[2], params[3], Files().KvErrorString(static_cast<ESource2ModKvError>(params[1])));
+            return ToBuffer(pCtx, pParams[2], pParams[3], Files().KvErrorString(static_cast<ESource2ModKvError>(pParams[1])));
         }
 
         // ExistsInGame(path, pathId): through the engine's file system, VPKs and search paths included.
-        cell_t N_ExistsInGame(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ExistsInGame(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return g_pFullFileSystem && g_pFullFileSystem->FileExists(LocalString(ctx, params[1]), LocalString(ctx, params[2]));
+            return g_pFullFileSystem && g_pFullFileSystem->FileExists(LocalString(pCtx, pParams[1]), LocalString(pCtx, pParams[2]));
         }
 
         const sp_nativeinfo_t g_fileNatives[] = {

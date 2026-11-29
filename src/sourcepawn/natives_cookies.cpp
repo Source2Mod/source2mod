@@ -58,7 +58,7 @@ namespace sourcepawn
     {
         struct CookieObject : HandleObject
         {
-            explicit CookieObject(Source2ModCookieId id) : id(id) {}
+            explicit CookieObject(Source2ModCookieId nId) : id(nId) {}
             Source2ModCookieId id;
         };
 
@@ -73,98 +73,98 @@ namespace sourcepawn
             return cookies::cookiesManager;
         }
 
-        PluginId CallerId(IPluginContext* ctx)
+        PluginId CallerId(IPluginContext* pCtx)
         {
-            ScriptPlugin* plugin = ScriptPlugin::FromContext(ctx);
+            ScriptPlugin* plugin = ScriptPlugin::FromContext(pCtx);
             return plugin ? plugin->Id() : 0;
         }
 
-        bool SlotOf(IPluginContext* ctx, cell_t client, CPlayerSlot& slot)
+        bool SlotOf(IPluginContext* pCtx, cell_t nClient, CPlayerSlot& slot)
         {
-            if (client < 1 || client > shared::MaxClients())
+            if (nClient < 1 || nClient > shared::MaxClients())
             {
-                ctx->ThrowNativeError("Client index %d is invalid", client);
+                pCtx->ThrowNativeError("Client index %d is invalid", nClient);
                 return false;
             }
-            slot = CPlayerSlot(client - 1);
+            slot = CPlayerSlot(nClient - 1);
             return true;
         }
 
         /// A CPlayerSlot argument (source2mod/*.inc pass slots, 0-based).
-        bool PlayerSlot(IPluginContext* ctx, cell_t value, CPlayerSlot& slot)
+        bool PlayerSlot(IPluginContext* pCtx, cell_t nValue, CPlayerSlot& slot)
         {
-            if (value < 0 || value >= shared::MaxClients())
+            if (nValue < 0 || nValue >= shared::MaxClients())
             {
-                ctx->ThrowNativeError("Player slot %d is invalid", value);
+                pCtx->ThrowNativeError("Player slot %d is invalid", nValue);
                 return false;
             }
-            slot = CPlayerSlot(value);
+            slot = CPlayerSlot(nValue);
             return true;
         }
 
         /// The cookie behind a Cookie handle; 0 and a script error for a bad one.
-        Source2ModCookieId CookieOf(IPluginContext* ctx, cell_t handle)
+        Source2ModCookieId CookieOf(IPluginContext* pCtx, cell_t nHandle)
         {
-            auto* object = static_cast<CookieObject*>(ReadHandle(ctx, handle, CookieType()));
+            auto* object = static_cast<CookieObject*>(ReadHandle(pCtx, nHandle, CookieType()));
             return object ? object->id : 0;
         }
 
         /// A new Cookie handle for the caller; 0 for no cookie.
-        cell_t NewCookieHandle(IPluginContext* ctx, Source2ModCookieId id)
+        cell_t NewCookieHandle(IPluginContext* pCtx, Source2ModCookieId nId)
         {
-            if (!id)
+            if (!nId)
                 return 0;
-            auto* object = new CookieObject(id);
-            const cell_t handle = Handles().Create(CookieType(), object, CallerId(ctx));
+            auto* object = new CookieObject(nId);
+            const cell_t handle = Handles().Create(CookieType(), object, CallerId(pCtx));
             if (!handle)
             {
                 delete object;
-                return ctx->ThrowNativeError("Handle limit reached");
+                return pCtx->ThrowNativeError("Handle limit reached");
             }
             return handle;
         }
 
-        Source2ModCookieAccess AccessOf(cell_t value)
+        Source2ModCookieAccess AccessOf(cell_t nValue)
         {
-            return value == SOURCE2MOD_COOKIE_PROTECTED ? SOURCE2MOD_COOKIE_PROTECTED
-                 : value == SOURCE2MOD_COOKIE_PRIVATE   ? SOURCE2MOD_COOKIE_PRIVATE
+            return nValue == SOURCE2MOD_COOKIE_PROTECTED ? SOURCE2MOD_COOKIE_PROTECTED
+                 : nValue == SOURCE2MOD_COOKIE_PRIVATE   ? SOURCE2MOD_COOKIE_PRIVATE
                                                         : SOURCE2MOD_COOKIE_PUBLIC;
         }
 
-        cell_t SetValue(IPluginContext* ctx, CPlayerSlot slot, Source2ModCookieId cookie, const char* value)
+        cell_t SetValue(IPluginContext* pCtx, CPlayerSlot slot, Source2ModCookieId nCookie, const char* pszValue)
         {
-            if (!cookie)
+            if (!nCookie)
                 return 0;
-            if (strlen(value) > SOURCE2MOD_COOKIE_MAX_VALUE_LENGTH)
-                return ctx->ThrowNativeError("Cookie value is longer than %d bytes", SOURCE2MOD_COOKIE_MAX_VALUE_LENGTH);
-            return Cookies().SetCookie(slot, cookie, value);
+            if (strlen(pszValue) > SOURCE2MOD_COOKIE_MAX_VALUE_LENGTH)
+                return pCtx->ThrowNativeError("Cookie value is longer than %d bytes", SOURCE2MOD_COOKIE_MAX_VALUE_LENGTH);
+            return Cookies().SetCookie(slot, nCookie, pszValue);
         }
 
-        cell_t GetValue(IPluginContext* ctx, CPlayerSlot slot, Source2ModCookieId cookie, cell_t addr, cell_t maxlen)
+        cell_t GetValue(IPluginContext* pCtx, CPlayerSlot slot, Source2ModCookieId nCookie, cell_t nAddr, cell_t nMaxlen)
         {
-            if (!cookie)
+            if (!nCookie)
                 return 0;
             char value[SOURCE2MOD_COOKIE_MAX_VALUE_LENGTH + 1];
-            const bool ok = Cookies().GetCookie(slot, cookie, value, sizeof(value));
-            ctx->StringToLocalUTF8(addr, maxlen, ok ? value : "", nullptr);
+            const bool ok = Cookies().GetCookie(slot, nCookie, value, sizeof(value));
+            pCtx->StringToLocalUTF8(nAddr, nMaxlen, ok ? value : "", nullptr);
             return ok;
         }
 
-        cell_t SetByAuthId(IPluginContext* ctx, const char* authId, Source2ModCookieId cookie, const char* value)
+        cell_t SetByAuthId(IPluginContext* pCtx, const char* pszAuthId, Source2ModCookieId nCookie, const char* pszValue)
         {
-            if (!cookie)
+            if (!nCookie)
                 return 0;
-            const uint64 steamId = cookies::CookiesManager::ParseAuthId(authId);
+            const uint64 steamId = cookies::CookiesManager::ParseAuthId(pszAuthId);
             if (!steamId)
-                return ctx->ThrowNativeError("Invalid auth id \"%s\"", authId);
-            return Cookies().SetCookieBySteamID(steamId, cookie, value);
+                return pCtx->ThrowNativeError("Invalid auth id \"%s\"", pszAuthId);
+            return Cookies().SetCookieBySteamID(steamId, nCookie, pszValue);
         }
 
-        cell_t ClientTime(CPlayerSlot slot, Source2ModCookieId cookie)
+        cell_t ClientTime(CPlayerSlot slot, Source2ModCookieId nCookie)
         {
-            if (!cookie)
+            if (!nCookie)
                 return 0;
-            return static_cast<cell_t>(Cookies().GetCookieTime(slot, cookie));
+            return static_cast<cell_t>(Cookies().GetCookieTime(slot, nCookie));
         }
 
         // ---- SourceMod clientprefs.inc --------------------------------------------
@@ -177,14 +177,14 @@ namespace sourcepawn
         }
 
         // (const char[] name, const char[] description, CookieAccess access)
-        cell_t N_S2MRegister(IPluginContext* ctx, const cell_t* params)
+        cell_t N_S2MRegister(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return Cookies().RegisterCookie(LocalString(ctx, params[1]), LocalString(ctx, params[2]), AccessOf(params[3]));
+            return Cookies().RegisterCookie(LocalString(pCtx, pParams[1]), LocalString(pCtx, pParams[2]), AccessOf(pParams[3]));
         }
 
-        cell_t N_S2MFind(IPluginContext* ctx, const cell_t* params)
+        cell_t N_S2MFind(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return Cookies().FindCookie(LocalString(ctx, params[1]));
+            return Cookies().FindCookie(LocalString(pCtx, pParams[1]));
         }
 
         cell_t N_S2MCount(IPluginContext*, const cell_t*)
@@ -193,57 +193,57 @@ namespace sourcepawn
         }
 
         // (int cookie, char[] buffer, int maxlen)
-        cell_t N_S2MGetName(IPluginContext* ctx, const cell_t* params)
+        cell_t N_S2MGetName(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const char* name = Cookies().GetCookieName(params[1]);
-            ctx->StringToLocalUTF8(params[2], params[3], name ? name : "", nullptr);
+            const char* name = Cookies().GetCookieName(pParams[1]);
+            pCtx->StringToLocalUTF8(pParams[2], pParams[3], name ? name : "", nullptr);
             return name != nullptr;
         }
 
-        cell_t N_S2MGetDescription(IPluginContext* ctx, const cell_t* params)
+        cell_t N_S2MGetDescription(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const char* description = Cookies().GetCookieDescription(params[1]);
-            ctx->StringToLocalUTF8(params[2], params[3], description ? description : "", nullptr);
+            const char* description = Cookies().GetCookieDescription(pParams[1]);
+            pCtx->StringToLocalUTF8(pParams[2], pParams[3], description ? description : "", nullptr);
             return description != nullptr;
         }
 
-        cell_t N_S2MGetAccess(IPluginContext*, const cell_t* params)
+        cell_t N_S2MGetAccess(IPluginContext*, const cell_t* pParams)
         {
-            return Cookies().GetCookieAccess(params[1]);
+            return Cookies().GetCookieAccess(pParams[1]);
         }
 
         // (CPlayerSlot slot)
-        cell_t N_S2MAreCached(IPluginContext* ctx, const cell_t* params)
+        cell_t N_S2MAreCached(IPluginContext* pCtx, const cell_t* pParams)
         {
             CPlayerSlot slot(0);
-            return PlayerSlot(ctx, params[1], slot) && Cookies().AreCookiesCached(slot);
+            return PlayerSlot(pCtx, pParams[1], slot) && Cookies().AreCookiesCached(slot);
         }
 
         // (CPlayerSlot slot, int cookie, char[] buffer, int maxlen)
-        cell_t N_S2MGet(IPluginContext* ctx, const cell_t* params)
+        cell_t N_S2MGet(IPluginContext* pCtx, const cell_t* pParams)
         {
             CPlayerSlot slot(0);
-            return PlayerSlot(ctx, params[1], slot) ? GetValue(ctx, slot, params[2], params[3], params[4]) : 0;
+            return PlayerSlot(pCtx, pParams[1], slot) ? GetValue(pCtx, slot, pParams[2], pParams[3], pParams[4]) : 0;
         }
 
         // (CPlayerSlot slot, int cookie, const char[] value)
-        cell_t N_S2MSet(IPluginContext* ctx, const cell_t* params)
+        cell_t N_S2MSet(IPluginContext* pCtx, const cell_t* pParams)
         {
             CPlayerSlot slot(0);
-            return PlayerSlot(ctx, params[1], slot) ? SetValue(ctx, slot, params[2], LocalString(ctx, params[3])) : 0;
+            return PlayerSlot(pCtx, pParams[1], slot) ? SetValue(pCtx, slot, pParams[2], LocalString(pCtx, pParams[3])) : 0;
         }
 
         // (CPlayerSlot slot, int cookie)
-        cell_t N_S2MGetTime(IPluginContext* ctx, const cell_t* params)
+        cell_t N_S2MGetTime(IPluginContext* pCtx, const cell_t* pParams)
         {
             CPlayerSlot slot(0);
-            return PlayerSlot(ctx, params[1], slot) ? ClientTime(slot, params[2]) : 0;
+            return PlayerSlot(pCtx, pParams[1], slot) ? ClientTime(slot, pParams[2]) : 0;
         }
 
         // (const char[] steamId, int cookie, const char[] value)
-        cell_t N_S2MSetBySteamID(IPluginContext* ctx, const cell_t* params)
+        cell_t N_S2MSetBySteamID(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return SetByAuthId(ctx, LocalString(ctx, params[1]), params[2], LocalString(ctx, params[3]));
+            return SetByAuthId(pCtx, LocalString(pCtx, pParams[1]), pParams[2], LocalString(pCtx, pParams[3]));
         }
 
         const sp_nativeinfo_t g_cookieNatives[] = {

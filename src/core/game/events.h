@@ -68,27 +68,27 @@ namespace events {
         void Shutdown() override;
 
 
-        Source2ModEventHookId HookGameEvent(const char* pchName, GameEventHandler handler, bool post) override { const PluginId owner = PluginId(0); return HookGameEvent(owner, pchName, std::move(handler), post); }
-        bool UnhookGameEvent(const char* pchName, const GameEventHandler& handler, bool post) override { return UnhookGameEvent(PluginId(0), pchName, handler, post); }
-        bool UnhookGameEvent(Source2ModEventHookId id) override { return Unhook(id); }
-        void FireEventToClient(CPlayerSlot slot, IGameEvent* event) override;
+        Source2ModEventHookId HookGameEvent(const char* pszName, GameEventHandler handler, bool bPost) override { const PluginId owner = PluginId(0); return HookGameEvent(owner, pszName, std::move(handler), bPost); }
+        bool UnhookGameEvent(const char* pszName, const GameEventHandler& handler, bool bPost) override { return UnhookGameEvent(PluginId(0), pszName, handler, bPost); }
+        bool UnhookGameEvent(Source2ModEventHookId nId) override { return Unhook(nId); }
+        void FireEventToClient(CPlayerSlot slot, IGameEvent* pEvent) override;
 
         int GetEventCount() override;
-        const char* GetEventName(int eventId) override;
-        int GetEventID(const char* pchName) override;
-        int GetEventListenerCount(const char* pchName, Source2ModEventListenerType type) override;
-        bool IsClientListening(CPlayerSlot slot, const char* pchName) override;
-        const char* GetEventFile(const char* pchName) override;
-        bool IsEventLocal(const char* pchName) override;
-        bool IsEventReliable(const char* pchName) override;
+        const char* GetEventName(int nEventId) override;
+        int GetEventID(const char* pszName) override;
+        int GetEventListenerCount(const char* pszName, Source2ModEventListenerType eType) override;
+        bool IsClientListening(CPlayerSlot slot, const char* pszName) override;
+        const char* GetEventFile(const char* pszName) override;
+        bool IsEventLocal(const char* pszName) override;
+        bool IsEventReliable(const char* pszName) override;
 
         // The same with the owner spelled out: what the calls above resolve
         // to, and what the core itself calls.
-        Source2ModEventHookId HookGameEvent(PluginId owner, const char* pchName, GameEventHandler handler, bool post);
-        bool UnhookGameEvent(PluginId owner, const char* pchName, const GameEventHandler& handler, bool post);
-        bool Unhook(Source2ModHookId id);
+        Source2ModEventHookId HookGameEvent(PluginId nOwner, const char* pszName, GameEventHandler handler, bool bPost);
+        bool UnhookGameEvent(PluginId nOwner, const char* pszName, const GameEventHandler& handler, bool bPost);
+        bool Unhook(Source2ModHookId nId);
     public:
-        void RemoveAllForPlugin(PluginId id) override;
+        void RemoveAllForPlugin(PluginId nId) override;
     };
 
     extern EventManager eventManager;
@@ -100,5 +100,5 @@ namespace events {
     void InitEvents();
     void DestructEvents();
 
-    bool DispatchGameEvent(IGameEvent *event, bool post, bool &dontBroadcast);
+    bool DispatchGameEvent(IGameEvent *pEvent, bool bPost, bool &bDontBroadcast);
 }

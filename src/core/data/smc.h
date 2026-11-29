@@ -75,11 +75,11 @@ namespace smc
     public:
         virtual ~Listener() = default;
         virtual void Start() {}
-        virtual Result EnterSection(const char* name, bool quoted) { return Result::Continue; }
-        virtual Result KeyValue(const char* key, const char* value, bool keyQuoted, bool valueQuoted) { return Result::Continue; }
+        virtual Result EnterSection(const char* pszName, bool bQuoted) { return Result::Continue; }
+        virtual Result KeyValue(const char* pszKey, const char* pszValue, bool bKeyQuoted, bool bValueQuoted) { return Result::Continue; }
         virtual Result LeaveSection() { return Result::Continue; }
-        virtual Result RawLine(const char* line, int lineNo) { return Result::Continue; }
-        virtual void End(bool halted, bool failed) {}
+        virtual Result RawLine(const char* pszLine, int nLineNo) { return Result::Continue; }
+        virtual void End(bool bHalted, bool bFailed) {}
     };
 
     struct States
@@ -90,9 +90,9 @@ namespace smc
 
     /// escapes: the \n \r \t \" \\ sequences in quoted strings are read
     /// (KeyValues can turn that off).
-    Error ParseString(const std::string& text, Listener& listener, States* states = nullptr, bool escapes = true);
-    Error ParseFile(const char* path, Listener& listener, States* states = nullptr, bool escapes = true);
+    Error ParseString(const std::string& strText, Listener& listener, States* pStates = nullptr, bool bEscapes = true);
+    Error ParseFile(const char* pszPath, Listener& listener, States* pStates = nullptr, bool bEscapes = true);
 
     /// SourceMod's wording; nullptr for a value outside the enum.
-    const char* ErrorString(Error error);
+    const char* ErrorString(Error eError);
 }

@@ -51,52 +51,52 @@ namespace vectorextends
     inline const QAngle RotationZero{0.0f, 0.0f, 0.0f};
     inline const Vector StaticTeleportVector{9999999.0f, 8888888.0f, 777777.0f};
 
-    inline Vector Clone(const Vector& vector)
+    inline Vector Clone(const Vector& vecVector)
     {
-        return Vector{vector.x, vector.y, vector.z};
+        return Vector{vecVector.x, vecVector.y, vecVector.z};
     }
 
-    inline QAngle QClone(const QAngle& angle)
+    inline QAngle QClone(const QAngle& angAngle)
     {
-        return QAngle{angle.x, angle.y, angle.z};
+        return QAngle{angAngle.x, angAngle.y, angAngle.z};
     }
 
-    inline Vector Adds(const Vector& vector, const Vector& other)
+    inline Vector Adds(const Vector& vecVector, const Vector& vecOther)
     {
-        return Vector{vector.x + other.x, vector.y + other.y, vector.z + other.z};
+        return Vector{vecVector.x + vecOther.x, vecVector.y + vecOther.y, vecVector.z + vecOther.z};
     }
 
-    inline Vector Scale(const Vector& vector, float scale)
+    inline Vector Scale(const Vector& vecVector, float flScale)
     {
-        return Vector{vector.x * scale, vector.y * scale, vector.z * scale};
+        return Vector{vecVector.x * flScale, vecVector.y * flScale, vecVector.z * flScale};
     }
 
-    inline Vector Normalize(const Vector& vector)
+    inline Vector Normalize(const Vector& vecVector)
     {
-        float length = vector.Length();
-        return Vector{vector.x / length, vector.y / length, vector.z / length};
+        float length = vecVector.Length();
+        return Vector{vecVector.x / length, vecVector.y / length, vecVector.z / length};
     }
 
-    inline float Distance(const Vector& vector, const Vector& other)
+    inline float Distance(const Vector& vecVector, const Vector& vecOther)
     {
         return std::sqrt(
-            std::pow(vector.x - other.x, 2.0f) +
-            std::pow(vector.y - other.y, 2.0f) +
-            std::pow(vector.z - other.z, 2.0f)
+            std::pow(vecVector.x - vecOther.x, 2.0f) +
+            std::pow(vecVector.y - vecOther.y, 2.0f) +
+            std::pow(vecVector.z - vecOther.z, 2.0f)
         );
     }
 
-    inline float DistanceSquared(const Vector& vector, const Vector& other)
+    inline float DistanceSquared(const Vector& vecVector, const Vector& vecOther)
     {
         return
-            std::pow(vector.x - other.x, 2.0f) +
-            std::pow(vector.y - other.y, 2.0f) +
-            std::pow(vector.z - other.z, 2.0f);
+            std::pow(vecVector.x - vecOther.x, 2.0f) +
+            std::pow(vecVector.y - vecOther.y, 2.0f) +
+            std::pow(vecVector.z - vecOther.z, 2.0f);
     }
 
-    inline Vector MakeVectorFromPoints(const Vector& pt1, const Vector& pt2)
+    inline Vector MakeVectorFromPoints(const Vector& vecPt1, const Vector& vecPt2)
     {
-        return Vector{pt2.x - pt1.x, pt2.y - pt1.y, pt2.z - pt1.z};
+        return Vector{vecPt2.x - vecPt1.x, vecPt2.y - vecPt1.y, vecPt2.z - vecPt1.z};
     }
 
     inline Vector SubtractVectors(const Vector& vec1, const Vector& vec2)
@@ -104,51 +104,51 @@ namespace vectorextends
         return Vector{vec1.x - vec2.x, vec1.y - vec2.y, vec1.z - vec2.z};
     }
 
-    inline Vector NegateVector(const Vector& vec)
+    inline Vector NegateVector(const Vector& vecVec)
     {
-        return Vector{-vec.x, -vec.y, -vec.z};
+        return Vector{-vecVec.x, -vecVec.y, -vecVec.z};
     }
 
-    inline float DegToRad(float degrees)
+    inline float DegToRad(float flDegrees)
     {
-        return degrees * (static_cast<float>(M_PI) / 180.0f);
+        return flDegrees * (static_cast<float>(M_PI) / 180.0f);
     }
 
-    inline float RadToDeg(float radians)
+    inline float RadToDeg(float flRadians)
     {
-        return radians * (180.0f / static_cast<float>(M_PI));
+        return flRadians * (180.0f / static_cast<float>(M_PI));
     }
 
-    inline bool IsInsideBox(const Vector& playerVector, const Vector& corner1, const Vector& corner2, float height = 0.0f)
+    inline bool IsInsideBox(const Vector& vecPlayerVector, const Vector& vecCorner1, const Vector& vecCorner2, float flHeight = 0.0f)
     {
-        float minX = std::min(corner1.x, corner2.x);
-        float minY = std::min(corner1.y, corner2.y);
-        float minZ = std::min(corner1.z, corner2.z);
+        float minX = std::min(vecCorner1.x, vecCorner2.x);
+        float minY = std::min(vecCorner1.y, vecCorner2.y);
+        float minZ = std::min(vecCorner1.z, vecCorner2.z);
 
-        float maxX = std::max(corner1.x, corner2.x);
-        float maxY = std::max(corner1.y, corner2.y);
-        float maxZ = std::max(corner1.z, corner2.z);
+        float maxX = std::max(vecCorner1.x, vecCorner2.x);
+        float maxY = std::max(vecCorner1.y, vecCorner2.y);
+        float maxZ = std::max(vecCorner1.z, vecCorner2.z);
 
-        return playerVector.x >= minX && playerVector.x <= maxX &&
-               playerVector.y >= minY && playerVector.y <= maxY &&
-               playerVector.z >= minZ && playerVector.z <= maxZ + height;
+        return vecPlayerVector.x >= minX && vecPlayerVector.x <= maxX &&
+               vecPlayerVector.y >= minY && vecPlayerVector.y <= maxY &&
+               vecPlayerVector.z >= minZ && vecPlayerVector.z <= maxZ + flHeight;
     }
 
-    inline bool IsInsideField(const Vector& playerVector, const Vector& corner1, const Vector& corner2)
+    inline bool IsInsideField(const Vector& vecPlayerVector, const Vector& vecCorner1, const Vector& vecCorner2)
     {
-        float minX = std::min(corner1.x, corner2.x);
-        float minY = std::min(corner1.y, corner2.y);
+        float minX = std::min(vecCorner1.x, vecCorner2.x);
+        float minY = std::min(vecCorner1.y, vecCorner2.y);
 
-        float maxX = std::max(corner1.x, corner2.x);
-        float maxY = std::max(corner1.y, corner2.y);
+        float maxX = std::max(vecCorner1.x, vecCorner2.x);
+        float maxY = std::max(vecCorner1.y, vecCorner2.y);
 
-        return playerVector.x >= minX && playerVector.x <= maxX &&
-               playerVector.y >= minY && playerVector.y <= maxY;
+        return vecPlayerVector.x >= minX && vecPlayerVector.x <= maxX &&
+               vecPlayerVector.y >= minY && vecPlayerVector.y <= maxY;
     }
 
-    inline float ArcCosine(float value)
+    inline float ArcCosine(float flValue)
     {
-        return std::acos(value);
+        return std::acos(flValue);
     }
 
     inline float GetVectorDotProduct(const Vector& vec1, const Vector& vec2)

@@ -53,8 +53,8 @@ namespace net
     public:
         virtual ~Impl() = default;
         virtual void Start() = 0;
-        virtual void Send(std::string data, bool binary) = 0;
-        virtual void Close(int code, std::string reason) = 0;
+        virtual void Send(std::string strData, bool bBinary) = 0;
+        virtual void Close(int nCode, std::string strReason) = 0;
         virtual void Abandon() = 0;
 
         std::atomic<WebSocketState> m_state{ WebSocketState::Connecting };
@@ -89,23 +89,23 @@ namespace net
                 asio::post(m_ex, [self = this->shared_from_this()] { self->Attempt(); });
             }
 
-            void Send(std::string data, bool binary) override
+            void Send(std::string strData, bool bBinary) override
             {
-                asio::post(m_ex, [self = this->shared_from_this(), data = std::move(data), binary]() mutable
+                asio::post(m_ex, [self = this->shared_from_this(), data = std::move(strData), bBinary]() mutable
                 {
                     if (!self->m_bOpen)
                         return;
-                    self->m_outbox.emplace_back(std::move(data), binary);
+                    self->m_outbox.emplace_back(std::move(data), bBinary);
                     if (!self->m_bWriting)
                         self->WriteNext();
                 });
             }
 
-            void Close(int code, std::string reason) override
+            void Close(int nCode, std::string strReason) override
             {
-                asio::post(m_ex, [self = this->shared_from_this(), code, reason = std::move(reason)]() mutable
+                asio::post(m_ex, [self = this->shared_from_this(), nCode, reason = std::move(strReason)]() mutable
                 {
-                    self->CloseOnStrand(code, std::move(reason), false);
+                    self->CloseOnStrand(nCode, std::move(reason), false);
                 });
             }
 
@@ -289,23 +289,23 @@ namespace net
             }
 
             /// An open connection ended: closed by either side, or lost.
-            void ConnectionGone(int code, std::string reason, std::string error)
+            void ConnectionGone(int nCode, std::string strReason, std::string strError)
             {
                 m_bOpen = false;
                 m_bWriting = false;
                 m_outbox.clear();
-                if (!error.empty() && !m_bUserClosed)
-                    Emit([error](WebSocketHandler& h) { h.OnWsError(error); });
-                Emit([code, reason = std::move(reason)](WebSocketHandler& h) mutable { h.OnWsClose(code, std::move(reason)); });
+                if (!strError.empty() && !m_bUserClosed)
+                    Emit([strError](WebSocketHandler& h) { h.OnWsError(strError); });
+                Emit([nCode, reason = std::move(strReason)](WebSocketHandler& h) mutable { h.OnWsClose(nCode, std::move(reason)); });
                 ScheduleReconnect();
             }
 
             /// An attempt failed before the connection was open.
-            void Fail(const char* what, beast::error_code ec)
+            void Fail(const char* pszWhat, beast::error_code ec)
             {
                 if (m_bUserClosed)
                     return;
-                Emit([error = std::string(what) + ": " + ec.message()](WebSocketHandler& h) { h.OnWsError(error); });
+                Emit([error = std::string(pszWhat) + ": " + ec.message()](WebSocketHandler& h) { h.OnWsError(error); });
                 ScheduleReconnect();
             }
 
@@ -327,23 +327,23 @@ namespace net
                 });
             }
 
-            void CloseOnStrand(int code, std::string reason, bool abandon)
+            void CloseOnStrand(int nCode, std::string strReason, bool bAbandon)
             {
-                if (abandon)
+                if (bAbandon)
                     m_bAbandoned = true;
                 if (m_bUserClosed)
                     return;
                 m_bUserClosed = true;
-                m_nCloseCode = code;
-                m_sCloseReason = reason;
+                m_nCloseCode = nCode;
+                m_sCloseReason = strReason;
                 m_retryTimer.cancel();
 
                 if (m_bOpen)
                 {
                     // The pending read ends with error::closed once the peer
                     // answers, and reports the close from there.
-                    websocket::close_reason why(static_cast<websocket::close_code>(code));
-                    why.reason = reason;
+                    websocket::close_reason why(static_cast<websocket::close_code>(nCode));
+                    why.reason = strReason;
                     m_pWs->async_close(why,
                                        [self = this->shared_from_this()](beast::error_code ec)
                     {
@@ -358,7 +358,7 @@ namespace net
                 if (m_pWs)
                     beast::get_lowest_layer(*m_pWs).close();
                 m_state = WebSocketState::Closed;
-                Emit([code, reason = std::move(reason)](WebSocketHandler& h) mutable { h.OnWsClose(code, std::move(reason)); });
+                Emit([nCode, reason = std::move(strReason)](WebSocketHandler& h) mutable { h.OnWsClose(nCode, std::move(reason)); });
             }
 
             asio::any_io_executor m_ex;
@@ -406,17 +406,17 @@ namespace net
         m_pImpl->Abandon();
     }
 
-    bool WebSocket::Send(std::string data, bool binary)
+    bool WebSocket::Send(std::string strData, bool bBinary)
     {
         if (m_pImpl->m_state != WebSocketState::Open)
             return false;
-        m_pImpl->Send(std::move(data), binary);
+        m_pImpl->Send(std::move(strData), bBinary);
         return true;
     }
 
-    void WebSocket::Close(int code, std::string reason)
+    void WebSocket::Close(int nCode, std::string strReason)
     {
-        m_pImpl->Close(code, std::move(reason));
+        m_pImpl->Close(nCode, std::move(strReason));
     }
 
     WebSocketState WebSocket::State() const

@@ -58,37 +58,37 @@ namespace sourcepawn
 {
     namespace
     {
-        PluginId CallerId(IPluginContext* ctx)
+        PluginId CallerId(IPluginContext* pCtx)
         {
-            ScriptPlugin* plugin = ScriptPlugin::FromContext(ctx);
+            ScriptPlugin* plugin = ScriptPlugin::FromContext(pCtx);
             return plugin ? plugin->Id() : 0;
         }
 
-        IPluginFunction* Function(IPluginContext* ctx, cell_t id)
+        IPluginFunction* Function(IPluginContext* pCtx, cell_t nId)
         {
-            IPluginFunction* fn = ctx->GetFunctionById(static_cast<funcid_t>(id));
+            IPluginFunction* fn = pCtx->GetFunctionById(static_cast<funcid_t>(nId));
             if (!fn)
-                ctx->ThrowNativeError("Invalid function id (%X)", id);
+                pCtx->ThrowNativeError("Invalid function id (%X)", nId);
             return fn;
         }
 
-        cell_t ToBuffer(IPluginContext* ctx, cell_t addr, cell_t maxlen, const char* value)
+        cell_t ToBuffer(IPluginContext* pCtx, cell_t nAddr, cell_t nMaxlen, const char* pszValue)
         {
             size_t written = 0;
-            ctx->StringToLocalUTF8(addr, maxlen, value ? value : "", &written);
+            pCtx->StringToLocalUTF8(nAddr, nMaxlen, pszValue ? pszValue : "", &written);
             return static_cast<cell_t>(written);
         }
 
         // ---- Source2ModPermissions -------------------------------------------------
 
-        uint64 SteamId(IPluginContext* ctx, cell_t addr)
+        uint64 SteamId(IPluginContext* pCtx, cell_t nAddr)
         {
-            return std::strtoull(LocalString(ctx, addr), nullptr, 10);
+            return std::strtoull(LocalString(pCtx, nAddr), nullptr, 10);
         }
 
-        CPlayerSlot Slot(cell_t value)
+        CPlayerSlot Slot(cell_t nValue)
         {
-            return CPlayerSlot(value);
+            return CPlayerSlot(nValue);
         }
 
         auto& Perms()
@@ -96,136 +96,136 @@ namespace sourcepawn
             return permissions::permissionsManager;
         }
 
-        cell_t N_PermHasPermission(IPluginContext* ctx, const cell_t* params)
+        cell_t N_PermHasPermission(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return Perms().HasPermission(SteamId(ctx, params[1]), LocalString(ctx, params[2]));
+            return Perms().HasPermission(SteamId(pCtx, pParams[1]), LocalString(pCtx, pParams[2]));
         }
 
-        cell_t N_PermPlayerHasPermission(IPluginContext* ctx, const cell_t* params)
+        cell_t N_PermPlayerHasPermission(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return Perms().PlayerHasPermission(Slot(params[1]), LocalString(ctx, params[2]));
+            return Perms().PlayerHasPermission(Slot(pParams[1]), LocalString(pCtx, pParams[2]));
         }
 
-        cell_t N_PermCheckAccess(IPluginContext* ctx, const cell_t* params)
+        cell_t N_PermCheckAccess(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return Perms().CheckAccess(Slot(params[1]), LocalString(ctx, params[2]), LocalString(ctx, params[3]));
+            return Perms().CheckAccess(Slot(pParams[1]), LocalString(pCtx, pParams[2]), LocalString(pCtx, pParams[3]));
         }
 
-        cell_t N_PermInGroup(IPluginContext* ctx, const cell_t* params)
+        cell_t N_PermInGroup(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return Perms().InGroup(SteamId(ctx, params[1]), LocalString(ctx, params[2]));
+            return Perms().InGroup(SteamId(pCtx, pParams[1]), LocalString(pCtx, pParams[2]));
         }
 
-        cell_t N_PermGetImmunity(IPluginContext* ctx, const cell_t* params)
+        cell_t N_PermGetImmunity(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return Perms().GetImmunity(SteamId(ctx, params[1]));
+            return Perms().GetImmunity(SteamId(pCtx, pParams[1]));
         }
 
-        cell_t N_PermCanTarget(IPluginContext*, const cell_t* params)
+        cell_t N_PermCanTarget(IPluginContext*, const cell_t* pParams)
         {
-            return Perms().CanTarget(Slot(params[1]), Slot(params[2]));
+            return Perms().CanTarget(Slot(pParams[1]), Slot(pParams[2]));
         }
 
-        cell_t N_PermGetPlayerSteamID(IPluginContext* ctx, const cell_t* params)
+        cell_t N_PermGetPlayerSteamID(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const std::string text = std::to_string(Perms().GetPlayerSteamID(Slot(params[1])));
-            return ToBuffer(ctx, params[2], params[3], text.c_str());
+            const std::string text = std::to_string(Perms().GetPlayerSteamID(Slot(pParams[1])));
+            return ToBuffer(pCtx, pParams[2], pParams[3], text.c_str());
         }
 
-        cell_t N_PermIsPlayerAuthorized(IPluginContext*, const cell_t* params)
+        cell_t N_PermIsPlayerAuthorized(IPluginContext*, const cell_t* pParams)
         {
-            return Perms().IsPlayerAuthorized(Slot(params[1]));
+            return Perms().IsPlayerAuthorized(Slot(pParams[1]));
         }
 
-        cell_t N_PermGrantPermission(IPluginContext* ctx, const cell_t* params)
+        cell_t N_PermGrantPermission(IPluginContext* pCtx, const cell_t* pParams)
         {
-            Perms().GrantPermission(CallerId(ctx), SteamId(ctx, params[1]), LocalString(ctx, params[2]));
+            Perms().GrantPermission(CallerId(pCtx), SteamId(pCtx, pParams[1]), LocalString(pCtx, pParams[2]));
             return 0;
         }
 
-        cell_t N_PermRevokePermission(IPluginContext* ctx, const cell_t* params)
+        cell_t N_PermRevokePermission(IPluginContext* pCtx, const cell_t* pParams)
         {
-            Perms().RevokePermission(CallerId(ctx), SteamId(ctx, params[1]), LocalString(ctx, params[2]));
+            Perms().RevokePermission(CallerId(pCtx), SteamId(pCtx, pParams[1]), LocalString(pCtx, pParams[2]));
             return 0;
         }
 
-        cell_t N_PermAddToGroup(IPluginContext* ctx, const cell_t* params)
+        cell_t N_PermAddToGroup(IPluginContext* pCtx, const cell_t* pParams)
         {
-            Perms().AddToGroup(CallerId(ctx), SteamId(ctx, params[1]), LocalString(ctx, params[2]));
+            Perms().AddToGroup(CallerId(pCtx), SteamId(pCtx, pParams[1]), LocalString(pCtx, pParams[2]));
             return 0;
         }
 
-        cell_t N_PermRemoveFromGroup(IPluginContext* ctx, const cell_t* params)
+        cell_t N_PermRemoveFromGroup(IPluginContext* pCtx, const cell_t* pParams)
         {
-            Perms().RemoveFromGroup(CallerId(ctx), SteamId(ctx, params[1]), LocalString(ctx, params[2]));
+            Perms().RemoveFromGroup(CallerId(pCtx), SteamId(pCtx, pParams[1]), LocalString(pCtx, pParams[2]));
             return 0;
         }
 
-        cell_t N_PermSetImmunity(IPluginContext* ctx, const cell_t* params)
+        cell_t N_PermSetImmunity(IPluginContext* pCtx, const cell_t* pParams)
         {
-            Perms().SetImmunity(CallerId(ctx), SteamId(ctx, params[1]), params[2]);
+            Perms().SetImmunity(CallerId(pCtx), SteamId(pCtx, pParams[1]), pParams[2]);
             return 0;
         }
 
-        cell_t N_PermClearPlayer(IPluginContext* ctx, const cell_t* params)
+        cell_t N_PermClearPlayer(IPluginContext* pCtx, const cell_t* pParams)
         {
-            Perms().ClearPlayer(CallerId(ctx), SteamId(ctx, params[1]));
+            Perms().ClearPlayer(CallerId(pCtx), SteamId(pCtx, pParams[1]));
             return 0;
         }
 
-        cell_t N_PermCreateGroup(IPluginContext* ctx, const cell_t* params)
+        cell_t N_PermCreateGroup(IPluginContext* pCtx, const cell_t* pParams)
         {
-            Perms().CreateGroup(CallerId(ctx), LocalString(ctx, params[1]), params[2]);
+            Perms().CreateGroup(CallerId(pCtx), LocalString(pCtx, pParams[1]), pParams[2]);
             return 0;
         }
 
-        cell_t N_PermDeleteGroup(IPluginContext* ctx, const cell_t* params)
+        cell_t N_PermDeleteGroup(IPluginContext* pCtx, const cell_t* pParams)
         {
-            Perms().DeleteGroup(CallerId(ctx), LocalString(ctx, params[1]));
+            Perms().DeleteGroup(CallerId(pCtx), LocalString(pCtx, pParams[1]));
             return 0;
         }
 
-        cell_t N_PermAddGroupPermission(IPluginContext* ctx, const cell_t* params)
+        cell_t N_PermAddGroupPermission(IPluginContext* pCtx, const cell_t* pParams)
         {
-            Perms().AddGroupPermission(CallerId(ctx), LocalString(ctx, params[1]), LocalString(ctx, params[2]));
+            Perms().AddGroupPermission(CallerId(pCtx), LocalString(pCtx, pParams[1]), LocalString(pCtx, pParams[2]));
             return 0;
         }
 
-        cell_t N_PermRemoveGroupPermission(IPluginContext* ctx, const cell_t* params)
+        cell_t N_PermRemoveGroupPermission(IPluginContext* pCtx, const cell_t* pParams)
         {
-            Perms().RemoveGroupPermission(CallerId(ctx), LocalString(ctx, params[1]), LocalString(ctx, params[2]));
+            Perms().RemoveGroupPermission(CallerId(pCtx), LocalString(pCtx, pParams[1]), LocalString(pCtx, pParams[2]));
             return 0;
         }
 
-        cell_t N_PermAddGroupParent(IPluginContext* ctx, const cell_t* params)
+        cell_t N_PermAddGroupParent(IPluginContext* pCtx, const cell_t* pParams)
         {
-            Perms().AddGroupParent(CallerId(ctx), LocalString(ctx, params[1]), LocalString(ctx, params[2]));
+            Perms().AddGroupParent(CallerId(pCtx), LocalString(pCtx, pParams[1]), LocalString(pCtx, pParams[2]));
             return 0;
         }
 
-        cell_t N_PermRemoveGroupParent(IPluginContext* ctx, const cell_t* params)
+        cell_t N_PermRemoveGroupParent(IPluginContext* pCtx, const cell_t* pParams)
         {
-            Perms().RemoveGroupParent(CallerId(ctx), LocalString(ctx, params[1]), LocalString(ctx, params[2]));
+            Perms().RemoveGroupParent(CallerId(pCtx), LocalString(pCtx, pParams[1]), LocalString(pCtx, pParams[2]));
             return 0;
         }
 
         // Access-denied handler ids per plugin; cleared when it unloads.
         std::map<Source2ModHookId, PluginId> g_deniedHandlers;
 
-        cell_t N_PermSetAccessDeniedHandler(IPluginContext* ctx, const cell_t* params)
+        cell_t N_PermSetAccessDeniedHandler(IPluginContext* pCtx, const cell_t* pParams)
         {
-            IPluginFunction* fn = Function(ctx, params[1]);
+            IPluginFunction* fn = Function(pCtx, pParams[1]);
             if (!fn)
                 return 0;
-            const PluginId owner = CallerId(ctx);
-            AccessDeniedHandler handler([fn, owner](const Source2ModCommandContext& c, const Source2ModCommandArgs& a, const char* permission)
+            const PluginId owner = CallerId(pCtx);
+            AccessDeniedHandler handler([fn, owner](const Source2ModCommandContext& c, const Source2ModCommandArgs& a, const char* pszPermission)
             {
                 const cell_t context = LendCommandContext(&c, owner);
                 const cell_t args = LendCommandArgs(&a, owner);
                 sp::CallArgs call;
                 call.PushCell(context);
                 call.PushCell(args);
-                call.PushString(permission ? permission : "");
+                call.PushString(pszPermission ? pszPermission : "");
                 Invoke(fn, call);
                 Handles().Free(args, 0, true);
                 Handles().Free(context, 0, true);
@@ -236,13 +236,13 @@ namespace sourcepawn
             return static_cast<cell_t>(id);
         }
 
-        cell_t N_PermClearAccessDeniedHandler(IPluginContext* ctx, const cell_t* params)
+        cell_t N_PermClearAccessDeniedHandler(IPluginContext* pCtx, const cell_t* pParams)
         {
-            auto it = g_deniedHandlers.find(params[1]);
-            if (it == g_deniedHandlers.end() || it->second != CallerId(ctx))
+            auto it = g_deniedHandlers.find(pParams[1]);
+            if (it == g_deniedHandlers.end() || it->second != CallerId(pCtx))
                 return 0;
             g_deniedHandlers.erase(it);
-            return Perms().ClearAccessDeniedHandler(params[1]);
+            return Perms().ClearAccessDeniedHandler(pParams[1]);
         }
 
         const sp_nativeinfo_t g_permissionNatives[] = {
@@ -272,11 +272,11 @@ namespace sourcepawn
         };
     }
 
-    void ForgetPermissionHooks(PluginId id)
+    void ForgetPermissionHooks(PluginId nId)
     {
         for (auto it = g_deniedHandlers.begin(); it != g_deniedHandlers.end();)
         {
-            if (it->second == id)
+            if (it->second == nId)
             {
                 permissions::permissionsManager.ClearAccessDeniedHandler(it->first);
                 it = g_deniedHandlers.erase(it);

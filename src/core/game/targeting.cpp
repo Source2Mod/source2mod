@@ -66,32 +66,32 @@ namespace targeting
                 [](char x, char y) { return std::tolower(static_cast<unsigned char>(x)) == std::tolower(static_cast<unsigned char>(y)); });
         }
 
-        bool ContainsNoCase(const std::string& text, const std::string& part)
+        bool ContainsNoCase(const std::string& strText, const std::string& strPart)
         {
-            auto it = std::search(text.begin(), text.end(), part.begin(), part.end(),
+            auto it = std::search(strText.begin(), strText.end(), strPart.begin(), strPart.end(),
                 [](char x, char y) { return std::tolower(static_cast<unsigned char>(x)) == std::tolower(static_cast<unsigned char>(y)); });
-            return it != text.end();
+            return it != strText.end();
         }
 
-        CCSPlayerController* PlayerAt(int slot)
+        CCSPlayerController* PlayerAt(int nSlot)
         {
-            return clients::ClientsManager::Connected(CPlayerSlot(slot));
+            return clients::ClientsManager::Connected(CPlayerSlot(nSlot));
         }
 
-        std::string NameOf(CCSPlayerController* player)
+        std::string NameOf(CCSPlayerController* pPlayer)
         {
-            const char* name = player ? player->m_iszPlayerName() : nullptr;
+            const char* name = pPlayer ? pPlayer->m_iszPlayerName() : nullptr;
             return name ? name : "";
         }
 
-        int UserIdOf(int slot)
+        int UserIdOf(int nSlot)
         {
-            return g_pEngineServer ? g_pEngineServer->GetPlayerUserId(CPlayerSlot(slot)).Get() : -1;
+            return g_pEngineServer ? g_pEngineServer->GetPlayerUserId(CPlayerSlot(nSlot)).Get() : -1;
         }
 
-        bool IsAlive(CCSPlayerController* player)
+        bool IsAlive(CCSPlayerController* pPlayer)
         {
-            return player && player->m_bPawnIsAlive();
+            return pPlayer && pPlayer->m_bPawnIsAlive();
         }
 
         /// The player under the caller's crosshair, or -1.
@@ -135,70 +135,70 @@ namespace targeting
         };
 
         /// Whether a slot belongs to a built-in multi-player pattern.
-        bool InPattern(const std::string& name, int slot, CCSPlayerController* player, CPlayerSlot caller)
+        bool InPattern(const std::string& strName, int nSlot, CCSPlayerController* pPlayer, CPlayerSlot caller)
         {
-            if (name == "all")
+            if (strName == "all")
                 return true;
-            if (name == "t")
-                return player->m_iTeamNum() == CS_TEAM_T;
-            if (name == "ct")
-                return player->m_iTeamNum() == CS_TEAM_CT;
-            if (name == "spec")
-                return player->m_iTeamNum() == CS_TEAM_SPECTATOR;
-            if (name == "alive")
-                return IsAlive(player);
-            if (name == "dead")
-                return !IsAlive(player);
-            if (name == "bots")
-                return player->IsBot();
-            if (name == "humans")
-                return !player->IsBot();
-            if (name == "!me")
-                return slot != caller.Get();
+            if (strName == "t")
+                return pPlayer->m_iTeamNum() == CS_TEAM_T;
+            if (strName == "ct")
+                return pPlayer->m_iTeamNum() == CS_TEAM_CT;
+            if (strName == "spec")
+                return pPlayer->m_iTeamNum() == CS_TEAM_SPECTATOR;
+            if (strName == "alive")
+                return IsAlive(pPlayer);
+            if (strName == "dead")
+                return !IsAlive(pPlayer);
+            if (strName == "bots")
+                return pPlayer->IsBot();
+            if (strName == "humans")
+                return !pPlayer->IsBot();
+            if (strName == "!me")
+                return nSlot != caller.Get();
             return false;
         }
 
         /// Applies the filters to one candidate: 1 = keep, <= 0 an error for a lone target.
-        int Check(int slot, CPlayerSlot caller, int flags)
+        int Check(int nSlot, CPlayerSlot caller, int nFlags)
         {
-            CCSPlayerController* player = PlayerAt(slot);
+            CCSPlayerController* player = PlayerAt(nSlot);
             if (!player)
                 return SOURCE2MOD_TARGET_NONE;
-            if (!(flags & SOURCE2MOD_TARGET_CONNECTED) && player->m_iConnected() != PlayerConnectedState::Connected)
+            if (!(nFlags & SOURCE2MOD_TARGET_CONNECTED) && player->m_iConnected() != PlayerConnectedState::Connected)
                 return SOURCE2MOD_TARGET_NOT_IN_GAME;
-            if ((flags & SOURCE2MOD_TARGET_NO_BOTS) && player->IsBot())
+            if ((nFlags & SOURCE2MOD_TARGET_NO_BOTS) && player->IsBot())
                 return SOURCE2MOD_TARGET_NOT_HUMAN;
-            if ((flags & SOURCE2MOD_TARGET_ALIVE) && !IsAlive(player))
+            if ((nFlags & SOURCE2MOD_TARGET_ALIVE) && !IsAlive(player))
                 return SOURCE2MOD_TARGET_NOT_ALIVE;
-            if ((flags & SOURCE2MOD_TARGET_DEAD) && IsAlive(player))
+            if ((nFlags & SOURCE2MOD_TARGET_DEAD) && IsAlive(player))
                 return SOURCE2MOD_TARGET_NOT_DEAD;
-            if (!(flags & SOURCE2MOD_TARGET_NO_IMMUNITY) && caller.Get() >= 0 && slot != caller.Get()
-                && !permissions::permissionsManager.CanTarget(caller, CPlayerSlot(slot)))
+            if (!(nFlags & SOURCE2MOD_TARGET_NO_IMMUNITY) && caller.Get() >= 0 && nSlot != caller.Get()
+                && !permissions::permissionsManager.CanTarget(caller, CPlayerSlot(nSlot)))
                 return SOURCE2MOD_TARGET_IMMUNE;
             return 1;
         }
 
         /// One named player through the filters.
-        int Single(int slot, CPlayerSlot caller, int flags, std::vector<CPlayerSlot>& targets, Source2ModTargetName* name)
+        int Single(int nSlot, CPlayerSlot caller, int nFlags, std::vector<CPlayerSlot>& targets, Source2ModTargetName* pName)
         {
-            const int result = Check(slot, caller, flags);
+            const int result = Check(nSlot, caller, nFlags);
             if (result <= 0)
                 return result;
-            targets.push_back(CPlayerSlot(slot));
-            if (name)
+            targets.push_back(CPlayerSlot(nSlot));
+            if (pName)
             {
-                name->text = NameOf(PlayerAt(slot));
-                name->isPhrase = false;
+                pName->text = NameOf(PlayerAt(nSlot));
+                pName->isPhrase = false;
             }
             return 1;
         }
     }
 
-    int TargetingManager::ProcessTargetString(const char* pattern, CPlayerSlot caller, int flags,
-                                              std::vector<CPlayerSlot>& targets, Source2ModTargetName* name)
+    int TargetingManager::ProcessTargetString(const char* pszPattern, CPlayerSlot caller, int nFlags,
+                                              std::vector<CPlayerSlot>& targets, Source2ModTargetName* pName)
     {
         targets.clear();
-        const std::string text = pattern ? pattern : "";
+        const std::string text = pszPattern ? pszPattern : "";
         if (text.empty())
             return SOURCE2MOD_TARGET_NONE;
 
@@ -207,11 +207,11 @@ namespace targeting
         {
             const std::string what = text.substr(1);
             if (what == "me")
-                return caller.Get() >= 0 ? Single(caller.Get(), caller, flags | SOURCE2MOD_TARGET_NO_IMMUNITY, targets, name) : SOURCE2MOD_TARGET_NONE;
+                return caller.Get() >= 0 ? Single(caller.Get(), caller, nFlags | SOURCE2MOD_TARGET_NO_IMMUNITY, targets, pName) : SOURCE2MOD_TARGET_NONE;
             if (what == "aim")
             {
                 const int slot = caller.Get() >= 0 ? AimTarget(caller) : -1;
-                return slot >= 0 ? Single(slot, caller, flags, targets, name) : SOURCE2MOD_TARGET_NONE;
+                return slot >= 0 ? Single(slot, caller, nFlags, targets, pName) : SOURCE2MOD_TARGET_NONE;
             }
 
             const Pattern* builtin = nullptr;
@@ -228,7 +228,7 @@ namespace targeting
             }
             if (!builtin && !custom)
                 return SOURCE2MOD_TARGET_NONE;
-            if (flags & SOURCE2MOD_TARGET_NO_MULTI)
+            if (nFlags & SOURCE2MOD_TARGET_NO_MULTI)
                 return SOURCE2MOD_TARGET_AMBIGUOUS;
 
             std::vector<CPlayerSlot> candidates;
@@ -250,10 +250,10 @@ namespace targeting
                 const bool isPhrase = custom->phraseIsTranslation;
                 if (!filter(caller, candidates))
                     candidates.clear();
-                if (name)
+                if (pName)
                 {
-                    name->text = phrase;
-                    name->isPhrase = isPhrase;
+                    pName->text = phrase;
+                    pName->isPhrase = isPhrase;
                 }
                 std::sort(candidates.begin(), candidates.end(), [](CPlayerSlot a, CPlayerSlot b) { return a.Get() < b.Get(); });
                 candidates.erase(std::unique(candidates.begin(), candidates.end(), [](CPlayerSlot a, CPlayerSlot b) { return a.Get() == b.Get(); }), candidates.end());
@@ -261,13 +261,13 @@ namespace targeting
 
             for (CPlayerSlot slot : candidates)
             {
-                if (Check(slot.Get(), caller, flags) > 0)
+                if (Check(slot.Get(), caller, nFlags) > 0)
                     targets.push_back(slot);
             }
-            if (builtin && name)
+            if (builtin && pName)
             {
-                name->text = builtin->phrase;
-                name->isPhrase = true;
+                pName->text = builtin->phrase;
+                pName->isPhrase = true;
             }
             return targets.empty() ? SOURCE2MOD_TARGET_EMPTY_FILTER : static_cast<int>(targets.size());
         }
@@ -283,7 +283,7 @@ namespace targeting
                 for (int slot = 0, n = shared::MaxClients(); slot < n; slot++)
                 {
                     if (PlayerAt(slot) && UserIdOf(slot) == userid)
-                        return Single(slot, caller, flags, targets, name);
+                        return Single(slot, caller, nFlags, targets, pName);
                 }
             }
             if (const uint64_t steamId = clients::ClientsManager::ParseSteamId(rest.c_str()))
@@ -292,14 +292,14 @@ namespace targeting
                 {
                     CCSPlayerController* player = PlayerAt(slot);
                     if (player && !player->IsBot() && player->m_steamID() == steamId)
-                        return Single(slot, caller, flags, targets, name);
+                        return Single(slot, caller, nFlags, targets, pName);
                 }
                 return SOURCE2MOD_TARGET_NONE;
             }
             for (int slot = 0, n = shared::MaxClients(); slot < n; slot++)
             {
                 if (PlayerAt(slot) && NameOf(PlayerAt(slot)) == rest)
-                    return Single(slot, caller, flags, targets, name);
+                    return Single(slot, caller, nFlags, targets, pName);
             }
             return SOURCE2MOD_TARGET_NONE;
         }
@@ -311,7 +311,7 @@ namespace targeting
             {
                 CCSPlayerController* player = PlayerAt(slot);
                 if (player && !player->IsBot() && player->m_steamID() == steamId)
-                    return Single(slot, caller, flags, targets, name);
+                    return Single(slot, caller, nFlags, targets, pName);
             }
         }
 
@@ -324,7 +324,7 @@ namespace targeting
                 continue;
             const std::string playerName = NameOf(player);
             if (EqualNoCase(playerName, text))
-                return Single(slot, caller, flags, targets, name);
+                return Single(slot, caller, nFlags, targets, pName);
             if (ContainsNoCase(playerName, text))
                 partial.push_back(slot);
         }
@@ -332,21 +332,21 @@ namespace targeting
             return SOURCE2MOD_TARGET_NONE;
         if (partial.size() > 1)
             return SOURCE2MOD_TARGET_AMBIGUOUS;
-        return Single(partial[0], caller, flags, targets, name);
+        return Single(partial[0], caller, nFlags, targets, pName);
     }
 
-    int TargetingManager::FindTarget(const char* pattern, CPlayerSlot caller, int flags, CPlayerSlot& target)
+    int TargetingManager::FindTarget(const char* pszPattern, CPlayerSlot caller, int nFlags, CPlayerSlot& target)
     {
         std::vector<CPlayerSlot> targets;
-        const int result = ProcessTargetString(pattern, caller, flags | SOURCE2MOD_TARGET_NO_MULTI, targets);
+        const int result = ProcessTargetString(pszPattern, caller, nFlags | SOURCE2MOD_TARGET_NO_MULTI, targets);
         if (result == 1)
             target = targets[0];
         return result;
     }
 
-    const char* TargetingManager::GetTargetErrorPhrase(int error)
+    const char* TargetingManager::GetTargetErrorPhrase(int nError)
     {
-        switch (error)
+        switch (nError)
         {
         case SOURCE2MOD_TARGET_NOT_ALIVE: return "Target must be alive";
         case SOURCE2MOD_TARGET_NOT_DEAD: return "Target must be dead";
@@ -359,9 +359,9 @@ namespace targeting
         }
     }
 
-    const char* TargetingManager::GetTargetErrorText(int error)
+    const char* TargetingManager::GetTargetErrorText(int nError)
     {
-        switch (error)
+        switch (nError)
         {
         case SOURCE2MOD_TARGET_NOT_ALIVE: return "This command can only be used on alive players.";
         case SOURCE2MOD_TARGET_NOT_DEAD: return "This command can only be used on dead players.";
@@ -374,17 +374,17 @@ namespace targeting
         }
     }
 
-    Source2ModTargetFilterId TargetingManager::AddTargetFilter(const char* name, Source2ModTargetFilter filter, const char* phrase, bool phraseIsTranslation)
+    Source2ModTargetFilterId TargetingManager::AddTargetFilter(const char* pszName, Source2ModTargetFilter filter, const char* pszPhrase, bool bPhraseIsTranslation)
     {
         const PluginId owner = PluginId(0);
-        return AddTargetFilterFor(owner, name, std::move(filter), phrase, phraseIsTranslation);
+        return AddTargetFilterFor(owner, pszName, std::move(filter), pszPhrase, bPhraseIsTranslation);
     }
 
-    Source2ModHookId TargetingManager::AddTargetFilterFor(PluginId owner, const char* name, Source2ModTargetFilter filter, const char* phrase, bool phraseIsTranslation)
+    Source2ModHookId TargetingManager::AddTargetFilterFor(PluginId nOwner, const char* pszName, Source2ModTargetFilter filter, const char* pszPhrase, bool bPhraseIsTranslation)
     {
-        if (!name || !filter)
+        if (!pszName || !filter)
             return 0;
-        std::string bare = name[0] == '@' ? name + 1 : name;
+        std::string bare = pszName[0] == '@' ? pszName + 1 : pszName;
         if (bare.empty() || bare == "me" || bare == "aim")
             return 0;
         for (const Pattern& p : kPatterns)
@@ -398,19 +398,19 @@ namespace targeting
                 return 0;
         }
         const Source2ModHookId id = hookid::Next();
-        m_filters.push_back({ owner, id, std::move(bare), phrase ? phrase : "", phraseIsTranslation, std::move(filter) });
+        m_filters.push_back({ nOwner, id, std::move(bare), pszPhrase ? pszPhrase : "", bPhraseIsTranslation, std::move(filter) });
         return id;
     }
 
-    bool TargetingManager::RemoveTargetFilter(Source2ModTargetFilterId id)
+    bool TargetingManager::RemoveTargetFilter(Source2ModTargetFilterId nId)
     {
         const auto before = m_filters.size();
-        std::erase_if(m_filters, [id](const Filter& f) { return f.id == id; });
+        std::erase_if(m_filters, [nId](const Filter& f) { return f.id == nId; });
         return m_filters.size() != before;
     }
 
-    void TargetingManager::RemoveAllForPlugin(PluginId id)
+    void TargetingManager::RemoveAllForPlugin(PluginId nId)
     {
-        std::erase_if(m_filters, [id](const Filter& f) { return f.owner == id; });
+        std::erase_if(m_filters, [nId](const Filter& f) { return f.owner == nId; });
     }
 }

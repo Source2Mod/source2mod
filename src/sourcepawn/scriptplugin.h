@@ -70,7 +70,7 @@ class IGameEvent;
 namespace sourcepawn
 {
     /// The file starts with the SMX magic.
-    bool IsScriptFile(const char* path);
+    bool IsScriptFile(const char* pszPath);
 
     /// The VM, created on the first script and torn down with the core.
     void Shutdown();
@@ -79,25 +79,25 @@ namespace sourcepawn
     /// the natives and libraries it registered, its functions in other
     /// plugins' forwards -- goes with it. Called by the plugin manager for
     /// every plugin, native ones included.
-    void RemoveAllForPlugin(PluginId id);
+    void RemoveAllForPlugin(PluginId nId);
 
     /**
      * Calls into a script from the host: a timer, a hook, a forward. An error
      * inside is reported (with its stack) and stops there instead of running
      * on into whatever script code called the native that led here.
      */
-    bool Invoke(SourcePawn::IPluginFunction* fn, const sp::CallArgs& args, cell_t* result = nullptr);
+    bool Invoke(SourcePawn::IPluginFunction* pFn, const sp::CallArgs& args, cell_t* pResult = nullptr);
 
     class ScriptPlugin : public ISource2ModPlugin, public ISource2ModListener
     {
     public:
-        ScriptPlugin(std::unique_ptr<sp::BaseRuntime> runtime, std::string path);
+        ScriptPlugin(std::unique_ptr<sp::BaseRuntime> runtime, std::string strPath);
         ~ScriptPlugin() override;
 
         // ISource2ModPlugin
-        void SetId(PluginId id) { m_id = id; }
-        bool Load(ISource2ModAPI* api, char* error, size_t maxlen, bool late) override;
-        bool Unload(char* error, size_t maxlen) override;
+        void SetId(PluginId nId) { m_id = nId; }
+        bool Load(ISource2ModAPI* pApi, char* pszError, size_t nMaxlen, bool bLate) override;
+        bool Unload(char* pszError, size_t nMaxlen) override;
         const char* GetAuthor() override { return m_author.c_str(); }
         const char* GetName() override { return m_name.c_str(); }
         const char* GetDescription() override { return m_description.c_str(); }
@@ -107,15 +107,15 @@ namespace sourcepawn
 
         // ISource2ModListener -> SourceMod forwards
         void OnAllSource2ModPluginsLoaded() override;
-        void OnLevelInit(const char* mapName, const char* mapEntities, const char* oldLevel, const char* landmarkName, bool loadGame, bool background) override;
+        void OnLevelInit(const char* pszMapName, const char* pszMapEntities, const char* pszOldLevel, const char* pszLandmarkName, bool bLoadGame, bool bBackground) override;
         void OnLevelShutdown() override;
-        void OnClientAuthorized(CPlayerSlot slot, uint64 steamId) override;
-        void OnClientAuthorizeFailed(CPlayerSlot slot, uint64 steamId) override;
-        void OnPermissionsChanged(uint64 steamId) override;
-        void OnPluginLoad(PluginId id, const char* name) override;
-        void OnPluginUnload(PluginId id, const char* name) override;
-        void OnMetamodPluginLoad(PluginId id) override;
-        void OnMetamodPluginUnload(PluginId id) override;
+        void OnClientAuthorized(CPlayerSlot slot, uint64 nSteamId) override;
+        void OnClientAuthorizeFailed(CPlayerSlot slot, uint64 nSteamId) override;
+        void OnPermissionsChanged(uint64 nSteamId) override;
+        void OnPluginLoad(PluginId nId, const char* pszName) override;
+        void OnPluginUnload(PluginId nId, const char* pszName) override;
+        void OnMetamodPluginLoad(PluginId nId) override;
+        void OnMetamodPluginUnload(PluginId nId) override;
         void OnAllMetamodPluginsLoaded() override;
 
         PluginId Id() const { return m_id; }
@@ -137,11 +137,11 @@ namespace sourcepawn
         SourcePawn::IPluginFunction* CooldownOnSelect = nullptr;
 
         /// Runs a public by name with no arguments, if the plugin has it.
-        void CallForward(const char* name);
-        void CallForwardClient(const char* name, int client);
-        void CallForwardString(const char* name, const char* value);
+        void CallForward(const char* pszName);
+        void CallForwardClient(const char* pszName, int nClient);
+        void CallForwardString(const char* pszName, const char* pszValue);
         /// A plugin id, then its name when there is one.
-        void CallForwardPlugin(const char* name, PluginId id, const char* pluginName);
+        void CallForwardPlugin(const char* pszName, PluginId nId, const char* pszPluginName);
 
         /// Binds natives registered after this script loaded (CreateNative of
         /// a plugin loaded later, a native plugin's AddNatives).
@@ -155,18 +155,18 @@ namespace sourcepawn
             float min, max;
         };
         void NoteConVar(CreatedConVar cvar);
-        void RequestAutoExecConfig(bool autoCreate, std::string name, std::string folder);
+        void RequestAutoExecConfig(bool bAutoCreate, std::string strName, std::string strFolder);
 
         /// The script a native was called from.
-        static ScriptPlugin* FromContext(SourcePawn::IPluginContext* ctx);
+        static ScriptPlugin* FromContext(SourcePawn::IPluginContext* pCtx);
         /// The script behind a Plugin handle; 0 is the caller.
-        static ScriptPlugin* FromHandle(SourcePawn::IPluginContext* ctx, cell_t handle);
+        static ScriptPlugin* FromHandle(SourcePawn::IPluginContext* pCtx, cell_t nHandle);
         /// Every script that is running, in load order.
         static std::vector<ScriptPlugin*> Running();
 
     private:
         void BindCoreNatives();
-        bool CheckNatives(char* error, size_t maxlen, bool& onlyPluginNatives);
+        bool CheckNatives(char* pszError, size_t nMaxlen, bool& bOnlyPluginNatives);
         void ReadMyInfo();
         void ExecAutoConfig();
         void ApplyConfigFile(const std::filesystem::path& file);
@@ -189,5 +189,5 @@ namespace sourcepawn
     };
 
     /// Loads a .smx script; nullptr and the reason when it is not one the VM takes.
-    std::shared_ptr<ScriptPlugin> Open(const char* path, std::string& error);
+    std::shared_ptr<ScriptPlugin> Open(const char* pszPath, std::string& strError);
 }

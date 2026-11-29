@@ -55,9 +55,9 @@ namespace raytrace
         TraceResult TraceEndShape(const Vector& vecStart, const Vector& vecEnd, CBaseEntity* pIgnoreEntity, TraceOptions* pTraceOptions) override;
         TraceResult TraceHullShape(const Vector& vecStart, const Vector& vecEnd, const Vector& vecMins, const Vector& vecMaxs, CBaseEntity* pIgnoreEntity, TraceOptions* pTraceOptions) override;
         TraceResult TraceShapeEx(const Vector& vecStart, const Vector& vecEnd, CTraceFilter* pTraceFilter, Ray_t* pRay) override;
-        uint64 PointContents(const Vector* const vTestPos, uint64 nContentsMask) override;
-        bool CheckAreaOverlappingEntity(const CCSNavArea* const rArea, const CBaseEntity* const rEntity, bool bExtrudeHullHeight) override;
-        void GetEntityWorldSpaceAABB(const CBaseEntity* const rEntity, Vector* pMinsOut, Vector* pMaxsOut) override;
+        uint64 PointContents(const Vector* const pTestPos, uint64 nContentsMask) override;
+        bool CheckAreaOverlappingEntity(const CCSNavArea* const pRArea, const CBaseEntity* const pREntity, bool bExtrudeHullHeight) override;
+        void GetEntityWorldSpaceAABB(const CBaseEntity* const pREntity, Vector* pMinsOut, Vector* pMaxsOut) override;
     };
 
     extern RayTrace rayTrace;

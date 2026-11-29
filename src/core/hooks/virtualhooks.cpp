@@ -67,6 +67,7 @@
 #include "core/runtime/fpvprof.h"
 #include "core/game/transmit.h"
 #include "utils/log.h"
+#include "utils/format.h"
 
 #include <dynlibutils/module.hpp>
 #include <engine2/igameeventsystem.h>
@@ -127,9 +128,9 @@ namespace virtualhooks
         return !chatLines.empty() && chatLines.back().hidden;
     }
 
-    void OnPlayerChatSaid(const PlayerChatContext& ctx, bool blocked)
+    void OnPlayerChatSaid(const PlayerChatContext& ctx, bool bBlocked)
     {
-        if (chatLines.empty() || blocked || !ctx.controller)
+        if (chatLines.empty() || bBlocked || !ctx.controller)
             return;
 
         ChatLine& line = chatLines.back();
@@ -143,9 +144,9 @@ namespace virtualhooks
     {
         // What a pre hook point's answer does to the engine call: Supersede
         // skips it, anything else lets it run.
-        KHook::Action PreAction(Action action)
+        KHook::Action PreAction(Action eAction)
         {
-            return action == Action::Supersede ? KHook::Action::Supersede : KHook::Action::Ignore;
+            return eAction == Action::Supersede ? KHook::Action::Supersede : KHook::Action::Ignore;
         }
 
         // The engine dispatches Steam's callbacks every pass of its loop,
@@ -415,15 +416,15 @@ namespace virtualhooks
 
     // Before the game's frame: the menu-key fakes leave m_hMyWeapons, so no
     // game code ever sees them (slotinput.cpp).
-    KHook::Return<void> Virtuals::Hook_GameFramePre(ISource2Server* pThis, bool simulating, bool bFirstTick, bool bLastTick)
+    KHook::Return<void> Virtuals::Hook_GameFramePre(ISource2Server* pThis, bool bSimulating, bool bFirstTick, bool bLastTick)
     {
         slotinput::Eject();
 
-        GameFrameContext ctx{ simulating, bFirstTick, bLastTick };
+        GameFrameContext ctx{ bSimulating, bFirstTick, bLastTick };
         return { PreAction(hooks::hooksManager.Dispatch(HookPointId::GameFrame, ctx, false)) };
     }
 
-    KHook::Return<void> Virtuals::Hook_GameFrame(ISource2Server* pThis, bool simulating, bool bFirstTick, bool bLastTick)
+    KHook::Return<void> Virtuals::Hook_GameFrame(ISource2Server* pThis, bool bSimulating, bool bFirstTick, bool bLastTick)
     {
         FP_VPROF("Source2Mod::GameFrame");
 
@@ -435,10 +436,10 @@ namespace virtualhooks
         // given there found its slot taken by one (slotinput.cpp).
         slotinput::Eject();
 
-        appsystem::GameFrame(simulating);
+        appsystem::GameFrame(bSimulating);
 
         {
-            GameFrameContext ctx{ simulating, bFirstTick, bLastTick };
+            GameFrameContext ctx{ bSimulating, bFirstTick, bLastTick };
             hooks::hooksManager.Dispatch(HookPointId::GameFrame, ctx, true);
         }
 
@@ -462,7 +463,7 @@ namespace virtualhooks
             m_hDispatchConCommand = nullptr;
 
             char cmd[64];
-            snprintf(cmd, sizeof(cmd), "meta unload %d\n", g_PLID);
+            utils::Format(cmd, sizeof(cmd), "meta unload %d\n", g_PLID);
             g_pEngineServer->ServerCommand(cmd);
         }
 
@@ -509,22 +510,22 @@ namespace virtualhooks
         return { PreAction(hooks::hooksManager.Dispatch(HookPointId::StartupServer, ctx, false)) };
     }
 
-    KHook::Return<void> Virtuals::Hook_ClientPutInServer(ISource2GameClients* pThis, CPlayerSlot slot, const char* pszName, ClientPutInServerType_t type, uint64 xuid)
+    KHook::Return<void> Virtuals::Hook_ClientPutInServer(ISource2GameClients* pThis, CPlayerSlot slot, const char* pszName, ClientPutInServerType_t eType, uint64 nXuid)
     {
         FP_VPROF("Source2Mod::ClientPutInServer");
 
         // First: a plugin's OnClientPutInServer may already check permissions.
-        appsystem::ClientPutInServer(slot, type, xuid);
+        appsystem::ClientPutInServer(slot, eType, nXuid);
 
-        ClientPutInServerContext ctx{ slot, pszName, type, xuid };
+        ClientPutInServerContext ctx{ slot, pszName, eType, nXuid };
         hooks::hooksManager.Dispatch(HookPointId::ClientPutInServer, ctx, true);
 
         return { KHook::Action::Ignore };
     }
 
-    KHook::Return<void> Virtuals::Hook_ClientPutInServerPre(ISource2GameClients* pThis, CPlayerSlot slot, const char* pszName, ClientPutInServerType_t type, uint64 xuid)
+    KHook::Return<void> Virtuals::Hook_ClientPutInServerPre(ISource2GameClients* pThis, CPlayerSlot slot, const char* pszName, ClientPutInServerType_t eType, uint64 nXuid)
     {
-        ClientPutInServerContext ctx{ slot, pszName, type, xuid };
+        ClientPutInServerContext ctx{ slot, pszName, eType, nXuid };
         return { PreAction(hooks::hooksManager.Dispatch(HookPointId::ClientPutInServer, ctx, false)) };
     }
 
@@ -781,7 +782,7 @@ namespace virtualhooks
         return { KHook::Action::Ignore };
     }
 
-    KHook::Return<void> Virtuals::Hook_PostEventAbstract(IGameEventSystem* pThis, CSplitScreenSlot nSlot, bool bLocalOnly, int nClientCount, const uint64* clients, NetMessageInfo_t* pEvent, const CNetMessage* pData, unsigned long nSize, NetChannelBufType_t bufType)
+    KHook::Return<void> Virtuals::Hook_PostEventAbstract(IGameEventSystem* pThis, CSplitScreenSlot nSlot, bool bLocalOnly, int nClientCount, const uint64* clients, NetMessageInfo_t* pEvent, const CNetMessage* pData, unsigned long nSize, NetChannelBufType_t eBufType)
     {
         FP_VPROF("Source2Mod::PostEventAbstract");
 
@@ -808,64 +809,64 @@ namespace virtualhooks
         return { result };
     }
 
-    KHook::Return<bool> Virtuals::Hook_ClientConnect(ISource2GameClients* pThis, CPlayerSlot slot, const char* pszName, uint64 xuid, const char* pszNetworkID, bool unk1, CBufferString* pRejectReason)
+    KHook::Return<bool> Virtuals::Hook_ClientConnect(ISource2GameClients* pThis, CPlayerSlot slot, const char* pszName, uint64 nXuid, const char* pszNetworkID, bool bUnk1, CBufferString* pRejectReason)
     {
         FP_VPROF("Source2Mod::ClientConnect");
 
         // A handler that refuses (result false, Supersede) has written the
         // reason; the engine never sees the connection.
-        ClientConnectContext ctx{ slot, pszName, xuid, pszNetworkID, unk1, pRejectReason, true };
+        ClientConnectContext ctx{ slot, pszName, nXuid, pszNetworkID, bUnk1, pRejectReason, true };
         const Action action = hooks::hooksManager.Dispatch(HookPointId::ClientConnect, ctx, false);
         if (action == Action::Ignore)
             return { KHook::Action::Ignore, true };
         return { action, ctx.result };
     }
 
-    KHook::Return<bool> Virtuals::Hook_ClientConnectPost(ISource2GameClients* pThis, CPlayerSlot slot, const char* pszName, uint64 xuid, const char* pszNetworkID, bool unk1, CBufferString* pRejectReason)
+    KHook::Return<bool> Virtuals::Hook_ClientConnectPost(ISource2GameClients* pThis, CPlayerSlot slot, const char* pszName, uint64 nXuid, const char* pszNetworkID, bool bUnk1, CBufferString* pRejectReason)
     {
         bool original = true;
         if (auto* value = static_cast<bool*>(KHook::GetOriginalValuePtr()))
             original = *value;
-        ClientConnectContext ctx{ slot, pszName, xuid, pszNetworkID, unk1, pRejectReason, original };
+        ClientConnectContext ctx{ slot, pszName, nXuid, pszNetworkID, bUnk1, pRejectReason, original };
         const Action action = hooks::hooksManager.Dispatch(HookPointId::ClientConnect, ctx, true);
         if (action == Action::Ignore)
             return { KHook::Action::Ignore, original };
         return { KHook::Action::Override, ctx.result };
     }
 
-    KHook::Return<void> Virtuals::Hook_OnClientConnected(ISource2GameClients* pThis, CPlayerSlot slot, const char* pszName, uint64 xuid, const char* pszNetworkID, const char* pszAddress, bool bFakePlayer)
+    KHook::Return<void> Virtuals::Hook_OnClientConnected(ISource2GameClients* pThis, CPlayerSlot slot, const char* pszName, uint64 nXuid, const char* pszNetworkID, const char* pszAddress, bool bFakePlayer)
     {
         FP_VPROF("Source2Mod::OnClientConnected");
 
-        ClientConnectedContext ctx{ slot, pszName, xuid, pszNetworkID, pszAddress, bFakePlayer };
+        ClientConnectedContext ctx{ slot, pszName, nXuid, pszNetworkID, pszAddress, bFakePlayer };
         hooks::hooksManager.Dispatch(HookPointId::ClientConnected, ctx, true);
 
         return { KHook::Action::Ignore };
     }
 
-    KHook::Return<void> Virtuals::Hook_OnClientConnectedPre(ISource2GameClients* pThis, CPlayerSlot slot, const char* pszName, uint64 xuid, const char* pszNetworkID, const char* pszAddress, bool bFakePlayer)
+    KHook::Return<void> Virtuals::Hook_OnClientConnectedPre(ISource2GameClients* pThis, CPlayerSlot slot, const char* pszName, uint64 nXuid, const char* pszNetworkID, const char* pszAddress, bool bFakePlayer)
     {
-        ClientConnectedContext ctx{ slot, pszName, xuid, pszNetworkID, pszAddress, bFakePlayer };
+        ClientConnectedContext ctx{ slot, pszName, nXuid, pszNetworkID, pszAddress, bFakePlayer };
         return { PreAction(hooks::hooksManager.Dispatch(HookPointId::ClientConnected, ctx, false)) };
     }
 
-    KHook::Return<void> Virtuals::Hook_ClientDisconnect(ISource2GameClients* pThis, CPlayerSlot slot, ENetworkDisconnectionReason reason, const char* pszName, uint64 xuid, const char* pszNetworkID)
+    KHook::Return<void> Virtuals::Hook_ClientDisconnect(ISource2GameClients* pThis, CPlayerSlot slot, ENetworkDisconnectionReason eReason, const char* pszName, uint64 nXuid, const char* pszNetworkID)
     {
         FP_VPROF("Source2Mod::ClientDisconnect");
 
         // Pre: the plugins see the player while everything is still there.
-        ClientDisconnectContext ctx{ slot, reason, pszName, xuid, pszNetworkID };
+        ClientDisconnectContext ctx{ slot, eReason, pszName, nXuid, pszNetworkID };
         return { PreAction(hooks::hooksManager.Dispatch(HookPointId::ClientDisconnect, ctx, false)) };
     }
 
-    KHook::Return<void> Virtuals::Hook_ClientDisconnectPost(ISource2GameClients* pThis, CPlayerSlot slot, ENetworkDisconnectionReason reason, const char* pszName, uint64 xuid, const char* pszNetworkID)
+    KHook::Return<void> Virtuals::Hook_ClientDisconnectPost(ISource2GameClients* pThis, CPlayerSlot slot, ENetworkDisconnectionReason eReason, const char* pszName, uint64 nXuid, const char* pszNetworkID)
     {
         FP_VPROF("Source2Mod::ClientDisconnectPost");
 
         appsystem::ClientDisconnect(slot);
 
         {
-            ClientDisconnectContext ctx{ slot, reason, pszName, xuid, pszNetworkID };
+            ClientDisconnectContext ctx{ slot, eReason, pszName, nXuid, pszNetworkID };
             hooks::hooksManager.Dispatch(HookPointId::ClientDisconnect, ctx, true);
         }
 
@@ -875,7 +876,7 @@ namespace virtualhooks
         return { KHook::Action::Ignore };
     }
 
-    KHook::Return<void> Virtuals::Hook_CheckTransmit(ISource2GameEntities* pThis, CCheckTransmitInfo** ppInfoList, int nInfoCount, CBitVec<16384>& unionTransmitEdicts, CBitVec<16384>& unionTransmitEdicts2, const Entity2Networkable_t** pNetworkables, const uint16* pEntityIndicies, int nEntities)
+    KHook::Return<void> Virtuals::Hook_CheckTransmit(ISource2GameEntities* pThis, CCheckTransmitInfo** ppInfoList, int nInfoCount, CBitVec<16384>& unionTransmitEdicts, CBitVec<16384>& unionTransmitEdicts2, const Entity2Networkable_t** ppNetworkables, const uint16* pEntityIndicies, int nEntities)
     {
         FP_VPROF("Source2Mod::CheckTransmit");
 
@@ -915,13 +916,13 @@ namespace virtualhooks
         // so only BlockTransmit() can put an unlisted one there. Silent: the
         // menu-key fakes (weapon_knife) hit this all the time, and dropping is
         // all there is to do.
-        auto dropUnpacked = [&](CBitVec<MAX_EDICTS>* set, bool inUnion) {
-            if (!set || set->GetNumDWords() != words)
+        auto dropUnpacked = [&](CBitVec<MAX_EDICTS>* pSet, bool bInUnion) {
+            if (!pSet || pSet->GetNumDWords() != words)
                 return;
 
-            uint32* bits = set->Base();
+            uint32* bits = pSet->Base();
             for (int w = 0; w < words; w++)
-                bits[w] &= inUnion ? ((a[w] | b[w]) & listed[w]) : listed[w];
+                bits[w] &= bInUnion ? ((a[w] | b[w]) & listed[w]) : listed[w];
         };
 
         for (int i = 0; i < nInfoCount; i++)
@@ -946,7 +947,7 @@ namespace virtualhooks
         return { KHook::Action::Ignore };
     }
 
-    KHook::Return<int> Virtuals::Hook_LoadEventsFromFile(IGameEventManager2* pThis, const char* filename, bool bSearchAll)
+    KHook::Return<int> Virtuals::Hook_LoadEventsFromFile(IGameEventManager2* pThis, const char* pszFilename, bool bSearchAll)
     {
         FP_VPROF("Source2Mod::LoadEventsFromFile");
 
@@ -961,15 +962,15 @@ namespace virtualhooks
         // listens to (CreateEvent without bForce returns null).
         events::InitEvents();
 
-        LoadEventsFromFileContext ctx{ pThis, filename, bSearchAll };
+        LoadEventsFromFileContext ctx{ pThis, pszFilename, bSearchAll };
         hooks::hooksManager.Dispatch(HookPointId::LoadEventsFromFile, ctx, true);
 
         return { KHook::Action::Ignore, 0 };
     }
 
-    KHook::Return<int> Virtuals::Hook_LoadEventsFromFilePre(IGameEventManager2* pThis, const char* filename, bool bSearchAll)
+    KHook::Return<int> Virtuals::Hook_LoadEventsFromFilePre(IGameEventManager2* pThis, const char* pszFilename, bool bSearchAll)
     {
-        LoadEventsFromFileContext ctx{ pThis, filename, bSearchAll };
+        LoadEventsFromFileContext ctx{ pThis, pszFilename, bSearchAll };
         const Action action = hooks::hooksManager.Dispatch(HookPointId::LoadEventsFromFile, ctx, false);
         return { action == Action::Supersede ? KHook::Action::Supersede : KHook::Action::Ignore, 0 };
     }
@@ -1037,11 +1038,11 @@ namespace virtualhooks
         return { KHook::Action::Ignore, true };
     }
 
-    KHook::Return<bool> Virtuals::Hook_FireEventPost(IGameEventManager2* pThis, IGameEvent* event, bool bDontBroadcast)
+    KHook::Return<bool> Virtuals::Hook_FireEventPost(IGameEventManager2* pThis, IGameEvent* pEvent, bool bDontBroadcast)
     {
         FP_VPROF("Source2Mod::FireEventPost");
 
-        if (!event)
+        if (!pEvent)
             return { KHook::Action::Ignore, false };
 
         if (!eventStack.empty())
@@ -1060,12 +1061,12 @@ namespace virtualhooks
         return { KHook::Action::Ignore, true };
     }
 
-    KHook::Return<void> Virtuals::Hook_FreeEvent(IGameEventManager2* pThis, IGameEvent* event)
+    KHook::Return<void> Virtuals::Hook_FreeEvent(IGameEventManager2* pThis, IGameEvent* pEvent)
     {
         // Somebody else frees an event Source2Mod blocked: theirs is the one
         // free, the deferred one is dropped.
         if (!pendingEventFrees.empty())
-            pendingEventFrees.erase(event);
+            pendingEventFrees.erase(pEvent);
 
         return { KHook::Action::Ignore };
     }
@@ -1099,7 +1100,7 @@ namespace virtualhooks
         return { action, true };
     }
 
-    KHook::Return<bool> Virtuals::Hook_SendNetMessage(CServerSideClientBase* pThis, const CNetMessage* pData, NetChannelBufType_t bufType)
+    KHook::Return<bool> Virtuals::Hook_SendNetMessage(CServerSideClientBase* pThis, const CNetMessage* pData, NetChannelBufType_t eBufType)
     {
         FP_VPROF("Source2Mod::SendNetMessage");
 

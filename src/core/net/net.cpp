@@ -66,7 +66,7 @@ namespace net
         std::unique_ptr<ssl::context> s_pTlsVerify;
         std::unique_ptr<ssl::context> s_pTlsNoVerify;
 
-        void IoThreadMain(asio::io_context* io)
+        void IoThreadMain(asio::io_context* pIo)
         {
             // A handler that throws would otherwise take the thread, and with
             // it every socket, down for good.
@@ -74,7 +74,7 @@ namespace net
             {
                 try
                 {
-                    io->run();
+                    pIo->run();
                     return;
                 }
                 catch (const std::exception& e)
@@ -148,12 +148,12 @@ namespace net
 #endif
         }
 
-        std::unique_ptr<ssl::context> MakeClientContext(bool verifyPeer)
+        std::unique_ptr<ssl::context> MakeClientContext(bool bVerifyPeer)
         {
             auto ctx = std::make_unique<ssl::context>(ssl::context::tls_client);
             SSL_CTX_set_min_proto_version(ctx->native_handle(), TLS1_2_VERSION);
             ctx->set_options(ssl::context::default_workarounds | ssl::context::no_compression);
-            if (verifyPeer)
+            if (bVerifyPeer)
             {
                 LoadSystemCAs(*ctx);
                 ctx->set_verify_mode(ssl::verify_peer);
@@ -166,14 +166,14 @@ namespace net
         }
     }
 
-    std::optional<Url> ParseUrl(std::string_view url)
+    std::optional<Url> ParseUrl(std::string_view strUrl)
     {
-        const size_t schemeEnd = url.find("://");
+        const size_t schemeEnd = strUrl.find("://");
         if (schemeEnd == std::string_view::npos)
             return std::nullopt;
 
         Url out;
-        const std::string_view scheme = url.substr(0, schemeEnd);
+        const std::string_view scheme = strUrl.substr(0, schemeEnd);
         if (EqualsNoCase(scheme, "http"))
             out = { false, false };
         else if (EqualsNoCase(scheme, "https"))
@@ -185,7 +185,7 @@ namespace net
         else
             return std::nullopt;
 
-        std::string_view rest = url.substr(schemeEnd + 3);
+        std::string_view rest = strUrl.substr(schemeEnd + 3);
         if (const size_t hash = rest.find('#'); hash != std::string_view::npos)
             rest = rest.substr(0, hash);
 
@@ -266,9 +266,9 @@ namespace net
         return *s_pIo;
     }
 
-    ssl::context& ClientTlsContext(bool verifyPeer)
+    ssl::context& ClientTlsContext(bool bVerifyPeer)
     {
-        if (verifyPeer)
+        if (bVerifyPeer)
         {
             std::call_once(s_tlsVerifyOnce, [] { s_pTlsVerify = MakeClientContext(true); });
             return *s_pTlsVerify;

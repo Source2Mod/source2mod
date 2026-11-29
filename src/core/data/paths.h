@@ -43,7 +43,7 @@ namespace paths
         const char* PluginsDirectory() override;
         const char* SharedDirectory() override;
         const char* PluginConfigDirectory() override { return PluginConfigDirectory(PluginId(0)); }
-        const char* PluginConfigDirectory(PluginId owner);
+        const char* PluginConfigDirectory(PluginId nOwner);
 
     private:
         // The interface hands out const char*, so the strings have to outlive

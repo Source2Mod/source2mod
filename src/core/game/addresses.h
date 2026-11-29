@@ -109,7 +109,7 @@ namespace addresses
     class Addresses
     {
     public:
-        DynLibUtils::CModule& GetOrLoadModule(void* ptr);
+        DynLibUtils::CModule& GetOrLoadModule(void* pPtr);
 
         CBaseEntity_CreateEntityByName_t CBaseEntity_CreateEntityByName();
         CEntityInstance_AcceptInput_t CEntityInstance_AcceptInput();

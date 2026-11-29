@@ -73,27 +73,27 @@ namespace virtualhooks {
         /// It goes on with the first such hook, then stays until shutdown.
         void WantSendNetMessage();
     public:
-        KHook::Return<void> Hook_GameFrame(ISource2Server* pThis, bool simulating, bool bFirstTick, bool bLastTick);
-        KHook::Return<void> Hook_GameFramePre(ISource2Server* pThis, bool simulating, bool bFirstTick, bool bLastTick);
+        KHook::Return<void> Hook_GameFrame(ISource2Server* pThis, bool bSimulating, bool bFirstTick, bool bLastTick);
+        KHook::Return<void> Hook_GameFramePre(ISource2Server* pThis, bool bSimulating, bool bFirstTick, bool bLastTick);
         KHook::Return<void> Hook_StartupServer(INetworkServerService* pThis, const GameSessionConfiguration_t& config, ISource2WorldSession* pWorldSession, const char* pszMapName);
         KHook::Return<void> Hook_StartupServerPre(INetworkServerService* pThis, const GameSessionConfiguration_t& config, ISource2WorldSession* pWorldSession, const char* pszMapName);
         KHook::Return<void> Hook_DispatchConCommand(ICvar* pThis, ConCommandRef cmd, const CCommandContext& ctx, const CCommand& args);
         KHook::Return<void> Hook_DispatchConCommandPost(ICvar* pThis, ConCommandRef cmd, const CCommandContext& ctx, const CCommand& args);
         KHook::Return<void> Hook_ClientCommand(ISource2GameClients* pThis, CPlayerSlot slot, const CCommand& args);
-        KHook::Return<void> Hook_ClientPutInServer(ISource2GameClients* pThis, CPlayerSlot slot, const char* pszName, ClientPutInServerType_t type, uint64 xuid);
-        KHook::Return<void> Hook_ClientPutInServerPre(ISource2GameClients* pThis, CPlayerSlot slot, const char* pszName, ClientPutInServerType_t type, uint64 xuid);
+        KHook::Return<void> Hook_ClientPutInServer(ISource2GameClients* pThis, CPlayerSlot slot, const char* pszName, ClientPutInServerType_t eType, uint64 nXuid);
+        KHook::Return<void> Hook_ClientPutInServerPre(ISource2GameClients* pThis, CPlayerSlot slot, const char* pszName, ClientPutInServerType_t eType, uint64 nXuid);
         KHook::Return<void> Hook_ClientVoice(ISource2GameClients* pThis, CPlayerSlot slot);
         KHook::Return<void> Hook_ClientVoicePre(ISource2GameClients* pThis, CPlayerSlot slot);
         KHook::Return<void> Hook_ClientSettingsChanged(ISource2GameClients* pThis, CPlayerSlot slot);
         KHook::Return<void> Hook_ClientSettingsChangedPre(ISource2GameClients* pThis, CPlayerSlot slot);
         KHook::Return<void> Hook_ClientFullyConnect(ISource2GameClients* pThis, CPlayerSlot slot);
         KHook::Return<void> Hook_ClientFullyConnectPre(ISource2GameClients* pThis, CPlayerSlot slot);
-        KHook::Return<void> Hook_ClientDisconnect(ISource2GameClients* pThis, CPlayerSlot slot, ENetworkDisconnectionReason reason, const char* pszName, uint64 xuid, const char* pszNetworkID);
-        KHook::Return<void> Hook_ClientDisconnectPost(ISource2GameClients* pThis, CPlayerSlot slot, ENetworkDisconnectionReason reason, const char* pszName, uint64 xuid, const char* pszNetworkID);
-        KHook::Return<bool> Hook_ClientConnect(ISource2GameClients* pThis, CPlayerSlot slot, const char* pszName, uint64 xuid, const char* pszNetworkID, bool unk1, CBufferString* pRejectReason);
-        KHook::Return<bool> Hook_ClientConnectPost(ISource2GameClients* pThis, CPlayerSlot slot, const char* pszName, uint64 xuid, const char* pszNetworkID, bool unk1, CBufferString* pRejectReason);
-        KHook::Return<void> Hook_OnClientConnected(ISource2GameClients* pThis, CPlayerSlot slot, const char* pszName, uint64 xuid, const char* pszNetworkID, const char* pszAddress, bool bFakePlayer);
-        KHook::Return<void> Hook_OnClientConnectedPre(ISource2GameClients* pThis, CPlayerSlot slot, const char* pszName, uint64 xuid, const char* pszNetworkID, const char* pszAddress, bool bFakePlayer);
+        KHook::Return<void> Hook_ClientDisconnect(ISource2GameClients* pThis, CPlayerSlot slot, ENetworkDisconnectionReason eReason, const char* pszName, uint64 nXuid, const char* pszNetworkID);
+        KHook::Return<void> Hook_ClientDisconnectPost(ISource2GameClients* pThis, CPlayerSlot slot, ENetworkDisconnectionReason eReason, const char* pszName, uint64 nXuid, const char* pszNetworkID);
+        KHook::Return<bool> Hook_ClientConnect(ISource2GameClients* pThis, CPlayerSlot slot, const char* pszName, uint64 nXuid, const char* pszNetworkID, bool bUnk1, CBufferString* pRejectReason);
+        KHook::Return<bool> Hook_ClientConnectPost(ISource2GameClients* pThis, CPlayerSlot slot, const char* pszName, uint64 nXuid, const char* pszNetworkID, bool bUnk1, CBufferString* pRejectReason);
+        KHook::Return<void> Hook_OnClientConnected(ISource2GameClients* pThis, CPlayerSlot slot, const char* pszName, uint64 nXuid, const char* pszNetworkID, const char* pszAddress, bool bFakePlayer);
+        KHook::Return<void> Hook_OnClientConnectedPre(ISource2GameClients* pThis, CPlayerSlot slot, const char* pszName, uint64 nXuid, const char* pszNetworkID, const char* pszAddress, bool bFakePlayer);
         KHook::Return<void> Hook_ClientSvcUserMessage(ISource2GameClients* pThis, CPlayerSlot slot, int nType, uint32 nSize, const void* pBuffer);
         KHook::Return<void> Hook_GameServerSteamAPIActivated(ISource2Server* pThis);
         KHook::Return<void> Hook_GameServerSteamAPIActivatedPre(ISource2Server* pThis);
@@ -101,16 +101,16 @@ namespace virtualhooks {
         KHook::Return<void> Hook_GameServerSteamAPIDeactivatedPost(ISource2Server* pThis);
         KHook::Return<void> Hook_ServerHibernationUpdatePre(ISource2Server* pThis, bool bHibernating);
         KHook::Return<void> Hook_ServerHibernationUpdate(ISource2Server* pThis, bool bHibernating);
-        KHook::Return<void> Hook_PostEventAbstract(IGameEventSystem* pThis, CSplitScreenSlot nSlot, bool bLocalOnly, int nClientCount, const uint64* clients, NetMessageInfo_t* pEvent, const CNetMessage* pData, unsigned long nSize, NetChannelBufType_t bufType);
+        KHook::Return<void> Hook_PostEventAbstract(IGameEventSystem* pThis, CSplitScreenSlot nSlot, bool bLocalOnly, int nClientCount, const uint64* clients, NetMessageInfo_t* pEvent, const CNetMessage* pData, unsigned long nSize, NetChannelBufType_t eBufType);
         KHook::Return<void> Hook_OnServerGamePostSimulate(IGameSystem* pThis, const EventServerGamePostSimulate_t* const pMsg);
-        KHook::Return<int>  Hook_LoadEventsFromFile(IGameEventManager2* pThis, const char* filename, bool bSearchAll);
-        KHook::Return<int>  Hook_LoadEventsFromFilePre(IGameEventManager2* pThis, const char* filename, bool bSearchAll);
+        KHook::Return<int>  Hook_LoadEventsFromFile(IGameEventManager2* pThis, const char* pszFilename, bool bSearchAll);
+        KHook::Return<int>  Hook_LoadEventsFromFilePre(IGameEventManager2* pThis, const char* pszFilename, bool bSearchAll);
         KHook::Return<bool> Hook_FireEvent(IGameEventManager2* pThis, IGameEvent* event, bool bDontBroadcast);
-        KHook::Return<bool> Hook_FireEventPost(IGameEventManager2* pThis, IGameEvent* event, bool bDontBroadcast);
-        KHook::Return<void> Hook_FreeEvent(IGameEventManager2* pThis, IGameEvent* event);
-        KHook::Return<bool> Hook_SendNetMessage(CServerSideClientBase* pThis, const CNetMessage* pData, NetChannelBufType_t bufType);
+        KHook::Return<bool> Hook_FireEventPost(IGameEventManager2* pThis, IGameEvent* pEvent, bool bDontBroadcast);
+        KHook::Return<void> Hook_FreeEvent(IGameEventManager2* pThis, IGameEvent* pEvent);
+        KHook::Return<bool> Hook_SendNetMessage(CServerSideClientBase* pThis, const CNetMessage* pData, NetChannelBufType_t eBufType);
         KHook::Return<bool> Hook_FilterMessage(INetworkMessageProcessingPreFilter* pThis, const CNetMessage* pData, INetChannel* pChannel);
-        KHook::Return<void> Hook_CheckTransmit(ISource2GameEntities* pThis, CCheckTransmitInfo** ppInfoList, int nInfoCount, CBitVec<16384>& unionTransmitEdicts, CBitVec<16384>& unionTransmitEdicts2, const Entity2Networkable_t** pNetworkables, const uint16* pEntityIndicies, int nEntities);
+        KHook::Return<void> Hook_CheckTransmit(ISource2GameEntities* pThis, CCheckTransmitInfo** ppInfoList, int nInfoCount, CBitVec<16384>& unionTransmitEdicts, CBitVec<16384>& unionTransmitEdicts2, const Entity2Networkable_t** ppNetworkables, const uint16* pEntityIndicies, int nEntities);
     protected:
         // KHook hooks only come down in their destructor, so they live behind
         // plain pointers: new in the constructor, delete in DestructListeners().
@@ -180,7 +180,7 @@ namespace virtualhooks {
     /// Host_Say ran for a say line (the PlayerChat point, gamehooks.cpp);
     /// @p blocked: a Source2Mod handler superseded it. Feeds the core's own
     /// player_chat event.
-    void OnPlayerChatSaid(const PlayerChatContext& ctx, bool blocked);
+    void OnPlayerChatSaid(const PlayerChatContext& ctx, bool bBlocked);
 
     /// The say line being dispatched is a silent trigger for no command of
     /// Source2Mod's: Host_Say skips it before any PlayerChat handler, so

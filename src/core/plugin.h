@@ -47,18 +47,18 @@
 class Source2ModCore : public ISmmPlugin, public IMetamodListener
 {
 public:
-    bool Load(PluginId id, ISmmAPI *ismm, char *error, size_t maxlen, bool late) override;
-    bool Unload(char *error, size_t maxlen) override;
+    bool Load(PluginId id, ISmmAPI *ismm, char *error, size_t maxlen, bool bLate) override;
+    bool Unload(char *pszError, size_t nMaxlen) override;
     void AllPluginsLoaded() override;
 
     /// Answers an interface query from a plain metamod plugin by asking the
     /// source2mod's own plugins. Without this the bridge is one-way: a source2mod
     /// plugin can reach a metamod one through MetaFactory, but not the reverse.
-    void* OnMetamodQuery(const char* iface, int* ret) override;
+    void* OnMetamodQuery(const char* pszIface, int* pRet) override;
 public:
-    void OnPluginLoad(PluginId id) override;
-    void OnPluginUnload(PluginId id) override;
-    void OnLevelInit(char const* pMapName, char const* pMapEntities, char const* pOldLevel, char const* pLandmarkName, bool loadGame, bool background) override;
+    void OnPluginLoad(PluginId nId) override;
+    void OnPluginUnload(PluginId nId) override;
+    void OnLevelInit(char const* pszMapName, char const* pszMapEntities, char const* pszOldLevel, char const* pszLandmarkName, bool bLoadGame, bool bBackground) override;
     void OnLevelShutdown() override;
 public:
     const char *GetAuthor() override;

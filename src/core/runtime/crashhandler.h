@@ -66,15 +66,15 @@ namespace crashhandler
     {
     public:
         appsystem::SystemId GetSystemId() const override { return appsystem::SystemId::CrashHandler; }
-        bool Init(char* error, size_t maxlen) override;
+        bool Init(char* pszError, size_t nMaxlen) override;
         void Shutdown() override;
-        void OnGameFrame(bool simulating) override;
+        void OnGameFrame(bool bSimulating) override;
         void OnSteamAPIActivated() override;
 
-        bool AddListener(ISource2ModCrashListener* listener) override { return AddListener(PluginId(0), listener); }
-        bool AddListener(PluginId owner, ISource2ModCrashListener* listener);
-        void RemoveListener(ISource2ModCrashListener* listener) override;
-        void RemoveAllForPlugin(PluginId id) override;
+        bool AddListener(ISource2ModCrashListener* pListener) override { return AddListener(PluginId(0), pListener); }
+        bool AddListener(PluginId nOwner, ISource2ModCrashListener* pListener);
+        void RemoveListener(ISource2ModCrashListener* pListener) override;
+        void RemoveAllForPlugin(PluginId nId) override;
     };
     extern CrashListeners crashListeners;
 
@@ -104,6 +104,6 @@ namespace crashhandler
     /// Memory every dump carries from now on (breakpad's app memory), as
     /// Accelerator does with its plugin contexts. Kept across reinstalls of
     /// the handler and registered as soon as there is one.
-    void RegisterAppMemory(void* ptr, size_t length);
-    void UnregisterAppMemory(void* ptr);
+    void RegisterAppMemory(void* pPtr, size_t nLength);
+    void UnregisterAppMemory(void* pPtr);
 }

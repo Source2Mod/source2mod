@@ -50,9 +50,9 @@
 
 namespace mysql
 {
-    std::string SqlitePath(const std::string& database)
+    std::string SqlitePath(const std::string& strDatabase)
     {
-        std::filesystem::path path(database.empty() ? std::string("source2mod.sq3") : database);
+        std::filesystem::path path(strDatabase.empty() ? std::string("source2mod.sq3") : strDatabase);
         if (!path.is_absolute())
             path = std::filesystem::path(paths::pathsManager.RootDirectory()) / "data" / path;
 
@@ -65,7 +65,7 @@ namespace mysql
         return path.string();
     }
 
-    sqlite3* SqliteOpen(const OwnedConnectionInfo& info, std::string* error, unsigned int* errorCode)
+    sqlite3* SqliteOpen(const OwnedConnectionInfo& info, std::string* pError, unsigned int* pErrorCode)
     {
         const std::string path = SqlitePath(info.m_sDatabase);
 
@@ -73,10 +73,10 @@ namespace mysql
         const int rc = sqlite3_open_v2(path.c_str(), &db, SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE | SQLITE_OPEN_FULLMUTEX, nullptr);
         if (rc != SQLITE_OK)
         {
-            if (error)
-                *error = db ? sqlite3_errmsg(db) : sqlite3_errstr(rc);
-            if (errorCode)
-                *errorCode = (unsigned int)rc;
+            if (pError)
+                *pError = db ? sqlite3_errmsg(db) : sqlite3_errstr(rc);
+            if (pErrorCode)
+                *pErrorCode = (unsigned int)rc;
             sqlite3_close(db);
             return nullptr;
         }
@@ -89,9 +89,9 @@ namespace mysql
 
     namespace
     {
-        int SqliteType(int type)
+        int SqliteType(int nType)
         {
-            switch (type)
+            switch (nType)
             {
                 case SQLITE_INTEGER: return SOURCE2MOD_SQL_TYPE_LONGLONG;
                 case SQLITE_FLOAT: return SOURCE2MOD_SQL_TYPE_DOUBLE;
@@ -102,23 +102,23 @@ namespace mysql
         }
     }
 
-    bool SqliteRun(sqlite3* db, const std::string& sql, std::vector<MySQLResultSet>* sets, unsigned int* insertId,
-                   unsigned int* affectedRows, std::string* error, unsigned int* errorCode)
+    bool SqliteRun(sqlite3* pDb, const std::string& strSql, std::vector<MySQLResultSet>* pSets, unsigned int* pInsertId,
+                   unsigned int* pAffectedRows, std::string* pError, unsigned int* pErrorCode)
     {
-        const char* tail = sql.c_str();
-        const char* end = tail + sql.size();
+        const char* tail = strSql.c_str();
+        const char* end = tail + strSql.size();
         int changes = 0;
 
         while (tail < end)
         {
             sqlite3_stmt* stmt = nullptr;
-            const int prc = sqlite3_prepare_v2(db, tail, (int)(end - tail), &stmt, &tail);
+            const int prc = sqlite3_prepare_v2(pDb, tail, (int)(end - tail), &stmt, &tail);
             if (prc != SQLITE_OK)
             {
-                if (error)
-                    *error = sqlite3_errmsg(db);
-                if (errorCode)
-                    *errorCode = (unsigned int)prc;
+                if (pError)
+                    *pError = sqlite3_errmsg(pDb);
+                if (pErrorCode)
+                    *pErrorCode = (unsigned int)prc;
                 return false;
             }
 
@@ -172,43 +172,43 @@ namespace mysql
 
             if (rc != SQLITE_DONE)
             {
-                if (error)
-                    *error = sqlite3_errmsg(db);
-                if (errorCode)
-                    *errorCode = (unsigned int)rc;
+                if (pError)
+                    *pError = sqlite3_errmsg(pDb);
+                if (pErrorCode)
+                    *pErrorCode = (unsigned int)rc;
                 sqlite3_finalize(stmt);
                 return false;
             }
 
             if (columns == 0)
-                changes = sqlite3_changes(db);
-            else if (sets)
+                changes = sqlite3_changes(pDb);
+            else if (pSets)
             {
                 for (auto& field : set.m_vecFields)
                 {
                     if (!typed)
                         field.m_nType = SOURCE2MOD_SQL_TYPE_STRING;
                 }
-                sets->push_back(std::move(set));
+                pSets->push_back(std::move(set));
             }
 
             sqlite3_finalize(stmt);
         }
 
-        if (insertId)
-            *insertId = (unsigned int)sqlite3_last_insert_rowid(db);
-        if (affectedRows)
-            *affectedRows = (unsigned int)changes;
+        if (pInsertId)
+            *pInsertId = (unsigned int)sqlite3_last_insert_rowid(pDb);
+        if (pAffectedRows)
+            *pAffectedRows = (unsigned int)changes;
         return true;
     }
 
-    std::string SqliteEscape(const char* text)
+    std::string SqliteEscape(const char* pszText)
     {
         std::string out;
-        if (!text)
+        if (!pszText)
             return out;
 
-        for (const char* c = text; *c; c++)
+        for (const char* c = pszText; *c; c++)
         {
             if (*c == '\'')
                 out.push_back('\'');
@@ -217,23 +217,23 @@ namespace mysql
         return out;
     }
 
-    bool SqliteFormatQuery(const std::string& query, const std::vector<std::string>& params, std::string* out, std::string* error)
+    bool SqliteFormatQuery(const std::string& strQuery, const std::vector<std::string>& params, std::string* pOut, std::string* pError)
     {
-        out->clear();
-        out->reserve(query.size() + params.size() * 16);
+        pOut->clear();
+        pOut->reserve(strQuery.size() + params.size() * 16);
 
         size_t next = 0;
         char quote = '\0';
 
-        for (size_t i = 0; i < query.size(); i++)
+        for (size_t i = 0; i < strQuery.size(); i++)
         {
-            const char c = query[i];
+            const char c = strQuery[i];
 
             // Inside a literal a ? is a question mark; SQLite doubles quotes
             // and has no backslash escapes.
             if (quote != '\0')
             {
-                out->push_back(c);
+                pOut->push_back(c);
                 if (c == quote)
                     quote = '\0';
                 continue;
@@ -242,56 +242,56 @@ namespace mysql
             if (c == '\'' || c == '"' || c == '`')
             {
                 quote = c;
-                out->push_back(c);
+                pOut->push_back(c);
                 continue;
             }
 
             if (c != '?')
             {
-                out->push_back(c);
+                pOut->push_back(c);
                 continue;
             }
 
-            const bool identifier = (i + 1 < query.size() && query[i + 1] == '?');
+            const bool identifier = (i + 1 < strQuery.size() && strQuery[i + 1] == '?');
             if (identifier)
                 i++;
 
             if (next >= params.size())
             {
-                *error = "Serverless query has more placeholders than parameters";
+                *pError = "Serverless query has more placeholders than parameters";
                 return false;
             }
 
             const std::string& value = params[next++];
             const char q = identifier ? '"' : '\'';
 
-            out->push_back(q);
+            pOut->push_back(q);
             for (const char v : value)
             {
                 if (v == q)
-                    out->push_back(q);
-                out->push_back(v);
+                    pOut->push_back(q);
+                pOut->push_back(v);
             }
-            out->push_back(q);
+            pOut->push_back(q);
         }
 
         if (quote != '\0')
         {
-            *error = "Serverless query has an unterminated string literal";
+            *pError = "Serverless query has an unterminated string literal";
             return false;
         }
 
         if (next != params.size())
         {
-            *error = "Serverless query has more parameters than placeholders";
+            *pError = "Serverless query has more parameters than placeholders";
             return false;
         }
 
         return true;
     }
 
-    SQLiteConnection::SQLiteConnection(PluginId owner, const Source2ModSQLConnectionInfo& info)
-        : m_info(info), m_owner(owner)
+    SQLiteConnection::SQLiteConnection(PluginId nOwner, const Source2ModSQLConnectionInfo& info)
+        : m_info(info), m_owner(nOwner)
     {
         m_info.m_eDriver = SOURCE2MOD_SQL_DRIVER_SQLITE;
     }
@@ -395,10 +395,10 @@ namespace mysql
         });
     }
 
-    void SQLiteConnection::Query(char* query, Source2ModSQLQueryCallbackFunc callback)
+    void SQLiteConnection::Query(char* pszQuery, Source2ModSQLQueryCallbackFunc callback)
     {
         auto cb = std::make_shared<Source2ModSQLQueryCallbackFunc>(std::move(callback));
-        Post([this, cb, sql = std::string(query ? query : "")]() -> Task {
+        Post([this, cb, sql = std::string(pszQuery ? pszQuery : "")]() -> Task {
             std::string error;
             std::vector<MySQLResultSet> sets;
             unsigned int insertId = 0, affected = 0;
@@ -419,18 +419,18 @@ namespace mysql
         });
     }
 
-    void SQLiteConnection::Query(const char* query, Source2ModSQLQueryCallbackFunc callback, ...)
+    void SQLiteConnection::Query(const char* pszQuery, Source2ModSQLQueryCallbackFunc callback, ...)
     {
         va_list args;
         va_start(args, callback);
 
         va_list vaCopy;
         va_copy(vaCopy, args);
-        const int len = std::vsnprintf(nullptr, 0, query, vaCopy);
+        const int len = std::vsnprintf(nullptr, 0, pszQuery, vaCopy);
         va_end(vaCopy);
 
         std::vector<char> buffer(len > 0 ? len + 1 : 1);
-        std::vsnprintf(buffer.data(), buffer.size(), query, args);
+        std::vsnprintf(buffer.data(), buffer.size(), pszQuery, args);
         va_end(args);
 
         Query(buffer.data(), std::move(callback));
@@ -447,7 +447,7 @@ namespace mysql
             int failIndex = -1;
             auto results = std::make_shared<std::vector<std::unique_ptr<CMySQLStoredQuery>>>();
 
-            auto simple = [this](const char* sql) { return sqlite3_exec(m_db, sql, nullptr, nullptr, nullptr) == SQLITE_OK; };
+            auto simple = [this](const char* pszSql) { return sqlite3_exec(m_db, pszSql, nullptr, nullptr, nullptr) == SQLITE_OK; };
 
             if (!m_db)
                 error = "not connected";

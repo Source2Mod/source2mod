@@ -54,24 +54,24 @@ namespace net
         constexpr int kMaxRedirects = 5;
         constexpr uint64_t kBodyLimit = 64ull << 20;
 
-        void Start(HttpRequest request, std::function<void(HttpResult)> done, int redirects);
+        void Start(HttpRequest request, std::function<void(HttpResult)> done, int nRedirects);
 
         void Finish(std::function<void(HttpResult)> done, HttpResult result)
         {
             PostToMain([done = std::move(done), result = std::move(result)]() mutable { done(std::move(result)); });
         }
 
-        bool IsRedirect(int status)
+        bool IsRedirect(int nStatus)
         {
-            return status == 301 || status == 302 || status == 303 || status == 307 || status == 308;
+            return nStatus == 301 || nStatus == 302 || nStatus == 303 || nStatus == 307 || nStatus == 308;
         }
 
         /// @p location against the URL it came from: absolute, host-relative
         /// ("/path") or relative to the current path.
-        std::string ResolveLocation(const Url& from, std::string_view location)
+        std::string ResolveLocation(const Url& from, std::string_view strLocation)
         {
-            if (location.find("://") != std::string_view::npos)
-                return std::string(location);
+            if (strLocation.find("://") != std::string_view::npos)
+                return std::string(strLocation);
 
             std::string base = from.tls ? "https://" : "http://";
             if (from.host.find(':') != std::string::npos)
@@ -81,12 +81,12 @@ namespace net
             if (from.port != (from.tls ? 443 : 80))
                 base += ":" + std::to_string(from.port);
 
-            if (!location.empty() && location.front() == '/')
-                return base + std::string(location);
+            if (!strLocation.empty() && strLocation.front() == '/')
+                return base + std::string(strLocation);
 
             std::string dir = from.target.substr(0, from.target.find('?'));
             dir = dir.substr(0, dir.rfind('/') + 1);
-            return base + dir + std::string(location);
+            return base + dir + std::string(strLocation);
         }
 
         template <class Stream>
@@ -96,9 +96,9 @@ namespace net
 
         public:
             Session(asio::any_io_executor ex, Url url, HttpRequest request,
-                    std::function<void(HttpResult)> done, int redirects)
+                    std::function<void(HttpResult)> done, int nRedirects)
                 : m_resolver(ex), m_stream(MakeStream(ex, request.verifyPeer)), m_url(std::move(url)),
-                  m_request(std::move(request)), m_done(std::move(done)), m_redirects(redirects)
+                  m_request(std::move(request)), m_done(std::move(done)), m_redirects(nRedirects)
             {
             }
 
@@ -142,10 +142,10 @@ namespace net
             }
 
         private:
-            static Stream MakeStream(asio::any_io_executor ex, bool verifyPeer)
+            static Stream MakeStream(asio::any_io_executor ex, bool bVerifyPeer)
             {
                 if constexpr (kTls)
-                    return Stream(ex, ClientTlsContext(verifyPeer));
+                    return Stream(ex, ClientTlsContext(bVerifyPeer));
                 else
                     return Stream(ex);
             }
@@ -240,12 +240,12 @@ namespace net
                 Finish(std::move(m_done), std::move(result));
             }
 
-            void Fail(const char* what, beast::error_code ec) { Fail(std::string(what) + ": " + ec.message()); }
+            void Fail(const char* pszWhat, beast::error_code ec) { Fail(std::string(pszWhat) + ": " + ec.message()); }
 
-            void Fail(std::string error)
+            void Fail(std::string strError)
             {
                 HttpResult result;
-                result.error = std::move(error);
+                result.error = std::move(strError);
                 Finish(std::move(m_done), std::move(result));
             }
 
@@ -261,7 +261,7 @@ namespace net
             bhttp::response_parser<bhttp::string_body> m_parser;
         };
 
-        void Start(HttpRequest request, std::function<void(HttpResult)> done, int redirects)
+        void Start(HttpRequest request, std::function<void(HttpResult)> done, int nRedirects)
         {
             std::optional<Url> url = ParseUrl(request.url);
             if (!url || url->websocket)
@@ -276,13 +276,13 @@ namespace net
             if (tls)
             {
                 auto session = std::make_shared<Session<beast::ssl_stream<beast::tcp_stream>>>(
-                    ex, std::move(*url), std::move(request), std::move(done), redirects);
+                    ex, std::move(*url), std::move(request), std::move(done), nRedirects);
                 asio::post(ex, [session] { session->Run(); });
             }
             else
             {
                 auto session = std::make_shared<Session<beast::tcp_stream>>(
-                    ex, std::move(*url), std::move(request), std::move(done), redirects);
+                    ex, std::move(*url), std::move(request), std::move(done), nRedirects);
                 asio::post(ex, [session] { session->Run(); });
             }
         }

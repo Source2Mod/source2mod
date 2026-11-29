@@ -71,45 +71,45 @@ namespace appsystem
 
         /// False stops the load; @p error says why. What a server can run
         /// without reports nothing and answers true.
-        virtual bool Init(char* error, size_t maxlen) { return true; }
+        virtual bool Init(char* pszError, size_t nMaxlen) { return true; }
         virtual void Shutdown() {}
 
-        virtual void OnGameFrame(bool simulating) {}
+        virtual void OnGameFrame(bool bSimulating) {}
         /// After the plugins' GameFrame hooks.
         virtual void OnGameFramePost() {}
         virtual void OnPostSimulate() {}
-        virtual void OnLevelInit(const char* mapName) {}
+        virtual void OnLevelInit(const char* pszMapName) {}
         virtual void OnLevelShutdown() {}
         virtual void OnSteamAPIActivated() {}
         virtual void OnSteamAPIDeactivated() {}
         /// Ahead of the plugins' hooks.
-        virtual void OnClientPutInServer(CPlayerSlot slot, int type, uint64 xuid) {}
+        virtual void OnClientPutInServer(CPlayerSlot slot, int nType, uint64 nXuid) {}
         /// Ahead of the plugins' hooks.
         virtual void OnClientDisconnect(CPlayerSlot slot) {}
         /// After them: theirs is the last look at who the player was.
         virtual void OnClientDisconnectPost(CPlayerSlot slot) {}
         virtual void OnEntityDeleted(CEntityInstance* pEntity) {}
         /// Whatever plugin @p id left here holds code in its library.
-        virtual void RemoveAllForPlugin(PluginId id) {}
+        virtual void RemoveAllForPlugin(PluginId nId) {}
 
     private:
         friend struct Registry;
         ISource2ModAppSystem* m_pNext;
     };
 
-    bool InitAll(char* error, size_t maxlen);
+    bool InitAll(char* pszError, size_t nMaxlen);
     void ShutdownAll();
 
-    void GameFrame(bool simulating);
+    void GameFrame(bool bSimulating);
     void GameFramePost();
     void PostSimulate();
-    void LevelInit(const char* mapName);
+    void LevelInit(const char* pszMapName);
     void LevelShutdown();
     void SteamAPIActivated();
     void SteamAPIDeactivated();
-    void ClientPutInServer(CPlayerSlot slot, int type, uint64 xuid);
+    void ClientPutInServer(CPlayerSlot slot, int nType, uint64 nXuid);
     void ClientDisconnect(CPlayerSlot slot);
     void ClientDisconnectPost(CPlayerSlot slot);
     void EntityDeleted(CEntityInstance* pEntity);
-    void RemoveAllForPlugin(PluginId id);
+    void RemoveAllForPlugin(PluginId nId);
 }

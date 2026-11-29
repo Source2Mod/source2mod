@@ -91,89 +91,89 @@ namespace sourcepawn::crashinfo
             uint32_t depth;
         };
 
-        const Slot* FindSlot(const Model& m, uint64_t runtime)
+        const Slot* FindSlot(const Model& m, uint64_t nRuntime)
         {
-            if (!runtime)
+            if (!nRuntime)
                 return nullptr;
             for (size_t i = 0; i < m.numSlots; ++i)
             {
-                if (m.slots[i].runtime == runtime)
+                if (m.slots[i].runtime == nRuntime)
                     return &m.slots[i];
             }
             return nullptr;
         }
 
-        const char* FunctionByFuncId(const Slot* slot, uint32_t funcid)
+        const char* FunctionByFuncId(const Slot* pSlot, uint32_t nFuncid)
         {
-            if (!slot || !(funcid & 1))
+            if (!pSlot || !(nFuncid & 1))
                 return nullptr;
-            const uint32_t index = funcid >> 1;
-            if (slot->v2)
-                return index < slot->numMethods ? slot->methods[index].name : nullptr;
-            return index < slot->numPublics ? slot->publics[index].name : nullptr;
+            const uint32_t index = nFuncid >> 1;
+            if (pSlot->v2)
+                return index < pSlot->numMethods ? pSlot->methods[index].name : nullptr;
+            return index < pSlot->numPublics ? pSlot->publics[index].name : nullptr;
         }
 
         // A JIT frame id: the method index in v2, the function's code offset
         // in v1. A v1 binary without RTTI falls back to the nearest public
         // below, which is what Throttle reports for SourceMod.
-        const char* FunctionByFrameId(const Slot* slot, uint32_t id, bool* nearest)
+        const char* FunctionByFrameId(const Slot* pSlot, uint32_t nId, bool* pNearest)
         {
-            *nearest = false;
-            if (!slot)
+            *pNearest = false;
+            if (!pSlot)
                 return nullptr;
-            if (slot->v2)
-                return id < slot->numMethods ? slot->methods[id].name : nullptr;
+            if (pSlot->v2)
+                return nId < pSlot->numMethods ? pSlot->methods[nId].name : nullptr;
 
-            for (uint32_t i = 0; i < slot->numMethods; ++i)
+            for (uint32_t i = 0; i < pSlot->numMethods; ++i)
             {
-                const Function& fn = slot->methods[i];
-                if (id >= fn.start && id < fn.end)
+                const Function& fn = pSlot->methods[i];
+                if (nId >= fn.start && nId < fn.end)
                     return fn.name;
             }
 
             const Function* best = nullptr;
-            for (uint32_t i = 0; i < slot->numPublics; ++i)
+            for (uint32_t i = 0; i < pSlot->numPublics; ++i)
             {
-                const Function& fn = slot->publics[i];
-                if (fn.name && fn.start <= id && (!best || fn.start > best->start))
+                const Function& fn = pSlot->publics[i];
+                if (fn.name && fn.start <= nId && (!best || fn.start > best->start))
                     best = &fn;
             }
             if (!best)
                 return nullptr;
-            *nearest = best->start != id;
+            *pNearest = best->start != nId;
             return best->name;
         }
 
         class Appender
         {
         public:
-            Appender(char* out, size_t maxlen) : m_out(out), m_max(maxlen)
+            Appender(char* pszOut, size_t nMaxlen) : m_out(pszOut), m_max(nMaxlen)
             {
                 if (m_max)
                     m_out[0] = '\0';
             }
 
-            Appender& operator()(const char* str)
+            Appender& operator()(const char* pszStr)
             {
-                if (!str || !*str)
-                    str = "<unknown>";
-                while (*str && m_len + 1 < m_max)
-                    m_out[m_len++] = *str++;
+                if (!pszStr || !*pszStr)
+                    pszStr = "<unknown>";
+                while (*pszStr && m_len + 1 < m_max)
+                    m_out[m_len++] = *pszStr++;
                 if (m_max)
                     m_out[m_len] = '\0';
                 return *this;
             }
 
-            Appender& Dec(uint64_t value)
+            Appender& Dec(uint64_t nValue)
             {
                 char buf[24];
                 char* p = buf + sizeof(buf);
                 *--p = '\0';
                 do
                 {
-                    *--p = char('0' + value % 10);
-                    value /= 10;
-                } while (value);
+                    *--p = char('0' + nValue % 10);
+                    nValue /= 10;
+                } while (nValue);
                 return (*this)(p);
             }
 
@@ -185,17 +185,17 @@ namespace sourcepawn::crashinfo
             size_t m_len = 0;
         };
 
-        bool ReadStack(const StackCopy* stack, uint64_t addr, void* out, size_t len)
+        bool ReadStack(const StackCopy* pStack, uint64_t nAddr, void* pOut, size_t nLen)
         {
-            if (addr < stack->base || addr + len < addr || addr + len > stack->base + stack->size)
+            if (nAddr < pStack->base || nAddr + nLen < nAddr || nAddr + nLen > pStack->base + pStack->size)
                 return false;
-            memcpy(out, stack->bytes + (addr - stack->base), len);
+            memcpy(pOut, pStack->bytes + (nAddr - pStack->base), nLen);
             return true;
         }
 
-        const char* SlotFile(const Slot* slot)
+        const char* SlotFile(const Slot* pSlot)
         {
-            return slot ? slot->file : nullptr;
+            return pSlot ? pSlot->file : nullptr;
         }
 
         struct ScriptFrame
@@ -207,9 +207,9 @@ namespace sourcepawn::crashinfo
 
         constexpr size_t kMaxFrames = 32;
 
-        size_t DescribeModel(char* out, size_t maxlen, const Model& m, const StackCopy* stack)
+        size_t DescribeModel(char* pszOut, size_t nMaxlen, const Model& m, const StackCopy* pStack)
         {
-            Appender a(out, maxlen);
+            Appender a(pszOut, nMaxlen);
             a("-------- SOURCEPAWN BEGIN --------\n");
 
             // The native being called and the script frames under it, from
@@ -222,7 +222,7 @@ namespace sourcepawn::crashinfo
             ScriptFrame frames[kMaxFrames];
             size_t numFrames = 0;
 
-            if (m.topRuntime && m.exitFp && stack && m.exitFp >= stack->sp && m.exitFp < stack->base + stack->size)
+            if (m.topRuntime && m.exitFp && pStack && m.exitFp >= pStack->sp && m.exitFp < pStack->base + pStack->size)
             {
                 const Slot* slot = FindSlot(m, m.topRuntime);
                 uint64_t fp = m.exitFp;
@@ -230,7 +230,7 @@ namespace sourcepawn::crashinfo
                 {
                     sp::FrameLayout layout;
                     const uint64_t at = fp + sp::FrameLayout::kOffsetFromFp * int64_t(sizeof(intptr_t));
-                    if (!ReadStack(stack, at, &layout, sizeof(layout)))
+                    if (!ReadStack(pStack, at, &layout, sizeof(layout)))
                         break;
 
                     const auto type = sp::JitFrameType(layout.frame_type());
@@ -270,15 +270,15 @@ namespace sourcepawn::crashinfo
             // pointer on the crashed stack is a plugin the thread was in.
             bool scanned = false;
             const Slot* firstOnStack = nullptr;
-            if (stack && stack->sp >= stack->base && stack->sp < stack->base + stack->size)
+            if (pStack && pStack->sp >= pStack->base && pStack->sp < pStack->base + pStack->size)
             {
                 scanned = true;
                 memset(g_contextHits, 0, sizeof(g_contextHits));
-                const uint64_t end = stack->base + stack->size;
-                for (uint64_t addr = (stack->sp + 7) & ~uint64_t(7); addr + 8 <= end; addr += 8)
+                const uint64_t end = pStack->base + pStack->size;
+                for (uint64_t addr = (pStack->sp + 7) & ~uint64_t(7); addr + 8 <= end; addr += 8)
                 {
                     uint64_t value;
-                    memcpy(&value, stack->bytes + (addr - stack->base), sizeof(value));
+                    memcpy(&value, pStack->bytes + (addr - pStack->base), sizeof(value));
                     if (!value)
                         continue;
                     for (size_t i = 0; i < m.numSlots; ++i)
@@ -373,7 +373,7 @@ namespace sourcepawn::crashinfo
         class Writer
         {
         public:
-            explicit Writer(unsigned char* out) : m_out(out) {}
+            explicit Writer(unsigned char* pOut) : m_out(pOut) {}
 
             void U8(uint8_t v) { Raw(&v, sizeof(v)); }
             void U32(uint32_t v) { Raw(&v, sizeof(v)); }
@@ -470,14 +470,14 @@ namespace sourcepawn::crashinfo
 
         // ---- reading a dump ---------------------------------------------------
 
-        bool ReadDump(const DumpRegion* regions, size_t count, uint64_t addr, void* out, size_t len)
+        bool ReadDump(const DumpRegion* pRegions, size_t nCount, uint64_t nAddr, void* pOut, size_t nLen)
         {
-            for (size_t i = 0; i < count; ++i)
+            for (size_t i = 0; i < nCount; ++i)
             {
-                const DumpRegion& r = regions[i];
-                if (r.bytes && addr >= r.base && addr + len >= addr && addr + len <= r.base + r.size)
+                const DumpRegion& r = pRegions[i];
+                if (r.bytes && nAddr >= r.base && nAddr + nLen >= nAddr && nAddr + nLen <= r.base + r.size)
                 {
-                    memcpy(out, r.bytes + (addr - r.base), len);
+                    memcpy(pOut, r.bytes + (nAddr - r.base), nLen);
                     return true;
                 }
             }
@@ -487,7 +487,7 @@ namespace sourcepawn::crashinfo
         class Reader
         {
         public:
-            Reader(const uint8_t* p, size_t size) : m_p(p), m_end(p + size) {}
+            Reader(const uint8_t* p, size_t nSize) : m_p(p), m_end(p + nSize) {}
 
             bool U8(uint8_t* v) { return Raw(v, sizeof(*v)); }
             bool U32(uint32_t* v) { return Raw(v, sizeof(*v)); }
@@ -504,11 +504,11 @@ namespace sourcepawn::crashinfo
             size_t Left() const { return size_t(m_end - m_p); }
 
         private:
-            bool Raw(void* out, size_t n)
+            bool Raw(void* pOut, size_t n)
             {
                 if (size_t(m_end - m_p) < n)
                     return false;
-                memcpy(out, m_p, n);
+                memcpy(pOut, m_p, n);
                 m_p += n;
                 return true;
             }
@@ -518,9 +518,9 @@ namespace sourcepawn::crashinfo
         };
     }
 
-    void Track(ScriptPlugin* plugin)
+    void Track(ScriptPlugin* pPlugin)
     {
-        auto* runtime = static_cast<sp::BaseRuntime*>(plugin->Runtime());
+        auto* runtime = static_cast<sp::BaseRuntime*>(pPlugin->Runtime());
 
         if (!g_stateRegistered)
         {
@@ -540,7 +540,7 @@ namespace sourcepawn::crashinfo
                 continue;
 
             slot.v2 = runtime->AsV2() != nullptr;
-            strncpy(slot.file, plugin->FileName().c_str(), sizeof(slot.file) - 1);
+            strncpy(slot.file, pPlugin->FileName().c_str(), sizeof(slot.file) - 1);
             slot.file[sizeof(slot.file) - 1] = '\0';
 
             sp::SmxImage* image = runtime->image();
@@ -586,9 +586,9 @@ namespace sourcepawn::crashinfo
         SerializeBlock();
     }
 
-    void Untrack(ScriptPlugin* plugin)
+    void Untrack(ScriptPlugin* pPlugin)
     {
-        const uint64_t runtime = reinterpret_cast<uintptr_t>(plugin->Runtime());
+        const uint64_t runtime = reinterpret_cast<uintptr_t>(pPlugin->Runtime());
         for (Slot& slot : g_slots)
         {
             if (slot.runtime != runtime)
@@ -627,7 +627,7 @@ namespace sourcepawn::crashinfo
         }
     }
 
-    size_t Describe(char* out, size_t maxlen, const StackCopy* stack)
+    size_t Describe(char* pszOut, size_t nMaxlen, const StackCopy* pStack)
     {
         sp::Environment* env = sp::Environment::get();
         sp::InvokeFrame* top = env ? env->top() : nullptr;
@@ -639,20 +639,20 @@ namespace sourcepawn::crashinfo
         m.exitFp = env ? reinterpret_cast<uintptr_t>(env->exit_fp()) : 0;
         m.calls = g_state.calls;
         m.depth = g_state.depth;
-        return DescribeModel(out, maxlen, m, stack);
+        return DescribeModel(pszOut, nMaxlen, m, pStack);
     }
 
-    size_t DescribeFromDump(char* out, size_t maxlen, const DumpRegion* regions, size_t count, const StackCopy* stack)
+    size_t DescribeFromDump(char* pszOut, size_t nMaxlen, const DumpRegion* pRegions, size_t nCount, const StackCopy* pStack)
     {
-        if (maxlen)
-            out[0] = '\0';
+        if (nMaxlen)
+            pszOut[0] = '\0';
 
         const DumpRegion* blockRegion = nullptr;
         State state{};
         bool haveState = false;
-        for (size_t i = 0; i < count; ++i)
+        for (size_t i = 0; i < nCount; ++i)
         {
-            const DumpRegion& r = regions[i];
+            const DumpRegion& r = pRegions[i];
             uint64_t magic = 0;
             if (!r.bytes || r.size < sizeof(magic))
                 continue;
@@ -747,8 +747,8 @@ namespace sourcepawn::crashinfo
             const uint32_t numCalls = m.depth < kMaxCallDepth ? m.depth : kMaxCallDepth;
             m.topRuntime = numCalls ? state.calls[numCalls - 1].runtime : 0;
             if (state.exitFpAddress)
-                ReadDump(regions, count, state.exitFpAddress, &m.exitFp, sizeof(m.exitFp));
+                ReadDump(pRegions, nCount, state.exitFpAddress, &m.exitFp, sizeof(m.exitFp));
         }
-        return DescribeModel(out, maxlen, m, stack);
+        return DescribeModel(pszOut, nMaxlen, m, pStack);
     }
 }

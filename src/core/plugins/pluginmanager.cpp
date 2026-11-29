@@ -91,6 +91,7 @@
 #endif
 
 #include "core/hooks/hookid.h"
+#include "utils/format.h"
 
 PluginManager pluginManager;
 
@@ -145,7 +146,7 @@ static void CloseLib(LibHandle lib)
 // addresses and crashed. On Windows the copy is also what lets plugins/ be
 // written to while the plugin is loaded. Linux unlinks the copy right after
 // dlopen (the mapping stays); Windows deletes it when the library is freed.
-static std::string ShadowCopy(const char* fullPath, std::string& outError)
+static std::string ShadowCopy(const char* pszFullPath, std::string& strOutError)
 {
     namespace fs = std::filesystem;
     std::error_code ec;
@@ -171,12 +172,12 @@ static std::string ShadowCopy(const char* fullPath, std::string& outError)
 #endif
     static unsigned s_counter = 0;
 
-    const fs::path source(fullPath);
+    const fs::path source(pszFullPath);
     const fs::path copy = dir / (source.stem().string() + "." + std::to_string(pid) + "." + std::to_string(++s_counter) + source.extension().string());
 
     if (!fs::copy_file(source, copy, fs::copy_options::overwrite_existing, ec))
     {
-        outError = ec.message();
+        strOutError = ec.message();
         return {};
     }
 
@@ -212,11 +213,11 @@ static std::vector<std::filesystem::path> ListPluginFiles(const std::filesystem:
 
     std::sort(files.begin(), files.end(), [](const fs::path& a, const fs::path& b) {
         const std::string x = a.filename().string(), y = b.filename().string();
-        const bool less = std::lexicographical_compare(x.begin(), x.end(), y.begin(), y.end(), [](unsigned char c1, unsigned char c2) {
-            return std::tolower(c1) < std::tolower(c2);
+        const bool less = std::lexicographical_compare(x.begin(), x.end(), y.begin(), y.end(), [](unsigned char nC1, unsigned char nC2) {
+            return std::tolower(nC1) < std::tolower(nC2);
         });
-        const bool greater = std::lexicographical_compare(y.begin(), y.end(), x.begin(), x.end(), [](unsigned char c1, unsigned char c2) {
-            return std::tolower(c1) < std::tolower(c2);
+        const bool greater = std::lexicographical_compare(y.begin(), y.end(), x.begin(), x.end(), [](unsigned char nC1, unsigned char nC2) {
+            return std::tolower(nC1) < std::tolower(nC2);
         });
         return less || (!greater && x < y);
     });
@@ -228,19 +229,19 @@ static std::vector<std::filesystem::path> ListPluginFiles(const std::filesystem:
 // without ".smx"), else the one file whose name contains it. Several partial
 // matches are ambiguous rather than whichever the directory lists first --
 // "s2mt_cpp" must not load s2mt_cpp_scriptapi.smx.
-static std::string FindPluginBinary(std::string name, std::string& ambiguous)
+static std::string FindPluginBinary(std::string strName, std::string& strAmbiguous)
 {
     namespace fs = std::filesystem;
 
-    ambiguous.clear();
+    strAmbiguous.clear();
 
     auto dir = paths::GetPluginsDirectory();
 
     if (!fs::exists(dir) || !fs::is_directory(dir))
         return "";
 
-    if (name.size() > 4 && name.compare(name.size() - 4, 4, ".smx") == 0)
-        name.resize(name.size() - 4);
+    if (strName.size() > 4 && strName.compare(strName.size() - 4, 4, ".smx") == 0)
+        strName.resize(strName.size() - 4);
 
     std::vector<fs::path> partial;
 
@@ -255,10 +256,10 @@ static std::string FindPluginBinary(std::string name, std::string& ambiguous)
             continue;
 
         const std::string stem = path.stem().string();
-        if (stem == name)
+        if (stem == strName)
             return path.string();
 
-        if (stem.find(name) != std::string::npos)
+        if (stem.find(strName) != std::string::npos)
             partial.push_back(path);
     }
 
@@ -266,28 +267,28 @@ static std::string FindPluginBinary(std::string name, std::string& ambiguous)
         return partial.front().string();
 
     for (const auto& path : partial)
-        ambiguous += (ambiguous.empty() ? "" : ", ") + path.filename().string();
+        strAmbiguous += (strAmbiguous.empty() ? "" : ", ") + path.filename().string();
 
     return "";
 }
 
 #define FAIL(msg) \
     do { \
-        if (error && maxlen) snprintf(error, maxlen, "%s", msg); \
+        if (error && maxlen) utils::Format(error, maxlen, "%s", msg); \
         if (lib) CloseLib(lib); \
         return false; \
     } while(0)
 
 #define FAILF(fmt, ...) \
     do { \
-        if (error && maxlen) snprintf(error, maxlen, fmt, __VA_ARGS__); \
+        if (error && maxlen) utils::Format(error, maxlen, fmt, __VA_ARGS__); \
         if (lib) CloseLib(lib); \
         return false; \
     } while(0)
 
-bool PluginManager::IsPluginLoaded(const std::string& fullPath)
+bool PluginManager::IsPluginLoaded(const std::string& strFullPath)
 {
-    auto normalized = std::filesystem::weakly_canonical(fullPath).string();
+    auto normalized = std::filesystem::weakly_canonical(strFullPath).string();
 
     for (auto& p : m_plugins)
     {
@@ -300,12 +301,12 @@ bool PluginManager::IsPluginLoaded(const std::string& fullPath)
     return false;
 }
 
-bool PluginManager::LoadPluginFromPath(const char* fullPath, char* error, size_t maxlen, bool hotReload)
+bool PluginManager::LoadPluginFromPath(const char* fullPath, char* error, size_t maxlen, bool bHotReload)
 {
     // One extension for both kinds: a SourcePawn binary starts with the SMX
     // magic, anything else is a native plugin and goes to the loader.
     if (sourcepawn::IsScriptFile(fullPath))
-        return LoadScriptFromPath(fullPath, error, maxlen, hotReload);
+        return LoadScriptFromPath(fullPath, error, maxlen, bHotReload);
 
     std::string dlErr;
     std::string copyErr;
@@ -329,7 +330,7 @@ bool PluginManager::LoadPluginFromPath(const char* fullPath, char* error, size_t
     if (!lib)
     {
         if (error && maxlen)
-            snprintf(error, maxlen, "%s", dlErr.c_str());
+            utils::Format(error, maxlen, "%s", dlErr.c_str());
 
         FP_ERROR("Failed to load {}: {}", fullPath, dlErr);
         return false;
@@ -351,27 +352,27 @@ bool PluginManager::LoadPluginFromPath(const char* fullPath, char* error, size_t
         FAIL("Invalid plugin interface");
     }
 
-    return AddPlugin(fullPath, lib, plugin, nullptr, error, maxlen, hotReload);
+    return AddPlugin(fullPath, lib, plugin, nullptr, error, maxlen, bHotReload);
 }
 
-bool PluginManager::LoadScriptFromPath(const char* fullPath, char* error, size_t maxlen, bool hotReload)
+bool PluginManager::LoadScriptFromPath(const char* fullPath, char* pszError, size_t nMaxlen, bool bHotReload)
 {
     std::string err;
     auto script = sourcepawn::Open(fullPath, err);
     if (!script)
     {
         FP_ERROR("Failed to load {}: {}", fullPath, err);
-        if (error && maxlen)
-            snprintf(error, maxlen, "%s", err.c_str());
+        if (pszError && nMaxlen)
+            utils::Format(pszError, nMaxlen, "%s", err.c_str());
         return false;
     }
 
     ISource2ModPlugin* plugin = script.get();
-    return AddPlugin(fullPath, nullptr, plugin, std::move(script), error, maxlen, hotReload);
+    return AddPlugin(fullPath, nullptr, plugin, std::move(script), pszError, nMaxlen, bHotReload);
 }
 
 bool PluginManager::AddPlugin(const char* fullPath, LibHandle lib, ISource2ModPlugin* plugin,
-                              std::shared_ptr<sourcepawn::ScriptPlugin> script, char* error, size_t maxlen, bool hotReload)
+                              std::shared_ptr<sourcepawn::ScriptPlugin> script, char* error, size_t maxlen, bool bHotReload)
 {
 
     // Newer would ask this core for things it does not have.
@@ -407,7 +408,7 @@ bool PluginManager::AddPlugin(const char* fullPath, LibHandle lib, ISource2ModPl
 
     // Anything after the startup pass is late: "s2m load", "refresh" and
     // the file watcher's hot reload all land in a server that is already up.
-    const bool late = hotReload || m_bStartupLoadDone;
+    const bool late = bHotReload || m_bStartupLoadDone;
 
     char err[256]{};
     PluginApi::SetLoadingPlugin(stored.get());
@@ -468,26 +469,26 @@ bool PluginManager::AddPlugin(const char* fullPath, LibHandle lib, ISource2ModPl
         }
     }
 
-    if (hotReload)
+    if (bHotReload)
         FP_INFO("Hot reloaded plugin {}", std::filesystem::path(fullPath).stem().string());
     else
         FP_DEBUG("Loaded plugin {}", std::filesystem::path(fullPath).stem().string());
     return true;
 }
 
-bool PluginManager::LoadPlugin(const char* name, char* error, size_t maxlen)
+bool PluginManager::LoadPlugin(const char* pszPath, char* pszError, size_t nMaxlen)
 {
     std::string ambiguous;
-    std::string fullPath = FindPluginBinary(name, ambiguous);
+    std::string fullPath = FindPluginBinary(pszPath, ambiguous);
 
     if (fullPath.empty())
     {
-        if (error && maxlen)
+        if (pszError && nMaxlen)
         {
             if (ambiguous.empty())
-                snprintf(error, maxlen, "Plugin '%s' not found", name);
+                utils::Format(pszError, nMaxlen, "Plugin '%s' not found", pszPath);
             else
-                snprintf(error, maxlen, "'%s' matches several plugins (%s); give the full name", name, ambiguous.c_str());
+                utils::Format(pszError, nMaxlen, "'%s' matches several plugins (%s); give the full name", pszPath, ambiguous.c_str());
         }
 
         return false;
@@ -501,13 +502,13 @@ bool PluginManager::LoadPlugin(const char* name, char* error, size_t maxlen)
 
         if (existing == normalized)
         {
-            if (error && maxlen)
-                snprintf(error, maxlen, "Plugin already loaded (same file)");
+            if (pszError && nMaxlen)
+                utils::Format(pszError, nMaxlen, "Plugin already loaded (same file)");
             return false;
         }
     }
 
-    return LoadPluginFromPath(fullPath.c_str(), error, maxlen, false);
+    return LoadPluginFromPath(fullPath.c_str(), pszError, nMaxlen, false);
 }
 
 namespace
@@ -522,18 +523,18 @@ namespace
     // therefore waits for the next frame, when everything has unwound, and
     // for the async removals still calling back into the library. A
     // SourcePawn plugin has no library; its runtime is what waits instead.
-    void CloseLibNextFrame(PluginId id, LibHandle lib, std::shared_ptr<sourcepawn::ScriptPlugin> script, std::string reloadPath)
+    void CloseLibNextFrame(PluginId nId, LibHandle pLib, std::shared_ptr<sourcepawn::ScriptPlugin> script, std::string strReloadPath)
     {
-        scheduler::schedulerManager.NextFrame(0, [id, lib, script = std::move(script), reloadPath = std::move(reloadPath)]() mutable
+        scheduler::schedulerManager.NextFrame(0, [nId, pLib, script = std::move(script), reloadPath = std::move(strReloadPath)]() mutable
         {
-            if (pluginkhook::HasPendingRemovals(id))
+            if (pluginkhook::HasPendingRemovals(nId))
             {
-                CloseLibNextFrame(id, lib, std::move(script), std::move(reloadPath));
+                CloseLibNextFrame(nId, pLib, std::move(script), std::move(reloadPath));
                 return;
             }
 
-            if (lib)
-                CloseLib(lib);
+            if (pLib)
+                CloseLib(pLib);
             script.reset();
 
             // A reload has to wait for the same moment: dlopen() on a library
@@ -548,31 +549,31 @@ namespace
         });
     }
 
-    void CloseLibNextFrame(const Source2ModPlugin& plugin, std::string reloadPath = {})
+    void CloseLibNextFrame(const Source2ModPlugin& plugin, std::string strReloadPath = {})
     {
-        CloseLibNextFrame(plugin.id, plugin.lib, plugin.script, std::move(reloadPath));
+        CloseLibNextFrame(plugin.id, plugin.lib, plugin.script, std::move(strReloadPath));
     }
 }
 
-bool PluginManager::ReloadPlugin(int id)
+bool PluginManager::ReloadPlugin(int nId)
 {
     std::string path;
 
     for (auto it = m_plugins.begin(); it != m_plugins.end(); ++it)
     {
-        if ((*it)->id != id)
+        if ((*it)->id != nId)
             continue;
 
         path = (*it)->path;
 
         for (auto& other : m_plugins)
             for (auto* l : other->listeners)
-                l->OnPluginUnload(id, (*it)->api->GetName());
+                l->OnPluginUnload(nId, (*it)->api->GetName());
 
         char err[128]{};
         (*it)->api->Unload(err, sizeof(err));
         (*it)->listeners.clear();
-        appsystem::RemoveAllForPlugin(id);
+        appsystem::RemoveAllForPlugin(nId);
 
         CloseLibNextFrame(**it, path);
 
@@ -585,9 +586,9 @@ bool PluginManager::ReloadPlugin(int id)
     return !path.empty();
 }
 
-bool PluginManager::ReloadPluginByPath(const std::string& fullPath)
+bool PluginManager::ReloadPluginByPath(const std::string& strFullPath)
 {
-    auto normalized = std::filesystem::weakly_canonical(fullPath).string();
+    auto normalized = std::filesystem::weakly_canonical(strFullPath).string();
 
     for (auto& p : m_plugins)
     {
@@ -598,27 +599,27 @@ bool PluginManager::ReloadPluginByPath(const std::string& fullPath)
     return false;
 }
 
-bool PluginManager::UnloadPlugin(PluginId id)
+bool PluginManager::UnloadPlugin(PluginId nId)
 {
     for (auto it = m_plugins.begin(); it != m_plugins.end(); ++it)
     {
         auto& p = *it;
 
-        if (p->id != id)
+        if (p->id != nId)
             continue;
 
         // notify listeners FIRST
         for (auto& other : m_plugins)
         {
             for (auto* l : other->listeners)
-                l->OnPluginUnload(id, p->api->GetName());
+                l->OnPluginUnload(nId, p->api->GetName());
         }
 
         char err[128]{};
         p->api->Unload(err, sizeof(err));
 
         p->listeners.clear();
-        appsystem::RemoveAllForPlugin(id);
+        appsystem::RemoveAllForPlugin(nId);
 
         CloseLibNextFrame(*p);
 
@@ -751,9 +752,9 @@ namespace
     // every event only pushes the file's deadline back; one reload per file.
     constexpr auto kHotReloadSettle = std::chrono::milliseconds(250);
 
-    bool IsSmxName(const std::string& name)
+    bool IsSmxName(const std::string& strName)
     {
-        return name.size() > 4 && name.compare(name.size() - 4, 4, ".smx") == 0;
+        return strName.size() > 4 && strName.compare(strName.size() - 4, 4, ".smx") == 0;
     }
 
     // True once nobody is writing the file any more. On Windows a share mode
@@ -782,9 +783,9 @@ namespace
     class HotReloadDebounce
     {
     public:
-        void Touch(const std::string& name)
+        void Touch(const std::string& strName)
         {
-            m_pending[name] = std::chrono::steady_clock::now();
+            m_pending[strName] = std::chrono::steady_clock::now();
         }
 
         // Hands every file that has settled to `queue` and forgets it. One
@@ -828,9 +829,9 @@ namespace
 
 // The watcher's change goes through when hot reload is on for the plugin's
 // type (core.json SourcePawnHotReloadEnabled / NativeHotReloadEnabled).
-bool PluginManager::HotReloadAllowed(const std::string& fullPath) const
+bool PluginManager::HotReloadAllowed(const std::string& strFullPath) const
 {
-    const auto normalized = std::filesystem::weakly_canonical(fullPath).string();
+    const auto normalized = std::filesystem::weakly_canonical(strFullPath).string();
     for (const auto& p : m_plugins)
     {
         if (std::filesystem::weakly_canonical(p->path).string() != normalized)
@@ -1020,43 +1021,43 @@ void PluginManager::FireMetamodLoaded()
     }
 }
 
-void PluginManager::AddListener(ISource2ModPlugin* plugin, ISource2ModListener* listener)
+void PluginManager::AddListener(ISource2ModPlugin* pPlugin, ISource2ModListener* pListener)
 {
     for (auto& p : m_plugins)
     {
-        if (p->api == plugin)
+        if (p->api == pPlugin)
         {
-            p->listeners.push_back(listener);
+            p->listeners.push_back(pListener);
             return;
         }
     }
 }
 
-void PluginManager::FireMetamodPluginLoaded(SourceMM::PluginId id)
+void PluginManager::FireMetamodPluginLoaded(SourceMM::PluginId nId)
 {
     for (auto& p : pluginManager.m_plugins)
     {
         for (auto* l : p->listeners)
-            l->OnMetamodPluginLoad(id);
+            l->OnMetamodPluginLoad(nId);
     }
 }
 
-void PluginManager::FireMetamodPluginUnloaded(SourceMM::PluginId id)
+void PluginManager::FireMetamodPluginUnloaded(SourceMM::PluginId nId)
 {
     for (auto& p : pluginManager.m_plugins)
     {
         for (auto* l : p->listeners)
-            l->OnMetamodPluginUnload(id);
+            l->OnMetamodPluginUnload(nId);
     }
 }
 
-void PluginManager::OnLevelInit(char const* pMapName, char const* pMapEntities, char const* pOldLevel,
-                                char const* pLandmarkName, bool loadGame, bool background)
+void PluginManager::OnLevelInit(char const* pszMapName, char const* pszMapEntities, char const* pszOldLevel,
+                                char const* pszLandmarkName, bool bLoadGame, bool bBackground)
 {
     for (auto& p : pluginManager.m_plugins)
     {
         for (auto* l : p->listeners)
-            l->OnLevelInit(pMapName, pMapEntities, pOldLevel, pLandmarkName, loadGame, background);
+            l->OnLevelInit(pszMapName, pszMapEntities, pszOldLevel, pszLandmarkName, bLoadGame, bBackground);
     }
 }
 
@@ -1080,26 +1081,26 @@ void PluginManager::QueuePending()
     g_pEngineServer->ServerCommand("s2m _pending\n");
 }
 
-bool PluginManager::RequestUnload(int id)
+bool PluginManager::RequestUnload(int nId)
 {
     if (m_bUnloadingAll)
         return true;
 
-    const bool known = std::any_of(m_plugins.begin(), m_plugins.end(), [id](const auto& p) { return p->id == id; });
+    const bool known = std::any_of(m_plugins.begin(), m_plugins.end(), [nId](const auto& p) { return p->id == nId; });
     if (known)
     {
-        m_unloadRequests.push_back(id);
+        m_unloadRequests.push_back(nId);
         QueuePending();
     }
     return known;
 }
 
-void PluginManager::RequestReload(const std::string& fullPath)
+void PluginManager::RequestReload(const std::string& strFullPath)
 {
     if (m_bUnloadingAll)
         return;
 
-    m_reloadRequests.push_back(fullPath);
+    m_reloadRequests.push_back(strFullPath);
     QueuePending();
 }
 
@@ -1134,11 +1135,11 @@ void PluginManager::RunPending()
         } \
     }
 
-const char* PluginManager::NameOf(int id) const
+const char* PluginManager::NameOf(int nId) const
 {
     for (const auto& p : m_plugins)
     {
-        if (p->id == id && p->api)
+        if (p->id == nId && p->api)
             return p->api->GetName();
     }
 

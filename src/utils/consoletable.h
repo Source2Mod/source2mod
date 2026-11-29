@@ -47,13 +47,13 @@
 // has had the escapes stripped.
 namespace consoletable {
     // Columns the text takes in a monospace console.
-    size_t DisplayWidth(std::string_view text);
+    size_t DisplayWidth(std::string_view strText);
 
     enum class Align { Left, Center, Right };
 
     // Pads (or cuts, ending in "...") to exactly `width` columns. Never splits
     // a UTF-8 sequence or an escape.
-    std::string Fit(std::string_view text, size_t width, Align align = Align::Left);
+    std::string Fit(std::string_view strText, size_t nWidth, Align eAlign = Align::Left);
 
     class Table
     {
@@ -68,15 +68,15 @@ namespace consoletable {
         explicit Table(std::vector<Column> columns);
 
         // A line across the whole table above the headers.
-        void SetTitle(std::string title) { m_title = std::move(title); }
+        void SetTitle(std::string strTitle) { m_title = std::move(strTitle); }
         void AddRow(std::vector<std::string> cells);
         // A rule between the rows added before and after it.
         void AddSeparator();
         // Makes the table at least this wide (the last column takes the rest).
-        void SetMinWidth(size_t width) { m_minWidth = width; }
+        void SetMinWidth(size_t nWidth) { m_minWidth = nWidth; }
 
         // `border` colours the frame (an escape, or "" for none).
-        std::vector<std::string> Render(const char* border = "", const char* reset = "") const;
+        std::vector<std::string> Render(const char* pszBorder = "", const char* pszReset = "") const;
 
     private:
         std::vector<Column> m_columns;
@@ -86,5 +86,5 @@ namespace consoletable {
     };
 
     // A two-column key/value table without a header row.
-    Table KeyValue(std::string title);
+    Table KeyValue(std::string strTitle);
 }

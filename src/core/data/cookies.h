@@ -44,35 +44,35 @@ namespace cookies
 
         bool IsConnected() override { return m_db != nullptr; }
 
-        Source2ModCookieId RegisterCookie(const char* name, const char* description, Source2ModCookieAccess access) override;
-        Source2ModCookieId FindCookie(const char* name) override;
-        const char* GetCookieName(Source2ModCookieId cookie) override;
-        const char* GetCookieDescription(Source2ModCookieId cookie) override;
-        Source2ModCookieAccess GetCookieAccess(Source2ModCookieId cookie) override;
+        Source2ModCookieId RegisterCookie(const char* pszName, const char* pszDescription, Source2ModCookieAccess eAccess) override;
+        Source2ModCookieId FindCookie(const char* pszName) override;
+        const char* GetCookieName(Source2ModCookieId nCookie) override;
+        const char* GetCookieDescription(Source2ModCookieId nCookie) override;
+        Source2ModCookieAccess GetCookieAccess(Source2ModCookieId nCookie) override;
         int GetCookieCount() override { return static_cast<int>(m_cookies.size()); }
 
         bool AreCookiesCached(CPlayerSlot slot) override;
-        bool GetCookie(CPlayerSlot slot, Source2ModCookieId cookie, char* out, size_t maxlen) override;
-        bool SetCookie(CPlayerSlot slot, Source2ModCookieId cookie, const char* value) override;
-        int64_t GetCookieTime(CPlayerSlot slot, Source2ModCookieId cookie) override;
-        bool SetCookieBySteamID(uint64 steamId, Source2ModCookieId cookie, const char* value) override;
+        bool GetCookie(CPlayerSlot slot, Source2ModCookieId nCookie, char* pszOut, size_t nMaxlen) override;
+        bool SetCookie(CPlayerSlot slot, Source2ModCookieId nCookie, const char* pszValue) override;
+        int64_t GetCookieTime(CPlayerSlot slot, Source2ModCookieId nCookie) override;
+        bool SetCookieBySteamID(uint64 nSteamId, Source2ModCookieId nCookie, const char* pszValue) override;
 
         Source2ModCookiesListenerId AddCookiesCachedListener(CookiesCachedCallback callback) override { return AddCookiesCachedListener(PluginId(0), std::move(callback)); }
-        Source2ModCookiesListenerId AddCookiesCachedListener(PluginId owner, CookiesCachedCallback callback);
-        bool RemoveCookiesCachedListener(Source2ModCookiesListenerId id) override;
+        Source2ModCookiesListenerId AddCookiesCachedListener(PluginId nOwner, CookiesCachedCallback callback);
+        bool RemoveCookiesCachedListener(Source2ModCookiesListenerId nId) override;
 
         /// Opens the database (and loads the players already authorized, for a late load).
-        bool Init(char* error, size_t maxlen) override;
+        bool Init(char* pszError, size_t nMaxlen) override;
         void Shutdown() override;
 
-        void OnClientAuthorized(CPlayerSlot slot, uint64 steamId);
+        void OnClientAuthorized(CPlayerSlot slot, uint64 nSteamId);
         void OnClientDisconnectPost(CPlayerSlot slot) override;
-        void RemoveAllForPlugin(PluginId id) override;
+        void RemoveAllForPlugin(PluginId nId) override;
 
         /// SteamID64 -> "STEAM_1:Y:Z", how SourceMod's tables key players.
-        static std::string AuthId(uint64 steamId);
+        static std::string AuthId(uint64 nSteamId);
         /// "STEAM_1:Y:Z", "STEAM_0:Y:Z", "[U:1:N]" or a SteamID64 -> SteamID64; 0 when it is none.
-        static uint64 ParseAuthId(const char* authId);
+        static uint64 ParseAuthId(const char* pszAuthId);
 
     private:
         struct Cookie
@@ -107,13 +107,13 @@ namespace cookies
             CookiesCachedCallback callback;
         };
 
-        const Cookie* Get(Source2ModCookieId cookie) const;
+        const Cookie* Get(Source2ModCookieId nCookie) const;
         Player* PlayerAt(CPlayerSlot slot);
         bool Exec(const char* sql);
         int64_t EnsureDbId(Cookie& cookie);
         void Save(uint64 steamId, Cookie& cookie, const Value& value);
-        void Load(int slot);
-        void Cached(int slot, uint64 steamId);
+        void Load(int nSlot);
+        void Cached(int nSlot, uint64 nSteamId);
 
         sqlite3* m_db = nullptr;
         std::vector<Cookie> m_cookies;   // id = index + 1

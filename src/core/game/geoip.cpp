@@ -32,6 +32,7 @@
 #include "core/runtime/shared.h"
 #include "utils/log.h"
 #include "utils/paths.h"
+#include "utils/format.h"
 
 #include <source2mod/sdk/schema/classes/CCSPlayerController.h>
 
@@ -48,9 +49,9 @@ namespace geoip
     namespace
     {
         /// "1.2.3.4:27005" -> "1.2.3.4", "[::1]:27005" -> "::1".
-        std::string StripPort(const char* address)
+        std::string StripPort(const char* pszAddress)
         {
-            std::string ip = address ? address : "";
+            std::string ip = pszAddress ? pszAddress : "";
             if (!ip.empty() && ip[0] == '[')
             {
                 const size_t close = ip.find(']');
@@ -63,21 +64,21 @@ namespace geoip
             return ip;
         }
 
-        bool Copy(const std::string& value, char* out, size_t maxlen)
+        bool Copy(const std::string& strValue, char* pszOut, size_t nMaxlen)
         {
-            if (out && maxlen)
-                snprintf(out, maxlen, "%s", value.c_str());
-            return !value.empty();
+            if (pszOut && nMaxlen)
+                utils::Format(pszOut, nMaxlen, "%s", strValue.c_str());
+            return !strValue.empty();
         }
 
-        void Clear(char* out, size_t maxlen)
+        void Clear(char* pszOut, size_t nMaxlen)
         {
-            if (out && maxlen)
-                out[0] = '\0';
+            if (pszOut && nMaxlen)
+                pszOut[0] = '\0';
         }
 
         /// The value at `path` as a string: strings as they are, numbers and bools printed.
-        bool ValueAt(MMDB_entry_s& entry, const std::vector<std::string>& path, std::string& out)
+        bool ValueAt(MMDB_entry_s& entry, const std::vector<std::string>& path, std::string& strOut)
         {
             std::vector<const char*> keys;
             for (const std::string& key : path)
@@ -91,41 +92,41 @@ namespace geoip
             char buf[64];
             switch (data.type)
             {
-            case MMDB_DATA_TYPE_UTF8_STRING: out.assign(data.utf8_string, data.data_size); return true;
-            case MMDB_DATA_TYPE_DOUBLE:      snprintf(buf, sizeof(buf), "%.6f", data.double_value); break;
-            case MMDB_DATA_TYPE_FLOAT:       snprintf(buf, sizeof(buf), "%.6f", data.float_value); break;
-            case MMDB_DATA_TYPE_UINT16:      snprintf(buf, sizeof(buf), "%u", data.uint16); break;
-            case MMDB_DATA_TYPE_UINT32:      snprintf(buf, sizeof(buf), "%u", data.uint32); break;
-            case MMDB_DATA_TYPE_INT32:       snprintf(buf, sizeof(buf), "%d", data.int32); break;
-            case MMDB_DATA_TYPE_UINT64:      snprintf(buf, sizeof(buf), "%llu", static_cast<unsigned long long>(data.uint64)); break;
-            case MMDB_DATA_TYPE_BOOLEAN:     snprintf(buf, sizeof(buf), "%s", data.boolean ? "true" : "false"); break;
+            case MMDB_DATA_TYPE_UTF8_STRING: strOut.assign(data.utf8_string, data.data_size); return true;
+            case MMDB_DATA_TYPE_DOUBLE:      utils::Format(buf, sizeof(buf), "%.6f", data.double_value); break;
+            case MMDB_DATA_TYPE_FLOAT:       utils::Format(buf, sizeof(buf), "%.6f", data.float_value); break;
+            case MMDB_DATA_TYPE_UINT16:      utils::Format(buf, sizeof(buf), "%u", data.uint16); break;
+            case MMDB_DATA_TYPE_UINT32:      utils::Format(buf, sizeof(buf), "%u", data.uint32); break;
+            case MMDB_DATA_TYPE_INT32:       utils::Format(buf, sizeof(buf), "%d", data.int32); break;
+            case MMDB_DATA_TYPE_UINT64:      utils::Format(buf, sizeof(buf), "%llu", static_cast<unsigned long long>(data.uint64)); break;
+            case MMDB_DATA_TYPE_BOOLEAN:     utils::Format(buf, sizeof(buf), "%s", data.boolean ? "true" : "false"); break;
             default:                         return false;
             }
-            out = buf;
+            strOut = buf;
             return true;
         }
 
-        bool Find(MMDB_s* db, const char* address, MMDB_entry_s& entry)
+        bool Find(MMDB_s* pDb, const char* pszAddress, MMDB_entry_s& entry)
         {
-            if (!db)
+            if (!pDb)
                 return false;
-            const std::string ip = StripPort(address);
+            const std::string ip = StripPort(pszAddress);
             if (ip.empty())
                 return false;
 
             int gaiError = 0, mmdbError = MMDB_SUCCESS;
-            MMDB_lookup_result_s result = MMDB_lookup_string(db, ip.c_str(), &gaiError, &mmdbError);
+            MMDB_lookup_result_s result = MMDB_lookup_string(pDb, ip.c_str(), &gaiError, &mmdbError);
             if (gaiError != 0 || mmdbError != MMDB_SUCCESS || !result.found_entry)
                 return false;
             entry = result.entry;
             return true;
         }
 
-        std::vector<std::string> Split(const char* path)
+        std::vector<std::string> Split(const char* pszPath)
         {
             std::vector<std::string> keys;
             std::string key;
-            for (const char* c = path; c && *c; c++)
+            for (const char* c = pszPath; c && *c; c++)
             {
                 if (*c == '/')
                 {
@@ -198,14 +199,14 @@ namespace geoip
         return m_db && m_db->metadata.database_type ? m_db->metadata.database_type : "";
     }
 
-    bool GeoIPManager::Lookup(const char* ip, Source2ModGeoIPField field, char* out, size_t maxlen, const char* language)
+    bool GeoIPManager::Lookup(const char* pszIp, Source2ModGeoIPField eField, char* pszOut, size_t nMaxlen, const char* pszLanguage)
     {
-        Clear(out, maxlen);
+        Clear(pszOut, nMaxlen);
         MMDB_entry_s entry{};
-        if (!Find(m_db, ip, entry))
+        if (!Find(m_db, pszIp, entry))
             return false;
 
-        const std::string lang = language && *language ? language : "en";
+        const std::string lang = pszLanguage && *pszLanguage ? pszLanguage : "en";
         std::string value;
 
         // A name in the language asked for, else in English.
@@ -220,7 +221,7 @@ namespace geoip
         };
 
         bool ok = false;
-        switch (field)
+        switch (eField)
         {
         case SOURCE2MOD_GEOIP_COUNTRY_CODE:   ok = ValueAt(entry, { "country", "iso_code" }, value); break;
         case SOURCE2MOD_GEOIP_COUNTRY:        ok = name({ "country" }); break;
@@ -232,24 +233,24 @@ namespace geoip
         case SOURCE2MOD_GEOIP_TIMEZONE:       ok = ValueAt(entry, { "location", "time_zone" }, value); break;
         case SOURCE2MOD_GEOIP_POSTAL_CODE:    ok = ValueAt(entry, { "postal", "code" }, value); break;
         }
-        return ok && Copy(value, out, maxlen);
+        return ok && Copy(value, pszOut, nMaxlen);
     }
 
-    bool GeoIPManager::LookupPlayer(CPlayerSlot slot, Source2ModGeoIPField field, char* out, size_t maxlen, const char* language)
+    bool GeoIPManager::LookupPlayer(CPlayerSlot slot, Source2ModGeoIPField eField, char* pszOut, size_t nMaxlen, const char* pszLanguage)
     {
         char ip[64];
         if (!GetPlayerIP(slot, ip, sizeof(ip)))
         {
-            Clear(out, maxlen);
+            Clear(pszOut, nMaxlen);
             return false;
         }
-        return Lookup(ip, field, out, maxlen, language);
+        return Lookup(ip, eField, pszOut, nMaxlen, pszLanguage);
     }
 
-    bool GeoIPManager::GetLocation(const char* ip, double& latitude, double& longitude)
+    bool GeoIPManager::GetLocation(const char* pszIp, double& flLatitude, double& flLongitude)
     {
         MMDB_entry_s entry{};
-        if (!Find(m_db, ip, entry))
+        if (!Find(m_db, pszIp, entry))
             return false;
 
         MMDB_entry_data_s lat{}, lon{};
@@ -257,25 +258,25 @@ namespace geoip
             return false;
         if (MMDB_get_value(&entry, &lon, "location", "longitude", nullptr) != MMDB_SUCCESS || !lon.has_data || lon.type != MMDB_DATA_TYPE_DOUBLE)
             return false;
-        latitude = lat.double_value;
-        longitude = lon.double_value;
+        flLatitude = lat.double_value;
+        flLongitude = lon.double_value;
         return true;
     }
 
-    bool GeoIPManager::LookupPath(const char* ip, const char* path, char* out, size_t maxlen)
+    bool GeoIPManager::LookupPath(const char* pszIp, const char* pszPath, char* pszOut, size_t nMaxlen)
     {
-        Clear(out, maxlen);
+        Clear(pszOut, nMaxlen);
         MMDB_entry_s entry{};
-        const std::vector<std::string> keys = Split(path);
+        const std::vector<std::string> keys = Split(pszPath);
         std::string value;
-        if (keys.empty() || !Find(m_db, ip, entry) || !ValueAt(entry, keys, value))
+        if (keys.empty() || !Find(m_db, pszIp, entry) || !ValueAt(entry, keys, value))
             return false;
-        return Copy(value, out, maxlen);
+        return Copy(value, pszOut, nMaxlen);
     }
 
-    bool GeoIPManager::GetPlayerIP(CPlayerSlot slot, char* out, size_t maxlen)
+    bool GeoIPManager::GetPlayerIP(CPlayerSlot slot, char* pszOut, size_t nMaxlen)
     {
-        Clear(out, maxlen);
+        Clear(pszOut, nMaxlen);
         CCSPlayerController* controller = CCSPlayerController::FromSlot(slot);
         if (!controller)
             return false;
@@ -283,6 +284,6 @@ namespace geoip
         // Bots have no address (or "loopback").
         if (ip.empty() || ip == "loopback")
             return false;
-        return Copy(ip, out, maxlen);
+        return Copy(ip, pszOut, nMaxlen);
     }
 }

@@ -50,7 +50,7 @@ namespace coreconfig
     {
     public:
         appsystem::SystemId GetSystemId() const override { return appsystem::SystemId::CoreConfig; }
-        bool Init(char* error, size_t maxlen) override;
+        bool Init(char* pszError, size_t nMaxlen) override;
 
         std::vector<std::string> PublicChatTrigger = { std::string("!") };
         std::vector<std::string> SilentChatTrigger = { std::string("/") };
@@ -113,16 +113,16 @@ namespace coreconfig
 
         /// Registers <path>.json (configs/core.json) with the shipped
         /// core.example.json as its defaults; reads it now and on every change.
-        bool LoadFrom(const std::string& path, char* conf_error, int conf_error_size);
+        bool LoadFrom(const std::string& strPath, char* pszConf_error, int nConf_error_size);
         const std::string GetPath() const;
 
-        void OnConfigChanged(ISource2ModConfig* config, ConfigChange reason) override;
+        void OnConfigChanged(ISource2ModConfig* pConfig, ConfigChange eReason) override;
 
-        bool IsSilentChatTrigger(const std::string& message, std::string& prefix) const;
-        bool IsPublicChatTrigger(const std::string& message, std::string& prefix) const;
+        bool IsSilentChatTrigger(const std::string& strMessage, std::string& strPrefix) const;
+        bool IsPublicChatTrigger(const std::string& strMessage, std::string& strPrefix) const;
 
     private:
-        bool IsTriggerInternal(std::vector<std::string> triggers, const std::string& message, std::string& prefix) const;
+        bool IsTriggerInternal(std::vector<std::string> triggers, const std::string& strMessage, std::string& strPrefix) const;
 
     private:
         void Apply(const nlohmann::ordered_json& data);

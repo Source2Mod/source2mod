@@ -42,9 +42,9 @@ namespace slow
 {
     double g_flWarnMs = 100.0;
 
-    void Report(const char* what, const char* name, int owner, double ms)
+    void Report(const char* what, const char* name, int nOwner, double ms)
     {
-        const char* plugin = owner == 0 ? "the core" : pluginManager.NameOf(owner);
+        const char* plugin = nOwner == 0 ? "the core" : pluginManager.NameOf(nOwner);
 
         if (name && *name)
             FP_WARN("slow callback: {} '{}' of {} took {:.0f} ms -- the whole server waited for it", what, name, plugin, ms);

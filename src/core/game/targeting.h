@@ -53,19 +53,19 @@ namespace targeting
     public:
         appsystem::SystemId GetSystemId() const override { return appsystem::SystemId::Targeting; }
 
-        int ProcessTargetString(const char* pattern, CPlayerSlot caller, int flags,
-                                std::vector<CPlayerSlot>& targets, Source2ModTargetName* name = nullptr) override;
-        int FindTarget(const char* pattern, CPlayerSlot caller, int flags, CPlayerSlot& target) override;
-        const char* GetTargetErrorPhrase(int error) override;
-        const char* GetTargetErrorText(int error) override;
-        Source2ModTargetFilterId AddTargetFilter(const char* name, Source2ModTargetFilter filter, const char* phrase, bool phraseIsTranslation) override;
-        bool RemoveTargetFilter(Source2ModTargetFilterId id) override;
+        int ProcessTargetString(const char* pszPattern, CPlayerSlot caller, int nFlags,
+                                std::vector<CPlayerSlot>& targets, Source2ModTargetName* pName = nullptr) override;
+        int FindTarget(const char* pszPattern, CPlayerSlot caller, int nFlags, CPlayerSlot& target) override;
+        const char* GetTargetErrorPhrase(int nError) override;
+        const char* GetTargetErrorText(int nError) override;
+        Source2ModTargetFilterId AddTargetFilter(const char* pszName, Source2ModTargetFilter filter, const char* pszPhrase, bool bPhraseIsTranslation) override;
+        bool RemoveTargetFilter(Source2ModTargetFilterId nId) override;
 
         // ---- core side ----
 
         /// AddTargetFilter for an owner the callback's code does not tell (scripts).
-        Source2ModHookId AddTargetFilterFor(PluginId owner, const char* name, Source2ModTargetFilter filter, const char* phrase, bool phraseIsTranslation);
-        void RemoveAllForPlugin(PluginId id) override;
+        Source2ModHookId AddTargetFilterFor(PluginId nOwner, const char* pszName, Source2ModTargetFilter filter, const char* pszPhrase, bool bPhraseIsTranslation);
+        void RemoveAllForPlugin(PluginId nId) override;
 
     private:
         struct Filter

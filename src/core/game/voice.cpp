@@ -20,9 +20,9 @@ namespace voice
 
     namespace
     {
-        bool ValidSlot(int slot)
+        bool ValidSlot(int nSlot)
         {
-            return slot >= 0 && slot < MAX_PLAYERS;
+            return nSlot >= 0 && nSlot < MAX_PLAYERS;
         }
     }
 
@@ -47,45 +47,45 @@ namespace voice
             FP_ERROR("Could not hook IVEngineServer2::SetClientListening: voice flags and overrides do nothing");
     }
 
-    bool VoiceManager::Decide(int receiver, int sender, bool& listen) const
+    bool VoiceManager::Decide(int nReceiver, int nSender, bool& bListen) const
     {
-        if (!ValidSlot(receiver) || !ValidSlot(sender))
+        if (!ValidSlot(nReceiver) || !ValidSlot(nSender))
             return false;
 
-        if (m_voiceOff[receiver] || (sender < 32 && (m_selfMutes[receiver] & (1u << sender))))
+        if (m_voiceOff[nReceiver] || (nSender < 32 && (m_selfMutes[nReceiver] & (1u << nSender))))
         {
-            listen = false;
+            bListen = false;
             return true;
         }
 
-        const int senderFlags = m_flags[sender];
-        const int receiverFlags = m_flags[receiver];
+        const int senderFlags = m_flags[nSender];
+        const int receiverFlags = m_flags[nReceiver];
         if (senderFlags & Source2ModVoice_Muted)
         {
-            listen = false;
+            bListen = false;
             return true;
         }
 
-        const auto override_ = static_cast<Source2ModListen>(m_listen[receiver][sender]);
+        const auto override_ = static_cast<Source2ModListen>(m_listen[nReceiver][nSender]);
         if (override_ != Source2ModListen::Default)
         {
-            listen = override_ == Source2ModListen::Hear;
+            bListen = override_ == Source2ModListen::Hear;
             return true;
         }
 
         if ((senderFlags & Source2ModVoice_All) || (receiverFlags & Source2ModVoice_ListenAll))
         {
-            listen = true;
+            bListen = true;
             return true;
         }
 
         if ((senderFlags & Source2ModVoice_Team) || (receiverFlags & Source2ModVoice_ListenTeam))
         {
-            CCSPlayerController* receiverController = CCSPlayerController::FromSlot(receiver);
-            CCSPlayerController* senderController = CCSPlayerController::FromSlot(sender);
+            CCSPlayerController* receiverController = CCSPlayerController::FromSlot(nReceiver);
+            CCSPlayerController* senderController = CCSPlayerController::FromSlot(nSender);
             if (!receiverController || !senderController)
                 return false;
-            listen = receiverController->m_iTeamNum() == senderController->m_iTeamNum();
+            bListen = receiverController->m_iTeamNum() == senderController->m_iTeamNum();
             return true;
         }
 
@@ -112,16 +112,16 @@ namespace voice
         }
     }
 
-    void VoiceManager::SetVoiceFlags(PluginId owner, CPlayerSlot slot, int flags)
+    void VoiceManager::SetVoiceFlags(PluginId nOwner, CPlayerSlot slot, int nFlags)
     {
         if (!ValidSlot(slot.Get()))
             return;
         EnsureHook();
 
-        auto& state = m_owners[owner];
+        auto& state = m_owners[nOwner];
         if (!state)
             state = std::make_unique<OwnerState>();
-        state->flags[slot.Get()] = flags;
+        state->flags[slot.Get()] = nFlags;
 
         int combined = 0;
         for (const auto& [id, other] : m_owners)
@@ -134,7 +134,7 @@ namespace voice
         return ValidSlot(slot.Get()) ? m_flags[slot.Get()] : 0;
     }
 
-    void VoiceManager::SetListenOverride(PluginId owner, CPlayerSlot receiver, CPlayerSlot sender, Source2ModListen listen)
+    void VoiceManager::SetListenOverride(PluginId nOwner, CPlayerSlot receiver, CPlayerSlot sender, Source2ModListen eListen)
     {
         const int r = receiver.Get();
         const int s = sender.Get();
@@ -142,10 +142,10 @@ namespace voice
             return;
         EnsureHook();
 
-        auto& state = m_owners[owner];
+        auto& state = m_owners[nOwner];
         if (!state)
             state = std::make_unique<OwnerState>();
-        state->listen[r][s] = static_cast<uint8_t>(listen);
+        state->listen[r][s] = static_cast<uint8_t>(eListen);
 
         uint8_t combined = 0;
         for (const auto& [id, other] : m_owners)
@@ -213,9 +213,9 @@ namespace voice
         Recombine();
     }
 
-    void VoiceManager::RemoveAllForPlugin(PluginId id)
+    void VoiceManager::RemoveAllForPlugin(PluginId nId)
     {
-        if (m_owners.erase(id))
+        if (m_owners.erase(nId))
             Recombine();
     }
 

@@ -91,6 +91,7 @@
 #include "processor/pathname_stripper.h"
 #include "processor/simple_symbol_supplier.h"
 #include "processor/stackwalk_common.h"
+#include "utils/format.h"
 
 #include <nlohmann/json.hpp>
 
@@ -173,16 +174,16 @@ namespace crashhandler
         // Anything living in addons/ is a third-party module: Source2Mod, a
         // plugin, another metamod plugin. Those are what gets symbolized and
         // the first of them in the stack is the suspected culprit.
-        bool IsAddonsModule(const std::string& modulePath)
+        bool IsAddonsModule(const std::string& strModulePath)
         {
-            return modulePath.find("/addons/") != std::string::npos
-                || modulePath.find("\\addons\\") != std::string::npos;
+            return strModulePath.find("/addons/") != std::string::npos
+                || strModulePath.find("\\addons\\") != std::string::npos;
         }
 
-        bool IsReadableFile(const std::string& path)
+        bool IsReadableFile(const std::string& strPath)
         {
             std::error_code ec;
-            return std::filesystem::is_regular_file(path, ec);
+            return std::filesystem::is_regular_file(strPath, ec);
         }
 
         void WriteSessionState(const char* pszState)
@@ -202,10 +203,10 @@ namespace crashhandler
 
         // The crashed thread's stack from the dump, for the context scan and
         // the JIT frame walk.
-        bool GetCrashedStack(google_breakpad::Minidump* dump, sourcepawn::crashinfo::StackCopy* out)
+        bool GetCrashedStack(google_breakpad::Minidump* pDump, sourcepawn::crashinfo::StackCopy* pOut)
         {
-            google_breakpad::MinidumpException* exception = dump ? dump->GetException() : nullptr;
-            google_breakpad::MinidumpThreadList* threads = dump ? dump->GetThreadList() : nullptr;
+            google_breakpad::MinidumpException* exception = pDump ? pDump->GetException() : nullptr;
+            google_breakpad::MinidumpThreadList* threads = pDump ? pDump->GetThreadList() : nullptr;
             uint32_t threadId = 0;
             if (!exception || !threads || !exception->GetThreadID(&threadId))
                 return false;
@@ -218,14 +219,14 @@ namespace crashhandler
             if (!bytes || !context || !context->GetStackPointer(&sp))
                 return false;
 
-            *out = { bytes, memory->GetBase(), memory->GetSize(), sp };
+            *pOut = { bytes, memory->GetBase(), memory->GetSize(), sp };
             return true;
         }
 
-        size_t DescribeSourcePawn(google_breakpad::Minidump* dump)
+        size_t DescribeSourcePawn(google_breakpad::Minidump* pDump)
         {
             sourcepawn::crashinfo::StackCopy stack{};
-            const bool haveStack = GetCrashedStack(dump, &stack);
+            const bool haveStack = GetCrashedStack(pDump, &stack);
             return sourcepawn::crashinfo::Describe(s_szSourcePawn, sizeof(s_szSourcePawn), haveStack ? &stack : nullptr);
         }
 
@@ -286,24 +287,24 @@ namespace crashhandler
         // The metadata that goes next to every dump, written with plain stdio.
         // Only the Windows callback uses this directly -- the Linux one runs
         // inside a signal handler and has to stay on raw syscalls.
-        void WriteCrashMetadata(FILE* extra)
+        void WriteCrashMetadata(FILE* pExtra)
         {
-            fprintf(extra, "-------- CONFIG BEGIN --------");
-            fprintf(extra, "\nMap=%s", s_szCrashMap);
-            fprintf(extra, "\nGamePath=%s", s_szCrashGamePath);
-            fprintf(extra, "\nCommandLine=%s", s_szCrashCommandLine);
-            fprintf(extra, "\n-------- CONFIG END --------\n");
-            fprintf(extra, "\n");
+            fprintf(pExtra, "-------- CONFIG BEGIN --------");
+            fprintf(pExtra, "\nMap=%s", s_szCrashMap);
+            fprintf(pExtra, "\nGamePath=%s", s_szCrashGamePath);
+            fprintf(pExtra, "\nCommandLine=%s", s_szCrashCommandLine);
+            fprintf(pExtra, "\n-------- CONFIG END --------\n");
+            fprintf(pExtra, "\n");
 
             LoggingSystem_GetLogCapture(&s_MiniDumpComment, true);
             const char* pszConsoleHistory = s_MiniDumpComment.GetStartPointer();
 
             if (pszConsoleHistory[0])
             {
-                fprintf(extra, "-------- CONSOLE HISTORY BEGIN --------\n");
-                fputs(pszConsoleHistory, extra);
-                fprintf(extra, "-------- CONSOLE HISTORY END --------\n");
-                fprintf(extra, "\n");
+                fprintf(pExtra, "-------- CONSOLE HISTORY BEGIN --------\n");
+                fputs(pszConsoleHistory, pExtra);
+                fprintf(pExtra, "-------- CONSOLE HISTORY END --------\n");
+                fprintf(pExtra, "\n");
             }
         }
 
@@ -318,7 +319,7 @@ namespace crashhandler
         const int kNumHandledSignals = std::size(kExceptionSignals);
 
         // The first thing the handler does, before the dump: async-signal-safe listeners only.
-        bool filterCallback(void* context)
+        bool filterCallback(void* pContext)
         {
             for (const CrashListenerSlot& slot : s_crashListeners)
             {
@@ -359,9 +360,9 @@ namespace crashhandler
             setitimer(ITIMER_REAL, &budget, nullptr);
         }
 
-        bool dumpCallback(const google_breakpad::MinidumpDescriptor& descriptor, void* context, bool succeeded)
+        bool dumpCallback(const google_breakpad::MinidumpDescriptor& descriptor, void* pContext, bool bSucceeded)
         {
-            if (succeeded)
+            if (bSucceeded)
                 sys_write(STDOUT_FILENO, "Wrote minidump to: ", 19);
             else
                 sys_write(STDOUT_FILENO, "Failed to write minidump to: ", 29);
@@ -369,10 +370,10 @@ namespace crashhandler
             sys_write(STDOUT_FILENO, descriptor.path(), my_strlen(descriptor.path()));
             sys_write(STDOUT_FILENO, "\n", 1);
 
-            if (!succeeded)
+            if (!bSucceeded)
             {
                 NotifyCrashListeners();
-                return succeeded;
+                return bSucceeded;
             }
 
             // Leave a marker so the next server start knows there is an unprocessed crash.
@@ -391,7 +392,7 @@ namespace crashhandler
             {
                 sys_write(STDOUT_FILENO, "Failed to open metadata file!\n", 30);
                 NotifyCrashListeners();
-                return succeeded;
+                return bSucceeded;
             }
 
             sys_write(extra, "-------- CONFIG BEGIN --------", 30);
@@ -453,19 +454,19 @@ namespace crashhandler
                     const google_breakpad::CallStack* stack = processState.threads()->at(requestingThread);
                     size_t frameCount = std::min<size_t>(stack->frames()->size(), 15);
 
-                    auto signal_safe_hex_print = [](uint64_t num)
+                    auto signal_safe_hex_print = [](uint64_t nNum)
                     {
                         char buffer[18];
                         char* ptr = buffer + sizeof(buffer);
 
-                        if (num == 0)
+                        if (nNum == 0)
                             *(--ptr) = '0';
                         else
                         {
-                            while (num > 0)
+                            while (nNum > 0)
                             {
-                                *(--ptr) = "0123456789abcdef"[num % 16];
-                                num /= 16;
+                                *(--ptr) = "0123456789abcdef"[nNum % 16];
+                                nNum /= 16;
                             }
                         }
 
@@ -507,14 +508,14 @@ namespace crashhandler
 
             sys_close(extra);
 
-            return succeeded;
+            return bSucceeded;
         }
 
         /* =========================
         Linux: symbolization
         ========================= */
 
-        bool RunCommandCapture(const char* pszCommand, char* pszOut, size_t maxlen)
+        bool RunCommandCapture(const char* pszCommand, char* pszOut, size_t nMaxlen)
         {
             pszOut[0] = '\0';
 
@@ -522,18 +523,18 @@ namespace crashhandler
             if (!pipe)
                 return false;
 
-            size_t total = fread(pszOut, 1, maxlen - 1, pipe);
+            size_t total = fread(pszOut, 1, nMaxlen - 1, pipe);
             pszOut[total] = '\0';
 
             return pclose(pipe) == 0 && total > 0;
         }
 
         // Paths end up inside single quotes in a shell command, so refuse anything that could break out.
-        bool IsShellSafe(const char* psz)
+        bool IsShellSafe(const char* pszPsz)
         {
-            for (; *psz; ++psz)
+            for (; *pszPsz; ++pszPsz)
             {
-                if (*psz == '\'' || *psz == '\\' || *psz == '\n' || *psz == '\r')
+                if (*pszPsz == '\'' || *pszPsz == '\\' || *pszPsz == '\n' || *pszPsz == '\r')
                     return false;
             }
 
@@ -561,7 +562,7 @@ namespace crashhandler
             return nullptr;
         }
 
-        bool SymbolizeWithTool(const char* pszTool, const char* pszModulePath, uint64_t offset, char* pszOut, size_t maxlen)
+        bool SymbolizeWithTool(const char* pszTool, const char* pszModulePath, uint64_t nOffset, char* pszOut, size_t nMaxlen)
         {
             pszOut[0] = '\0';
 
@@ -570,9 +571,9 @@ namespace crashhandler
 
             char szCommand[1024];
             if (strcmp(pszTool, "llvm-symbolizer") == 0)
-                snprintf(szCommand, sizeof(szCommand), "llvm-symbolizer --obj='%s' 0x%llx 2>/dev/null", pszModulePath, static_cast<unsigned long long>(offset));
+                utils::Format(szCommand, sizeof(szCommand), "llvm-symbolizer --obj='%s' 0x%llx 2>/dev/null", pszModulePath, static_cast<unsigned long long>(nOffset));
             else
-                snprintf(szCommand, sizeof(szCommand), "addr2line -f -C -e '%s' 0x%llx 2>/dev/null", pszModulePath, static_cast<unsigned long long>(offset));
+                utils::Format(szCommand, sizeof(szCommand), "addr2line -f -C -e '%s' 0x%llx 2>/dev/null", pszModulePath, static_cast<unsigned long long>(nOffset));
 
             char szOutput[1024];
             if (!RunCommandCapture(szCommand, szOutput, sizeof(szOutput)))
@@ -593,9 +594,9 @@ namespace crashhandler
                 return false;
 
             if (pszLocation && pszLocation[0] && strncmp(pszLocation, "??", 2) != 0)
-                snprintf(pszOut, maxlen, "%s @ %s", pszFunction, pszLocation);
+                utils::Format(pszOut, nMaxlen, "%s @ %s", pszFunction, pszLocation);
             else
-                snprintf(pszOut, maxlen, "%s", pszFunction);
+                utils::Format(pszOut, nMaxlen, "%s", pszFunction);
 
             return true;
         }
@@ -608,7 +609,7 @@ namespace crashhandler
         class AddonsSymbolizer
         {
         public:
-            void Load(const google_breakpad::CallStack* stack, size_t frameCount)
+            void Load(const google_breakpad::CallStack* pStack, size_t nFrameCount)
             {
                 // Breakpad's demangler predates C++20 mangling and floods stderr with thousands of
                 // "failed to demangle" warnings on modern binaries, so stderr is muted while dumping.
@@ -617,9 +618,9 @@ namespace crashhandler
                 if (devNull != -1)
                     dup2(devNull, STDERR_FILENO);
 
-                for (size_t frameIndex = 0; frameIndex < frameCount; ++frameIndex)
+                for (size_t frameIndex = 0; frameIndex < nFrameCount; ++frameIndex)
                 {
-                    google_breakpad::StackFrame* frame = stack->frames()->at(frameIndex);
+                    google_breakpad::StackFrame* frame = pStack->frames()->at(frameIndex);
                     if (!frame->module || m_Resolver.HasModule(frame->module))
                         continue;
 
@@ -645,20 +646,20 @@ namespace crashhandler
                 m_pszTool = FindSymbolizerTool();
             }
 
-            bool Resolve(google_breakpad::StackFrame* frame, const std::string& modulePath, uint64_t moduleOffset, char* pszOut, size_t maxlen)
+            bool Resolve(google_breakpad::StackFrame* pFrame, const std::string& strModulePath, uint64_t nModuleOffset, char* pszOut, size_t nMaxlen)
             {
                 pszOut[0] = '\0';
 
-                m_Resolver.FillSourceLineInfo(frame, nullptr);
+                m_Resolver.FillSourceLineInfo(pFrame, nullptr);
 
-                if (frame->function_name.empty())
-                    return SymbolizeWithTool(m_pszTool, modulePath.c_str(), moduleOffset, pszOut, maxlen);
+                if (pFrame->function_name.empty())
+                    return SymbolizeWithTool(m_pszTool, strModulePath.c_str(), nModuleOffset, pszOut, nMaxlen);
 
-                if (!frame->source_file_name.empty())
-                    snprintf(pszOut, maxlen, "%s @ %s:%d", frame->function_name.c_str(),
-                             google_breakpad::PathnameStripper::File(frame->source_file_name).c_str(), frame->source_line);
+                if (!pFrame->source_file_name.empty())
+                    utils::Format(pszOut, nMaxlen, "%s @ %s:%d", pFrame->function_name.c_str(),
+                             google_breakpad::PathnameStripper::File(pFrame->source_file_name).c_str(), pFrame->source_line);
                 else
-                    snprintf(pszOut, maxlen, "%s", frame->function_name.c_str());
+                    utils::Format(pszOut, nMaxlen, "%s", pFrame->function_name.c_str());
 
                 return true;
             }
@@ -706,7 +707,7 @@ namespace crashhandler
             }
 
             char szDumpPath[560];
-            snprintf(szDumpPath, sizeof(szDumpPath), "%ls\\%ls.dmp", dump_path, minidump_id);
+            utils::Format(szDumpPath, sizeof(szDumpPath), "%ls\\%ls.dmp", dump_path, minidump_id);
             printf("Wrote minidump to: %s\n", szDumpPath);
 
             // Leave a marker so the next server start knows there is an unprocessed crash.
@@ -717,7 +718,7 @@ namespace crashhandler
                 fclose(pending);
             }
 
-            snprintf(s_szCrashMetaPath, sizeof(s_szCrashMetaPath), "%s.txt", szDumpPath);
+            utils::Format(s_szCrashMetaPath, sizeof(s_szCrashMetaPath), "%s.txt", szDumpPath);
 
             FILE* extra = fopen(s_szCrashMetaPath, "wb");
             if (!extra)
@@ -885,10 +886,10 @@ namespace crashhandler
                 DWORD lineDisplacement = 0;
 
                 if (SymGetLineFromAddr64(hProcess, address, &lineDisplacement, &line) && line.FileName)
-                    snprintf(pszOut, maxlen, "%s @ %s:%lu", pSymbol->Name,
+                    utils::Format(pszOut, maxlen, "%s @ %s:%lu", pSymbol->Name,
                              google_breakpad::PathnameStripper::File(line.FileName).c_str(), static_cast<unsigned long>(line.LineNumber));
                 else
-                    snprintf(pszOut, maxlen, "%s", pSymbol->Name);
+                    utils::Format(pszOut, maxlen, "%s", pSymbol->Name);
 
                 return true;
             }
@@ -919,7 +920,7 @@ namespace crashhandler
         Discord
         ========================= */
 
-        void GetServerAddress(char* pszOut, size_t maxlen)
+        void GetServerAddress(char* pszOut, size_t nMaxlen)
         {
             char szIp[64] = {};
             char szPort[16] = {};
@@ -932,17 +933,17 @@ namespace crashhandler
                                           : g_pNetworkSystem->GetLocalAdr();
 
                 if (adr.ip[0] | adr.ip[1] | adr.ip[2] | adr.ip[3])
-                    snprintf(szIp, sizeof(szIp), "%hhu.%hhu.%hhu.%hhu", adr.ip[0], adr.ip[1], adr.ip[2], adr.ip[3]);
+                    utils::Format(szIp, sizeof(szIp), "%hhu.%hhu.%hhu.%hhu", adr.ip[0], adr.ip[1], adr.ip[2], adr.ip[3]);
 
                 uint16 port = g_pNetworkSystem->GetUDPPort(1);
                 if (port)
-                    snprintf(szPort, sizeof(szPort), "%hu", port);
+                    utils::Format(szPort, sizeof(szPort), "%hu", port);
             }
 
             // Fall back to the launch parameters for whatever the network system couldn't provide.
             const char* pszCmdLine = CommandLine()->GetCmdLine();
 
-            auto findArg = [pszCmdLine](const char* pszName, char* pszValue, size_t valuelen)
+            auto findArg = [pszCmdLine](const char* pszName, char* pszValue, size_t nValuelen)
             {
                 const char* psz = strstr(pszCmdLine, pszName);
                 if (!psz)
@@ -953,7 +954,7 @@ namespace crashhandler
                     ++psz;
 
                 size_t i = 0;
-                while (*psz && *psz != ' ' && *psz != '"' && i < valuelen - 1)
+                while (*psz && *psz != ' ' && *psz != '"' && i < nValuelen - 1)
                     pszValue[i++] = *psz++;
                 pszValue[i] = '\0';
             };
@@ -967,7 +968,7 @@ namespace crashhandler
                     findArg("+port ", szPort, sizeof(szPort));
             }
 
-            snprintf(pszOut, maxlen, "%s:%s", szIp[0] ? szIp : "0.0.0.0", szPort[0] ? szPort : "27015");
+            utils::Format(pszOut, nMaxlen, "%s:%s", szIp[0] ? szIp : "0.0.0.0", szPort[0] ? szPort : "27015");
         }
 
         void FlushPendingDiscordReport()
@@ -1108,7 +1109,7 @@ namespace crashhandler
             symbolizer.Load(stack, frameCount);
 
             char szReport[3072];
-            snprintf(szReport, sizeof(szReport), "Server crashed: %s @ 0x%llx\n\n",
+            utils::Format(szReport, sizeof(szReport), "Server crashed: %s @ 0x%llx\n\n",
                      processState.crash_reason().c_str(), static_cast<unsigned long long>(processState.crash_address()));
 
             char szCulprit[768] = {};
@@ -1136,25 +1137,25 @@ namespace crashhandler
                         if (!szCulprit[0])
                         {
                             if (szSymbol[0])
-                                snprintf(szCulprit, sizeof(szCulprit), "%s -> %s", moduleFile.c_str(), szSymbol);
+                                utils::Format(szCulprit, sizeof(szCulprit), "%s -> %s", moduleFile.c_str(), szSymbol);
                             else
-                                snprintf(szCulprit, sizeof(szCulprit), "%s + 0x%llx", moduleFile.c_str(), static_cast<unsigned long long>(moduleOffset));
+                                utils::Format(szCulprit, sizeof(szCulprit), "%s + 0x%llx", moduleFile.c_str(), static_cast<unsigned long long>(moduleOffset));
                         }
                     }
 
                     if (szSymbol[0])
-                        snprintf(szLine, sizeof(szLine), "#%zu %s + 0x%llx (%s)\n", frameIndex, moduleFile.c_str(), static_cast<unsigned long long>(moduleOffset), szSymbol);
+                        utils::Format(szLine, sizeof(szLine), "#%zu %s + 0x%llx (%s)\n", frameIndex, moduleFile.c_str(), static_cast<unsigned long long>(moduleOffset), szSymbol);
                     else
-                        snprintf(szLine, sizeof(szLine), "#%zu %s + 0x%llx\n", frameIndex, moduleFile.c_str(), static_cast<unsigned long long>(moduleOffset));
+                        utils::Format(szLine, sizeof(szLine), "#%zu %s + 0x%llx\n", frameIndex, moduleFile.c_str(), static_cast<unsigned long long>(moduleOffset));
                 }
                 else
-                    snprintf(szLine, sizeof(szLine), "#%zu unknown + 0x%llx\n", frameIndex, static_cast<unsigned long long>(moduleOffset));
+                    utils::Format(szLine, sizeof(szLine), "#%zu unknown + 0x%llx\n", frameIndex, static_cast<unsigned long long>(moduleOffset));
 
                 strncat(szReport, szLine, sizeof(szReport) - strlen(szReport) - 1);
             }
 
             char szTxtPath[560];
-            snprintf(szTxtPath, sizeof(szTxtPath), "%s.txt", szDumpPath);
+            utils::Format(szTxtPath, sizeof(szTxtPath), "%s.txt", szDumpPath);
 
             // A script running when it crashed is the better culprit than the
             // native it called in source2mod -- or than nothing at all, when
@@ -1171,7 +1172,7 @@ namespace crashhandler
             {
                 const std::string blame = sourcePawn.substr(kBlaming.size(), sourcePawn.find('\n') - kBlaming.size());
                 if (!szCulprit[0] || strstr(szCulprit, "source2mod") == szCulprit)
-                    snprintf(szCulprit, sizeof(szCulprit), "SourcePawn %s", blame.c_str());
+                    utils::Format(szCulprit, sizeof(szCulprit), "SourcePawn %s", blame.c_str());
 
                 strncat(szReport, "\nSourcePawn:\n", sizeof(szReport) - strlen(szReport) - 1);
                 strncat(szReport, sourcePawn.c_str(), sizeof(szReport) - strlen(szReport) - 1);
@@ -1271,8 +1272,8 @@ namespace crashhandler
 #endif
         }
 
-        snprintf(s_szPendingCrashPath, sizeof(s_szPendingCrashPath), "%s/pending.state", s_szDumpStoragePath);
-        snprintf(s_szSessionStatePath, sizeof(s_szSessionStatePath), "%s/session.state", s_szDumpStoragePath);
+        utils::Format(s_szPendingCrashPath, sizeof(s_szPendingCrashPath), "%s/pending.state", s_szDumpStoragePath);
+        utils::Format(s_szSessionStatePath, sizeof(s_szSessionStatePath), "%s/session.state", s_szDumpStoragePath);
 
         strncpy(s_szDiscordWebhook, coreconfig::coreConfig.CrashDiscordWebhook.c_str(), sizeof(s_szDiscordWebhook) - 1);
 
@@ -1318,34 +1319,34 @@ namespace crashhandler
     void CrashListeners::OnSteamAPIActivated() { crashhandler::OnSteamAPIActivated(); }
 
 #if defined(__linux__)
-    bool CrashListeners::AddListener(PluginId owner, ISource2ModCrashListener* listener)
+    bool CrashListeners::AddListener(PluginId nOwner, ISource2ModCrashListener* pListener)
     {
         for (CrashListenerSlot& slot : s_crashListeners)
         {
             if (!slot.listener)
             {
-                slot.owner = owner;
-                slot.listener = listener;
+                slot.owner = nOwner;
+                slot.listener = pListener;
                 return true;
             }
         }
         return false;
     }
 
-    void CrashListeners::RemoveListener(ISource2ModCrashListener* listener)
+    void CrashListeners::RemoveListener(ISource2ModCrashListener* pListener)
     {
         for (CrashListenerSlot& slot : s_crashListeners)
         {
-            if (slot.listener == listener)
+            if (slot.listener == pListener)
                 slot = {};
         }
     }
 
-    void CrashListeners::RemoveAllForPlugin(PluginId id)
+    void CrashListeners::RemoveAllForPlugin(PluginId nId)
     {
         for (CrashListenerSlot& slot : s_crashListeners)
         {
-            if (slot.owner == id)
+            if (slot.owner == nId)
                 slot = {};
         }
     }
@@ -1410,31 +1411,31 @@ namespace crashhandler
         FlushPendingDiscordReport();
     }
 
-    void RegisterAppMemory(void* ptr, size_t length)
+    void RegisterAppMemory(void* pPtr, size_t nLength)
     {
         for (AppMemory& memory : s_appMemory)
         {
             if (memory.ptr)
                 continue;
 
-            memory = { ptr, length };
+            memory = { pPtr, nLength };
             if (s_pExceptionHandler)
-                s_pExceptionHandler->RegisterAppMemory(ptr, length);
+                s_pExceptionHandler->RegisterAppMemory(pPtr, nLength);
             return;
         }
         FP_WARN("Crash handler: no room to register more app memory for the dumps.");
     }
 
-    void UnregisterAppMemory(void* ptr)
+    void UnregisterAppMemory(void* pPtr)
     {
         for (AppMemory& memory : s_appMemory)
         {
-            if (memory.ptr != ptr)
+            if (memory.ptr != pPtr)
                 continue;
 
             memory = {};
             if (s_pExceptionHandler)
-                s_pExceptionHandler->UnregisterAppMemory(ptr);
+                s_pExceptionHandler->UnregisterAppMemory(pPtr);
             return;
         }
     }

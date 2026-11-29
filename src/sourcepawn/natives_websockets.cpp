@@ -56,18 +56,18 @@ namespace sourcepawn
 {
     namespace
     {
-        PluginId CallerId(IPluginContext* ctx)
+        PluginId CallerId(IPluginContext* pCtx)
         {
-            ScriptPlugin* plugin = ScriptPlugin::FromContext(ctx);
+            ScriptPlugin* plugin = ScriptPlugin::FromContext(pCtx);
             return plugin ? plugin->Id() : 0;
         }
 
         /// An unset function argument: INVALID_FUNCTION compiles to 0 with this spcomp, -1 with others.
-        IPluginFunction* OptionalFunction(IPluginContext* ctx, cell_t id)
+        IPluginFunction* OptionalFunction(IPluginContext* pCtx, cell_t nId)
         {
-            if (id == -1 || id == 0)
+            if (nId == -1 || nId == 0)
                 return nullptr;
-            return ctx->GetFunctionById(static_cast<funcid_t>(id));
+            return pCtx->GetFunctionById(static_cast<funcid_t>(nId));
         }
 
         /// The script's side of a socket: the handle's object, and the
@@ -81,51 +81,51 @@ namespace sourcepawn
                     websockets::webSocketsManager.Destroy(socket);
             }
 
-            void OnWebSocketOpen(ISource2ModWebSocket*, bool reconnected) override
+            void OnWebSocketOpen(ISource2ModWebSocket*, bool bReconnected) override
             {
                 if (!onOpen)
                     return;
                 sp::CallArgs args;
                 args.PushCell(handle);
-                args.PushCell(reconnected);
+                args.PushCell(bReconnected);
                 args.PushCell(data);
                 Invoke(onOpen, args);
             }
 
-            void OnWebSocketMessage(ISource2ModWebSocket*, const char* message, size_t length, bool binary) override
+            void OnWebSocketMessage(ISource2ModWebSocket*, const char* pszMessage, size_t nLength, bool bBinary) override
             {
                 if (!onMessage)
                     return;
                 // A copy the VM reads as binary: the data may hold zeros.
-                std::string copy(message, length);
+                std::string copy(pszMessage, nLength);
                 sp::CallArgs args;
                 args.PushCell(handle);
                 args.PushString(copy.data(), copy.size() + 1, SM_PARAM_STRING_COPY | SM_PARAM_STRING_BINARY);
-                args.PushCell(static_cast<cell_t>(length));
-                args.PushCell(binary);
+                args.PushCell(static_cast<cell_t>(nLength));
+                args.PushCell(bBinary);
                 args.PushCell(data);
                 Invoke(onMessage, args);
             }
 
-            void OnWebSocketClose(ISource2ModWebSocket*, int code, const char* reason) override
+            void OnWebSocketClose(ISource2ModWebSocket*, int nCode, const char* pszReason) override
             {
                 if (!onClose)
                     return;
                 sp::CallArgs args;
                 args.PushCell(handle);
-                args.PushCell(code);
-                args.PushString(reason);
+                args.PushCell(nCode);
+                args.PushString(pszReason);
                 args.PushCell(data);
                 Invoke(onClose, args);
             }
 
-            void OnWebSocketError(ISource2ModWebSocket*, const char* error) override
+            void OnWebSocketError(ISource2ModWebSocket*, const char* pszError) override
             {
                 if (!onError)
                     return;
                 sp::CallArgs args;
                 args.PushCell(handle);
-                args.PushString(error);
+                args.PushString(pszError);
                 args.PushCell(data);
                 Invoke(onError, args);
             }
@@ -145,38 +145,38 @@ namespace sourcepawn
             return t;
         }
 
-        ScriptSocket* SocketOf(IPluginContext* ctx, cell_t handle)
+        ScriptSocket* SocketOf(IPluginContext* pCtx, cell_t nHandle)
         {
-            return static_cast<ScriptSocket*>(ReadHandle(ctx, handle, SocketType()));
+            return static_cast<ScriptSocket*>(ReadHandle(pCtx, nHandle, SocketType()));
         }
 
         // Source2ModWebSocket(url, onMessage, onOpen, onClose, onError, data, headers, autoReconnect, verifyPeer, pingInterval)
-        cell_t N_WebSocketNew(IPluginContext* ctx, const cell_t* params)
+        cell_t N_WebSocketNew(IPluginContext* pCtx, const cell_t* pParams)
         {
-            IPluginFunction* onMessage = ctx->GetFunctionById(static_cast<funcid_t>(params[2]));
+            IPluginFunction* onMessage = pCtx->GetFunctionById(static_cast<funcid_t>(pParams[2]));
             if (!onMessage)
-                return ctx->ThrowNativeError("Invalid function id (%X)", params[2]);
+                return pCtx->ThrowNativeError("Invalid function id (%X)", pParams[2]);
 
             const std::vector<Source2ModHTTPHeader>* headers;
-            if (!HttpHeadersArg(ctx, params[7], &headers))
+            if (!HttpHeadersArg(pCtx, pParams[7], &headers))
                 return 0;
 
             Source2ModWebSocketOptions options;
             if (headers)
                 options.m_Headers = *headers;
-            options.m_bAutoReconnect = params[8] != 0;
-            options.m_bVerifyPeer = params[9] != 0;
-            options.m_nPingIntervalSec = params[10] > 0 ? params[10] : 0;
+            options.m_bAutoReconnect = pParams[8] != 0;
+            options.m_bVerifyPeer = pParams[9] != 0;
+            options.m_nPingIntervalSec = pParams[10] > 0 ? pParams[10] : 0;
 
-            const PluginId owner = CallerId(ctx);
+            const PluginId owner = CallerId(pCtx);
             auto* s = new ScriptSocket();
             s->onMessage = onMessage;
-            s->onOpen = OptionalFunction(ctx, params[3]);
-            s->onClose = OptionalFunction(ctx, params[4]);
-            s->onError = OptionalFunction(ctx, params[5]);
-            s->data = params[6];
+            s->onOpen = OptionalFunction(pCtx, pParams[3]);
+            s->onClose = OptionalFunction(pCtx, pParams[4]);
+            s->onError = OptionalFunction(pCtx, pParams[5]);
+            s->data = pParams[6];
 
-            s->socket = websockets::webSocketsManager.Connect(owner, LocalString(ctx, params[1]), s, options);
+            s->socket = websockets::webSocketsManager.Connect(owner, LocalString(pCtx, pParams[1]), s, options);
             if (!s->socket)
             {
                 delete s;
@@ -194,41 +194,41 @@ namespace sourcepawn
             return handle;
         }
 
-        cell_t N_WebSocketSend(IPluginContext* ctx, const cell_t* params)
+        cell_t N_WebSocketSend(IPluginContext* pCtx, const cell_t* pParams)
         {
-            ScriptSocket* s = SocketOf(ctx, params[1]);
-            return s && s->socket->Send(LocalString(ctx, params[2]));
+            ScriptSocket* s = SocketOf(pCtx, pParams[1]);
+            return s && s->socket->Send(LocalString(pCtx, pParams[2]));
         }
 
-        cell_t N_WebSocketSendBinary(IPluginContext* ctx, const cell_t* params)
+        cell_t N_WebSocketSendBinary(IPluginContext* pCtx, const cell_t* pParams)
         {
-            ScriptSocket* s = SocketOf(ctx, params[1]);
+            ScriptSocket* s = SocketOf(pCtx, pParams[1]);
             if (!s)
                 return 0;
-            if (params[3] < 0)
-                return ctx->ThrowNativeError("Invalid length %d", params[3]);
+            if (pParams[3] < 0)
+                return pCtx->ThrowNativeError("Invalid length %d", pParams[3]);
             char* data;
-            ctx->LocalToString(params[2], &data);
-            return s->socket->SendBinary(data, static_cast<size_t>(params[3]));
+            pCtx->LocalToString(pParams[2], &data);
+            return s->socket->SendBinary(data, static_cast<size_t>(pParams[3]));
         }
 
-        cell_t N_WebSocketClose(IPluginContext* ctx, const cell_t* params)
+        cell_t N_WebSocketClose(IPluginContext* pCtx, const cell_t* pParams)
         {
-            if (ScriptSocket* s = SocketOf(ctx, params[1]))
-                s->socket->Close(params[2], LocalString(ctx, params[3]));
+            if (ScriptSocket* s = SocketOf(pCtx, pParams[1]))
+                s->socket->Close(pParams[2], LocalString(pCtx, pParams[3]));
             return 0;
         }
 
-        cell_t N_WebSocketGetUrl(IPluginContext* ctx, const cell_t* params)
+        cell_t N_WebSocketGetUrl(IPluginContext* pCtx, const cell_t* pParams)
         {
-            if (ScriptSocket* s = SocketOf(ctx, params[1]))
-                ctx->StringToLocalUTF8(params[2], params[3], s->socket->GetUrl(), nullptr);
+            if (ScriptSocket* s = SocketOf(pCtx, pParams[1]))
+                pCtx->StringToLocalUTF8(pParams[2], pParams[3], s->socket->GetUrl(), nullptr);
             return 0;
         }
 
-        cell_t N_WebSocketState(IPluginContext* ctx, const cell_t* params)
+        cell_t N_WebSocketState(IPluginContext* pCtx, const cell_t* pParams)
         {
-            ScriptSocket* s = SocketOf(ctx, params[1]);
+            ScriptSocket* s = SocketOf(pCtx, pParams[1]);
             return static_cast<cell_t>(s ? s->socket->GetState() : ESource2ModWebSocketState::Closed);
         }
 

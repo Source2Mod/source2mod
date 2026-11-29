@@ -68,61 +68,61 @@ namespace sourcepawn
             return maps::mapsManager;
         }
 
-        PluginId CallerId(IPluginContext* ctx)
+        PluginId CallerId(IPluginContext* pCtx)
         {
-            ScriptPlugin* plugin = ScriptPlugin::FromContext(ctx);
+            ScriptPlugin* plugin = ScriptPlugin::FromContext(pCtx);
             return plugin ? plugin->Id() : 0;
         }
 
-        cell_t ToBuffer(IPluginContext* ctx, cell_t addr, cell_t maxlen, const char* value)
+        cell_t ToBuffer(IPluginContext* pCtx, cell_t nAddr, cell_t nMaxlen, const char* pszValue)
         {
             size_t written = 0;
-            ctx->StringToLocalUTF8(addr, maxlen, value ? value : "", &written);
+            pCtx->StringToLocalUTF8(nAddr, nMaxlen, pszValue ? pszValue : "", &written);
             return static_cast<cell_t>(written);
         }
 
         // ---- shared by both spellings ------------------------------------------
 
         // (char[] buffer, int maxlen)
-        cell_t N_GetCurrentMap(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GetCurrentMap(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return ToBuffer(ctx, params[1], params[2], Maps().GetCurrentMap());
+            return ToBuffer(pCtx, pParams[1], pParams[2], Maps().GetCurrentMap());
         }
 
         // (const char[] map)
-        cell_t N_IsMapValid(IPluginContext* ctx, const cell_t* params)
+        cell_t N_IsMapValid(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return Maps().IsMapValid(LocalString(ctx, params[1]));
+            return Maps().IsMapValid(LocalString(pCtx, pParams[1]));
         }
 
         // (const char[] map, char[] found, int maxlen)
-        cell_t N_FindMap(IPluginContext* ctx, const cell_t* params)
+        cell_t N_FindMap(IPluginContext* pCtx, const cell_t* pParams)
         {
             std::string found;
-            const Source2ModFindMapResult result = Maps().FindMap(LocalString(ctx, params[1]), found);
-            ToBuffer(ctx, params[2], params[3], found.c_str());
+            const Source2ModFindMapResult result = Maps().FindMap(LocalString(pCtx, pParams[1]), found);
+            ToBuffer(pCtx, pParams[2], pParams[3], found.c_str());
             return result;
         }
 
         // (const char[] map)
-        cell_t N_SetNextMap(IPluginContext* ctx, const cell_t* params)
+        cell_t N_SetNextMap(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return Maps().SetNextMap(LocalString(ctx, params[1]));
+            return Maps().SetNextMap(LocalString(pCtx, pParams[1]));
         }
 
         // (char[] map, int maxlen)
-        cell_t N_GetNextMap(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GetNextMap(IPluginContext* pCtx, const cell_t* pParams)
         {
             const char* next = Maps().GetNextMap();
-            ToBuffer(ctx, params[1], params[2], next);
+            ToBuffer(pCtx, pParams[1], pParams[2], next);
             return *next != '\0';
         }
 
         // (const char[] map, const char[] reason)
-        cell_t N_ChangeLevel(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ChangeLevel(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const char* reason = params[0] >= 2 ? LocalString(ctx, params[2]) : "";
-            return Maps().ChangeLevel(LocalString(ctx, params[1]), reason);
+            const char* reason = pParams[0] >= 2 ? LocalString(pCtx, pParams[2]) : "";
+            return Maps().ChangeLevel(LocalString(pCtx, pParams[1]), reason);
         }
 
         cell_t N_GetMapHistorySize(IPluginContext*, const cell_t*)
@@ -131,15 +131,15 @@ namespace sourcepawn
         }
 
         // (int item, char[] map, int mapLen, char[] reason, int reasonLen, int &startTime)
-        bool MapHistory(IPluginContext* ctx, const cell_t* params)
+        bool MapHistory(IPluginContext* pCtx, const cell_t* pParams)
         {
             Source2ModMapHistoryEntry entry;
-            if (!Maps().GetMapHistory(params[1], entry))
+            if (!Maps().GetMapHistory(pParams[1], entry))
                 return false;
-            ToBuffer(ctx, params[2], params[3], entry.map.c_str());
-            ToBuffer(ctx, params[4], params[5], entry.reason.c_str());
+            ToBuffer(pCtx, pParams[2], pParams[3], entry.map.c_str());
+            ToBuffer(pCtx, pParams[4], pParams[5], entry.reason.c_str());
             cell_t* start;
-            ctx->LocalToPhysAddr(params[6], &start);
+            pCtx->LocalToPhysAddr(pParams[6], &start);
             *start = static_cast<cell_t>(entry.startTime);
             return true;
         }
@@ -156,18 +156,18 @@ namespace sourcepawn
 
         // ---- Source2ModMaps ------------------------------------------------------
 
-        cell_t N_MapsGetMapHistory(IPluginContext* ctx, const cell_t* params)
+        cell_t N_MapsGetMapHistory(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return MapHistory(ctx, params);
+            return MapHistory(pCtx, pParams);
         }
 
         // public static native ArrayList ReadMapList(const char[] name="default", int flags=0, ArrayList list=null);
-        cell_t N_MapsReadMapList(IPluginContext* ctx, const cell_t* params)
+        cell_t N_MapsReadMapList(IPluginContext* pCtx, const cell_t* pParams)
         {
             std::vector<std::string> list;
-            if (!Maps().ReadMapList(LocalString(ctx, params[1]), list, params[2]))
+            if (!Maps().ReadMapList(LocalString(pCtx, pParams[1]), list, pParams[2]))
                 return 0;
-            return FillStringList(ctx, params[3], list, false, kMapBlockSize, CallerId(ctx));
+            return FillStringList(pCtx, pParams[3], list, false, kMapBlockSize, CallerId(pCtx));
         }
 
         // ---- Source2ModGameTypes (IGameTypes, gamemodes.txt / gamemodes_server.txt) ----
@@ -186,63 +186,63 @@ namespace sourcepawn
         }
 
         // (char[] buffer, int maxlen)
-        cell_t N_GTGetCurrentGameModeName(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GTGetCurrentGameModeName(IPluginContext* pCtx, const cell_t* pParams)
         {
             const char* name = GameTypes() ? GameTypes()->GetCurrentGameModeName() : nullptr;
-            return ToBuffer(ctx, params[1], params[2], name ? name : "");
+            return ToBuffer(pCtx, pParams[1], pParams[2], name ? name : "");
         }
 
         // (char[] buffer, int maxlen)
-        cell_t N_GTGetCurrentMapGroup(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GTGetCurrentMapGroup(IPluginContext* pCtx, const cell_t* pParams)
         {
             const char* name = GameTypes() ? GameTypes()->GetCurrentMapGroupName() : nullptr;
-            return ToBuffer(ctx, params[1], params[2], name ? name : "");
+            return ToBuffer(pCtx, pParams[1], pParams[2], name ? name : "");
         }
 
         // (int gameType, char[] buffer, int maxlen)
-        cell_t N_GTGetGameTypeName(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GTGetGameTypeName(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const char* name = GameTypes() ? GameTypes()->GetGameTypeFromInt(params[1]) : nullptr;
-            return ToBuffer(ctx, params[2], params[3], name ? name : "");
+            const char* name = GameTypes() ? GameTypes()->GetGameTypeFromInt(pParams[1]) : nullptr;
+            return ToBuffer(pCtx, pParams[2], pParams[3], name ? name : "");
         }
 
         // (int gameType, int gameMode, char[] buffer, int maxlen)
-        cell_t N_GTGetGameModeName(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GTGetGameModeName(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const char* name = GameTypes() ? GameTypes()->GetGameModeFromInt(params[1], params[2]) : nullptr;
-            return ToBuffer(ctx, params[3], params[4], name ? name : "");
+            const char* name = GameTypes() ? GameTypes()->GetGameModeFromInt(pParams[1], pParams[2]) : nullptr;
+            return ToBuffer(pCtx, pParams[3], pParams[4], name ? name : "");
         }
 
         // (const char[] mapGroup)
-        cell_t N_GTIsValidMapGroup(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GTIsValidMapGroup(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return GameTypes() && GameTypes()->IsValidMapGroupName(LocalString(ctx, params[1]));
+            return GameTypes() && GameTypes()->IsValidMapGroupName(LocalString(pCtx, pParams[1]));
         }
 
         // (const char[] mapGroup, ArrayList list = null)
-        cell_t N_GTGetMapGroupMaps(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GTGetMapGroupMaps(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const CUtlStringList* maps = GameTypes() ? GameTypes()->GetMapGroupMapList(LocalString(ctx, params[1])) : nullptr;
+            const CUtlStringList* maps = GameTypes() ? GameTypes()->GetMapGroupMapList(LocalString(pCtx, pParams[1])) : nullptr;
             if (!maps)
                 return 0;
             std::vector<std::string> list;
             for (int i = 0; i < maps->Count(); i++)
                 if ((*maps)[i])
                     list.emplace_back((*maps)[i]);
-            return FillStringList(ctx, params[2], list, false, kMapBlockSize, CallerId(ctx));
+            return FillStringList(pCtx, pParams[2], list, false, kMapBlockSize, CallerId(pCtx));
         }
 
         // (const char[] mapGroup, char[] buffer, int maxlen)
-        cell_t N_GTGetRandomMap(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GTGetRandomMap(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const char* map = GameTypes() ? GameTypes()->GetRandomMap(LocalString(ctx, params[1])) : nullptr;
-            return map ? ToBuffer(ctx, params[2], params[3], map) : 0;
+            const char* map = GameTypes() ? GameTypes()->GetRandomMap(LocalString(pCtx, pParams[1])) : nullptr;
+            return map ? ToBuffer(pCtx, pParams[2], pParams[3], map) : 0;
         }
 
         // (int gameType, int gameMode)
-        cell_t N_GTGetMaxPlayers(IPluginContext*, const cell_t* params)
+        cell_t N_GTGetMaxPlayers(IPluginContext*, const cell_t* pParams)
         {
-            return GameTypes() ? GameTypes()->GetMaxPlayersForTypeAndMode(params[1], params[2], 0) : 0;
+            return GameTypes() ? GameTypes()->GetMaxPlayersForTypeAndMode(pParams[1], pParams[2], 0) : 0;
         }
 
         const sp_nativeinfo_t g_mapNatives[] = {

@@ -23,6 +23,7 @@
 
 #include "core/game/convars.h"
 #include "utils/log.h"
+#include "utils/format.h"
 
 #include <sp_callable.h>
 
@@ -52,10 +53,10 @@ namespace sourcepawn
         std::map<std::tuple<PluginId, uint16, funcid_t>, Source2ModHookId> g_changeHooks;
 
         // A ConVar handle holds its access index + 1, so it is never null.
-        uint16 IndexOf(IPluginContext* ctx, cell_t handle, bool* ok)
+        uint16 IndexOf(IPluginContext* pCtx, cell_t nHandle, bool* pOk)
         {
-            void* object = ReadHandle(ctx, handle, Types().conVar);
-            *ok = object != nullptr;
+            void* object = ReadHandle(pCtx, nHandle, Types().conVar);
+            *pOk = object != nullptr;
             return object ? static_cast<uint16>(reinterpret_cast<uintptr_t>(object) - 1) : SOURCE2MOD_INVALID_CONVAR_INDEX;
         }
 
@@ -119,25 +120,25 @@ namespace sourcepawn
             return sp_ftoc(static_cast<float>(CV().GetInt(idx)));
         }
 
-        void SetValueString(uint16 idx, const char* value)
+        void SetValueString(uint16 nIdx, const char* pszValue)
         {
-            CV().SetString(idx, value);
+            CV().SetString(nIdx, pszValue);
         }
 
         // A number into whatever type the ConVar is; a string ConVar gets
         // the text Source 1 would have stored.
-        void SetNumber(uint16 idx, double value, const char* text)
+        void SetNumber(uint16 nIdx, double flValue, const char* pszText)
         {
-            switch (CV().GetType(idx))
+            switch (CV().GetType(nIdx))
             {
             case EConVarType_Float32:
-                CV().SetFloat(idx, static_cast<float>(value));
+                CV().SetFloat(nIdx, static_cast<float>(flValue));
                 break;
             case EConVarType_Float64:
-                CV().SetDouble(idx, value);
+                CV().SetDouble(nIdx, flValue);
                 break;
             case EConVarType_Bool:
-                CV().SetBool(idx, value != 0.0);
+                CV().SetBool(nIdx, flValue != 0.0);
                 break;
             case EConVarType_Int16:
             case EConVarType_UInt16:
@@ -145,10 +146,10 @@ namespace sourcepawn
             case EConVarType_UInt32:
             case EConVarType_Int64:
             case EConVarType_UInt64:
-                CV().SetInt(idx, static_cast<int32>(value));
+                CV().SetInt(nIdx, static_cast<int32>(flValue));
                 break;
             default:
-                CV().SetString(idx, text);
+                CV().SetString(nIdx, pszText);
                 break;
             }
         }
@@ -171,7 +172,7 @@ namespace sourcepawn
         {
             CONVAR_OR_RETURN(idx, params[1], 0);
             char buf[64];
-            snprintf(buf, sizeof(buf), "%f", static_cast<double>(sp_ctof(params[2])));
+            utils::Format(buf, sizeof(buf), "%f", static_cast<double>(sp_ctof(params[2])));
             SetNumber(idx, sp_ctof(params[2]), buf);
             return 0;
         }
@@ -190,9 +191,9 @@ namespace sourcepawn
             return 0;
         }
 
-        std::string DefaultOf(uint16 idx)
+        std::string DefaultOf(uint16 nIdx)
         {
-            ConVarRefAbstract ref(idx);
+            ConVarRefAbstract ref(nIdx);
             if (!ref.IsValidRef() || !ref.IsConVarDataAvailable())
                 return {};
             CBufferString buf;
@@ -231,10 +232,10 @@ namespace sourcepawn
         }
 
         // ListNames(prefix, hidden) -> ArrayList of strings; the script closes it.
-        cell_t N_CVListNames(IPluginContext* ctx, const cell_t* params)
+        cell_t N_CVListNames(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const std::string prefix = LocalString(ctx, params[1]);
-            const bool hidden = params[0] >= 2 && params[2];
+            const std::string prefix = LocalString(pCtx, pParams[1]);
+            const bool hidden = pParams[0] >= 2 && pParams[2];
             std::vector<std::string> names;
             if (g_pCVar)
             {
@@ -247,19 +248,19 @@ namespace sourcepawn
                         names.emplace_back(data->GetName());
                 }
             }
-            ScriptPlugin* plugin = ScriptPlugin::FromContext(ctx);
-            return FillStringList(ctx, 0, names, false, 64, plugin ? plugin->Id() : 0);
+            ScriptPlugin* plugin = ScriptPlugin::FromContext(pCtx);
+            return FillStringList(pCtx, 0, names, false, 64, plugin ? plugin->Id() : 0);
         }
 
         // ResetByPrefix(prefix): ICvar::ResetConVarsToDefaultValuesByName, every
         // ConVar whose name starts with prefix back to its default
         // (FCVAR_COMMANDLINE_ENFORCED ones too). "" would reset the whole
         // server's ConVars, so it is refused.
-        cell_t N_CVResetByPrefix(IPluginContext* ctx, const cell_t* params)
+        cell_t N_CVResetByPrefix(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const char* prefix = LocalString(ctx, params[1]);
+            const char* prefix = LocalString(pCtx, pParams[1]);
             if (!*prefix)
-                return ctx->ThrowNativeError("Source2ModConVars.ResetByPrefix: an empty prefix would reset every ConVar");
+                return pCtx->ThrowNativeError("Source2ModConVars.ResetByPrefix: an empty prefix would reset every ConVar");
             if (g_pCVar)
                 g_pCVar->ResetConVarsToDefaultValuesByName(prefix);
             return 0;
@@ -305,30 +306,30 @@ namespace sourcepawn
         }
 
         // void (ConVar convar, const char[] oldValue, const char[] newValue)
-        cell_t HookChange(IPluginContext* ctx, cell_t handle, cell_t funcId)
+        cell_t HookChange(IPluginContext* ctx, cell_t handle, cell_t nFuncId)
         {
             CONVAR_OR_RETURN(idx, handle, 0);
             ScriptPlugin* plugin = ScriptPlugin::FromContext(ctx);
-            IPluginFunction* fn = ctx->GetFunctionById(funcId);
+            IPluginFunction* fn = ctx->GetFunctionById(nFuncId);
             if (!plugin || !fn)
-                return ctx->ThrowNativeError("Invalid function id (%X)", funcId);
+                return ctx->ThrowNativeError("Invalid function id (%X)", nFuncId);
 
-            const auto key = std::make_tuple(plugin->Id(), idx, static_cast<funcid_t>(funcId));
+            const auto key = std::make_tuple(plugin->Id(), idx, static_cast<funcid_t>(nFuncId));
             if (g_changeHooks.count(key))
                 return 0;
 
-            ConVarChangeHandler handler([idx, handle, fn](ConVarRefAbstract* ref, CSplitScreenSlot, const char* newValue, const char* oldValue)
+            ConVarChangeHandler handler([idx, handle, fn](ConVarRefAbstract* pRef, CSplitScreenSlot, const char* pszNewValue, const char* pszOldValue)
             {
-                if (!ref || ref->GetAccessIndex() != idx)
+                if (!pRef || pRef->GetAccessIndex() != idx)
                     return;
                 // The engine reports every change, also a set to the same value.
-                if (newValue && oldValue && strcmp(newValue, oldValue) == 0)
+                if (pszNewValue && pszOldValue && strcmp(pszNewValue, pszOldValue) == 0)
                     return;
 
                 sp::CallArgs args;
                 args.PushCell(handle);
-                args.PushString(oldValue ? oldValue : "");
-                args.PushString(newValue ? newValue : "");
+                args.PushString(pszOldValue ? pszOldValue : "");
+                args.PushString(pszNewValue ? pszNewValue : "");
                 Invoke(fn, args);
             });
 
@@ -336,46 +337,46 @@ namespace sourcepawn
             return 0;
         }
 
-        cell_t UnhookChange(IPluginContext* ctx, cell_t handle, cell_t funcId)
+        cell_t UnhookChange(IPluginContext* ctx, cell_t handle, cell_t nFuncId)
         {
             CONVAR_OR_RETURN(idx, handle, 0);
             ScriptPlugin* plugin = ScriptPlugin::FromContext(ctx);
-            auto it = g_changeHooks.find(std::make_tuple(plugin ? plugin->Id() : 0, idx, static_cast<funcid_t>(funcId)));
+            auto it = g_changeHooks.find(std::make_tuple(plugin ? plugin->Id() : 0, idx, static_cast<funcid_t>(nFuncId)));
             if (it == g_changeHooks.end())
-                return ctx->ThrowNativeError("No active hook on convar \"%s\" with callback %x", CV().GetName(idx), funcId);
+                return ctx->ThrowNativeError("No active hook on convar \"%s\" with callback %x", CV().GetName(idx), nFuncId);
             convars::convarsManager.UnhookConVarChangeId(it->second);
             g_changeHooks.erase(it);
             return 0;
         }
 
-        cell_t N_AddChangeHook(IPluginContext* ctx, const cell_t* params) { return HookChange(ctx, params[1], params[2]); }
-        cell_t N_RemoveChangeHook(IPluginContext* ctx, const cell_t* params) { return UnhookChange(ctx, params[1], params[2]); }
+        cell_t N_AddChangeHook(IPluginContext* pCtx, const cell_t* pParams) { return HookChange(pCtx, pParams[1], pParams[2]); }
+        cell_t N_RemoveChangeHook(IPluginContext* pCtx, const cell_t* pParams) { return UnhookChange(pCtx, pParams[1], pParams[2]); }
 
         // AutoExecConfig(bool autoCreate=true, const char[] name="", const char[] folder="source2mod")
-        cell_t N_AutoExecConfig(IPluginContext* ctx, const cell_t* params)
+        cell_t N_AutoExecConfig(IPluginContext* pCtx, const cell_t* pParams)
         {
-            ScriptPlugin* plugin = ScriptPlugin::FromContext(ctx);
+            ScriptPlugin* plugin = ScriptPlugin::FromContext(pCtx);
             if (!plugin)
                 return 0;
-            std::string folder = params[0] >= 3 ? LocalString(ctx, params[3]) : "source2mod";
+            std::string folder = pParams[0] >= 3 ? LocalString(pCtx, pParams[3]) : "source2mod";
             // Scripts written for SourceMod pass its folder; theirs is ours.
             if (folder == "sourcemod")
                 folder = "source2mod";
-            plugin->RequestAutoExecConfig(params[0] < 1 || params[1], params[0] >= 2 ? LocalString(ctx, params[2]) : "", folder);
+            plugin->RequestAutoExecConfig(pParams[0] < 1 || pParams[1], pParams[0] >= 2 ? LocalString(pCtx, pParams[2]) : "", folder);
             return 0;
         }
 
-        PluginId CallerId(IPluginContext* ctx)
+        PluginId CallerId(IPluginContext* pCtx)
         {
-            ScriptPlugin* plugin = ScriptPlugin::FromContext(ctx);
+            ScriptPlugin* plugin = ScriptPlugin::FromContext(pCtx);
             return plugin ? plugin->Id() : 0;
         }
 
-        IPluginFunction* Function(IPluginContext* ctx, cell_t id)
+        IPluginFunction* Function(IPluginContext* pCtx, cell_t nId)
         {
-            IPluginFunction* fn = ctx->GetFunctionById(static_cast<funcid_t>(id));
+            IPluginFunction* fn = pCtx->GetFunctionById(static_cast<funcid_t>(nId));
             if (!fn)
-                ctx->ThrowNativeError("Invalid function id (%X)", id);
+                pCtx->ThrowNativeError("Invalid function id (%X)", nId);
             return fn;
         }
 
@@ -384,222 +385,222 @@ namespace sourcepawn
         // What ConVar_Register gives a C++ plugin's ConVars.
         constexpr uint64 kRegisterFlags = FCVAR_RELEASE | FCVAR_GAMEDLL;
 
-        cell_t Existing(const char* name)
+        cell_t Existing(const char* pszName)
         {
-            const uint16 index = convars::convarsManager.GetConvarAccessIndexByName(name);
+            const uint16 index = convars::convarsManager.GetConvarAccessIndexByName(pszName);
             return index == SOURCE2MOD_INVALID_CONVAR_INDEX ? 0 : ConVarHandle(index);
         }
 
-        cell_t Created(IPluginContext* ctx, const char* name, uint16 index)
+        cell_t Created(IPluginContext* pCtx, const char* pszName, uint16 nIndex)
         {
-            if (index == SOURCE2MOD_INVALID_CONVAR_INDEX)
-                return ctx->ThrowNativeError("Could not create ConVar \"%s\"", name);
-            return ConVarHandle(index);
+            if (nIndex == SOURCE2MOD_INVALID_CONVAR_INDEX)
+                return pCtx->ThrowNativeError("Could not create ConVar \"%s\"", pszName);
+            return ConVarHandle(nIndex);
         }
 
         // CreateInt(name, flags, help, def, hasMin = false, min = 0, hasMax = false, max = 0)
-        cell_t N_CreateInt(IPluginContext* ctx, const cell_t* params)
+        cell_t N_CreateInt(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const char* name = LocalString(ctx, params[1]);
+            const char* name = LocalString(pCtx, pParams[1]);
             if (cell_t h = Existing(name))
                 return h;
-            int32 def = params[4], min = params[6], max = params[8];
-            return Created(ctx, name, convars::convarsManager.CreateConVar(name, EConVarType_Int32, LocalString(ctx, params[3]),
-                                                                           static_cast<uint32_t>(params[2]) | kRegisterFlags,
-                                                                           params[5] != 0, params[7] != 0, &def, &min, &max));
+            int32 def = pParams[4], min = pParams[6], max = pParams[8];
+            return Created(pCtx, name, convars::convarsManager.CreateConVar(name, EConVarType_Int32, LocalString(pCtx, pParams[3]),
+                                                                           static_cast<uint32_t>(pParams[2]) | kRegisterFlags,
+                                                                           pParams[5] != 0, pParams[7] != 0, &def, &min, &max));
         }
 
-        cell_t N_CreateFloat(IPluginContext* ctx, const cell_t* params)
+        cell_t N_CreateFloat(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const char* name = LocalString(ctx, params[1]);
+            const char* name = LocalString(pCtx, pParams[1]);
             if (cell_t h = Existing(name))
                 return h;
-            float def = sp_ctof(params[4]), min = sp_ctof(params[6]), max = sp_ctof(params[8]);
-            return Created(ctx, name, convars::convarsManager.CreateConVar(name, EConVarType_Float32, LocalString(ctx, params[3]),
-                                                                           static_cast<uint32_t>(params[2]) | kRegisterFlags,
-                                                                           params[5] != 0, params[7] != 0, &def, &min, &max));
+            float def = sp_ctof(pParams[4]), min = sp_ctof(pParams[6]), max = sp_ctof(pParams[8]);
+            return Created(pCtx, name, convars::convarsManager.CreateConVar(name, EConVarType_Float32, LocalString(pCtx, pParams[3]),
+                                                                           static_cast<uint32_t>(pParams[2]) | kRegisterFlags,
+                                                                           pParams[5] != 0, pParams[7] != 0, &def, &min, &max));
         }
 
-        cell_t N_CreateBool(IPluginContext* ctx, const cell_t* params)
+        cell_t N_CreateBool(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const char* name = LocalString(ctx, params[1]);
+            const char* name = LocalString(pCtx, pParams[1]);
             if (cell_t h = Existing(name))
                 return h;
-            bool def = params[4] != 0;
-            return Created(ctx, name, convars::convarsManager.CreateConVar(name, EConVarType_Bool, LocalString(ctx, params[3]),
-                                                                           static_cast<uint32_t>(params[2]) | kRegisterFlags,
+            bool def = pParams[4] != 0;
+            return Created(pCtx, name, convars::convarsManager.CreateConVar(name, EConVarType_Bool, LocalString(pCtx, pParams[3]),
+                                                                           static_cast<uint32_t>(pParams[2]) | kRegisterFlags,
                                                                            false, false, &def, nullptr, nullptr));
         }
 
-        cell_t N_CreateString(IPluginContext* ctx, const cell_t* params)
+        cell_t N_CreateString(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const char* name = LocalString(ctx, params[1]);
+            const char* name = LocalString(pCtx, pParams[1]);
             if (cell_t h = Existing(name))
                 return h;
-            const std::string def = LocalString(ctx, params[4]);
-            return Created(ctx, name, convars::convarsManager.CreateConVar(name, EConVarType_String, LocalString(ctx, params[3]),
-                                                                           static_cast<uint32_t>(params[2]) | kRegisterFlags,
+            const std::string def = LocalString(pCtx, pParams[4]);
+            return Created(pCtx, name, convars::convarsManager.CreateConVar(name, EConVarType_String, LocalString(pCtx, pParams[3]),
+                                                                           static_cast<uint32_t>(pParams[2]) | kRegisterFlags,
                                                                            false, false, const_cast<char*>(def.c_str()), nullptr, nullptr));
         }
 
-        cell_t N_RefFind(IPluginContext* ctx, const cell_t* params)
+        cell_t N_RefFind(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return Existing(LocalString(ctx, params[1]));
+            return Existing(LocalString(pCtx, pParams[1]));
         }
 
         // The access index a ConVar handle holds (+1), as IndexOf above, without a script error.
-        bool IndexOf(cell_t handle, uint16* index)
+        bool IndexOf(cell_t nHandle, uint16* pIndex)
         {
-            void* object = Handles().Read(handle, Types().conVar);
+            void* object = Handles().Read(nHandle, Types().conVar);
             if (!object)
                 return false;
-            *index = static_cast<uint16>(reinterpret_cast<uintptr_t>(object) - 1);
+            *pIndex = static_cast<uint16>(reinterpret_cast<uintptr_t>(object) - 1);
             return true;
         }
 
-        cell_t N_RefIsValidRef(IPluginContext*, const cell_t* params)
+        cell_t N_RefIsValidRef(IPluginContext*, const cell_t* pParams)
         {
             uint16 index;
-            return IndexOf(params[1], &index) && ConVarRefAbstract(index).IsValidRef();
+            return IndexOf(pParams[1], &index) && ConVarRefAbstract(index).IsValidRef();
         }
 
-        cell_t N_RefIsConVarDataAvailable(IPluginContext*, const cell_t* params)
+        cell_t N_RefIsConVarDataAvailable(IPluginContext*, const cell_t* pParams)
         {
             uint16 index;
-            if (!IndexOf(params[1], &index))
+            if (!IndexOf(pParams[1], &index))
                 return 0;
             ConVarRefAbstract ref(index);
             return ref.IsValidRef() && ref.IsConVarDataAvailable();
         }
 
         // HookConVarChange(handler(ConVar convar, int slot, newValue, oldValue))
-        cell_t N_HookConVarChange(IPluginContext* ctx, const cell_t* params)
+        cell_t N_HookConVarChange(IPluginContext* pCtx, const cell_t* pParams)
         {
-            IPluginFunction* fn = Function(ctx, params[1]);
+            IPluginFunction* fn = Function(pCtx, pParams[1]);
             if (!fn)
                 return 0;
-            ConVarChangeHandler handler([fn](ConVarRefAbstract* ref, CSplitScreenSlot slot, const char* newValue, const char* oldValue)
+            ConVarChangeHandler handler([fn](ConVarRefAbstract* pRef, CSplitScreenSlot slot, const char* pszNewValue, const char* pszOldValue)
             {
-                if (!ref)
+                if (!pRef)
                     return;
                 sp::CallArgs args;
-                args.PushCell(ConVarHandle(ref->GetAccessIndex()));
+                args.PushCell(ConVarHandle(pRef->GetAccessIndex()));
                 args.PushCell(slot.Get());
-                args.PushString(newValue ? newValue : "");
-                args.PushString(oldValue ? oldValue : "");
+                args.PushString(pszNewValue ? pszNewValue : "");
+                args.PushString(pszOldValue ? pszOldValue : "");
                 Invoke(fn, args);
             });
-            return static_cast<cell_t>(convars::convarsManager.HookConVarChange(CallerId(ctx), std::move(handler)));
+            return static_cast<cell_t>(convars::convarsManager.HookConVarChange(CallerId(pCtx), std::move(handler)));
         }
 
-        cell_t N_UnhookConVarChange(IPluginContext*, const cell_t* params)
+        cell_t N_UnhookConVarChange(IPluginContext*, const cell_t* pParams)
         {
-            return convars::convarsManager.UnhookConVarChangeId(static_cast<Source2ModHookId>(params[1]));
+            return convars::convarsManager.UnhookConVarChangeId(static_cast<Source2ModHookId>(pParams[1]));
         }
 
         // ---- the rest of ISource2ModConVars: typed values, flags, create, delete -------
 
-        bool IndexArg(IPluginContext* ctx, cell_t handle, uint16* index)
+        bool IndexArg(IPluginContext* pCtx, cell_t nHandle, uint16* pIndex)
         {
-            if (IndexOf(handle, index))
+            if (IndexOf(nHandle, pIndex))
                 return true;
-            ctx->ThrowNativeError("Invalid ConVar handle %x", handle);
+            pCtx->ThrowNativeError("Invalid ConVar handle %x", nHandle);
             return false;
         }
 
-        cell_t N_CVGetType(IPluginContext* ctx, const cell_t* params)
+        cell_t N_CVGetType(IPluginContext* pCtx, const cell_t* pParams)
         {
             uint16 index;
-            return IndexArg(ctx, params[1], &index) ? CV().GetType(index) : EConVarType_Invalid;
+            return IndexArg(pCtx, pParams[1], &index) ? CV().GetType(index) : EConVarType_Invalid;
         }
 
         // GetFlags(ConVar, int flags[2]) / SetFlags(ConVar, const int flags[2]): all 64 bits.
-        cell_t N_CVGetFlags(IPluginContext* ctx, const cell_t* params)
+        cell_t N_CVGetFlags(IPluginContext* pCtx, const cell_t* pParams)
         {
             uint16 index;
-            if (!IndexArg(ctx, params[1], &index))
+            if (!IndexArg(pCtx, pParams[1], &index))
                 return 0;
             const uint64 flags = CV().GetFlags(index);
             cell_t* out;
-            ctx->LocalToPhysAddr(params[2], &out);
+            pCtx->LocalToPhysAddr(pParams[2], &out);
             out[0] = static_cast<cell_t>(flags & 0xFFFFFFFFu);
             out[1] = static_cast<cell_t>(flags >> 32);
             return 0;
         }
 
-        cell_t N_CVSetFlags(IPluginContext* ctx, const cell_t* params)
+        cell_t N_CVSetFlags(IPluginContext* pCtx, const cell_t* pParams)
         {
             uint16 index;
-            if (!IndexArg(ctx, params[1], &index))
+            if (!IndexArg(pCtx, pParams[1], &index))
                 return 0;
             cell_t* in;
-            ctx->LocalToPhysAddr(params[2], &in);
+            pCtx->LocalToPhysAddr(pParams[2], &in);
             CV().SetFlags(index, static_cast<uint32_t>(in[0]) | (static_cast<uint64>(static_cast<uint32_t>(in[1])) << 32));
             return 0;
         }
 
-        cell_t N_CVGetDouble(IPluginContext* ctx, const cell_t* params)
+        cell_t N_CVGetDouble(IPluginContext* pCtx, const cell_t* pParams)
         {
             uint16 index;
-            return IndexArg(ctx, params[1], &index) ? sp_ftoc(static_cast<float>(CV().GetDouble(index))) : 0;
+            return IndexArg(pCtx, pParams[1], &index) ? sp_ftoc(static_cast<float>(CV().GetDouble(index))) : 0;
         }
 
-        cell_t N_CVSetDouble(IPluginContext* ctx, const cell_t* params)
+        cell_t N_CVSetDouble(IPluginContext* pCtx, const cell_t* pParams)
         {
             uint16 index;
-            if (IndexArg(ctx, params[1], &index))
-                CV().SetDouble(index, sp_ctof(params[2]));
+            if (IndexArg(pCtx, pParams[1], &index))
+                CV().SetDouble(index, sp_ctof(pParams[2]));
             return 0;
         }
 
-        void FloatsOut(IPluginContext* ctx, cell_t addr, const float* v, int n)
+        void FloatsOut(IPluginContext* pCtx, cell_t nAddr, const float* v, int n)
         {
             cell_t* out;
-            ctx->LocalToPhysAddr(addr, &out);
+            pCtx->LocalToPhysAddr(nAddr, &out);
             for (int i = 0; i < n; i++)
                 out[i] = sp_ftoc(v[i]);
         }
 
-        void FloatsIn(IPluginContext* ctx, cell_t addr, float* v, int n)
+        void FloatsIn(IPluginContext* pCtx, cell_t nAddr, float* v, int n)
         {
             cell_t* in;
-            ctx->LocalToPhysAddr(addr, &in);
+            pCtx->LocalToPhysAddr(nAddr, &in);
             for (int i = 0; i < n; i++)
                 v[i] = sp_ctof(in[i]);
         }
 
         // GetVector2 / GetVector3 / GetVector4 / GetQAngle (ConVar, float[N])
         template <typename V, int N, V (ISource2ModConVars::*GET)(uint16, CSplitScreenSlot)>
-        cell_t N_CVGetFloats(IPluginContext* ctx, const cell_t* params)
+        cell_t N_CVGetFloats(IPluginContext* pCtx, const cell_t* pParams)
         {
             uint16 index;
-            if (!IndexArg(ctx, params[1], &index))
+            if (!IndexArg(pCtx, pParams[1], &index))
                 return 0;
             const V v = (CV().*GET)(index, CSplitScreenSlot(-1));
-            FloatsOut(ctx, params[2], reinterpret_cast<const float*>(&v), N);
+            FloatsOut(pCtx, pParams[2], reinterpret_cast<const float*>(&v), N);
             return 0;
         }
 
         template <typename V, int N, void (ISource2ModConVars::*SET)(uint16, const V&, CSplitScreenSlot)>
-        cell_t N_CVSetFloats(IPluginContext* ctx, const cell_t* params)
+        cell_t N_CVSetFloats(IPluginContext* pCtx, const cell_t* pParams)
         {
             uint16 index;
-            if (!IndexArg(ctx, params[1], &index))
+            if (!IndexArg(pCtx, pParams[1], &index))
                 return 0;
             V v;
-            FloatsIn(ctx, params[2], reinterpret_cast<float*>(&v), N);
+            FloatsIn(pCtx, pParams[2], reinterpret_cast<float*>(&v), N);
             (CV().*SET)(index, v, CSplitScreenSlot(-1));
             return 0;
         }
 
-        cell_t N_CVGetColor(IPluginContext* ctx, const cell_t* params)
+        cell_t N_CVGetColor(IPluginContext* pCtx, const cell_t* pParams)
         {
             uint16 index;
-            if (!IndexArg(ctx, params[1], &index))
+            if (!IndexArg(pCtx, pParams[1], &index))
                 return 0;
             const Color c = CV().GetColor(index);
             cell_t* out;
-            ctx->LocalToPhysAddr(params[2], &out);
+            pCtx->LocalToPhysAddr(pParams[2], &out);
             out[0] = c.r();
             out[1] = c.g();
             out[2] = c.b();
@@ -607,21 +608,21 @@ namespace sourcepawn
             return 0;
         }
 
-        cell_t N_CVSetColor(IPluginContext* ctx, const cell_t* params)
+        cell_t N_CVSetColor(IPluginContext* pCtx, const cell_t* pParams)
         {
             uint16 index;
-            if (!IndexArg(ctx, params[1], &index))
+            if (!IndexArg(pCtx, pParams[1], &index))
                 return 0;
             cell_t* in;
-            ctx->LocalToPhysAddr(params[2], &in);
+            pCtx->LocalToPhysAddr(pParams[2], &in);
             CV().SetColor(index, Color(in[0], in[1], in[2], in[3]));
             return 0;
         }
 
-        cell_t N_CVDeleteConVar(IPluginContext* ctx, const cell_t* params)
+        cell_t N_CVDeleteConVar(IPluginContext* pCtx, const cell_t* pParams)
         {
             uint16 index;
-            if (IndexArg(ctx, params[1], &index))
+            if (IndexArg(pCtx, pParams[1], &index))
                 CV().DeleteConVar(index);
             return 0;
         }
@@ -632,10 +633,10 @@ namespace sourcepawn
             alignas(16) uint8_t bytes[32] = {};
             std::string text;
 
-            bool Parse(EConVarType type, const char* s)
+            bool Parse(EConVarType eType, const char* s)
             {
                 float f[4] = {};
-                switch (type)
+                switch (eType)
                 {
                 case EConVarType_Bool:
                     *reinterpret_cast<bool*>(bytes) = std::strtol(s, nullptr, 10) != 0 || std::strcmp(s, "true") == 0;
@@ -695,24 +696,24 @@ namespace sourcepawn
 
         // CConVar.Create(name, type, flags, help, defaultValue, hasMin, min, hasMax, max): any
         // EConVarType, the values as text ("1 2 3" for a vector, "r g b a" for a color).
-        cell_t N_CVCreate(IPluginContext* ctx, const cell_t* params)
+        cell_t N_CVCreate(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const char* name = LocalString(ctx, params[1]);
+            const char* name = LocalString(pCtx, pParams[1]);
             if (cell_t h = Existing(name))
                 return h;
-            const auto type = static_cast<EConVarType>(params[2]);
+            const auto type = static_cast<EConVarType>(pParams[2]);
             ConVarValue def, min, max;
-            if (!def.Parse(type, LocalString(ctx, params[5])))
-                return ctx->ThrowNativeError("Invalid ConVar type %d", params[2]);
-            const bool hasMin = params[6] != 0 && type != EConVarType_String;
-            const bool hasMax = params[8] != 0 && type != EConVarType_String;
+            if (!def.Parse(type, LocalString(pCtx, pParams[5])))
+                return pCtx->ThrowNativeError("Invalid ConVar type %d", pParams[2]);
+            const bool hasMin = pParams[6] != 0 && type != EConVarType_String;
+            const bool hasMax = pParams[8] != 0 && type != EConVarType_String;
             if (hasMin)
-                min.Parse(type, LocalString(ctx, params[7]));
+                min.Parse(type, LocalString(pCtx, pParams[7]));
             if (hasMax)
-                max.Parse(type, LocalString(ctx, params[9]));
+                max.Parse(type, LocalString(pCtx, pParams[9]));
             // An empty string default still needs a valid char*.
             void* defValue = type == EConVarType_String ? static_cast<void*>(def.text.data()) : def.Pointer();
-            return Created(ctx, name, CV().CreateConVar(name, type, LocalString(ctx, params[4]), static_cast<uint32_t>(params[3]) | kRegisterFlags,
+            return Created(pCtx, name, CV().CreateConVar(name, type, LocalString(pCtx, pParams[4]), static_cast<uint32_t>(pParams[3]) | kRegisterFlags,
                                                         hasMin, hasMax, defValue, hasMin ? min.Pointer() : nullptr, hasMax ? max.Pointer() : nullptr));
         }
 
@@ -771,21 +772,21 @@ namespace sourcepawn
         };
     }
 
-    cell_t ConVarHandle(uint16_t accessIndex)
+    cell_t ConVarHandle(uint16_t nAccessIndex)
     {
-        auto it = g_conVarHandles.find(accessIndex);
+        auto it = g_conVarHandles.find(nAccessIndex);
         if (it != g_conVarHandles.end() && Handles().Read(it->second, Types().conVar))
             return it->second;
 
-        const cell_t handle = Handles().Create(Types().conVar, reinterpret_cast<void*>(static_cast<uintptr_t>(accessIndex) + 1), 0);
-        g_conVarHandles[accessIndex] = handle;
+        const cell_t handle = Handles().Create(Types().conVar, reinterpret_cast<void*>(static_cast<uintptr_t>(nAccessIndex) + 1), 0);
+        g_conVarHandles[nAccessIndex] = handle;
         return handle;
     }
 
-    void ForgetConVarHooks(PluginId id)
+    void ForgetConVarHooks(PluginId nId)
     {
         // The hooks themselves went with convarsManager.RemoveAllForPlugin().
-        std::erase_if(g_changeHooks, [id](const auto& entry) { return std::get<0>(entry.first) == id; });
+        std::erase_if(g_changeHooks, [nId](const auto& entry) { return std::get<0>(entry.first) == nId; });
     }
 
     const sp_nativeinfo_t* GetConVarNatives()

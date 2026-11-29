@@ -64,8 +64,8 @@ namespace slotinput {
     // The same list again after HiddenFromPlugins took the fakes out, with no
     // NetworkStateChanged: the pack reads the memory as it is.
     void Reinject();
-    void InjectFakes(bool mark);
-    void BlockForViewer(CCheckTransmitInfo* info);
+    void InjectFakes(bool bMark);
+    void BlockForViewer(CCheckTransmitInfo* pInfo);
 
     // round_prestart / round_poststart, fired by the round restart around its
     // map cleanup, which deletes every weapon without an owner: the fakes
@@ -76,20 +76,20 @@ namespace slotinput {
     // A "1".."9" command, before the menu gets it. False: the same press
     // already went to the menu through its slot key ("slotN;N" whose slot
     // half arrived first), so the menu must not get it again.
-    bool OnMenuCommand(CPlayerSlot slot, int key);
+    bool OnMenuCommand(CPlayerSlot slot, int nKey);
 
     void ResetPlayer(CPlayerSlot slot);
 
     // Whether this player's menus use the fakes at all; on again for whoever
     // takes the slot next. Off, their menus take "N" commands only.
-    void SetKeyWeapons(CPlayerSlot slot, bool enabled);
+    void SetKeyWeapons(CPlayerSlot slot, bool bEnabled);
     bool GetKeyWeapons(CPlayerSlot slot);
 
     // Plugins never meet a fake. Whatever hands control to a plugin (a hook
     // point, a game event, an entity listener) asks these first.
 
     // Whether this entity is one of the menus' fakes.
-    bool IsFake(const CEntityInstance* entity);
+    bool IsFake(const CEntityInstance* pEntity);
     // Slotinput is creating or removing a fake right now: every hook and
     // listener that fires meanwhile is about that fake.
     bool InOwnEntityWork();

@@ -70,53 +70,53 @@ namespace sounds
     class Source2ModSound : public ISource2ModSound
     {
     public:
-        explicit Source2ModSound(PluginId owner) : m_owner(owner) {}
+        explicit Source2ModSound(PluginId nOwner) : m_owner(nOwner) {}
         ~Source2ModSound() override;
 
-        void SetName(const char* name) override;
+        void SetName(const char* pszName) override;
         const char* GetName() const override;
-        void SetNameHash(uint32_t hash) override;
+        void SetNameHash(uint32_t nHash) override;
         uint32_t GetNameHash() const override { return m_nameHash; }
         SoundGuid GetGuid() const override { return m_guid; }
 
-        void SetSourceEntityIndex(int index) override;
+        void SetSourceEntityIndex(int nIndex) override;
         int GetSourceEntityIndex() const override { return m_sourceEntityIndex; }
-        void SetSourceEntity(CEntityInstance* entity) override;
-        void SetPosition(const Vector& position) override;
+        void SetSourceEntity(CEntityInstance* pEntity) override;
+        void SetPosition(const Vector& vecPosition) override;
 
-        void SetVolume(float volume) override;
+        void SetVolume(float flVolume) override;
         float GetVolume() const override;
-        void SetPitch(float pitch) override;
+        void SetPitch(float flPitch) override;
         float GetPitch() const override;
 
-        void SetChannel(const char* channel) override;
+        void SetChannel(const char* pszChannel) override;
         const char* GetChannel() const override { return m_channel.c_str(); }
 
-        bool HasParam(const char* name) const override;
-        SoundParamType GetParamType(const char* name) const override;
-        void RemoveParam(const char* name) override;
+        bool HasParam(const char* pszName) const override;
+        SoundParamType GetParamType(const char* pszName) const override;
+        void RemoveParam(const char* pszName) override;
         void ClearParams() override;
 
-        void SetBool(const char* name, bool value) override;
-        void SetInt32(const char* name, int32_t value) override;
-        void SetUInt32(const char* name, uint32_t value) override;
-        void SetUInt64(const char* name, uint64_t value) override;
-        void SetFloat(const char* name, float value) override;
-        void SetFloat3(const char* name, const Vector& value) override;
+        void SetBool(const char* pszName, bool bValue) override;
+        void SetInt32(const char* pszName, int32_t nValue) override;
+        void SetUInt32(const char* pszName, uint32_t nValue) override;
+        void SetUInt64(const char* pszName, uint64_t nValue) override;
+        void SetFloat(const char* pszName, float flValue) override;
+        void SetFloat3(const char* pszName, const Vector& vecValue) override;
 
-        bool GetBool(const char* name, bool def) const override;
-        int32_t GetInt32(const char* name, int32_t def) const override;
-        uint32_t GetUInt32(const char* name, uint32_t def) const override;
-        uint64_t GetUInt64(const char* name, uint64_t def) const override;
-        float GetFloat(const char* name, float def) const override;
-        Vector GetFloat3(const char* name, const Vector& def) const override;
+        bool GetBool(const char* pszName, bool bDef) const override;
+        int32_t GetInt32(const char* pszName, int32_t nDef) const override;
+        uint32_t GetUInt32(const char* pszName, uint32_t nDef) const override;
+        uint64_t GetUInt64(const char* pszName, uint64_t nDef) const override;
+        float GetFloat(const char* pszName, float flDef) const override;
+        Vector GetFloat3(const char* pszName, const Vector& vecDef) const override;
 
         void AddRecipient(CPlayerSlot slot) override;
         void RemoveRecipient(CPlayerSlot slot) override;
         bool HasRecipient(CPlayerSlot slot) const override;
         void AddAllRecipients() override;
         void ClearRecipients() override;
-        void SetRecipients(SoundRecipients mask) override;
+        void SetRecipients(SoundRecipients nMask) override;
         SoundRecipients GetRecipients() const override { return m_recipients; }
 
         SoundGuid Emit() override;
@@ -125,12 +125,12 @@ namespace sounds
         /// Reads a packed_params blob. False when it does not follow the
         /// layout this code knows; the sound then keeps the bytes as they are
         /// and only gives them up once a parameter is actually written.
-        bool ParseParams(const std::string& packed);
+        bool ParseParams(const std::string& strPacked);
         std::string PackParams() const;
 
         /// PackParams() with "public.volume" replaced, for the per-recipient
         /// copies of a sound on a volume channel.
-        std::string PackParamsWithVolume(float volume) const;
+        std::string PackParamsWithVolume(float flVolume) const;
 
         PluginId m_owner = 0;
 
@@ -145,8 +145,8 @@ namespace sounds
         SoundGuid m_guid = 0;
 
     private:
-        const SoundParam* FindParam(const char* name, SoundParamType type) const;
-        void SetParam(const char* name, SoundParamType type, const void* data, size_t size);
+        const SoundParam* FindParam(const char* pszName, SoundParamType eType) const;
+        void SetParam(const char* pszName, SoundParamType eType, const void* pData, size_t nSize);
 
         std::string m_name;
         uint32_t m_nameHash = 0;
@@ -176,48 +176,48 @@ namespace sounds
         appsystem::SystemId GetSystemId() const override { return appsystem::SystemId::Sounds; }
         void OnLevelShutdown() override { Clear(); }
 
-        ISource2ModSound* CreateSound(const char* name) override { return CreateSound(PluginId(0), name); }
-        ISource2ModSound* CreateSound(PluginId owner, const char* name);
-        void DestroySound(ISource2ModSound* sound) override;
+        ISource2ModSound* CreateSound(const char* pszName) override { return CreateSound(PluginId(0), pszName); }
+        ISource2ModSound* CreateSound(PluginId nOwner, const char* pszName);
+        void DestroySound(ISource2ModSound* pSound) override;
 
-        SoundGuid EmitSoundToPlayer(CPlayerSlot slot, const char* name, float volume, float pitch, const char* channel) override;
-        SoundGuid EmitSoundToPlayers(SoundRecipients recipients, const char* name, float volume, float pitch, const char* channel) override;
-        SoundGuid EmitSoundToAll(const char* name, float volume, float pitch, const char* channel) override;
-        SoundGuid EmitSoundFromEntity(CEntityInstance* entity, const char* name, float volume, float pitch, SoundRecipients recipients, const char* channel) override;
+        SoundGuid EmitSoundToPlayer(CPlayerSlot slot, const char* pszName, float flVolume, float flPitch, const char* pszChannel) override;
+        SoundGuid EmitSoundToPlayers(SoundRecipients nRecipients, const char* pszName, float flVolume, float flPitch, const char* pszChannel) override;
+        SoundGuid EmitSoundToAll(const char* pszName, float flVolume, float flPitch, const char* pszChannel) override;
+        SoundGuid EmitSoundFromEntity(CEntityInstance* pEntity, const char* pszName, float flVolume, float flPitch, SoundRecipients nRecipients, const char* pszChannel) override;
 
-        void StopSound(SoundGuid guid) override;
-        void StopSoundForPlayers(SoundGuid guid, SoundRecipients recipients) override;
-        void StopSoundByName(const char* name, int sourceEntityIndex, SoundRecipients recipients) override;
-        void SetSoundVolume(SoundGuid guid, float volume) override;
-        void UpdateSoundParams(SoundGuid guid, const ISource2ModSound* params, SoundRecipients recipients) override;
+        void StopSound(SoundGuid nGuid) override;
+        void StopSoundForPlayers(SoundGuid nGuid, SoundRecipients nRecipients) override;
+        void StopSoundByName(const char* pszName, int nSourceEntityIndex, SoundRecipients nRecipients) override;
+        void SetSoundVolume(SoundGuid nGuid, float flVolume) override;
+        void UpdateSoundParams(SoundGuid nGuid, const ISource2ModSound* pParams, SoundRecipients nRecipients) override;
 
-        void SetPlayerVolume(CPlayerSlot slot, const char* channel, float volume) override;
-        float GetPlayerVolume(CPlayerSlot slot, const char* channel) override;
+        void SetPlayerVolume(CPlayerSlot slot, const char* pszChannel, float flVolume) override;
+        float GetPlayerVolume(CPlayerSlot slot, const char* pszChannel) override;
         void ResetPlayerVolumes(CPlayerSlot slot) override;
 
-        uint32_t HashSoundName(const char* name) override;
-        const char* LookupSoundName(uint32_t hash) override;
+        uint32_t HashSoundName(const char* pszName) override;
+        const char* LookupSoundName(uint32_t nHash) override;
 
 
         Source2ModSoundHookId HookSound(SoundHook handler) override { const PluginId owner = PluginId(0); return HookSound(owner, std::move(handler)); }
         bool UnhookSound(const SoundHook& handler) override { return UnhookSound(PluginId(0), handler); }
-        bool UnhookSound(Source2ModSoundHookId id) override { return UnhookSoundId(id); }
+        bool UnhookSound(Source2ModSoundHookId nId) override { return UnhookSoundId(nId); }
 
         // The same with the owner spelled out: what the calls above resolve
         // to, and what the core itself calls.
-        Source2ModSoundHookId HookSound(PluginId owner, SoundHook handler);
-        bool UnhookSound(PluginId owner, const SoundHook& handler);
-        bool UnhookSoundId(Source2ModHookId id);
+        Source2ModSoundHookId HookSound(PluginId nOwner, SoundHook handler);
+        bool UnhookSound(PluginId nOwner, const SoundHook& handler);
+        bool UnhookSoundId(Source2ModHookId nId);
 
     public:
         /// Resolves the engine's sound system, which is where guids come from.
-        bool Init(char* error, size_t maxlen) override;
+        bool Init(char* pszError, size_t nMaxlen) override;
 
         SoundGuid Emit(Source2ModSound& sound);
 
         /// Called from the PostEventAbstract hook for a CMsgSosStartSoundEvent
         /// the game is sending. May rewrite @p msg and @p clients.
-        Action DispatchSoundHook(uint64_t* clients, void* msg);
+        Action DispatchSoundHook(uint64_t* pClients, void* pMsg);
 
         /// Every recipient bit of a connected, human player.
         static SoundRecipients AllPlayers();
@@ -225,22 +225,22 @@ namespace sounds
         void OnClientDisconnect(CPlayerSlot slot) override;
 
         /// Called by ~Source2ModSound().
-        void Forget(Source2ModSound* sound);
+        void Forget(Source2ModSound* pSound);
 
         // Called when a plugin unloads, like every other plugin-owned registry.
-        void RemoveAllForPlugin(PluginId id) override;
+        void RemoveAllForPlugin(PluginId nId) override;
         /// Level change: nothing that was playing survives it on the clients.
         void Clear();
 
     private:
         SoundGuid TakeGuid();
-        void SendStart(const Source2ModSound& sound, SoundGuid guid, const std::string& packedParams, SoundRecipients recipients);
-        void SendStop(SoundGuid guid, SoundRecipients recipients);
-        void SendParams(SoundGuid guid, const std::string& packedParams, SoundRecipients recipients);
-        void SendVolume(SoundGuid guid, float volume, SoundRecipients recipients);
+        void SendStart(const Source2ModSound& sound, SoundGuid nGuid, const std::string& strPackedParams, SoundRecipients nRecipients);
+        void SendStop(SoundGuid nGuid, SoundRecipients nRecipients);
+        void SendParams(SoundGuid nGuid, const std::string& strPackedParams, SoundRecipients nRecipients);
+        void SendVolume(SoundGuid nGuid, float flVolume, SoundRecipients nRecipients);
 
-        ActiveSound* FindActive(SoundGuid guid);
-        float ChannelVolume(int slot, const std::string& channel) const;
+        ActiveSound* FindActive(SoundGuid nGuid);
+        float ChannelVolume(int nSlot, const std::string& strChannel) const;
 
         /// The sounds plugins made and have not deleted yet. Not owned: a plugin
         /// releases a sound with a plain `delete`, and the sound takes itself

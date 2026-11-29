@@ -162,7 +162,7 @@ namespace appsystem
             s_pHead = pSystem;
         }
 
-        static ISource2ModAppSystem* Get(SystemId id)
+        static ISource2ModAppSystem* Get(SystemId eId)
         {
             // Not from the constructor: the derived class is not there yet.
             if (!s_bResolved)
@@ -171,7 +171,7 @@ namespace appsystem
                     s_systems[static_cast<int>(p->GetSystemId())] = p;
                 s_bResolved = true;
             }
-            return s_systems[static_cast<int>(id)];
+            return s_systems[static_cast<int>(eId)];
         }
     };
 
@@ -190,12 +190,12 @@ namespace appsystem
 
     ISource2ModAppSystem::ISource2ModAppSystem() { Registry::Add(this); }
 
-    bool InitAll(char* error, size_t maxlen)
+    bool InitAll(char* pszError, size_t nMaxlen)
     {
         for (SystemId id : kInitOrder)
         {
             auto* pSystem = Registry::Get(id);
-            if (pSystem && !pSystem->Init(error, maxlen))
+            if (pSystem && !pSystem->Init(pszError, nMaxlen))
                 return false;
         }
         return true;
@@ -203,16 +203,16 @@ namespace appsystem
 
     void ShutdownAll() { Each(kShutdownOrder, [](auto& s) { s.Shutdown(); }); }
 
-    void GameFrame(bool simulating) { Each(kEventOrder, [=](auto& s) { s.OnGameFrame(simulating); }); }
+    void GameFrame(bool bSimulating) { Each(kEventOrder, [=](auto& s) { s.OnGameFrame(bSimulating); }); }
     void GameFramePost() { Each(kEventOrder, [](auto& s) { s.OnGameFramePost(); }); }
     void PostSimulate() { Each(kEventOrder, [](auto& s) { s.OnPostSimulate(); }); }
-    void LevelInit(const char* mapName) { Each(kEventOrder, [=](auto& s) { s.OnLevelInit(mapName); }); }
+    void LevelInit(const char* pszMapName) { Each(kEventOrder, [=](auto& s) { s.OnLevelInit(pszMapName); }); }
     void LevelShutdown() { Each(kEventOrder, [](auto& s) { s.OnLevelShutdown(); }); }
     void SteamAPIActivated() { Each(kEventOrder, [](auto& s) { s.OnSteamAPIActivated(); }); }
     void SteamAPIDeactivated() { Each(kEventOrder, [](auto& s) { s.OnSteamAPIDeactivated(); }); }
-    void ClientPutInServer(CPlayerSlot slot, int type, uint64 xuid) { Each(kEventOrder, [=](auto& s) { s.OnClientPutInServer(slot, type, xuid); }); }
+    void ClientPutInServer(CPlayerSlot slot, int nType, uint64 nXuid) { Each(kEventOrder, [=](auto& s) { s.OnClientPutInServer(slot, nType, nXuid); }); }
     void ClientDisconnect(CPlayerSlot slot) { Each(kEventOrder, [=](auto& s) { s.OnClientDisconnect(slot); }); }
     void ClientDisconnectPost(CPlayerSlot slot) { Each(kEventOrder, [=](auto& s) { s.OnClientDisconnectPost(slot); }); }
     void EntityDeleted(CEntityInstance* pEntity) { Each(kEventOrder, [=](auto& s) { s.OnEntityDeleted(pEntity); }); }
-    void RemoveAllForPlugin(PluginId id) { Each(kPluginRemovalOrder, [=](auto& s) { s.RemoveAllForPlugin(id); }); }
+    void RemoveAllForPlugin(PluginId nId) { Each(kPluginRemovalOrder, [=](auto& s) { s.RemoveAllForPlugin(nId); }); }
 }

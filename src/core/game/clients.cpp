@@ -44,6 +44,7 @@
 #include "core/plugins/pluginapi.h"
 #include "core/runtime/scheduler.h"
 #include "core/runtime/shared.h"
+#include "utils/format.h"
 
 #include <engine2/igameeventsystem.h>
 #include <engine2/serversideclient.h>
@@ -88,9 +89,9 @@ namespace clients
             return slot.Get() >= 0 && slot.Get() < shared::MaxClients();
         }
 
-        void ClientPrint(CPlayerSlot slot, HudDestination destination, const char* message)
+        void ClientPrint(CPlayerSlot slot, HudDestination eDestination, const char* pszMessage)
         {
-            if (!SlotInRange(slot) || !message || !g_pNetworkMessages || !shared::g_pGameEventSystem)
+            if (!SlotInRange(slot) || !pszMessage || !g_pNetworkMessages || !shared::g_pGameEventSystem)
                 return;
 
             static NetMessageInfo_t* s_textMsg = g_pNetworkMessages->FindNetworkMessagePartial("TextMsg");
@@ -98,8 +99,8 @@ namespace clients
                 return;
 
             auto* data = s_textMsg->AllocateMessage()->ToPB<CUserMessageTextMsg>();
-            data->set_dest(static_cast<int>(destination));
-            data->add_param(message);
+            data->set_dest(static_cast<int>(eDestination));
+            data->add_param(pszMessage);
 
             CPlayerBitVec recipients;
             recipients.Set(slot.Get());
@@ -171,56 +172,56 @@ namespace clients
         return client && !client->IsFakePlayer() && client->IsFullyAuthenticated();
     }
 
-    std::string ClientsManager::FormatSteamId(uint64_t steamId, ESource2ModAuthId form)
+    std::string ClientsManager::FormatSteamId(uint64_t nSteamId, ESource2ModAuthId eForm)
     {
-        if (!steamId)
+        if (!nSteamId)
             return {};
-        const uint32_t account = static_cast<uint32_t>(steamId & 0xFFFFFFFFu);
+        const uint32_t account = static_cast<uint32_t>(nSteamId & 0xFFFFFFFFu);
         char buf[64];
-        switch (form)
+        switch (eForm)
         {
         case SOURCE2MOD_AUTHID_STEAM3:
-            std::snprintf(buf, sizeof(buf), "[U:1:%u]", account);
+            utils::Format(buf, sizeof(buf), "[U:1:%u]", account);
             break;
         case SOURCE2MOD_AUTHID_STEAMID64:
-            std::snprintf(buf, sizeof(buf), "%" PRIu64, steamId);
+            utils::Format(buf, sizeof(buf), "%" PRIu64, nSteamId);
             break;
         default: // the engine form is Steam2, as SourceMod has it on CS:GO
-            std::snprintf(buf, sizeof(buf), "STEAM_1:%u:%u", account & 1u, account >> 1);
+            utils::Format(buf, sizeof(buf), "STEAM_1:%u:%u", account & 1u, account >> 1);
             break;
         }
         return buf;
     }
 
-    uint64_t ClientsManager::ParseSteamId(const char* text)
+    uint64_t ClientsManager::ParseSteamId(const char* pszText)
     {
-        if (!text || !*text)
+        if (!pszText || !*pszText)
             return 0;
         unsigned int universe, y, z;
         char tail;
-        if (std::sscanf(text, "STEAM_%u:%u:%u%c", &universe, &y, &z, &tail) == 3 && y <= 1)
+        if (std::sscanf(pszText, "STEAM_%u:%u:%u%c", &universe, &y, &z, &tail) == 3 && y <= 1)
             return kSteamId64Base + (static_cast<uint64_t>(z) << 1) + y;
         unsigned int account;
-        if (std::sscanf(text, "[U:1:%u]%c", &account, &tail) == 1)
+        if (std::sscanf(pszText, "[U:1:%u]%c", &account, &tail) == 1)
             return kSteamId64Base + account;
-        if (std::strlen(text) == 17 && std::strncmp(text, "7656", 4) == 0)
+        if (std::strlen(pszText) == 17 && std::strncmp(pszText, "7656", 4) == 0)
         {
             char* end = nullptr;
-            const uint64_t id = std::strtoull(text, &end, 10);
+            const uint64_t id = std::strtoull(pszText, &end, 10);
             if (end && !*end && id > kSteamId64Base)
                 return id;
         }
         return 0;
     }
 
-    std::string ClientsManager::GetAuthId(CPlayerSlot slot, ESource2ModAuthId form, bool validated)
+    std::string ClientsManager::GetAuthId(CPlayerSlot slot, ESource2ModAuthId eForm, bool bValidated)
     {
         CServerSideClient* client = GetServerSideClient(slot);
         if (!client || client->IsFakePlayer())
             return {};
-        if (validated && !client->IsFullyAuthenticated())
+        if (bValidated && !client->IsFullyAuthenticated())
             return {};
-        return FormatSteamId(client->GetClientSteamID().ConvertToUint64(), form);
+        return FormatSteamId(client->GetClientSteamID().ConvertToUint64(), eForm);
     }
 
     float ClientsManager::GetLatency(CPlayerSlot slot)
@@ -241,23 +242,23 @@ namespace clients
         return info ? info->GetTimeConnected() : 0.0f;
     }
 
-    std::string ClientsManager::GetClientConVar(CPlayerSlot slot, const char* name)
+    std::string ClientsManager::GetClientConVar(CPlayerSlot slot, const char* pszName)
     {
-        if (!GetServerSideClient(slot) || !g_pEngineServer || !name)
+        if (!GetServerSideClient(slot) || !g_pEngineServer || !pszName)
             return {};
-        const char* value = g_pEngineServer->GetClientConVarValue(slot, name);
+        const char* value = g_pEngineServer->GetClientConVarValue(slot, pszName);
         return value ? value : "";
     }
 
-    int ClientsManager::QueryClientConVar(CPlayerSlot slot, const char* name, ClientConVarQueryCallback callback)
+    int ClientsManager::QueryClientConVar(CPlayerSlot slot, const char* pszName, ClientConVarQueryCallback callback)
     {
         const PluginId owner = PluginId(0);
-        return QueryClientConVar(owner, slot, name, std::move(callback));
+        return QueryClientConVar(owner, slot, pszName, std::move(callback));
     }
 
-    int ClientsManager::QueryClientConVar(PluginId owner, CPlayerSlot slot, const char* name, ClientConVarQueryCallback callback)
+    int ClientsManager::QueryClientConVar(PluginId nOwner, CPlayerSlot slot, const char* pszName, ClientConVarQueryCallback callback)
     {
-        if (!name || !*name || !callback || !shared::g_pGameEventSystem || !g_pNetworkMessages)
+        if (!pszName || !*pszName || !callback || !shared::g_pGameEventSystem || !g_pNetworkMessages)
             return -1;
 
         // Asked off the engine's client, not the controller: the question is
@@ -281,13 +282,13 @@ namespace clients
 
         auto* msg = s_getCvarValue->AllocateMessage()->ToPB<CSVCMsg_GetCvarValue>();
         msg->set_cookie(cookie);
-        msg->set_cvar_name(name);
+        msg->set_cvar_name(pszName);
 
         CReliableSingleUserRecipientFilter filter(slot);
         shared::g_pGameEventSystem->PostEventAbstract(-1, false, &filter, s_getCvarValue, msg, 0);
         delete msg;
 
-        m_queries.push_back({ cookie, slot, owner, name, std::move(callback) });
+        m_queries.push_back({ cookie, slot, nOwner, pszName, std::move(callback) });
         return cookie;
     }
 
@@ -339,14 +340,14 @@ namespace clients
             query.callback(slot, query.cookie, SOURCE2MOD_CVARQUERY_CANCELLED, query.name.c_str(), "");
     }
 
-    void ClientsManager::RemoveAllForPlugin(PluginId id)
+    void ClientsManager::RemoveAllForPlugin(PluginId nId)
     {
-        std::erase_if(m_queries, [id](const PendingQuery& q) { return q.owner == id; });
+        std::erase_if(m_queries, [nId](const PendingQuery& q) { return q.owner == nId; });
     }
 
-    bool ClientsManager::ReplicateConVar(CPlayerSlot slot, const char* name, const char* value)
+    bool ClientsManager::ReplicateConVar(CPlayerSlot slot, const char* pszName, const char* pszValue)
     {
-        if (!name || !*name || !g_pNetworkMessages)
+        if (!pszName || !*pszName || !g_pNetworkMessages)
             return false;
 
         // The engine client's own channel: there need not be a controller.
@@ -364,8 +365,8 @@ namespace clients
         static CNetMessagePB<CNETMsg_SetConVar>* s_msg = s_setConVar->AllocateMessage()->ToPB<CNETMsg_SetConVar>();
         s_msg->Clear();
         auto* cvar = s_msg->mutable_convars()->add_cvars();
-        cvar->set_name(name);
-        cvar->set_value(value ? value : "");
+        cvar->set_name(pszName);
+        cvar->set_value(pszValue ? pszValue : "");
 
         channel->SendNetMessage(s_msg, BUF_DEFAULT);
         return true;
@@ -382,42 +383,42 @@ namespace clients
         // GetIP() is in network order.
         const uint32_t ip = info->GetRemoteAddress().GetIP();
         char buffer[16];
-        std::snprintf(buffer, sizeof(buffer), "%u.%u.%u.%u", ip & 0xFF, (ip >> 8) & 0xFF, (ip >> 16) & 0xFF, (ip >> 24) & 0xFF);
+        utils::Format(buffer, sizeof(buffer), "%u.%u.%u.%u", ip & 0xFF, (ip >> 8) & 0xFF, (ip >> 16) & 0xFF, (ip >> 24) & 0xFF);
         return buffer;
     }
 
-    void ClientsManager::PrintToConsole(CPlayerSlot slot, const char* message)
+    void ClientsManager::PrintToConsole(CPlayerSlot slot, const char* pszMessage)
     {
-        if (!message)
+        if (!pszMessage)
             return;
         std::string line;
-        line.reserve(std::strlen(message) + 1);
-        line = message;
+        line.reserve(std::strlen(pszMessage) + 1);
+        line = pszMessage;
         line += '\n';
         ClientPrint(slot, HudDestination::Console, line.c_str());
     }
 
-    void ClientsManager::PrintToChat(CPlayerSlot slot, const char* message)
+    void ClientsManager::PrintToChat(CPlayerSlot slot, const char* pszMessage)
     {
-        ClientPrint(slot, HudDestination::Chat, message);
+        ClientPrint(slot, HudDestination::Chat, pszMessage);
     }
 
-    void ClientsManager::PrintToCenter(CPlayerSlot slot, const char* message)
+    void ClientsManager::PrintToCenter(CPlayerSlot slot, const char* pszMessage)
     {
-        ClientPrint(slot, HudDestination::Center, message);
+        ClientPrint(slot, HudDestination::Center, pszMessage);
     }
 
-    void ClientsManager::PrintToCenterAlert(CPlayerSlot slot, const char* message)
+    void ClientsManager::PrintToCenterAlert(CPlayerSlot slot, const char* pszMessage)
     {
-        ClientPrint(slot, HudDestination::Alert, message);
+        ClientPrint(slot, HudDestination::Alert, pszMessage);
     }
 
-    void ClientsManager::PrintToCenterHtml(CPlayerSlot slot, const char* message, int duration, bool menu)
+    void ClientsManager::PrintToCenterHtml(CPlayerSlot slot, const char* pszMessage, int nDuration, bool bMenu)
     {
-        if (!SlotInRange(slot) || !message || !shared::g_pGameEventManager)
+        if (!SlotInRange(slot) || !pszMessage || !shared::g_pGameEventManager)
             return;
 
-        if (!menu)
+        if (!bMenu)
         {
             CCSPlayerController* player = CCSPlayerController::FromSlot(slot);
             if (player && menus::menuManager.GetActiveMenu(player))
@@ -428,28 +429,28 @@ namespace clients
         if (!event)
             return;
 
-        event->SetString("loc_token", message);
-        event->SetInt("duration", duration);
+        event->SetString("loc_token", pszMessage);
+        event->SetInt("duration", nDuration);
         event->SetPlayer("userid", slot);
 
         FireEventToClient(slot, event);
         shared::g_pGameEventManager->FreeEvent(event);
     }
 
-    void ClientsManager::ExecuteClientCommand(CPlayerSlot slot, const char* command)
+    void ClientsManager::ExecuteClientCommand(CPlayerSlot slot, const char* pszCommand)
     {
-        if (!SlotInRange(slot) || !command || !g_pEngineServer)
+        if (!SlotInRange(slot) || !pszCommand || !g_pEngineServer)
             return;
-        g_pEngineServer->ClientCommand(slot, "%s", command);
+        g_pEngineServer->ClientCommand(slot, "%s", pszCommand);
     }
 
-    void ClientsManager::ExecuteClientCommandFromServer(CPlayerSlot slot, const char* command)
+    void ClientsManager::ExecuteClientCommandFromServer(CPlayerSlot slot, const char* pszCommand)
     {
-        if (!SlotInRange(slot) || !command || !g_pCVar)
+        if (!SlotInRange(slot) || !pszCommand || !g_pCVar)
             return;
 
         CCommand args;
-        args.Tokenize(command);
+        args.Tokenize(pszCommand);
         if (args.ArgC() < 1)
             return;
 
@@ -461,19 +462,19 @@ namespace clients
         g_pCVar->DispatchConCommand(handle, context, args);
     }
 
-    void ClientsManager::FireEventToClient(CPlayerSlot slot, IGameEvent* event)
+    void ClientsManager::FireEventToClient(CPlayerSlot slot, IGameEvent* pEvent)
     {
-        if (!SlotInRange(slot) || !event)
+        if (!SlotInRange(slot) || !pEvent)
             return;
 
         // CPlayerSlot is one int, passed like one.
         IGameEventListener2* listener = SOURCE2MOD_CALL_FUNCTION(IGameEventListener2*(int), "LegacyGameEventListener", HookChain::Run,
                                                                  slot.Get());
         if (listener)
-            listener->FireGameEvent(event);
+            listener->FireGameEvent(pEvent);
     }
 
-    void ClientsManager::Disconnect(CPlayerSlot slot, ENetworkDisconnectionReason reason, const char* internalReason)
+    void ClientsManager::Disconnect(CPlayerSlot slot, ENetworkDisconnectionReason eReason, const char* pszInternalReason)
     {
         CServerSideClient* client = GetServerSideClient(slot);
         if (!client)
@@ -487,24 +488,24 @@ namespace clients
         // the task keeps a copy; and the slot may hold somebody else, so it
         // goes only if the same user id is still there.
         const int userId = client->GetUserID().Get();
-        const bool hasReason = internalReason != nullptr;
-        std::string reasonText = hasReason ? internalReason : "";
-        scheduler::schedulerManager.NextFrame(0, [this, slot, userId, reason, hasReason, reasonText = std::move(reasonText)]
+        const bool hasReason = pszInternalReason != nullptr;
+        std::string reasonText = hasReason ? pszInternalReason : "";
+        scheduler::schedulerManager.NextFrame(0, [this, slot, userId, eReason, hasReason, reasonText = std::move(reasonText)]
         {
             CServerSideClient* now = GetServerSideClient(slot);
             if (!now || now->GetUserID().Get() != userId || !g_pEngineServer)
                 return;
-            g_pEngineServer->DisconnectClient(slot, reason, hasReason ? reasonText.c_str() : nullptr);
+            g_pEngineServer->DisconnectClient(slot, eReason, hasReason ? reasonText.c_str() : nullptr);
         });
     }
 
-    int ClientsManager::GetClientCount(bool inGameOnly)
+    int ClientsManager::GetClientCount(bool bInGameOnly)
     {
         const int maxClients = shared::MaxClients();
         int count = 0;
         for (int i = 0; i < maxClients; i++)
         {
-            if (inGameOnly ? IsInGame(CPlayerSlot(i)) : IsConnected(CPlayerSlot(i)))
+            if (bInGameOnly ? IsInGame(CPlayerSlot(i)) : IsConnected(CPlayerSlot(i)))
                 count++;
         }
         return count;

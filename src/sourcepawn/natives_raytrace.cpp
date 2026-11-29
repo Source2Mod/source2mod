@@ -61,49 +61,49 @@ namespace sourcepawn
 {
     namespace
     {
-        PluginId CallerId(IPluginContext* ctx)
+        PluginId CallerId(IPluginContext* pCtx)
         {
-            ScriptPlugin* plugin = ScriptPlugin::FromContext(ctx);
+            ScriptPlugin* plugin = ScriptPlugin::FromContext(pCtx);
             return plugin ? plugin->Id() : 0;
         }
 
         /// An entity argument that may be NULL_ENTITY.
-        bool OptionalEntity(IPluginContext* ctx, cell_t entity, CBaseEntity** out)
+        bool OptionalEntity(IPluginContext* pCtx, cell_t nEntity, CBaseEntity** ppOut)
         {
             bool ok;
-            *out = static_cast<CBaseEntity*>(OptionalEntityArg(ctx, entity, &ok));
+            *ppOut = static_cast<CBaseEntity*>(OptionalEntityArg(pCtx, nEntity, &ok));
             return ok;
         }
 
-        Vector ReadVector(IPluginContext* ctx, cell_t addr)
+        Vector ReadVector(IPluginContext* pCtx, cell_t nAddr)
         {
             cell_t* v;
-            ctx->LocalToPhysAddr(addr, &v);
+            pCtx->LocalToPhysAddr(nAddr, &v);
             return Vector(sp_ctof(v[0]), sp_ctof(v[1]), sp_ctof(v[2]));
         }
 
-        void WriteVector(IPluginContext* ctx, cell_t addr, const Vector& in)
+        void WriteVector(IPluginContext* pCtx, cell_t nAddr, const Vector& vecIn)
         {
             cell_t* out;
-            ctx->LocalToPhysAddr(addr, &out);
-            out[0] = sp_ftoc(in.x);
-            out[1] = sp_ftoc(in.y);
-            out[2] = sp_ftoc(in.z);
+            pCtx->LocalToPhysAddr(nAddr, &out);
+            out[0] = sp_ftoc(vecIn.x);
+            out[1] = sp_ftoc(vecIn.y);
+            out[2] = sp_ftoc(vecIn.z);
         }
 
-        uint64_t ReadMask(IPluginContext* ctx, cell_t addr)
+        uint64_t ReadMask(IPluginContext* pCtx, cell_t nAddr)
         {
             cell_t* m;
-            ctx->LocalToPhysAddr(addr, &m);
+            pCtx->LocalToPhysAddr(nAddr, &m);
             return static_cast<uint32_t>(m[0]) | (static_cast<uint64_t>(static_cast<uint32_t>(m[1])) << 32);
         }
 
-        void WriteMask(IPluginContext* ctx, cell_t addr, uint64_t mask)
+        void WriteMask(IPluginContext* pCtx, cell_t nAddr, uint64_t nMask)
         {
             cell_t* m;
-            ctx->LocalToPhysAddr(addr, &m);
-            m[0] = static_cast<cell_t>(static_cast<uint32_t>(mask));
-            m[1] = static_cast<cell_t>(static_cast<uint32_t>(mask >> 32));
+            pCtx->LocalToPhysAddr(nAddr, &m);
+            m[0] = static_cast<cell_t>(static_cast<uint32_t>(nMask));
+            m[1] = static_cast<cell_t>(static_cast<uint32_t>(nMask >> 32));
         }
 
         // ---- TraceOptions / TraceResult --------------------------------------------
@@ -131,22 +131,22 @@ namespace sourcepawn
             return t;
         }
 
-        TraceOptions* OptionsOf(IPluginContext* ctx, cell_t handle)
+        TraceOptions* OptionsOf(IPluginContext* pCtx, cell_t nHandle)
         {
-            auto* o = static_cast<ScriptTraceOptions*>(ReadHandle(ctx, handle, OptionsType()));
+            auto* o = static_cast<ScriptTraceOptions*>(ReadHandle(pCtx, nHandle, OptionsType()));
             return o ? &o->options : nullptr;
         }
 
-        const TraceResult* ResultOf(IPluginContext* ctx, cell_t handle)
+        const TraceResult* ResultOf(IPluginContext* pCtx, cell_t nHandle)
         {
-            auto* r = static_cast<ScriptTraceResult*>(ReadHandle(ctx, handle, ResultType()));
+            auto* r = static_cast<ScriptTraceResult*>(ReadHandle(pCtx, nHandle, ResultType()));
             return r ? &r->result : nullptr;
         }
 
-        cell_t N_OptionsNew(IPluginContext* ctx, const cell_t*)
+        cell_t N_OptionsNew(IPluginContext* pCtx, const cell_t*)
         {
             auto* o = new ScriptTraceOptions();
-            const cell_t h = Handles().Create(OptionsType(), o, CallerId(ctx));
+            const cell_t h = Handles().Create(OptionsType(), o, CallerId(pCtx));
             if (!h)
                 delete o;
             return h;
@@ -202,88 +202,88 @@ namespace sourcepawn
 #undef S2M_CELL
 #undef S2M_RESULT_VALUE
 
-        cell_t N_ResultHitEntity(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ResultHitEntity(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const TraceResult* r = ResultOf(ctx, params[1]);
+            const TraceResult* r = ResultOf(pCtx, pParams[1]);
             return r ? EntityCell(r->HitEntity()) : -1;
         }
 
-        cell_t NewResult(IPluginContext* ctx, TraceResult&& result)
+        cell_t NewResult(IPluginContext* pCtx, TraceResult&& result)
         {
             auto* r = new ScriptTraceResult(std::move(result));
-            const cell_t h = Handles().Create(ResultType(), r, CallerId(ctx));
+            const cell_t h = Handles().Create(ResultType(), r, CallerId(pCtx));
             if (!h)
                 delete r;
             return h;
         }
 
         /// The ignore entity and options of a trace call; false after a script error.
-        bool TraceArgs(IPluginContext* ctx, cell_t ignore, cell_t options, CBaseEntity** entity, TraceOptions** opts)
+        bool TraceArgs(IPluginContext* pCtx, cell_t nIgnore, cell_t nOptions, CBaseEntity** ppEntity, TraceOptions** ppOpts)
         {
-            if (!OptionalEntity(ctx, ignore, entity))
+            if (!OptionalEntity(pCtx, nIgnore, ppEntity))
                 return false;
-            *opts = nullptr;
-            if (options)
+            *ppOpts = nullptr;
+            if (nOptions)
             {
-                *opts = OptionsOf(ctx, options);
-                if (!*opts)
+                *ppOpts = OptionsOf(pCtx, nOptions);
+                if (!*ppOpts)
                     return false;
             }
             return true;
         }
 
         // TraceShape(start, angles, ignore, options)
-        cell_t N_TraceShape(IPluginContext* ctx, const cell_t* params)
+        cell_t N_TraceShape(IPluginContext* pCtx, const cell_t* pParams)
         {
             CBaseEntity* ignore;
             TraceOptions* opts;
-            if (!TraceArgs(ctx, params[3], params[4], &ignore, &opts))
+            if (!TraceArgs(pCtx, pParams[3], pParams[4], &ignore, &opts))
                 return 0;
-            const Vector a = ReadVector(ctx, params[2]);
-            return NewResult(ctx, raytrace::rayTrace.TraceShape(ReadVector(ctx, params[1]), QAngle(a.x, a.y, a.z), ignore, opts));
+            const Vector a = ReadVector(pCtx, pParams[2]);
+            return NewResult(pCtx, raytrace::rayTrace.TraceShape(ReadVector(pCtx, pParams[1]), QAngle(a.x, a.y, a.z), ignore, opts));
         }
 
         // TraceEndShape(start, end, ignore, options)
-        cell_t N_TraceEndShape(IPluginContext* ctx, const cell_t* params)
+        cell_t N_TraceEndShape(IPluginContext* pCtx, const cell_t* pParams)
         {
             CBaseEntity* ignore;
             TraceOptions* opts;
-            if (!TraceArgs(ctx, params[3], params[4], &ignore, &opts))
+            if (!TraceArgs(pCtx, pParams[3], pParams[4], &ignore, &opts))
                 return 0;
-            return NewResult(ctx, raytrace::rayTrace.TraceEndShape(ReadVector(ctx, params[1]), ReadVector(ctx, params[2]), ignore, opts));
+            return NewResult(pCtx, raytrace::rayTrace.TraceEndShape(ReadVector(pCtx, pParams[1]), ReadVector(pCtx, pParams[2]), ignore, opts));
         }
 
         // TraceHullShape(start, end, mins, maxs, ignore, options)
-        cell_t N_TraceHullShape(IPluginContext* ctx, const cell_t* params)
+        cell_t N_TraceHullShape(IPluginContext* pCtx, const cell_t* pParams)
         {
             CBaseEntity* ignore;
             TraceOptions* opts;
-            if (!TraceArgs(ctx, params[5], params[6], &ignore, &opts))
+            if (!TraceArgs(pCtx, pParams[5], pParams[6], &ignore, &opts))
                 return 0;
-            return NewResult(ctx, raytrace::rayTrace.TraceHullShape(ReadVector(ctx, params[1]), ReadVector(ctx, params[2]),
-                                                                    ReadVector(ctx, params[3]), ReadVector(ctx, params[4]), ignore, opts));
+            return NewResult(pCtx, raytrace::rayTrace.TraceHullShape(ReadVector(pCtx, pParams[1]), ReadVector(pCtx, pParams[2]),
+                                                                    ReadVector(pCtx, pParams[3]), ReadVector(pCtx, pParams[4]), ignore, opts));
         }
 
         // PointContents(pos, mask[2], contents[2])
-        cell_t N_TracePointContents(IPluginContext* ctx, const cell_t* params)
+        cell_t N_TracePointContents(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const Vector pos = ReadVector(ctx, params[1]);
-            WriteMask(ctx, params[3], raytrace::rayTrace.PointContents(&pos, ReadMask(ctx, params[2])));
+            const Vector pos = ReadVector(pCtx, pParams[1]);
+            WriteMask(pCtx, pParams[3], raytrace::rayTrace.PointContents(&pos, ReadMask(pCtx, pParams[2])));
             return 0;
         }
 
         // GetEntityWorldSpaceAABB(entity, mins, maxs)
-        cell_t N_TraceGetEntityWorldSpaceAABB(IPluginContext* ctx, const cell_t* params)
+        cell_t N_TraceGetEntityWorldSpaceAABB(IPluginContext* pCtx, const cell_t* pParams)
         {
             CBaseEntity* entity;
-            if (!OptionalEntity(ctx, params[1], &entity))
+            if (!OptionalEntity(pCtx, pParams[1], &entity))
                 return 0;
             if (!entity)
-                return ctx->ThrowNativeError("Entity %d is invalid", params[1]);
+                return pCtx->ThrowNativeError("Entity %d is invalid", pParams[1]);
             Vector mins, maxs;
             raytrace::rayTrace.GetEntityWorldSpaceAABB(entity, &mins, &maxs);
-            WriteVector(ctx, params[2], mins);
-            WriteVector(ctx, params[3], maxs);
+            WriteVector(pCtx, pParams[2], mins);
+            WriteVector(pCtx, pParams[3], maxs);
             return 0;
         }
 
@@ -292,23 +292,23 @@ namespace sourcepawn
         class ScriptTraceFilter final : public CTraceFilterSimple
         {
         public:
-            ScriptTraceFilter(CBaseEntity* ignore, IPluginFunction* fn, cell_t data)
-                : CTraceFilterSimple(ignore), m_fn(fn), m_data(data)
+            ScriptTraceFilter(CBaseEntity* pIgnore, IPluginFunction* pFn, cell_t nData)
+                : CTraceFilterSimple(pIgnore), m_fn(pFn), m_data(nData)
             {
-                m_bIterateEntities = fn != nullptr;
+                m_bIterateEntities = pFn != nullptr;
             }
 
-            ScriptTraceFilter(IPluginFunction* fn, cell_t data) : m_fn(fn), m_data(data)
+            ScriptTraceFilter(IPluginFunction* pFn, cell_t nData) : m_fn(pFn), m_data(nData)
             {
-                m_bIterateEntities = fn != nullptr;
+                m_bIterateEntities = pFn != nullptr;
             }
 
-            bool ShouldHitEntity(CEntityInstance* entity) override
+            bool ShouldHitEntity(CEntityInstance* pEntity) override
             {
                 if (!m_fn)
                     return true;
                 sp::CallArgs args;
-                args.PushCell(EntityCell(entity));
+                args.PushCell(EntityCell(pEntity));
                 args.PushCell(m_data);
                 cell_t res = 1;
                 Invoke(m_fn, args, &res);
@@ -321,29 +321,29 @@ namespace sourcepawn
         };
 
         // TraceShapeEx(start, end, options, ignore, filter, data, rayType, a, b, radius)
-        cell_t N_TraceShapeEx(IPluginContext* ctx, const cell_t* params)
+        cell_t N_TraceShapeEx(IPluginContext* pCtx, const cell_t* pParams)
         {
             CBaseEntity* ignore;
             TraceOptions* opts;
-            if (!TraceArgs(ctx, params[4], params[3], &ignore, &opts))
+            if (!TraceArgs(pCtx, pParams[4], pParams[3], &ignore, &opts))
                 return 0;
             IPluginFunction* fn = nullptr;
-            if (params[5] != 0 && params[5] != -1)
+            if (pParams[5] != 0 && pParams[5] != -1)
             {
-                fn = ctx->GetFunctionById(static_cast<funcid_t>(params[5]));
+                fn = pCtx->GetFunctionById(static_cast<funcid_t>(pParams[5]));
                 if (!fn)
-                    return ctx->ThrowNativeError("Invalid function id (%X)", params[5]);
+                    return pCtx->ThrowNativeError("Invalid function id (%X)", pParams[5]);
             }
-            ScriptTraceFilter filter = ignore ? ScriptTraceFilter(ignore, fn, params[6]) : ScriptTraceFilter(fn, params[6]);
+            ScriptTraceFilter filter = ignore ? ScriptTraceFilter(ignore, fn, pParams[6]) : ScriptTraceFilter(fn, pParams[6]);
             filter.m_nInteractsAs = opts ? opts->InteractsAs : CONTENTS_EMPTY;
             filter.m_nInteractsWith = opts ? opts->InteractsWith : MASK_ALL;
             filter.m_nInteractsExclude = opts ? opts->InteractsExclude : CONTENTS_EMPTY;
 
-            const Vector a = ReadVector(ctx, params[8]);
-            const Vector b = ReadVector(ctx, params[9]);
-            const float radius = sp_ctof(params[10]);
+            const Vector a = ReadVector(pCtx, pParams[8]);
+            const Vector b = ReadVector(pCtx, pParams[9]);
+            const float radius = sp_ctof(pParams[10]);
             Ray_t ray;
-            switch (params[7])
+            switch (pParams[7])
             {
             case RAY_TYPE_SPHERE:
                 ray.Init(a, radius);
@@ -357,57 +357,57 @@ namespace sourcepawn
             default:
                 break;
             }
-            return NewResult(ctx, raytrace::rayTrace.TraceShapeEx(ReadVector(ctx, params[1]), ReadVector(ctx, params[2]), &filter, &ray));
+            return NewResult(pCtx, raytrace::rayTrace.TraceShapeEx(ReadVector(pCtx, pParams[1]), ReadVector(pCtx, pParams[2]), &filter, &ray));
         }
 
         // ---- TraceResult: hitbox, surface, shape, body ------------------------------
 
-        cell_t WriteString(IPluginContext* ctx, cell_t addr, cell_t maxlen, const char* value)
+        cell_t WriteString(IPluginContext* pCtx, cell_t nAddr, cell_t nMaxlen, const char* pszValue)
         {
             size_t written = 0;
-            ctx->StringToLocalUTF8(addr, maxlen, value ? value : "", &written);
+            pCtx->StringToLocalUTF8(nAddr, nMaxlen, pszValue ? pszValue : "", &written);
             return static_cast<cell_t>(written);
         }
 
-        cell_t N_ResultHitGroup(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ResultHitGroup(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const TraceResult* r = ResultOf(ctx, params[1]);
+            const TraceResult* r = ResultOf(pCtx, pParams[1]);
             return r && r->Hitbox() ? r->Hitbox()->m_nGroupId : -1;
         }
 
-        cell_t N_ResultHitboxIndex(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ResultHitboxIndex(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const TraceResult* r = ResultOf(ctx, params[1]);
+            const TraceResult* r = ResultOf(pCtx, pParams[1]);
             return r && r->Hitbox() ? r->Hitbox()->m_nHitBoxIndex : -1;
         }
 
-        cell_t N_ResultHitboxName(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ResultHitboxName(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const TraceResult* r = ResultOf(ctx, params[1]);
-            return WriteString(ctx, params[2], params[3], r && r->Hitbox() ? r->Hitbox()->m_name.Get() : "");
+            const TraceResult* r = ResultOf(pCtx, pParams[1]);
+            return WriteString(pCtx, pParams[2], pParams[3], r && r->Hitbox() ? r->Hitbox()->m_name.Get() : "");
         }
 
-        cell_t N_ResultHitboxBoneName(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ResultHitboxBoneName(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const TraceResult* r = ResultOf(ctx, params[1]);
-            return WriteString(ctx, params[2], params[3], r && r->Hitbox() ? r->Hitbox()->m_sBoneName.Get() : "");
+            const TraceResult* r = ResultOf(pCtx, pParams[1]);
+            return WriteString(pCtx, pParams[2], pParams[3], r && r->Hitbox() ? r->Hitbox()->m_sBoneName.Get() : "");
         }
 
-        cell_t N_ResultSurfaceName(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ResultSurfaceName(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const TraceResult* r = ResultOf(ctx, params[1]);
-            return WriteString(ctx, params[2], params[3], r && r->Surface() ? r->Surface()->m_name.Get() : "");
+            const TraceResult* r = ResultOf(pCtx, pParams[1]);
+            return WriteString(pCtx, pParams[2], pParams[3], r && r->Surface() ? r->Surface()->m_name.Get() : "");
         }
 
         // SurfaceProperties(float physics[6]): friction, elasticity, density, thickness, soft contact frequency, damping ratio.
-        cell_t N_ResultSurfacePhysics(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ResultSurfacePhysics(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const TraceResult* r = ResultOf(ctx, params[1]);
+            const TraceResult* r = ResultOf(pCtx, pParams[1]);
             if (!r || !r->Surface())
                 return 0;
             const CPhysSurfacePropertiesPhysics& p = r->Surface()->m_physics;
             cell_t* out;
-            ctx->LocalToPhysAddr(params[2], &out);
+            pCtx->LocalToPhysAddr(pParams[2], &out);
             out[0] = sp_ftoc(p.m_friction);
             out[1] = sp_ftoc(p.m_elasticity);
             out[2] = sp_ftoc(p.m_density);
@@ -441,15 +441,15 @@ namespace sourcepawn
 #undef S2M_SHAPE_VALUE
 
         // BodyTransform(float position[3], float orientation[4])
-        cell_t N_ResultBodyTransform(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ResultBodyTransform(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const TraceResult* r = ResultOf(ctx, params[1]);
+            const TraceResult* r = ResultOf(pCtx, pParams[1]);
             if (!r)
                 return 0;
             const CTransform& t = r->BodyTransform();
-            WriteVector(ctx, params[2], Vector(t.m_vPosition.x, t.m_vPosition.y, t.m_vPosition.z));
+            WriteVector(pCtx, pParams[2], Vector(t.m_vPosition.x, t.m_vPosition.y, t.m_vPosition.z));
             cell_t* q;
-            ctx->LocalToPhysAddr(params[3], &q);
+            pCtx->LocalToPhysAddr(pParams[3], &q);
             q[0] = sp_ftoc(t.m_orientation.x);
             q[1] = sp_ftoc(t.m_orientation.y);
             q[2] = sp_ftoc(t.m_orientation.z);
@@ -459,27 +459,27 @@ namespace sourcepawn
 
         // ---- CCSNavArea (SchemaObjects: an area stays valid for the map) -----------------
 
-        CCSNavArea* AreaOf(IPluginContext* ctx, cell_t handle)
+        CCSNavArea* AreaOf(IPluginContext* pCtx, cell_t nHandle)
         {
-            if (handle == 0)
+            if (nHandle == 0)
             {
-                ctx->ThrowNativeError("Null nav area");
+                pCtx->ThrowNativeError("Null nav area");
                 return nullptr;
             }
-            return static_cast<CCSNavArea*>(SchemaObjectPointer(ctx, handle));
+            return static_cast<CCSNavArea*>(SchemaObjectPointer(pCtx, nHandle));
         }
 
-        cell_t N_NavId(IPluginContext* ctx, const cell_t* params)
+        cell_t N_NavId(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const CCSNavArea* a = AreaOf(ctx, params[1]);
+            const CCSNavArea* a = AreaOf(pCtx, pParams[1]);
             return a ? static_cast<cell_t>(a->Id()) : 0;
         }
 
         template <Vector (*GET)(const CCSNavArea*)>
-        cell_t N_NavVector(IPluginContext* ctx, const cell_t* params)
+        cell_t N_NavVector(IPluginContext* pCtx, const cell_t* pParams)
         {
-            if (const CCSNavArea* a = AreaOf(ctx, params[1]))
-                WriteVector(ctx, params[2], GET(a));
+            if (const CCSNavArea* a = AreaOf(pCtx, pParams[1]))
+                WriteVector(pCtx, pParams[2], GET(a));
             return 0;
         }
 
@@ -489,73 +489,73 @@ namespace sourcepawn
         Vector NavMax(const CCSNavArea* a) { return a->Max(); }
 
         template <float (CCSNavArea::*GET)() const>
-        cell_t N_NavFloat(IPluginContext* ctx, const cell_t* params)
+        cell_t N_NavFloat(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const CCSNavArea* a = AreaOf(ctx, params[1]);
+            const CCSNavArea* a = AreaOf(pCtx, pParams[1]);
             return a ? sp_ftoc((a->*GET)()) : 0;
         }
 
-        cell_t N_NavGetHeightAtPosition(IPluginContext* ctx, const cell_t* params)
+        cell_t N_NavGetHeightAtPosition(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const CCSNavArea* a = AreaOf(ctx, params[1]);
-            return a ? sp_ftoc(a->GetHeightAtPosition(sp_ctof(params[2]), sp_ctof(params[3]))) : 0;
+            const CCSNavArea* a = AreaOf(pCtx, pParams[1]);
+            return a ? sp_ftoc(a->GetHeightAtPosition(sp_ctof(pParams[2]), sp_ctof(pParams[3]))) : 0;
         }
 
-        cell_t N_NavContainsPoint(IPluginContext* ctx, const cell_t* params)
+        cell_t N_NavContainsPoint(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const CCSNavArea* a = AreaOf(ctx, params[1]);
-            return a && a->ContainsPoint(ReadVector(ctx, params[2]), sp_ctof(params[3]));
+            const CCSNavArea* a = AreaOf(pCtx, pParams[1]);
+            return a && a->ContainsPoint(ReadVector(pCtx, pParams[2]), sp_ctof(pParams[3]));
         }
 
-        cell_t N_NavContainsBox(IPluginContext* ctx, const cell_t* params)
+        cell_t N_NavContainsBox(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const CCSNavArea* a = AreaOf(ctx, params[1]);
-            return a && a->ContainsBox(ReadVector(ctx, params[2]), ReadVector(ctx, params[3]), sp_ctof(params[4]));
+            const CCSNavArea* a = AreaOf(pCtx, pParams[1]);
+            return a && a->ContainsBox(ReadVector(pCtx, pParams[2]), ReadVector(pCtx, pParams[3]), sp_ctof(pParams[4]));
         }
 
-        cell_t N_NavIntersectsBox(IPluginContext* ctx, const cell_t* params)
+        cell_t N_NavIntersectsBox(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const CCSNavArea* a = AreaOf(ctx, params[1]);
-            return a && a->IntersectsBox(ReadVector(ctx, params[2]), ReadVector(ctx, params[3]), sp_ctof(params[4]));
+            const CCSNavArea* a = AreaOf(pCtx, pParams[1]);
+            return a && a->IntersectsBox(ReadVector(pCtx, pParams[2]), ReadVector(pCtx, pParams[3]), sp_ctof(pParams[4]));
         }
 
-        cell_t N_NavGetClosestPoint(IPluginContext* ctx, const cell_t* params)
+        cell_t N_NavGetClosestPoint(IPluginContext* pCtx, const cell_t* pParams)
         {
-            if (const CCSNavArea* a = AreaOf(ctx, params[1]))
-                WriteVector(ctx, params[3], a->GetClosestPoint(ReadVector(ctx, params[2])));
+            if (const CCSNavArea* a = AreaOf(pCtx, pParams[1]))
+                WriteVector(pCtx, pParams[3], a->GetClosestPoint(ReadVector(pCtx, pParams[2])));
             return 0;
         }
 
-        cell_t N_NavGetDistanceToPoint(IPluginContext* ctx, const cell_t* params)
+        cell_t N_NavGetDistanceToPoint(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const CCSNavArea* a = AreaOf(ctx, params[1]);
-            return a ? sp_ftoc(a->GetDistanceToPoint(ReadVector(ctx, params[2]))) : 0;
+            const CCSNavArea* a = AreaOf(pCtx, pParams[1]);
+            return a ? sp_ftoc(a->GetDistanceToPoint(ReadVector(pCtx, pParams[2]))) : 0;
         }
 
-        cell_t N_NavGetDistanceSquaredToPoint(IPluginContext* ctx, const cell_t* params)
+        cell_t N_NavGetDistanceSquaredToPoint(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const CCSNavArea* a = AreaOf(ctx, params[1]);
-            return a ? sp_ftoc(a->GetDistanceSquaredToPoint(ReadVector(ctx, params[2]))) : 0;
+            const CCSNavArea* a = AreaOf(pCtx, pParams[1]);
+            return a ? sp_ftoc(a->GetDistanceSquaredToPoint(ReadVector(pCtx, pParams[2]))) : 0;
         }
 
         // GetAllNavAreas() -> ArrayList of CCSNavArea
-        cell_t N_NavGetAllNavAreas(IPluginContext* ctx, const cell_t*)
+        cell_t N_NavGetAllNavAreas(IPluginContext* pCtx, const cell_t*)
         {
             std::vector<cell_t> areas;
             for (CCSNavArea* a : CCSNavArea::GetAllNavAreas())
                 areas.push_back(SchemaObjectForPointer(a));
-            return NewCellList(areas, CallerId(ctx));
+            return NewCellList(areas, CallerId(pCtx));
         }
 
         // GetClosestNavArea(pos, maxDistance = -1.0, &distance)
-        cell_t N_NavGetClosestNavArea(IPluginContext* ctx, const cell_t* params)
+        cell_t N_NavGetClosestNavArea(IPluginContext* pCtx, const cell_t* pParams)
         {
             float distance = 0.0f;
-            CCSNavArea* a = CCSNavArea::GetClosestNavArea(ReadVector(ctx, params[1]), &distance, sp_ctof(params[2]));
-            if (params[0] >= 3)
+            CCSNavArea* a = CCSNavArea::GetClosestNavArea(ReadVector(pCtx, pParams[1]), &distance, sp_ctof(pParams[2]));
+            if (pParams[0] >= 3)
             {
                 cell_t* out;
-                ctx->LocalToPhysAddr(params[3], &out);
+                pCtx->LocalToPhysAddr(pParams[3], &out);
                 *out = sp_ftoc(distance);
             }
             return SchemaObjectForPointer(a);
@@ -567,15 +567,15 @@ namespace sourcepawn
         }
 
         // Source2ModTrace.CheckAreaOverlappingEntity(area, entity, extrudeHullHeight)
-        cell_t N_TraceCheckAreaOverlappingEntity(IPluginContext* ctx, const cell_t* params)
+        cell_t N_TraceCheckAreaOverlappingEntity(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const CCSNavArea* a = AreaOf(ctx, params[1]);
+            const CCSNavArea* a = AreaOf(pCtx, pParams[1]);
             CBaseEntity* entity;
-            if (!a || !OptionalEntity(ctx, params[2], &entity))
+            if (!a || !OptionalEntity(pCtx, pParams[2], &entity))
                 return 0;
             if (!entity)
-                return ctx->ThrowNativeError("Entity %d is invalid", params[2]);
-            return raytrace::rayTrace.CheckAreaOverlappingEntity(a, entity, params[3] != 0);
+                return pCtx->ThrowNativeError("Entity %d is invalid", pParams[2]);
+            return raytrace::rayTrace.CheckAreaOverlappingEntity(a, entity, pParams[3] != 0);
         }
 
         const sp_nativeinfo_t g_raytraceNatives[] = {
@@ -642,9 +642,9 @@ namespace sourcepawn
         };
     }
 
-    cell_t NewTraceResult(IPluginContext* ctx, const CGameTrace* trace)
+    cell_t NewTraceResult(IPluginContext* pCtx, const CGameTrace* pTrace)
     {
-        return NewResult(ctx, TraceResult(trace));
+        return NewResult(pCtx, TraceResult(pTrace));
     }
 
     const sp_nativeinfo_t* GetRaytraceNatives()

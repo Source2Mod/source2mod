@@ -54,20 +54,20 @@ namespace sourcepawn
 {
     namespace
     {
-        bool TypeOf(IPluginContext* ctx, cell_t value, Source2ModFeatureType& type)
+        bool TypeOf(IPluginContext* pCtx, cell_t nValue, Source2ModFeatureType& eType)
         {
-            if (value < SOURCE2MOD_FEATURE_NATIVE || value > SOURCE2MOD_FEATURE_LIBRARY)
+            if (nValue < SOURCE2MOD_FEATURE_NATIVE || nValue > SOURCE2MOD_FEATURE_LIBRARY)
             {
-                ctx->ThrowNativeError("Invalid feature type %d", value);
+                pCtx->ThrowNativeError("Invalid feature type %d", nValue);
                 return false;
             }
-            type = static_cast<Source2ModFeatureType>(value);
+            eType = static_cast<Source2ModFeatureType>(nValue);
             return true;
         }
 
-        const char* TypeName(Source2ModFeatureType type)
+        const char* TypeName(Source2ModFeatureType eType)
         {
-            switch (type)
+            switch (eType)
             {
             case SOURCE2MOD_FEATURE_NATIVE:     return "Native";
             case SOURCE2MOD_FEATURE_CAPABILITY: return "Capability";
@@ -78,32 +78,32 @@ namespace sourcepawn
         }
 
         // native FeatureStatus GetFeatureStatus(FeatureType type, const char[] name);
-        cell_t N_GetFeatureStatus(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GetFeatureStatus(IPluginContext* pCtx, const cell_t* pParams)
         {
             Source2ModFeatureType type;
-            if (!TypeOf(ctx, params[1], type))
+            if (!TypeOf(pCtx, pParams[1], type))
                 return SOURCE2MOD_FEATURE_UNKNOWN;
-            return features::featuresManager.GetFeatureStatus(type, LocalString(ctx, params[2]));
+            return features::featuresManager.GetFeatureStatus(type, LocalString(pCtx, pParams[2]));
         }
 
-        cell_t N_FeaturesIsNativeAvailable(IPluginContext* ctx, const cell_t* params)
+        cell_t N_FeaturesIsNativeAvailable(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return features::featuresManager.IsNativeAvailable(LocalString(ctx, params[1]));
+            return features::featuresManager.IsNativeAvailable(LocalString(pCtx, pParams[1]));
         }
 
-        cell_t N_FeaturesIsInterfaceAvailable(IPluginContext* ctx, const cell_t* params)
+        cell_t N_FeaturesIsInterfaceAvailable(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return features::featuresManager.IsInterfaceAvailable(LocalString(ctx, params[1]));
+            return features::featuresManager.IsInterfaceAvailable(LocalString(pCtx, pParams[1]));
         }
 
-        cell_t N_FeaturesIsLibraryAvailable(IPluginContext* ctx, const cell_t* params)
+        cell_t N_FeaturesIsLibraryAvailable(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return features::featuresManager.IsLibraryAvailable(LocalString(ctx, params[1]));
+            return features::featuresManager.IsLibraryAvailable(LocalString(pCtx, pParams[1]));
         }
 
-        cell_t N_FeaturesHasCapability(IPluginContext* ctx, const cell_t* params)
+        cell_t N_FeaturesHasCapability(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return features::featuresManager.HasCapability(LocalString(ctx, params[1]));
+            return features::featuresManager.HasCapability(LocalString(pCtx, pParams[1]));
         }
 
         const sp_nativeinfo_t g_featureNatives[] = {

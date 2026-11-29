@@ -69,35 +69,35 @@ namespace hookid
             HANDLER handler;
         };
 
-        Source2ModHookId Add(PluginId owner, HANDLER handler)
+        Source2ModHookId Add(PluginId nOwner, HANDLER handler)
         {
             if (!handler)
                 return 0;
 
             const Source2ModHookId id = Next();
-            m_entries.push_back({ owner, id, std::move(handler) });
+            m_entries.push_back({ nOwner, id, std::move(handler) });
             return id;
         }
 
-        bool RemoveId(Source2ModHookId id)
+        bool RemoveId(Source2ModHookId nId)
         {
-            return std::erase_if(m_entries, [id](const Entry& e) { return e.id == id; }) > 0;
+            return std::erase_if(m_entries, [nId](const Entry& e) { return e.id == nId; }) > 0;
         }
 
-        bool RemoveHandler(PluginId owner, const HANDLER& handler)
+        bool RemoveHandler(PluginId nOwner, const HANDLER& handler)
         {
             if (!handler.HasIdentity())
                 return false;
 
-            return std::erase_if(m_entries, [owner, &handler](const Entry& e)
+            return std::erase_if(m_entries, [nOwner, &handler](const Entry& e)
             {
-                return e.owner == owner && handler.SameAs(e.handler);
+                return e.owner == nOwner && handler.SameAs(e.handler);
             }) > 0;
         }
 
-        void RemoveOwner(PluginId owner)
+        void RemoveOwner(PluginId nOwner)
         {
-            std::erase_if(m_entries, [owner](const Entry& e) { return e.owner == owner; });
+            std::erase_if(m_entries, [nOwner](const Entry& e) { return e.owner == nOwner; });
         }
 
         void Clear() { m_entries.clear(); }

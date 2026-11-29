@@ -59,10 +59,10 @@ namespace dynamichooks
         }
 
         template <typename R>
-        R FromBits(uint64_t bits)
+        R FromBits(uint64_t nBits)
         {
             R r{};
-            memcpy(&r, &bits, sizeof(R) < sizeof(bits) ? sizeof(R) : sizeof(bits));
+            memcpy(&r, &nBits, sizeof(R) < sizeof(nBits) ? sizeof(R) : sizeof(nBits));
             return r;
         }
 
@@ -74,13 +74,13 @@ namespace dynamichooks
             return bits;
         }
 
-        void SaveReturn(Action action, uint64_t* value, bool hasValue, bool original)
+        void SaveReturn(Action eAction, uint64_t* pValue, bool bHasValue, bool bOriginal)
         {
-            if (hasValue)
-                KHook::SaveReturnValue(action, value, sizeof(uint64_t), reinterpret_cast<void*>(KHook::init_operator<uint64_t>),
-                                       reinterpret_cast<void*>(KHook::deinit_operator<uint64_t>), original);
+            if (bHasValue)
+                KHook::SaveReturnValue(eAction, pValue, sizeof(uint64_t), reinterpret_cast<void*>(KHook::init_operator<uint64_t>),
+                                       reinterpret_cast<void*>(KHook::deinit_operator<uint64_t>), bOriginal);
             else
-                KHook::SaveReturnValue(action, nullptr, 0, nullptr, nullptr, original);
+                KHook::SaveReturnValue(eAction, nullptr, 0, nullptr, nullptr, bOriginal);
         }
     }
 
@@ -112,39 +112,39 @@ namespace dynamichooks
 
     namespace
     {
-        void OnRemoved(KHook::HookID_t, void* ctx)
+        void OnRemoved(KHook::HookID_t, void* pCtx)
         {
-            auto* hook = static_cast<DynHook*>(ctx);
+            auto* hook = static_cast<DynHook*>(pCtx);
             hook->removing = false;
             if (hook->zombie)
                 delete hook;
         }
 
-        void BeginRemove(DynHook* hook)
+        void BeginRemove(DynHook* pHook)
         {
-            if (hook->id == KHook::INVALID_HOOK)
+            if (pHook->id == KHook::INVALID_HOOK)
                 return;
-            const KHook::HookID_t id = hook->id;
-            hook->id = KHook::INVALID_HOOK;
-            hook->removing = true;
-            KHook::RemoveHook(id, true, OnRemoved, hook);
+            const KHook::HookID_t id = pHook->id;
+            pHook->id = KHook::INVALID_HOOK;
+            pHook->removing = true;
+            KHook::RemoveHook(id, true, OnRemoved, pHook);
         }
 
         // pre / post: the handlers, then the action for KHook.
-        uint64_t Handle(const Regs& regs, bool post)
+        uint64_t Handle(const Regs& regs, bool bPost)
         {
             auto* hook = static_cast<DynHook*>(KHook::GetContextPtr());
             const bool hasValue = hook->HasReturn();
 
             uint64_t original = 0;
-            if (post && hasValue)
+            if (bPost && hasValue)
                 if (void* p = KHook::GetOriginalValuePtr())
                     original = *static_cast<uint64_t*>(p);
 
-            CallFrame frame(hook, regs, post, original);
+            CallFrame frame(hook, regs, bPost, original);
 
             Action action = Action::Ignore;
-            if (!hook->zombie && hook->list.Has(post))
+            if (!hook->zombie && hook->list.Has(bPost))
             {
                 // The object is `this` (a free function's first argument); an
                 // entity one also answers HookFilter::designerName.
@@ -155,7 +155,7 @@ namespace dynamichooks
                     if (hook->params[0] == Source2ModType::Entity)
                         subject.entity = reinterpret_cast<CEntityInstance*>(frame.Bits(0));
                 }
-                action = hook->list.Dispatch(frame, post, subject, hook->name.c_str());
+                action = hook->list.Dispatch(frame, bPost, subject, hook->name.c_str());
             }
 
             uint64_t value = frame.ret;
@@ -166,7 +166,7 @@ namespace dynamichooks
             // them. The recall shares this call's loop: the original runs once,
             // inside it, unless the action saved here is Supersede. Override
             // with new arguments alone means "call the original with them".
-            if (!post && frame.changed && hook->invoke)
+            if (!bPost && frame.changed && hook->invoke)
             {
                 if (action == Action::Override && !frame.retSet)
                     action = Action::Ignore;
@@ -178,7 +178,7 @@ namespace dynamichooks
             }
 
             // Override / Supersede without a value set: the current one stands.
-            if (action != Action::Ignore && hasValue && !frame.retSet && !post)
+            if (action != Action::Ignore && hasValue && !frame.retSet && !bPost)
                 action = action == Action::Supersede ? Action::Supersede : Action::Ignore;
 
             SaveReturn(action, &value, hasValue, false);
@@ -323,12 +323,12 @@ namespace dynamichooks
             static R Post(S2M_ARGS) { S2M_REGS; return Out(Handle(regs, true)); }
             static R Return(S2M_ARGS) { return Out(MakeReturn()); }
 
-            static uint64_t Invoke(void* fn, const Regs& regs)
+            static uint64_t Invoke(void* pFn, const Regs& regs)
             {
                 using Fn = R (*)(uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, double, double, double, double, double, double, double, double,
                                  uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t);
                 const uint64_t* s = regs.s;
-                return ToBits(reinterpret_cast<Fn>(fn)(s[0], s[1], s[2], s[3], s[4], s[5], FromBits<double>(s[6]), FromBits<double>(s[7]),
+                return ToBits(reinterpret_cast<Fn>(pFn)(s[0], s[1], s[2], s[3], s[4], s[5], FromBits<double>(s[6]), FromBits<double>(s[7]),
                                                         FromBits<double>(s[8]), FromBits<double>(s[9]), FromBits<double>(s[10]),
                                                         FromBits<double>(s[11]), FromBits<double>(s[12]), FromBits<double>(s[13]),
                                                         s[14], s[15], s[16], s[17], s[18], s[19], s[20], s[21]));
@@ -357,12 +357,12 @@ namespace dynamichooks
         // what overflows its class takes the next stack slot, s[14..21]. A
         // Vector by value is two SSE eightbytes (x and y packed, then z): two
         // SSE registers, or -- when two are not left -- two stack slots.
-        bool Layout(DynHook* hook, int* mask, std::string& error)
+        bool Layout(DynHook* pHook, int* pMask, std::string& strError)
         {
-            *mask = 0;
-            hook->slot.clear();
+            *pMask = 0;
+            pHook->slot.clear();
             int ni = 0, nf = 0, ns = 0;
-            for (Source2ModType t : hook->params)
+            for (Source2ModType t : pHook->params)
             {
                 int slot;
                 if (t == Source2ModType::VectorValue)
@@ -379,7 +379,7 @@ namespace dynamichooks
                     }
                     else
                     {
-                        error = "too many parameters";
+                        strError = "too many parameters";
                         return false;
                     }
                 }
@@ -391,19 +391,19 @@ namespace dynamichooks
                     slot = 14 + ns++;
                 else
                 {
-                    error = "too many parameters (6 integer and 8 floating-point in registers, then 8 on the stack)";
+                    strError = "too many parameters (6 integer and 8 floating-point in registers, then 8 on the stack)";
                     return false;
                 }
-                hook->slot.push_back(slot);
+                pHook->slot.push_back(slot);
             }
             return true;
         }
 
         // The bytes of stack arguments KHook copies for each callback: more
         // than the stack arguments need (one slot per parameter, plus one).
-        unsigned StackSize(const DynHook* hook)
+        unsigned StackSize(const DynHook* pHook)
         {
-            return static_cast<unsigned>((hook->HasReturn() ? 8 : 0) + 8 * (hook->params.size() + 1));
+            return static_cast<unsigned>((pHook->HasReturn() ? 8 : 0) + 8 * (pHook->params.size() + 1));
         }
 #endif
 
@@ -416,15 +416,15 @@ namespace dynamichooks
 
     // ---- CallFrame ------------------------------------------------------------------
 
-    CallFrame::CallFrame(DynHook* h, const Regs& r, bool p, uint64_t value)
-        : hook(h), regs(r), post(p), ret(value)
+    CallFrame::CallFrame(DynHook* h, const Regs& r, bool p, uint64_t nRet)
+        : hook(h), regs(r), post(p), ret(nRet)
     {
         function_ = h->function;
     }
 
-    Source2ModType CallFrame::TypeOf(int index) const
+    Source2ModType CallFrame::TypeOf(int nIndex) const
     {
-        return index >= 0 && index < Count() ? hook->params[index] : Source2ModType::Void;
+        return nIndex >= 0 && nIndex < Count() ? hook->params[nIndex] : Source2ModType::Void;
     }
 
     int CallFrame::Count() const
@@ -432,26 +432,26 @@ namespace dynamichooks
         return static_cast<int>(hook->params.size());
     }
 
-    uint64_t CallFrame::Bits(int index) const
+    uint64_t CallFrame::Bits(int nIndex) const
     {
-        return index >= 0 && index < Count() ? regs.s[hook->slot[index]] : 0;
+        return nIndex >= 0 && nIndex < Count() ? regs.s[hook->slot[nIndex]] : 0;
     }
 
-    void CallFrame::SetBits(int index, uint64_t bits)
+    void CallFrame::SetBits(int nIndex, uint64_t nBits)
     {
-        if (index < 0 || index >= Count())
+        if (nIndex < 0 || nIndex >= Count())
             return;
-        regs.s[hook->slot[index]] = bits;
+        regs.s[hook->slot[nIndex]] = nBits;
         changed = true;
     }
 
-    const char* CallFrame::KeepString(std::string text)
+    const char* CallFrame::KeepString(std::string strText)
     {
-        strings.push_back(std::make_unique<std::string>(std::move(text)));
+        strings.push_back(std::make_unique<std::string>(std::move(strText)));
         return strings.back()->c_str();
     }
 
-    bool CallFrame::CallOriginalNow(uint64_t* value)
+    bool CallFrame::CallOriginalNow(uint64_t* pValue)
     {
         void* original = hook->Original();
         if (!original || !hook->invoke)
@@ -462,17 +462,17 @@ namespace dynamichooks
             ret = v;
             retSet = true;
         }
-        if (value)
-            *value = v;
+        if (pValue)
+            *pValue = v;
         return true;
     }
 
-    void CallFrame::ReadArg(int index, void* out, size_t size) const
+    void CallFrame::ReadArg(int nIndex, void* out, size_t nSize) const
     {
-        if (index < 0 || index >= Count())
+        if (nIndex < 0 || nIndex >= Count())
             return;
-        const int s = hook->slot[index];
-        if (TypeOf(index) == Source2ModType::VectorValue && size == sizeof(Vector))
+        const int s = hook->slot[nIndex];
+        if (TypeOf(nIndex) == Source2ModType::VectorValue && nSize == sizeof(Vector))
         {
 #if defined(_WIN32)
             if (const auto* v = reinterpret_cast<const Vector*>(regs.s[s]))
@@ -485,15 +485,15 @@ namespace dynamichooks
 #endif
             return;
         }
-        memcpy(out, &regs.s[s], size < sizeof(uint64_t) ? size : sizeof(uint64_t));
+        memcpy(out, &regs.s[s], nSize < sizeof(uint64_t) ? nSize : sizeof(uint64_t));
     }
 
-    void CallFrame::WriteArg(int index, const void* in, size_t size)
+    void CallFrame::WriteArg(int nIndex, const void* in, size_t nSize)
     {
-        if (index < 0 || index >= Count())
+        if (nIndex < 0 || nIndex >= Count())
             return;
-        const int s = hook->slot[index];
-        if (TypeOf(index) == Source2ModType::VectorValue && size == sizeof(Vector))
+        const int s = hook->slot[nIndex];
+        if (TypeOf(nIndex) == Source2ModType::VectorValue && nSize == sizeof(Vector))
         {
 #if defined(_WIN32)
             // Passed by hidden reference: written where it is.
@@ -511,37 +511,37 @@ namespace dynamichooks
             return;
         }
         uint64_t bits = 0;
-        memcpy(&bits, in, size < sizeof(bits) ? size : sizeof(bits));
+        memcpy(&bits, in, nSize < sizeof(bits) ? nSize : sizeof(bits));
         regs.s[s] = bits;
         changed = true;
     }
 
-    void CallFrame::ReadReturn(void* out, size_t size) const
+    void CallFrame::ReadReturn(void* pOut, size_t nSize) const
     {
-        memcpy(out, &ret, size < sizeof(ret) ? size : sizeof(ret));
+        memcpy(pOut, &ret, nSize < sizeof(ret) ? nSize : sizeof(ret));
     }
 
-    void CallFrame::WriteReturn(const void* in, size_t size)
+    void CallFrame::WriteReturn(const void* pIn, size_t nSize)
     {
         uint64_t bits = 0;
-        memcpy(&bits, in, size < sizeof(bits) ? size : sizeof(bits));
+        memcpy(&bits, pIn, nSize < sizeof(bits) ? nSize : sizeof(bits));
         ret = bits;
         retSet = true;
     }
 
-    void CallFrame::CallOriginalRaw(void* out, size_t size)
+    void CallFrame::CallOriginalRaw(void* pOut, size_t nSize)
     {
         uint64_t value = 0;
-        if (CallOriginalNow(&value) && out && size)
-            memcpy(out, &value, size < sizeof(value) ? size : sizeof(value));
+        if (CallOriginalNow(&value) && pOut && nSize)
+            memcpy(pOut, &value, nSize < sizeof(value) ? nSize : sizeof(value));
     }
 
     // ---- the manager ----------------------------------------------------------------
 
-    Source2ModHookId DynamicHooksManager::Add(ISource2ModFunction* function, PluginId owner, HookHandler<FunctionContext> handler, bool post,
+    Source2ModHookId DynamicHooksManager::Add(ISource2ModFunction* pFunction, PluginId nOwner, HookHandler<FunctionContext> handler, bool bPost,
                                               const HookTarget& target, const HookFilter& filter)
     {
-        auto* fn = static_cast<functions::CFunction*>(function);
+        auto* fn = static_cast<functions::CFunction*>(pFunction);
         const char* label = fn->name.empty() ? "(created)" : fn->name.c_str();
 
         if (!ValidReturn(fn->returnType))
@@ -579,7 +579,7 @@ namespace dynamichooks
             }
         }
 
-        DynHook*& slot = m_hooks[{ function, vtable }];
+        DynHook*& slot = m_hooks[{ pFunction, vtable }];
         if (!slot)
         {
             auto* hook = new DynHook();
@@ -594,7 +594,7 @@ namespace dynamichooks
         }
         DynHook* hook = slot;
 
-        const Source2ModHookId id = hook->list.Add(owner, std::move(handler), post, target, filter);
+        const Source2ModHookId id = hook->list.Add(nOwner, std::move(handler), bPost, target, filter);
 
         if (hook->id == KHook::INVALID_HOOK)
         {
@@ -645,31 +645,31 @@ namespace dynamichooks
         return id;
     }
 
-    bool DynamicHooksManager::Remove(Source2ModHookId id)
+    bool DynamicHooksManager::Remove(Source2ModHookId nId)
     {
         for (auto& [key, hook] : m_hooks)
-            if (hook->list.Remove(id))
+            if (hook->list.Remove(nId))
                 return true;
         return false;
     }
 
-    void DynamicHooksManager::RemoveAllForPlugin(PluginId id)
+    void DynamicHooksManager::RemoveAllForPlugin(PluginId nId)
     {
         for (auto& [key, hook] : m_hooks)
-            hook->list.RemoveOwner(id);
+            hook->list.RemoveOwner(nId);
     }
 
-    void DynamicHooksManager::RemoveInstance(const void* instance)
+    void DynamicHooksManager::RemoveInstance(const void* pInstance)
     {
         for (auto& [key, hook] : m_hooks)
-            hook->list.RemoveInstance(instance);
+            hook->list.RemoveInstance(pInstance);
     }
 
-    void DynamicHooksManager::ForgetFunction(ISource2ModFunction* function)
+    void DynamicHooksManager::ForgetFunction(ISource2ModFunction* pFunction)
     {
         for (auto it = m_hooks.begin(); it != m_hooks.end();)
         {
-            if (it->first.first != function)
+            if (it->first.first != pFunction)
             {
                 ++it;
                 continue;

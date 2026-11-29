@@ -37,8 +37,8 @@ namespace sourcepawn
 namespace sourcepawn::crashinfo
 {
     /// A script came / is going: its file, functions and natives.
-    void Track(ScriptPlugin* plugin);
-    void Untrack(ScriptPlugin* plugin);
+    void Track(ScriptPlugin* pPlugin);
+    void Untrack(ScriptPlugin* pPlugin);
 
     /// The VM is going: its memory leaves the dump.
     void Shutdown();
@@ -69,11 +69,11 @@ namespace sourcepawn::crashinfo
     class CallScope
     {
     public:
-        explicit CallScope(SourcePawn::IPluginFunction* fn)
+        explicit CallScope(SourcePawn::IPluginFunction* pFn)
         {
             const uint32_t depth = g_state.depth;
             if (depth < kMaxCallDepth)
-                g_state.calls[depth] = { reinterpret_cast<uintptr_t>(fn->GetParentRuntime()), static_cast<uint32_t>(fn->GetFunctionID()), 0 };
+                g_state.calls[depth] = { reinterpret_cast<uintptr_t>(pFn->GetParentRuntime()), static_cast<uint32_t>(pFn->GetFunctionID()), 0 };
             g_state.depth = depth + 1;
         }
         ~CallScope() { g_state.depth = g_state.depth - 1; }
@@ -97,7 +97,7 @@ namespace sourcepawn::crashinfo
      * not be read. Reads only what was prepared before the crash; no
      * allocation, no locks.
      */
-    size_t Describe(char* out, size_t maxlen, const StackCopy* stack);
+    size_t Describe(char* pszOut, size_t nMaxlen, const StackCopy* pStack);
 
     /// One memory region of a dump.
     struct DumpRegion
@@ -112,5 +112,5 @@ namespace sourcepawn::crashinfo
      * found among its memory regions by their magic. Returns 0 when the dump
      * has no plugin table (no script was loaded, or a core without it).
      */
-    size_t DescribeFromDump(char* out, size_t maxlen, const DumpRegion* regions, size_t count, const StackCopy* stack);
+    size_t DescribeFromDump(char* pszOut, size_t nMaxlen, const DumpRegion* pRegions, size_t nCount, const StackCopy* pStack);
 }

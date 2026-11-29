@@ -132,7 +132,7 @@ namespace mysql {
     class TMySQLConnectOp : public ThreadOperation
     {
     public:
-        TMySQLConnectOp(MySQLConnection *con, Source2ModSQLConnectCallbackFunc func) : m_pCon(con), m_callback(func) {}
+        TMySQLConnectOp(MySQLConnection *pCon, Source2ModSQLConnectCallbackFunc func) : m_pCon(pCon), m_callback(func) {}
 
         void RunThreadPart();
         void CancelThinkPart();
@@ -148,7 +148,7 @@ namespace mysql {
     class TMySQLQueryOp : public ThreadOperation
     {
     public:
-        TMySQLQueryOp(MySQLConnection *con, std::string query, Source2ModSQLQueryCallbackFunc func) : m_pCon(con), m_szQuery(query), m_callback(func) {}
+        TMySQLQueryOp(MySQLConnection *pCon, std::string strQuery, Source2ModSQLQueryCallbackFunc func) : m_pCon(pCon), m_szQuery(strQuery), m_callback(func) {}
 
         ~TMySQLQueryOp();
 
@@ -158,7 +158,7 @@ namespace mysql {
 
         /// Fails the op before it ever reaches the worker, so it can go
         /// straight to the think queue and still hand its callback a null.
-        void Fail(const char *error);
+        void Fail(const char *pszError);
 
     private:
         MySQLConnection *m_pCon;
@@ -171,8 +171,8 @@ namespace mysql {
     class TMySQLTransactOp : public ThreadOperation
     {
     public:
-        TMySQLTransactOp(MySQLConnection *con, Source2ModSQLTransaction txn, Source2ModSQLTransactionSuccessCallbackFunc success, Source2ModSQLTransactionFailureCallbackFunc failure)
-            : m_pCon(con), m_txn(txn), m_successCallback(success), m_failureCallback(failure)
+        TMySQLTransactOp(MySQLConnection *pCon, Source2ModSQLTransaction txn, Source2ModSQLTransactionSuccessCallbackFunc success, Source2ModSQLTransactionFailureCallbackFunc failure)
+            : m_pCon(pCon), m_txn(txn), m_successCallback(success), m_failureCallback(failure)
         {
         }
 
@@ -183,7 +183,7 @@ namespace mysql {
         void RunThinkPart();
 
         /// See TMySQLQueryOp::Fail().
-        void Fail(const char *error);
+        void Fail(const char *pszError);
 
     private:
         MySQLConnection *m_pCon;
@@ -194,8 +194,8 @@ namespace mysql {
         char m_szError[255] {};
         int m_failIndex = -1;
 
-        bool DoSimpleQuery(const char *query);
-        CMySQLStoredQuery *DoQuery(const char *query);
+        bool DoSimpleQuery(const char *pszQuery);
+        CMySQLStoredQuery *DoQuery(const char *pszQuery);
         void Rollback();
     };
 
@@ -203,29 +203,29 @@ namespace mysql {
     class CMySQLStoredResult final : public ISource2ModSQLResult, ISource2ModSQLRow
     {
     public:
-        explicit CMySQLStoredResult(const MySQLResultSet *set) : m_pSet(set) {}
+        explicit CMySQLStoredResult(const MySQLResultSet *pSet) : m_pSet(pSet) {}
 
-        void Reset(const MySQLResultSet *set);
+        void Reset(const MySQLResultSet *pSet);
 
         int GetRowCount() override;
         int GetFieldCount() override;
-        bool FieldNameToNum(const char *name, unsigned int *columnId) override;
-        const char *FieldNumToName(unsigned int colId) override;
+        bool FieldNameToNum(const char *pszName, unsigned int *pColumnId) override;
+        const char *FieldNumToName(unsigned int nColId) override;
         bool MoreRows() override;
         ISource2ModSQLRow *FetchRow() override;
         ISource2ModSQLRow *CurrentRow() override;
         bool Rewind() override;
-        int GetFieldType(unsigned int field) override;
-        const char *GetString(unsigned int columnId, size_t *length = nullptr) override;
-        size_t GetDataSize(unsigned int columnId) override;
-        float GetFloat(unsigned int columnId) override;
-        int GetInt(unsigned int columnId) override;
-        bool IsNull(unsigned int columnId) override;
-        int64_t GetInt64(unsigned int columnId) override;
+        int GetFieldType(unsigned int nField) override;
+        const char *GetString(unsigned int nColumnId, size_t *pLength = nullptr) override;
+        size_t GetDataSize(unsigned int nColumnId) override;
+        float GetFloat(unsigned int nColumnId) override;
+        int GetInt(unsigned int nColumnId) override;
+        bool IsNull(unsigned int nColumnId) override;
+        int64_t GetInt64(unsigned int nColumnId) override;
 
     private:
         /// The cell the cursor is on, or null when it is off either end.
-        const MySQLResultSet::Cell *Cell(unsigned int columnId) const;
+        const MySQLResultSet::Cell *Cell(unsigned int nColumnId) const;
 
         const MySQLResultSet *m_pSet;
         unsigned int m_CurRow = 0;
@@ -237,7 +237,7 @@ namespace mysql {
     class CMySQLStoredQuery final : public ISource2ModSQLQuery
     {
     public:
-        CMySQLStoredQuery(std::vector<MySQLResultSet> sets, unsigned int insertId, unsigned int affectedRows);
+        CMySQLStoredQuery(std::vector<MySQLResultSet> sets, unsigned int nInsertId, unsigned int nAffectedRows);
 
         ISource2ModSQLResult *GetResultSet() override;
         bool FetchMoreResults() override;
@@ -255,22 +255,22 @@ namespace mysql {
     class MySQLConnection : public ISource2ModSQLConnection
     {
     public:
-        MySQLConnection(PluginId owner, const Source2ModSQLConnectionInfo info);
+        MySQLConnection(PluginId nOwner, const Source2ModSQLConnectionInfo info);
         ~MySQLConnection() override;
 
         PluginId Owner() const { return m_Owner; }
 
         void Connect(Source2ModSQLConnectCallbackFunc callback) override;
-        void Query(char *query, Source2ModSQLQueryCallbackFunc callback) override;
-        void Query(const char *query, Source2ModSQLQueryCallbackFunc callback, ...) override;
+        void Query(char *pszQuery, Source2ModSQLQueryCallbackFunc callback) override;
+        void Query(const char *pszQuery, Source2ModSQLQueryCallbackFunc callback, ...) override;
         void ExecuteTransaction(Source2ModSQLTransaction txn, Source2ModSQLTransactionSuccessCallbackFunc success, Source2ModSQLTransactionFailureCallbackFunc failure) override;
 
         void Destroy() override;
         void RunFrame();
 
-        void SetDatabase(MYSQL *db)
+        void SetDatabase(MYSQL *pDb)
         {
-            m_pDatabase = db;
+            m_pDatabase = pDb;
         }
 
         MYSQL *GetDatabase()
@@ -279,15 +279,15 @@ namespace mysql {
         }
 
         ESource2ModSQLDriver GetDriver() override { return SOURCE2MOD_SQL_DRIVER_MYSQL; }
-        std::string Escape(char *string) override;
-        std::string Escape(const char *string) override;
+        std::string Escape(char *pszString) override;
+        std::string Escape(const char *pszString) override;
 
         OwnedConnectionInfo m_info;
 
     private:
         void ThreadRun();
-        void AddToThreadQueue(ThreadOperation *threadOperation);
-        void AddToThinkQueue(ThreadOperation *threadOperation);
+        void AddToThreadQueue(ThreadOperation *pThreadOperation);
+        void AddToThinkQueue(ThreadOperation *pThreadOperation);
 
         std::queue<ThreadOperation *> m_threadQueue;
         std::queue<ThreadOperation *> m_ThinkQueue;
@@ -331,16 +331,16 @@ namespace mysql {
     class ServerlessHandle final : public ISource2ModSQLServerless
     {
     public:
-        ServerlessHandle(PluginId owner, uint32_t id, const Source2ModSQLConnectionInfo &info)
-            : m_Owner(owner), m_Id(id), m_Info(info)
+        ServerlessHandle(PluginId nOwner, uint32_t nId, const Source2ModSQLConnectionInfo &info)
+            : m_Owner(nOwner), m_Id(nId), m_Info(info)
         {
         }
 
         PluginId Owner() const { return m_Owner; }
         uint32_t Id() const { return m_Id; }
 
-        void Query(const char *query, Source2ModSQLServerlessCallbackFunc callback) override;
-        void Query(const char *query, std::vector<std::string> params, Source2ModSQLServerlessCallbackFunc callback) override;
+        void Query(const char *pszQuery, Source2ModSQLServerlessCallbackFunc callback) override;
+        void Query(const char *pszQuery, std::vector<std::string> params, Source2ModSQLServerlessCallbackFunc callback) override;
         void Destroy() override;
 
     private:
@@ -356,10 +356,10 @@ namespace mysql {
         void OnPostSimulate() override { RunFrame(); }
 
         ISource2ModSQLConnection* CreateConnection(Source2ModSQLConnectionInfo info) override { return CreateConnection(PluginId(0), info); }
-        ISource2ModSQLConnection* CreateConnection(PluginId owner, Source2ModSQLConnectionInfo info);
+        ISource2ModSQLConnection* CreateConnection(PluginId nOwner, Source2ModSQLConnectionInfo info);
         ISource2ModSQLServerless* CreateServerless(Source2ModSQLConnectionInfo info) override { return CreateServerless(PluginId(0), info); }
-        ISource2ModSQLServerless* CreateServerless(PluginId owner, Source2ModSQLConnectionInfo info);
-        bool GetNamedConnection(const char* name, Source2ModSQLConnectionInfo& info) override;
+        ISource2ModSQLServerless* CreateServerless(PluginId nOwner, Source2ModSQLConnectionInfo info);
+        bool GetNamedConnection(const char* pszName, Source2ModSQLConnectionInfo& info) override;
 
     public:
         /// Everything that has to happen on the main thread: each connection's
@@ -372,17 +372,17 @@ namespace mysql {
         /// in the air. Has to run while its library is still mapped: the
         /// worker threads are running code from it, and every pending callback
         /// is a std::function holding more of it.
-        void RemoveAllForPlugin(PluginId id) override;
+        void RemoveAllForPlugin(PluginId nId) override;
 
         /// Same for whatever is left, Source2Mod's own included. The worker
         /// threads would otherwise outlive Source2Mod library itself.
         void Shutdown() override;
 
         /// Hands one query to the shared worker. Takes ownership of @p op.
-        void QueueServerless(ServerlessOp *op);
+        void QueueServerless(ServerlessOp *pOp);
 
         /// Drops a handle along with the queries it still has queued.
-        void DestroyServerless(ServerlessHandle *handle);
+        void DestroyServerless(ServerlessHandle *pHandle);
 
         std::vector<MySQLConnection*> m_vecMysqlConnections;
         std::vector<SQLiteConnection*> m_vecSqliteConnections;
@@ -395,7 +395,7 @@ namespace mysql {
 
         /// Opens a connection, runs the query, reads the rows out and closes
         /// again. Everything it learns goes into the op.
-        static void RunServerlessOp(ServerlessOp *op);
+        static void RunServerlessOp(ServerlessOp *pOp);
 
         /// Runs the callbacks of whatever the worker has finished with.
         void RunServerlessFrame();

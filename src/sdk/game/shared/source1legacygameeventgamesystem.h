@@ -69,7 +69,7 @@ public:
 	class CServerSideClient_GameEventLegacyProxy : public IGameEventListener2
 	{
 	public:
-		void FireGameEvent(IGameEvent* event) override;
+		void FireGameEvent(IGameEvent* pEvent) override;
 
 		CPlayerSlot m_nSlot;
 	};

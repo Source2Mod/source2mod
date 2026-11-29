@@ -69,9 +69,9 @@ namespace sourcepawn
 {
     namespace
     {
-        PluginId CallerId(IPluginContext* ctx)
+        PluginId CallerId(IPluginContext* pCtx)
         {
-            ScriptPlugin* plugin = ScriptPlugin::FromContext(ctx);
+            ScriptPlugin* plugin = ScriptPlugin::FromContext(pCtx);
             return plugin ? plugin->Id() : 0;
         }
 
@@ -93,18 +93,18 @@ namespace sourcepawn
         // The hooks a script made, for Unhook's owner check and its unload.
         std::map<Source2ModHookId, PluginId> g_hooks;
 
-        Source2ModHookId AddHook(IPluginContext* ctx, cell_t fnHandle, cell_t fnId, bool post, const HookTarget& target)
+        Source2ModHookId AddHook(IPluginContext* pCtx, cell_t nFnHandle, cell_t nFnId, bool bPost, const HookTarget& target)
         {
-            ISource2ModFunction* function = DescribedFunction(ctx, fnHandle);
+            ISource2ModFunction* function = DescribedFunction(pCtx, nFnHandle);
             if (!function)
                 return 0;
-            IPluginFunction* fn = ctx->GetFunctionById(static_cast<funcid_t>(fnId));
+            IPluginFunction* fn = pCtx->GetFunctionById(static_cast<funcid_t>(nFnId));
             if (!fn)
             {
-                ctx->ThrowNativeError("Invalid function id (%X)", fnId);
+                pCtx->ThrowNativeError("Invalid function id (%X)", nFnId);
                 return 0;
             }
-            const PluginId owner = CallerId(ctx);
+            const PluginId owner = CallerId(pCtx);
             HookHandler<FunctionContext> handler([fn, owner](FunctionContext& c, bool p) -> HookReturn<void>
             {
                 Frame frame{ static_cast<dynamichooks::CallFrame*>(&c), owner, {}, {} };
@@ -119,64 +119,64 @@ namespace sourcepawn
                     Handles().Free(h, 0, true);
                 return static_cast<Action>(std::clamp<cell_t>(res, 0, 2));
             });
-            const Source2ModHookId id = hooks::hooksManager.AddHookFor(owner, HookPointId::Function, function, target, {}, &handler, post);
+            const Source2ModHookId id = hooks::hooksManager.AddHookFor(owner, HookPointId::Function, function, target, {}, &handler, bPost);
             if (!id)
             {
-                ctx->ThrowNativeError("The function cannot be hooked (see the console)");
+                pCtx->ThrowNativeError("The function cannot be hooked (see the console)");
                 return 0;
             }
             g_hooks[id] = owner;
             return id;
         }
 
-        void* InstanceArg(IPluginContext* ctx, cell_t value)
+        void* InstanceArg(IPluginContext* pCtx, cell_t nValue)
         {
-            if (IsEntityCell(value))
-                return EntityArg(ctx, value);
-            return value ? SchemaObjectPointer(ctx, value) : nullptr;
+            if (IsEntityCell(nValue))
+                return EntityArg(pCtx, nValue);
+            return nValue ? SchemaObjectPointer(pCtx, nValue) : nullptr;
         }
 
         // HookFunction(Source2ModFunction fn, handler, bool post = false)
-        cell_t N_HookFunction(IPluginContext* ctx, const cell_t* params)
+        cell_t N_HookFunction(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return AddHook(ctx, params[1], params[2], params[3] != 0, HookTarget::All());
+            return AddHook(pCtx, pParams[1], pParams[2], pParams[3] != 0, HookTarget::All());
         }
 
         // HookFunctionInstance(Source2ModFunction fn, any instance, handler, bool post = false)
-        cell_t N_HookFunctionInstance(IPluginContext* ctx, const cell_t* params)
+        cell_t N_HookFunctionInstance(IPluginContext* pCtx, const cell_t* pParams)
         {
-            void* instance = InstanceArg(ctx, params[2]);
+            void* instance = InstanceArg(pCtx, pParams[2]);
             if (!instance)
-                return ctx->ThrowNativeError("Null instance");
-            return AddHook(ctx, params[1], params[3], params[4] != 0, HookTarget::Instance(instance));
+                return pCtx->ThrowNativeError("Null instance");
+            return AddHook(pCtx, pParams[1], pParams[3], pParams[4] != 0, HookTarget::Instance(instance));
         }
 
         // HookFunctionClass(Source2ModFunction fn, const char[] className, handler, bool post = false)
-        cell_t N_HookFunctionClass(IPluginContext* ctx, const cell_t* params)
+        cell_t N_HookFunctionClass(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return AddHook(ctx, params[1], params[3], params[4] != 0, HookTarget::Class(LocalString(ctx, params[2])));
+            return AddHook(pCtx, pParams[1], pParams[3], pParams[4] != 0, HookTarget::Class(LocalString(pCtx, pParams[2])));
         }
 
         // ---- FunctionContext -------------------------------------------------------
 
-        Frame* FrameOf(IPluginContext* ctx, cell_t handle)
+        Frame* FrameOf(IPluginContext* pCtx, cell_t nHandle)
         {
-            return static_cast<Frame*>(ReadHandle(ctx, handle, ContextType()));
+            return static_cast<Frame*>(ReadHandle(pCtx, nHandle, ContextType()));
         }
 
         // The frame and parameter params[2], checked.
-        Frame* Param(IPluginContext* ctx, const cell_t* params, Source2ModType* type)
+        Frame* Param(IPluginContext* pCtx, const cell_t* pParams, Source2ModType* pType)
         {
-            Frame* f = FrameOf(ctx, params[1]);
+            Frame* f = FrameOf(pCtx, pParams[1]);
             if (!f)
                 return nullptr;
-            const cell_t index = params[2];
+            const cell_t index = pParams[2];
             if (index < 0 || index >= f->call->Count())
             {
-                ctx->ThrowNativeError("Invalid parameter index %d (the function has %d, `this` is 0)", index, f->call->Count());
+                pCtx->ThrowNativeError("Invalid parameter index %d (the function has %d, `this` is 0)", index, f->call->Count());
                 return nullptr;
             }
-            *type = f->call->TypeOf(index);
+            *pType = f->call->TypeOf(index);
             return f;
         }
 
@@ -186,10 +186,10 @@ namespace sourcepawn
         }
 
         template <typename R>
-        R FromBits(uint64_t bits)
+        R FromBits(uint64_t nBits)
         {
             R r{};
-            memcpy(&r, &bits, sizeof(R) < sizeof(bits) ? sizeof(R) : sizeof(bits));
+            memcpy(&r, &nBits, sizeof(R) < sizeof(nBits) ? sizeof(R) : sizeof(nBits));
             return r;
         }
 
@@ -201,108 +201,108 @@ namespace sourcepawn
             return bits;
         }
 
-        cell_t IntOf(uint64_t bits, Source2ModType t)
+        cell_t IntOf(uint64_t nBits, Source2ModType t)
         {
             switch (t)
             {
             case Source2ModType::Bool:
-                return (bits & 0xFF) != 0;
+                return (nBits & 0xFF) != 0;
             case Source2ModType::Int8:
-                return static_cast<int8_t>(bits);
+                return static_cast<int8_t>(nBits);
             case Source2ModType::Int16:
-                return static_cast<int16_t>(bits);
+                return static_cast<int16_t>(nBits);
             case Source2ModType::IntRef:
-                return bits ? *reinterpret_cast<const int32_t*>(bits) : 0;
+                return nBits ? *reinterpret_cast<const int32_t*>(nBits) : 0;
             case Source2ModType::BoolRef:
-                return bits ? *reinterpret_cast<const bool*>(bits) : 0;
+                return nBits ? *reinterpret_cast<const bool*>(nBits) : 0;
             case Source2ModType::FloatRef:
-                return bits ? static_cast<cell_t>(*reinterpret_cast<const float*>(bits)) : 0;
+                return nBits ? static_cast<cell_t>(*reinterpret_cast<const float*>(nBits)) : 0;
             default:
-                return static_cast<cell_t>(bits);
+                return static_cast<cell_t>(nBits);
             }
         }
 
-        float FloatOf(uint64_t bits, Source2ModType t)
+        float FloatOf(uint64_t nBits, Source2ModType t)
         {
             if (t == Source2ModType::FloatRef)
-                return bits ? *reinterpret_cast<const float*>(bits) : 0.0f;
-            return t == Source2ModType::Double ? static_cast<float>(FromBits<double>(bits)) : FromBits<float>(bits);
+                return nBits ? *reinterpret_cast<const float*>(nBits) : 0.0f;
+            return t == Source2ModType::Double ? static_cast<float>(FromBits<double>(nBits)) : FromBits<float>(nBits);
         }
 
         // An out-parameter written in place; false for another type.
-        bool SetRef(IPluginContext* ctx, uint64_t bits, Source2ModType t, cell_t value, bool isFloat)
+        bool SetRef(IPluginContext* pCtx, uint64_t nBits, Source2ModType t, cell_t nValue, bool bIsFloat)
         {
             if (!IsRef(t))
                 return false;
-            if (!bits)
+            if (!nBits)
             {
-                ctx->ThrowNativeError("The out-parameter is null");
+                pCtx->ThrowNativeError("The out-parameter is null");
                 return true;
             }
             switch (t)
             {
             case Source2ModType::IntRef:
-                *reinterpret_cast<int32_t*>(bits) = isFloat ? static_cast<int32_t>(sp_ctof(value)) : value;
+                *reinterpret_cast<int32_t*>(nBits) = bIsFloat ? static_cast<int32_t>(sp_ctof(nValue)) : nValue;
                 break;
             case Source2ModType::BoolRef:
-                *reinterpret_cast<bool*>(bits) = value != 0;
+                *reinterpret_cast<bool*>(nBits) = nValue != 0;
                 break;
             default:
-                *reinterpret_cast<float*>(bits) = isFloat ? sp_ctof(value) : static_cast<float>(value);
+                *reinterpret_cast<float*>(nBits) = bIsFloat ? sp_ctof(nValue) : static_cast<float>(nValue);
                 break;
             }
             return true;
         }
 
-        cell_t ReturnString(IPluginContext* ctx, cell_t addr, cell_t maxlen, const std::string& text)
+        cell_t ReturnString(IPluginContext* pCtx, cell_t nAddr, cell_t nMaxlen, const std::string& strText)
         {
             size_t written = 0;
-            ctx->StringToLocalUTF8(addr, maxlen, text.c_str(), &written);
+            pCtx->StringToLocalUTF8(nAddr, nMaxlen, strText.c_str(), &written);
             return static_cast<cell_t>(written);
         }
 
-        cell_t N_ParamCount(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ParamCount(IPluginContext* pCtx, const cell_t* pParams)
         {
-            Frame* f = FrameOf(ctx, params[1]);
+            Frame* f = FrameOf(pCtx, pParams[1]);
             return f ? f->call->Count() : 0;
         }
 
-        cell_t N_GetInt(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GetInt(IPluginContext* pCtx, const cell_t* pParams)
         {
             Source2ModType t;
-            Frame* f = Param(ctx, params, &t);
-            return f ? IntOf(f->call->Bits(params[2]), t) : 0;
+            Frame* f = Param(pCtx, pParams, &t);
+            return f ? IntOf(f->call->Bits(pParams[2]), t) : 0;
         }
 
-        cell_t N_GetFloat(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GetFloat(IPluginContext* pCtx, const cell_t* pParams)
         {
             Source2ModType t;
-            Frame* f = Param(ctx, params, &t);
-            return f ? sp_ftoc(FloatOf(f->call->Bits(params[2]), t)) : 0;
+            Frame* f = Param(pCtx, pParams, &t);
+            return f ? sp_ftoc(FloatOf(f->call->Bits(pParams[2]), t)) : 0;
         }
 
-        cell_t N_GetEntity(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GetEntity(IPluginContext* pCtx, const cell_t* pParams)
         {
             Source2ModType t;
-            Frame* f = Param(ctx, params, &t);
-            return f ? EntityCell(reinterpret_cast<CEntityInstance*>(f->call->Bits(params[2]))) : -1;
+            Frame* f = Param(pCtx, pParams, &t);
+            return f ? EntityCell(reinterpret_cast<CEntityInstance*>(f->call->Bits(pParams[2]))) : -1;
         }
 
-        cell_t N_GetObject(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GetObject(IPluginContext* pCtx, const cell_t* pParams)
         {
             Source2ModType t;
-            Frame* f = Param(ctx, params, &t);
-            return f ? SchemaObjectForPointer(reinterpret_cast<void*>(f->call->Bits(params[2]))) : 0;
+            Frame* f = Param(pCtx, pParams, &t);
+            return f ? SchemaObjectForPointer(reinterpret_cast<void*>(f->call->Bits(pParams[2]))) : 0;
         }
 
         // GetString(index, buffer, maxlen): a string, a CBufferString, a command's text, an int64 as decimal text.
-        cell_t N_GetString(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GetString(IPluginContext* pCtx, const cell_t* pParams)
         {
             Source2ModType t;
-            Frame* f = Param(ctx, params, &t);
+            Frame* f = Param(pCtx, pParams, &t);
             if (!f)
                 return 0;
-            const uint64_t bits = f->call->Bits(params[2]);
+            const uint64_t bits = f->call->Bits(pParams[2]);
             std::string text;
             switch (t)
             {
@@ -322,150 +322,150 @@ namespace sourcepawn
                     text = s;
                 break;
             default:
-                return ctx->ThrowNativeError("Parameter %d is not a string", params[2]);
+                return pCtx->ThrowNativeError("Parameter %d is not a string", pParams[2]);
             }
-            return ReturnString(ctx, params[3], params[4], text);
+            return ReturnString(pCtx, pParams[3], pParams[4], text);
         }
 
-        cell_t N_GetVector(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GetVector(IPluginContext* pCtx, const cell_t* pParams)
         {
             Source2ModType t;
-            Frame* f = Param(ctx, params, &t);
+            Frame* f = Param(pCtx, pParams, &t);
             if (!f)
                 return 0;
             Vector v(0, 0, 0);
             if (t == Source2ModType::VectorValue)
-                v = f->call->GetArg<Vector>(params[2]);
-            else if (const auto* p = reinterpret_cast<const Vector*>(f->call->Bits(params[2])))
+                v = f->call->GetArg<Vector>(pParams[2]);
+            else if (const auto* p = reinterpret_cast<const Vector*>(f->call->Bits(pParams[2])))
                 v = *p;
             cell_t* out;
-            ctx->LocalToPhysAddr(params[3], &out);
+            pCtx->LocalToPhysAddr(pParams[3], &out);
             out[0] = sp_ftoc(v.x);
             out[1] = sp_ftoc(v.y);
             out[2] = sp_ftoc(v.z);
             return 0;
         }
 
-        cell_t N_SetInt(IPluginContext* ctx, const cell_t* params)
+        cell_t N_SetInt(IPluginContext* pCtx, const cell_t* pParams)
         {
             Source2ModType t;
-            if (Frame* f = Param(ctx, params, &t))
+            if (Frame* f = Param(pCtx, pParams, &t))
             {
-                if (SetRef(ctx, f->call->Bits(params[2]), t, params[3], false))
+                if (SetRef(pCtx, f->call->Bits(pParams[2]), t, pParams[3], false))
                     return 0;
-                f->call->SetBits(params[2], static_cast<uint64_t>(static_cast<int64_t>(t == Source2ModType::Bool ? (params[3] != 0) : params[3])));
+                f->call->SetBits(pParams[2], static_cast<uint64_t>(static_cast<int64_t>(t == Source2ModType::Bool ? (pParams[3] != 0) : pParams[3])));
             }
             return 0;
         }
 
-        cell_t N_SetFloat(IPluginContext* ctx, const cell_t* params)
+        cell_t N_SetFloat(IPluginContext* pCtx, const cell_t* pParams)
         {
             Source2ModType t;
-            if (Frame* f = Param(ctx, params, &t))
+            if (Frame* f = Param(pCtx, pParams, &t))
             {
-                if (SetRef(ctx, f->call->Bits(params[2]), t, params[3], true))
+                if (SetRef(pCtx, f->call->Bits(pParams[2]), t, pParams[3], true))
                     return 0;
-                f->call->SetBits(params[2], t == Source2ModType::Double ? ToBits<double>(sp_ctof(params[3])) : ToBits<float>(sp_ctof(params[3])));
+                f->call->SetBits(pParams[2], t == Source2ModType::Double ? ToBits<double>(sp_ctof(pParams[3])) : ToBits<float>(sp_ctof(pParams[3])));
             }
             return 0;
         }
 
-        cell_t N_SetEntity(IPluginContext* ctx, const cell_t* params)
+        cell_t N_SetEntity(IPluginContext* pCtx, const cell_t* pParams)
         {
             Source2ModType t;
-            if (Frame* f = Param(ctx, params, &t))
+            if (Frame* f = Param(pCtx, pParams, &t))
             {
                 bool ok;
-                CEntityInstance* e = OptionalEntityArg(ctx, params[3], &ok);
+                CEntityInstance* e = OptionalEntityArg(pCtx, pParams[3], &ok);
                 if (ok)
-                    f->call->SetBits(params[2], reinterpret_cast<uintptr_t>(e));
+                    f->call->SetBits(pParams[2], reinterpret_cast<uintptr_t>(e));
             }
             return 0;
         }
 
-        cell_t N_SetObject(IPluginContext* ctx, const cell_t* params)
+        cell_t N_SetObject(IPluginContext* pCtx, const cell_t* pParams)
         {
             Source2ModType t;
-            if (Frame* f = Param(ctx, params, &t))
+            if (Frame* f = Param(pCtx, pParams, &t))
             {
-                void* ptr = params[3] == 0 ? nullptr : SchemaObjectPointer(ctx, params[3]);
-                if (params[3] == 0 || ptr)
-                    f->call->SetBits(params[2], reinterpret_cast<uintptr_t>(ptr));
+                void* ptr = pParams[3] == 0 ? nullptr : SchemaObjectPointer(pCtx, pParams[3]);
+                if (pParams[3] == 0 || ptr)
+                    f->call->SetBits(pParams[2], reinterpret_cast<uintptr_t>(ptr));
             }
             return 0;
         }
 
         // A Vector* parameter is written in place; a Vector by value is replaced.
-        cell_t N_SetVector(IPluginContext* ctx, const cell_t* params)
+        cell_t N_SetVector(IPluginContext* pCtx, const cell_t* pParams)
         {
             Source2ModType t;
-            Frame* f = Param(ctx, params, &t);
+            Frame* f = Param(pCtx, pParams, &t);
             if (!f)
                 return 0;
             cell_t* in;
-            ctx->LocalToPhysAddr(params[3], &in);
+            pCtx->LocalToPhysAddr(pParams[3], &in);
             const Vector v(sp_ctof(in[0]), sp_ctof(in[1]), sp_ctof(in[2]));
             if (t == Source2ModType::VectorValue)
-                f->call->SetArg<Vector>(params[2], v);
-            else if (auto* p = reinterpret_cast<Vector*>(f->call->Bits(params[2])))
+                f->call->SetArg<Vector>(pParams[2], v);
+            else if (auto* p = reinterpret_cast<Vector*>(f->call->Bits(pParams[2])))
                 *p = v;
             else
-                return ctx->ThrowNativeError("The vector parameter is null");
+                return pCtx->ThrowNativeError("The vector parameter is null");
             return 0;
         }
 
         // SetString(index, value): a String parameter points at a copy that
         // lives until the hooked call is over.
-        cell_t N_SetString(IPluginContext* ctx, const cell_t* params)
+        cell_t N_SetString(IPluginContext* pCtx, const cell_t* pParams)
         {
             Source2ModType t;
-            Frame* f = Param(ctx, params, &t);
+            Frame* f = Param(pCtx, pParams, &t);
             if (!f)
                 return 0;
             if (t != Source2ModType::String)
-                return ctx->ThrowNativeError("Parameter %d is not a String", params[2]);
-            f->call->SetBits(params[2], reinterpret_cast<uintptr_t>(f->call->KeepString(LocalString(ctx, params[3]))));
+                return pCtx->ThrowNativeError("Parameter %d is not a String", pParams[2]);
+            f->call->SetBits(pParams[2], reinterpret_cast<uintptr_t>(f->call->KeepString(LocalString(pCtx, pParams[3]))));
             return 0;
         }
 
         // SetInt64(index, const char[] value): from decimal text.
-        cell_t N_SetInt64(IPluginContext* ctx, const cell_t* params)
+        cell_t N_SetInt64(IPluginContext* pCtx, const cell_t* pParams)
         {
             Source2ModType t;
-            Frame* f = Param(ctx, params, &t);
+            Frame* f = Param(pCtx, pParams, &t);
             if (!f)
                 return 0;
             if (t != Source2ModType::Int64)
-                return ctx->ThrowNativeError("Parameter %d is not an Int64", params[2]);
-            f->call->SetBits(params[2], static_cast<uint64_t>(strtoll(LocalString(ctx, params[3]), nullptr, 10)));
+                return pCtx->ThrowNativeError("Parameter %d is not an Int64", pParams[2]);
+            f->call->SetBits(pParams[2], static_cast<uint64_t>(strtoll(LocalString(pCtx, pParams[3]), nullptr, 10)));
             return 0;
         }
 
-        cell_t N_SetBufferString(IPluginContext* ctx, const cell_t* params)
+        cell_t N_SetBufferString(IPluginContext* pCtx, const cell_t* pParams)
         {
             Source2ModType t;
-            Frame* f = Param(ctx, params, &t);
+            Frame* f = Param(pCtx, pParams, &t);
             if (!f)
                 return 0;
             if (t != Source2ModType::BufferString)
-                return ctx->ThrowNativeError("Parameter %d is not a BufferString", params[2]);
-            auto* b = reinterpret_cast<CBufferString*>(f->call->Bits(params[2]));
+                return pCtx->ThrowNativeError("Parameter %d is not a BufferString", pParams[2]);
+            auto* b = reinterpret_cast<CBufferString*>(f->call->Bits(pParams[2]));
             if (!b)
-                return ctx->ThrowNativeError("The BufferString parameter is null");
+                return pCtx->ThrowNativeError("The BufferString parameter is null");
             b->Clear();
-            b->Insert(0, LocalString(ctx, params[3]));
+            b->Insert(0, LocalString(pCtx, pParams[3]));
             return 0;
         }
 
-        cell_t N_GetCommandArgs(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GetCommandArgs(IPluginContext* pCtx, const cell_t* pParams)
         {
             Source2ModType t;
-            Frame* f = Param(ctx, params, &t);
+            Frame* f = Param(pCtx, pParams, &t);
             if (!f)
                 return 0;
             if (t != Source2ModType::Command)
-                return ctx->ThrowNativeError("Parameter %d is not a Command", params[2]);
-            const auto* c = reinterpret_cast<const CCommand*>(f->call->Bits(params[2]));
+                return pCtx->ThrowNativeError("Parameter %d is not a Command", pParams[2]);
+            const auto* c = reinterpret_cast<const CCommand*>(f->call->Bits(pParams[2]));
             if (!c)
                 return 0;
             f->commands.push_back(std::make_unique<Source2ModCommandArgs>(c->ArgC(), c->ArgV(), c->ArgS(), c->GetCommandString()));
@@ -476,53 +476,53 @@ namespace sourcepawn
 
         // ---- the return value ---------------------------------------------------------
 
-        Frame* ReturnFrame(IPluginContext* ctx, cell_t handle, Source2ModType* type)
+        Frame* ReturnFrame(IPluginContext* pCtx, cell_t nHandle, Source2ModType* pType)
         {
-            Frame* f = FrameOf(ctx, handle);
+            Frame* f = FrameOf(pCtx, nHandle);
             if (!f)
                 return nullptr;
-            *type = f->call->Function()->GetReturnType();
-            if (*type == Source2ModType::Void)
+            *pType = f->call->Function()->GetReturnType();
+            if (*pType == Source2ModType::Void)
             {
-                ctx->ThrowNativeError("The hooked function returns nothing");
+                pCtx->ThrowNativeError("The hooked function returns nothing");
                 return nullptr;
             }
             return f;
         }
 
-        cell_t N_RGetInt(IPluginContext* ctx, const cell_t* params)
+        cell_t N_RGetInt(IPluginContext* pCtx, const cell_t* pParams)
         {
             Source2ModType t;
-            Frame* f = ReturnFrame(ctx, params[1], &t);
+            Frame* f = ReturnFrame(pCtx, pParams[1], &t);
             return f ? IntOf(f->call->ret, t) : 0;
         }
 
-        cell_t N_RGetFloat(IPluginContext* ctx, const cell_t* params)
+        cell_t N_RGetFloat(IPluginContext* pCtx, const cell_t* pParams)
         {
             Source2ModType t;
-            Frame* f = ReturnFrame(ctx, params[1], &t);
+            Frame* f = ReturnFrame(pCtx, pParams[1], &t);
             return f ? sp_ftoc(FloatOf(f->call->ret, t)) : 0;
         }
 
-        cell_t N_RGetEntity(IPluginContext* ctx, const cell_t* params)
+        cell_t N_RGetEntity(IPluginContext* pCtx, const cell_t* pParams)
         {
             Source2ModType t;
-            Frame* f = ReturnFrame(ctx, params[1], &t);
+            Frame* f = ReturnFrame(pCtx, pParams[1], &t);
             return f ? EntityCell(reinterpret_cast<CEntityInstance*>(f->call->ret)) : -1;
         }
 
-        cell_t N_RGetObject(IPluginContext* ctx, const cell_t* params)
+        cell_t N_RGetObject(IPluginContext* pCtx, const cell_t* pParams)
         {
             Source2ModType t;
-            Frame* f = ReturnFrame(ctx, params[1], &t);
+            Frame* f = ReturnFrame(pCtx, pParams[1], &t);
             return f ? SchemaObjectForPointer(reinterpret_cast<void*>(f->call->ret)) : 0;
         }
 
         // GetReturnString(buffer, maxlen): a const char* return value, or an int64 as decimal text.
-        cell_t N_RGetString(IPluginContext* ctx, const cell_t* params)
+        cell_t N_RGetString(IPluginContext* pCtx, const cell_t* pParams)
         {
             Source2ModType t;
-            Frame* f = ReturnFrame(ctx, params[1], &t);
+            Frame* f = ReturnFrame(pCtx, pParams[1], &t);
             if (!f)
                 return 0;
             std::string text;
@@ -533,70 +533,70 @@ namespace sourcepawn
             }
             else
                 text = std::to_string(static_cast<int64_t>(f->call->ret));
-            return ReturnString(ctx, params[2], params[3], text);
+            return ReturnString(pCtx, pParams[2], pParams[3], text);
         }
 
-        cell_t N_RSetInt(IPluginContext* ctx, const cell_t* params)
+        cell_t N_RSetInt(IPluginContext* pCtx, const cell_t* pParams)
         {
             Source2ModType t;
-            if (Frame* f = ReturnFrame(ctx, params[1], &t))
-                f->call->SetReturn<uint64_t>(static_cast<uint64_t>(static_cast<int64_t>(t == Source2ModType::Bool ? (params[2] != 0) : params[2])));
+            if (Frame* f = ReturnFrame(pCtx, pParams[1], &t))
+                f->call->SetReturn<uint64_t>(static_cast<uint64_t>(static_cast<int64_t>(t == Source2ModType::Bool ? (pParams[2] != 0) : pParams[2])));
             return 0;
         }
 
-        cell_t N_RSetFloat(IPluginContext* ctx, const cell_t* params)
+        cell_t N_RSetFloat(IPluginContext* pCtx, const cell_t* pParams)
         {
             Source2ModType t;
-            if (Frame* f = ReturnFrame(ctx, params[1], &t))
-                f->call->SetReturn<uint64_t>(t == Source2ModType::Double ? ToBits<double>(sp_ctof(params[2])) : ToBits<float>(sp_ctof(params[2])));
+            if (Frame* f = ReturnFrame(pCtx, pParams[1], &t))
+                f->call->SetReturn<uint64_t>(t == Source2ModType::Double ? ToBits<double>(sp_ctof(pParams[2])) : ToBits<float>(sp_ctof(pParams[2])));
             return 0;
         }
 
-        cell_t N_RSetEntity(IPluginContext* ctx, const cell_t* params)
+        cell_t N_RSetEntity(IPluginContext* pCtx, const cell_t* pParams)
         {
             Source2ModType t;
-            if (Frame* f = ReturnFrame(ctx, params[1], &t))
+            if (Frame* f = ReturnFrame(pCtx, pParams[1], &t))
             {
                 bool ok;
-                CEntityInstance* e = OptionalEntityArg(ctx, params[2], &ok);
+                CEntityInstance* e = OptionalEntityArg(pCtx, pParams[2], &ok);
                 if (ok)
                     f->call->SetReturn<uintptr_t>(reinterpret_cast<uintptr_t>(e));
             }
             return 0;
         }
 
-        cell_t N_RSetObject(IPluginContext* ctx, const cell_t* params)
+        cell_t N_RSetObject(IPluginContext* pCtx, const cell_t* pParams)
         {
             Source2ModType t;
-            if (Frame* f = ReturnFrame(ctx, params[1], &t))
+            if (Frame* f = ReturnFrame(pCtx, pParams[1], &t))
             {
-                void* ptr = params[2] == 0 ? nullptr : SchemaObjectPointer(ctx, params[2]);
-                if (params[2] == 0 || ptr)
+                void* ptr = pParams[2] == 0 ? nullptr : SchemaObjectPointer(pCtx, pParams[2]);
+                if (pParams[2] == 0 || ptr)
                     f->call->SetReturn<uintptr_t>(reinterpret_cast<uintptr_t>(ptr));
             }
             return 0;
         }
 
-        cell_t N_RSetInt64(IPluginContext* ctx, const cell_t* params)
+        cell_t N_RSetInt64(IPluginContext* pCtx, const cell_t* pParams)
         {
             Source2ModType t;
-            if (Frame* f = ReturnFrame(ctx, params[1], &t))
-                f->call->SetReturn<uint64_t>(static_cast<uint64_t>(strtoll(LocalString(ctx, params[2]), nullptr, 10)));
+            if (Frame* f = ReturnFrame(pCtx, pParams[1], &t))
+                f->call->SetReturn<uint64_t>(static_cast<uint64_t>(strtoll(LocalString(pCtx, pParams[2]), nullptr, 10)));
             return 0;
         }
 
         // CallOriginal() (pre): the original now, past every hook, with the
         // current parameters; its value becomes the return value (as a cell).
-        cell_t N_CallOriginal(IPluginContext* ctx, const cell_t* params)
+        cell_t N_CallOriginal(IPluginContext* pCtx, const cell_t* pParams)
         {
-            Frame* f = FrameOf(ctx, params[1]);
+            Frame* f = FrameOf(pCtx, pParams[1]);
             if (!f)
                 return 0;
             if (f->call->post)
-                return ctx->ThrowNativeError("CallOriginal is for pre handlers (in post the original has run)");
+                return pCtx->ThrowNativeError("CallOriginal is for pre handlers (in post the original has run)");
             uint64_t value = 0;
             if (!f->call->CallOriginalNow(&value))
-                return ctx->ThrowNativeError("The original function is not available");
+                return pCtx->ThrowNativeError("The original function is not available");
             const Source2ModType t = f->call->Function()->GetReturnType();
             switch (t)
             {
@@ -654,20 +654,20 @@ namespace sourcepawn
         };
     }
 
-    bool UnhookFunctionHook(PluginId owner, Source2ModHookId id)
+    bool UnhookFunctionHook(PluginId nOwner, Source2ModHookId nId)
     {
-        auto it = g_hooks.find(id);
-        if (it == g_hooks.end() || it->second != owner)
+        auto it = g_hooks.find(nId);
+        if (it == g_hooks.end() || it->second != nOwner)
             return false;
         g_hooks.erase(it);
-        return hooks::hooksManager.Unhook(id);
+        return hooks::hooksManager.Unhook(nId);
     }
 
-    void ForgetFunctionHooks(PluginId id)
+    void ForgetFunctionHooks(PluginId nId)
     {
         std::vector<Source2ModHookId> ids;
         for (const auto& [hookId, owner] : g_hooks)
-            if (owner == id)
+            if (owner == nId)
                 ids.push_back(hookId);
         for (Source2ModHookId hookId : ids)
         {

@@ -46,6 +46,7 @@
 #include "utils/log.h"
 
 #include "config_defaults_gen.h"
+#include "utils/format.h"
 
 #include <algorithm>
 
@@ -61,13 +62,13 @@ namespace mysql
         /// Null on failure, with the reason written out first: mysql_error()
         /// reads out of the handle, so it has nothing left to say once that
         /// handle has been closed.
-        MYSQL *OpenConnection(const OwnedConnectionInfo &info, std::string *error, unsigned int *errorCode)
+        MYSQL *OpenConnection(const OwnedConnectionInfo &info, std::string *pError, unsigned int *pErrorCode)
         {
             MYSQL *mysql = mysql_init(NULL);
             if (!mysql)
             {
-                if (error)
-                    *error = "Out of memory allocating a MySQL handle";
+                if (pError)
+                    *pError = "Out of memory allocating a MySQL handle";
                 return nullptr;
             }
 
@@ -94,10 +95,10 @@ namespace mysql
             if (!mysql_real_connect(mysql, host, info.m_sUser.c_str(), info.m_sPass.c_str(),
                                     info.m_sDatabase.c_str(), info.m_nPort, socket, ((1) << 17)))
             {
-                if (error)
-                    *error = mysql_error(mysql);
-                if (errorCode)
-                    *errorCode = mysql_errno(mysql);
+                if (pError)
+                    *pError = mysql_error(mysql);
+                if (pErrorCode)
+                    *pErrorCode = mysql_errno(mysql);
 
                 mysql_close(mysql);
                 return nullptr;
@@ -108,16 +109,16 @@ namespace mysql
 
         /// Copies a result set out of libmysql, rows and all, so it can be
         /// read after the connection it came off is gone.
-        MySQLResultSet StoreResult(MYSQL_RES *res)
+        MySQLResultSet StoreResult(MYSQL_RES *pRes)
         {
             MySQLResultSet set;
 
-            const unsigned int fields = mysql_num_fields(res);
+            const unsigned int fields = mysql_num_fields(pRes);
             set.m_vecFields.reserve(fields);
 
             for (unsigned int i = 0; i < fields; i++)
             {
-                MYSQL_FIELD *field = mysql_fetch_field_direct(res, i);
+                MYSQL_FIELD *field = mysql_fetch_field_direct(pRes, i);
 
                 MySQLResultSet::Field out;
                 out.m_sName = (field && field->name) ? field->name : "";
@@ -126,11 +127,11 @@ namespace mysql
                 set.m_vecFields.push_back(std::move(out));
             }
 
-            set.m_vecRows.reserve((size_t)mysql_num_rows(res));
+            set.m_vecRows.reserve((size_t)mysql_num_rows(pRes));
 
-            while (MYSQL_ROW row = mysql_fetch_row(res))
+            while (MYSQL_ROW row = mysql_fetch_row(pRes))
             {
-                unsigned long *lengths = mysql_fetch_lengths(res);
+                unsigned long *lengths = mysql_fetch_lengths(pRes);
 
                 std::vector<MySQLResultSet::Cell> cells;
                 cells.reserve(fields);
@@ -162,8 +163,8 @@ namespace mysql
         /// thread never has to go near it to read or free a result.
         ///
         /// On failure the sets are cleared and the error written out.
-        bool ReadResults(MYSQL *mysql, std::vector<MySQLResultSet> *sets, unsigned int *insertId,
-                         unsigned int *affectedRows, std::string *error, unsigned int *errorCode)
+        bool ReadResults(MYSQL *pMysql, std::vector<MySQLResultSet> *pSets, unsigned int *pInsertId,
+                         unsigned int *pAffectedRows, std::string *pError, unsigned int *pErrorCode)
         {
             bool first = true;
 
@@ -171,12 +172,12 @@ namespace mysql
             {
                 bool failed = false;
 
-                if (MYSQL_RES *res = mysql_store_result(mysql))
+                if (MYSQL_RES *res = mysql_store_result(pMysql))
                 {
-                    sets->push_back(StoreResult(res));
+                    pSets->push_back(StoreResult(res));
                     mysql_free_result(res);
                 }
-                else if (mysql_field_count(mysql) != 0)
+                else if (mysql_field_count(pMysql) != 0)
                 {
                     failed = true;
                 }
@@ -187,8 +188,8 @@ namespace mysql
                 // affected rows once its result set has been stored.
                 if (!failed && first)
                 {
-                    *insertId = (unsigned int)mysql_insert_id(mysql);
-                    *affectedRows = (unsigned int)mysql_affected_rows(mysql);
+                    *pInsertId = (unsigned int)mysql_insert_id(pMysql);
+                    *pAffectedRows = (unsigned int)mysql_affected_rows(pMysql);
                     first = false;
                 }
 
@@ -196,20 +197,20 @@ namespace mysql
                 // statement of the same query failed.
                 if (!failed)
                 {
-                    if (!mysql_more_results(mysql))
+                    if (!mysql_more_results(pMysql))
                         return true;
 
-                    failed = mysql_next_result(mysql) > 0;
+                    failed = mysql_next_result(pMysql) > 0;
                 }
 
                 if (failed)
                 {
-                    if (error)
-                        *error = mysql_error(mysql);
-                    if (errorCode)
-                        *errorCode = mysql_errno(mysql);
+                    if (pError)
+                        *pError = mysql_error(pMysql);
+                    if (pErrorCode)
+                        *pErrorCode = mysql_errno(pMysql);
 
-                    sets->clear();
+                    pSets->clear();
                     return false;
                 }
             }
@@ -222,27 +223,27 @@ namespace mysql
         /// written: mysql_real_escape_string() needs a connection to know the
         /// character set and whether backslashes escape anything, and a
         /// serverless query has none until the worker opens one.
-        bool FormatQuery(MYSQL *mysql, const std::string &query, const std::vector<std::string> &params,
-                         std::string *out, std::string *error)
+        bool FormatQuery(MYSQL *pMysql, const std::string &strQuery, const std::vector<std::string> &params,
+                         std::string *pOut, std::string *pError)
         {
-            out->clear();
-            out->reserve(query.size() + params.size() * 16);
+            pOut->clear();
+            pOut->reserve(strQuery.size() + params.size() * 16);
 
             size_t next = 0;
             char quote = '\0';
 
-            for (size_t i = 0; i < query.size(); i++)
+            for (size_t i = 0; i < strQuery.size(); i++)
             {
-                const char c = query[i];
+                const char c = strQuery[i];
 
                 // Inside a literal, a ? is just a question mark.
                 if (quote != '\0')
                 {
-                    out->push_back(c);
+                    pOut->push_back(c);
 
-                    if (c == '\\' && quote != '`' && i + 1 < query.size())
+                    if (c == '\\' && quote != '`' && i + 1 < strQuery.size())
                     {
-                        out->push_back(query[++i]);
+                        pOut->push_back(strQuery[++i]);
                         continue;
                     }
 
@@ -255,23 +256,23 @@ namespace mysql
                 if (c == '\'' || c == '"' || c == '`')
                 {
                     quote = c;
-                    out->push_back(c);
+                    pOut->push_back(c);
                     continue;
                 }
 
                 if (c != '?')
                 {
-                    out->push_back(c);
+                    pOut->push_back(c);
                     continue;
                 }
 
-                const bool identifier = (i + 1 < query.size() && query[i + 1] == '?');
+                const bool identifier = (i + 1 < strQuery.size() && strQuery[i + 1] == '?');
                 if (identifier)
                     i++;
 
                 if (next >= params.size())
                 {
-                    *error = "Serverless query has more placeholders than parameters";
+                    *pError = "Serverless query has more placeholders than parameters";
                     return false;
                 }
 
@@ -279,35 +280,35 @@ namespace mysql
 
                 if (identifier)
                 {
-                    out->push_back('`');
+                    pOut->push_back('`');
                     for (const char id : value)
                     {
                         if (id == '`')
-                            out->push_back('`');
-                        out->push_back(id);
+                            pOut->push_back('`');
+                        pOut->push_back(id);
                     }
-                    out->push_back('`');
+                    pOut->push_back('`');
                     continue;
                 }
 
                 std::vector<char> buffer(value.size() * 2 + 1);
-                const unsigned long length = mysql_real_escape_string(mysql, buffer.data(), value.c_str(),
+                const unsigned long length = mysql_real_escape_string(pMysql, buffer.data(), value.c_str(),
                                                                       (unsigned long)value.size());
 
-                out->push_back('\'');
-                out->append(buffer.data(), length);
-                out->push_back('\'');
+                pOut->push_back('\'');
+                pOut->append(buffer.data(), length);
+                pOut->push_back('\'');
             }
 
             if (quote != '\0')
             {
-                *error = "Serverless query has an unterminated string literal";
+                *pError = "Serverless query has an unterminated string literal";
                 return false;
             }
 
             if (next != params.size())
             {
-                *error = "Serverless query has fewer placeholders than parameters";
+                *pError = "Serverless query has fewer placeholders than parameters";
                 return false;
             }
 
@@ -324,7 +325,7 @@ namespace mysql
 
         if (!m_pDatabase)
         {
-            V_snprintf(m_szError, sizeof m_szError, "%s", error.c_str());
+            utils::Format(m_szError, sizeof m_szError, "%s", error.c_str());
         }
     }
 
@@ -352,9 +353,9 @@ namespace mysql
         delete m_pQuery;
     }
 
-    void TMySQLQueryOp::Fail(const char *error)
+    void TMySQLQueryOp::Fail(const char *pszError)
     {
-        V_snprintf(m_szError, sizeof m_szError, "MySQL query error: %s", error);
+        utils::Format(m_szError, sizeof m_szError, "MySQL query error: %s", pszError);
     }
 
     void TMySQLQueryOp::RunThreadPart()
@@ -422,9 +423,9 @@ namespace mysql
         m_pQueries.clear();
     }
 
-    void TMySQLTransactOp::Fail(const char *error)
+    void TMySQLTransactOp::Fail(const char *pszError)
     {
-        V_snprintf(m_szError, sizeof m_szError, "MySQL query error: %s", error);
+        utils::Format(m_szError, sizeof m_szError, "MySQL query error: %s", pszError);
         m_failIndex = -1;
     }
 
@@ -491,9 +492,9 @@ namespace mysql
         }
     }
 
-    bool TMySQLTransactOp::DoSimpleQuery(const char *query)
+    bool TMySQLTransactOp::DoSimpleQuery(const char *pszQuery)
     {
-        auto pQuery = DoQuery(query);
+        auto pQuery = DoQuery(pszQuery);
         if (!pQuery)
         {
             return false;
@@ -502,12 +503,12 @@ namespace mysql
         return true;
     }
 
-    CMySQLStoredQuery *TMySQLTransactOp::DoQuery(const char *query)
+    CMySQLStoredQuery *TMySQLTransactOp::DoQuery(const char *pszQuery)
     {
         auto pDatabase = m_pCon->GetDatabase();
-        if (mysql_query(pDatabase, query))
+        if (mysql_query(pDatabase, pszQuery))
         {
-            V_snprintf(m_szError, sizeof m_szError, "MySQL query error: %s", mysql_error(pDatabase));
+            utils::Format(m_szError, sizeof m_szError, "MySQL query error: %s", mysql_error(pDatabase));
             return NULL;
         }
 
@@ -519,22 +520,22 @@ namespace mysql
         {
             // Has to say so: an empty error reads as success, and the
             // plugin would be handed a transaction that was rolled back.
-            V_snprintf(m_szError, sizeof m_szError, "MySQL query error: %s", error.c_str());
+            utils::Format(m_szError, sizeof m_szError, "MySQL query error: %s", error.c_str());
             return NULL;
         }
 
         return new CMySQLStoredQuery(std::move(sets), insertId, affectedRows);
     }
 
-    void CMySQLStoredResult::Reset(const MySQLResultSet *set)
+    void CMySQLStoredResult::Reset(const MySQLResultSet *pSet)
     {
-        m_pSet = set;
+        m_pSet = pSet;
         m_CurRow = 0;
     }
 
-    const MySQLResultSet::Cell *CMySQLStoredResult::Cell(unsigned int columnId) const
+    const MySQLResultSet::Cell *CMySQLStoredResult::Cell(unsigned int nColumnId) const
     {
-        if (!m_pSet || columnId >= m_pSet->m_vecFields.size())
+        if (!m_pSet || nColumnId >= m_pSet->m_vecFields.size())
         {
             return nullptr;
         }
@@ -545,7 +546,7 @@ namespace mysql
             return nullptr;
         }
 
-        return &m_pSet->m_vecRows[m_CurRow - 1][columnId];
+        return &m_pSet->m_vecRows[m_CurRow - 1][nColumnId];
     }
 
     int CMySQLStoredResult::GetRowCount()
@@ -558,18 +559,18 @@ namespace mysql
         return m_pSet ? (int)m_pSet->m_vecFields.size() : 0;
     }
 
-    bool CMySQLStoredResult::FieldNameToNum(const char *name, unsigned int *columnId)
+    bool CMySQLStoredResult::FieldNameToNum(const char *pszName, unsigned int *pColumnId)
     {
-        if (!m_pSet || !name)
+        if (!m_pSet || !pszName)
         {
             return false;
         }
 
         for (size_t i = 0; i < m_pSet->m_vecFields.size(); i++)
         {
-            if (m_pSet->m_vecFields[i].m_sName == name)
+            if (m_pSet->m_vecFields[i].m_sName == pszName)
             {
-                *columnId = (unsigned int)i;
+                *pColumnId = (unsigned int)i;
                 return true;
             }
         }
@@ -577,14 +578,14 @@ namespace mysql
         return false;
     }
 
-    const char *CMySQLStoredResult::FieldNumToName(unsigned int colId)
+    const char *CMySQLStoredResult::FieldNumToName(unsigned int nColId)
     {
-        if (!m_pSet || colId >= m_pSet->m_vecFields.size())
+        if (!m_pSet || nColId >= m_pSet->m_vecFields.size())
         {
             return NULL;
         }
 
-        return m_pSet->m_vecFields[colId].m_sName.c_str();
+        return m_pSet->m_vecFields[nColId].m_sName.c_str();
     }
 
     bool CMySQLStoredResult::MoreRows()
@@ -621,69 +622,69 @@ namespace mysql
         return true;
     }
 
-    int CMySQLStoredResult::GetFieldType(unsigned int field)
+    int CMySQLStoredResult::GetFieldType(unsigned int nField)
     {
-        if (!m_pSet || field >= m_pSet->m_vecFields.size())
+        if (!m_pSet || nField >= m_pSet->m_vecFields.size())
         {
             return SOURCE2MOD_SQL_TYPE_UNKNOWN;
         }
 
-        return m_pSet->m_vecFields[field].m_nType;
+        return m_pSet->m_vecFields[nField].m_nType;
     }
 
-    bool CMySQLStoredResult::IsNull(unsigned int columnId)
+    bool CMySQLStoredResult::IsNull(unsigned int nColumnId)
     {
-        const auto *cell = Cell(columnId);
+        const auto *cell = Cell(nColumnId);
         return !cell || cell->m_bNull;
     }
 
-    const char *CMySQLStoredResult::GetString(unsigned int columnId, size_t *length)
+    const char *CMySQLStoredResult::GetString(unsigned int nColumnId, size_t *pLength)
     {
-        const auto *cell = Cell(columnId);
+        const auto *cell = Cell(nColumnId);
 
         if (!cell || cell->m_bNull)
         {
-            if (length)
+            if (pLength)
             {
-                *length = 0;
+                *pLength = 0;
             }
             return nullptr;
         }
 
-        if (length)
+        if (pLength)
         {
-            *length = cell->m_sData.size();
+            *pLength = cell->m_sData.size();
         }
 
         return cell->m_sData.c_str();
     }
 
-    size_t CMySQLStoredResult::GetDataSize(unsigned int columnId)
+    size_t CMySQLStoredResult::GetDataSize(unsigned int nColumnId)
     {
-        const auto *cell = Cell(columnId);
+        const auto *cell = Cell(nColumnId);
         return (cell && !cell->m_bNull) ? cell->m_sData.size() : 0;
     }
 
-    float CMySQLStoredResult::GetFloat(unsigned int columnId)
+    float CMySQLStoredResult::GetFloat(unsigned int nColumnId)
     {
-        const auto *cell = Cell(columnId);
+        const auto *cell = Cell(nColumnId);
         return (cell && !cell->m_bNull) ? (float)atof(cell->m_sData.c_str()) : 0.0f;
     }
 
-    int CMySQLStoredResult::GetInt(unsigned int columnId)
+    int CMySQLStoredResult::GetInt(unsigned int nColumnId)
     {
-        const auto *cell = Cell(columnId);
+        const auto *cell = Cell(nColumnId);
         return (cell && !cell->m_bNull) ? atoi(cell->m_sData.c_str()) : 0;
     }
 
-    int64_t CMySQLStoredResult::GetInt64(unsigned int columnId)
+    int64_t CMySQLStoredResult::GetInt64(unsigned int nColumnId)
     {
-        const auto *cell = Cell(columnId);
+        const auto *cell = Cell(nColumnId);
         return (cell && !cell->m_bNull) ? atoll(cell->m_sData.c_str()) : 0;
     }
 
-    CMySQLStoredQuery::CMySQLStoredQuery(std::vector<MySQLResultSet> sets, unsigned int insertId, unsigned int affectedRows)
-        : m_vecSets(std::move(sets)), m_res(nullptr), m_insertId(insertId), m_affectedRows(affectedRows)
+    CMySQLStoredQuery::CMySQLStoredQuery(std::vector<MySQLResultSet> sets, unsigned int nInsertId, unsigned int nAffectedRows)
+        : m_vecSets(std::move(sets)), m_res(nullptr), m_insertId(nInsertId), m_affectedRows(nAffectedRows)
     {
         if (!m_vecSets.empty())
         {
@@ -725,10 +726,10 @@ namespace mysql
         return m_affectedRows;
     }
 
-    MySQLConnection::MySQLConnection(PluginId owner, const Source2ModSQLConnectionInfo info)
+    MySQLConnection::MySQLConnection(PluginId nOwner, const Source2ModSQLConnectionInfo info)
     {
         this->m_info = OwnedConnectionInfo(info);
-        this->m_Owner = owner;
+        this->m_Owner = nOwner;
     }
 
     MySQLConnection::~MySQLConnection()
@@ -778,9 +779,9 @@ namespace mysql
         AddToThreadQueue(op);
     }
 
-    void MySQLConnection::Query(char *query, Source2ModSQLQueryCallbackFunc callback)
+    void MySQLConnection::Query(char *pszQuery, Source2ModSQLQueryCallbackFunc callback)
     {
-        TMySQLQueryOp *op = new TMySQLQueryOp(this, std::string(query), callback);
+        TMySQLQueryOp *op = new TMySQLQueryOp(this, std::string(pszQuery), callback);
 
         if (!m_pDatabase)
         {
@@ -794,18 +795,18 @@ namespace mysql
         AddToThreadQueue(op);
     }
 
-    void MySQLConnection::Query(const char *query, Source2ModSQLQueryCallbackFunc callback, ...)
+    void MySQLConnection::Query(const char *pszQuery, Source2ModSQLQueryCallbackFunc callback, ...)
     {
         va_list args;
         va_start(args, callback);
 
         va_list vaCopy;
         va_copy(vaCopy, args);
-        const int iLen = std::vsnprintf(NULL, 0, query, vaCopy);
+        const int iLen = std::vsnprintf(NULL, 0, pszQuery, vaCopy);
         va_end(vaCopy);
 
         std::vector<char> zc(iLen + 1);
-        std::vsnprintf(zc.data(), zc.size(), query, args);
+        std::vsnprintf(zc.data(), zc.size(), pszQuery, args);
         va_end(args);
 
         TMySQLQueryOp *op = new TMySQLQueryOp(this, std::string(zc.data(), zc.size()), callback);
@@ -898,7 +899,7 @@ namespace mysql
         mysql_thread_end();
     }
 
-    void MySQLConnection::AddToThreadQueue(ThreadOperation *threadOperation)
+    void MySQLConnection::AddToThreadQueue(ThreadOperation *pThreadOperation)
     {
         if (!m_thread)
         {
@@ -907,47 +908,47 @@ namespace mysql
 
         {
             std::lock_guard<std::mutex> lock(m_Lock);
-            m_threadQueue.push(threadOperation);
+            m_threadQueue.push(pThreadOperation);
             m_QueueEvent.notify_one();
         }
     }
 
-    void MySQLConnection::AddToThinkQueue(ThreadOperation *threadOperation)
+    void MySQLConnection::AddToThinkQueue(ThreadOperation *pThreadOperation)
     {
         std::lock_guard<std::mutex> lock(m_ThinkLock);
-        m_ThinkQueue.push(threadOperation);
+        m_ThinkQueue.push(pThreadOperation);
     }
 
-    std::string MySQLConnection::Escape(const char *string)
+    std::string MySQLConnection::Escape(const char *pszString)
     {
-        return Escape(const_cast<char *>(string));
+        return Escape(const_cast<char *>(pszString));
     }
 
-    std::string MySQLConnection::Escape(char *string)
+    std::string MySQLConnection::Escape(char *pszString)
     {
-        size_t size = strlen(string);
+        size_t size = strlen(pszString);
         char *buffer = new char[size * 2 + 1];
 
-        mysql_real_escape_string(m_pDatabase, buffer, string, size);
+        mysql_real_escape_string(m_pDatabase, buffer, pszString, size);
 
         std::string out(buffer);
         delete[] buffer;
         return out;
     }
 
-    void ServerlessHandle::Query(const char *query, Source2ModSQLServerlessCallbackFunc callback)
+    void ServerlessHandle::Query(const char *pszQuery, Source2ModSQLServerlessCallbackFunc callback)
     {
-        Query(query, std::vector<std::string>(), std::move(callback));
+        Query(pszQuery, std::vector<std::string>(), std::move(callback));
     }
 
-    void ServerlessHandle::Query(const char *query, std::vector<std::string> params, Source2ModSQLServerlessCallbackFunc callback)
+    void ServerlessHandle::Query(const char *pszQuery, std::vector<std::string> params, Source2ModSQLServerlessCallbackFunc callback)
     {
         auto *op = new ServerlessOp();
 
         op->m_Owner = m_Owner;
         op->m_Handle = m_Id;
         op->m_Info = m_Info;
-        op->m_sQuery = query ? query : "";
+        op->m_sQuery = pszQuery ? pszQuery : "";
         op->m_vecParams = std::move(params);
         op->m_Callback = std::move(callback);
 
@@ -959,30 +960,30 @@ namespace mysql
         mysqlManager.DestroyServerless(this);
     }
 
-    ISource2ModSQLConnection* MySQLManager::CreateConnection(PluginId owner, Source2ModSQLConnectionInfo info)
+    ISource2ModSQLConnection* MySQLManager::CreateConnection(PluginId nOwner, Source2ModSQLConnectionInfo info)
     {
         if (info.driver == SOURCE2MOD_SQL_DRIVER_SQLITE)
         {
-            auto connection = new SQLiteConnection(owner, info);
+            auto connection = new SQLiteConnection(nOwner, info);
             m_vecSqliteConnections.push_back(connection);
             return connection;
         }
 
-        auto connection = new MySQLConnection(owner, info);
+        auto connection = new MySQLConnection(nOwner, info);
         m_vecMysqlConnections.push_back(connection);
 
         return connection;
     }
 
-    ISource2ModSQLServerless* MySQLManager::CreateServerless(PluginId owner, Source2ModSQLConnectionInfo info)
+    ISource2ModSQLServerless* MySQLManager::CreateServerless(PluginId nOwner, Source2ModSQLConnectionInfo info)
     {
-        auto *handle = new ServerlessHandle(owner, m_NextServerlessId++, info);
+        auto *handle = new ServerlessHandle(nOwner, m_NextServerlessId++, info);
         m_vecServerless.push_back(handle);
 
         return handle;
     }
 
-    void MySQLManager::QueueServerless(ServerlessOp *op)
+    void MySQLManager::QueueServerless(ServerlessOp *pOp)
     {
         std::lock_guard<std::mutex> lock(m_ServerlessLock);
 
@@ -990,7 +991,7 @@ namespace mysql
         // one again would outlive the library it would be running.
         if (m_bServerlessTerminate)
         {
-            delete op;
+            delete pOp;
             return;
         }
 
@@ -999,17 +1000,17 @@ namespace mysql
             m_ServerlessThread = std::make_unique<std::thread>(&MySQLManager::ServerlessThreadRun, this);
         }
 
-        m_ServerlessQueue.push(op);
+        m_ServerlessQueue.push(pOp);
         m_ServerlessEvent.notify_one();
     }
 
-    void MySQLManager::DestroyServerless(ServerlessHandle *handle)
+    void MySQLManager::DestroyServerless(ServerlessHandle *pHandle)
     {
-        const uint32_t id = handle->Id();
-        CancelServerlessOps([id](const ServerlessOp *op) { return op->m_Handle == id; });
+        const uint32_t id = pHandle->Id();
+        CancelServerlessOps([id](const ServerlessOp *pOp) { return pOp->m_Handle == id; });
 
-        std::erase(m_vecServerless, handle);
-        delete handle;
+        std::erase(m_vecServerless, pHandle);
+        delete pHandle;
     }
 
     void MySQLManager::ServerlessThreadRun()
@@ -1058,31 +1059,31 @@ namespace mysql
         mysql_thread_end();
     }
 
-    void MySQLManager::RunServerlessOp(ServerlessOp *op)
+    void MySQLManager::RunServerlessOp(ServerlessOp *pOp)
     {
-        if (op->m_Info.m_eDriver == SOURCE2MOD_SQL_DRIVER_SQLITE)
+        if (pOp->m_Info.m_eDriver == SOURCE2MOD_SQL_DRIVER_SQLITE)
         {
-            sqlite3 *db = SqliteOpen(op->m_Info, &op->m_sError, &op->m_nErrorCode);
+            sqlite3 *db = SqliteOpen(pOp->m_Info, &pOp->m_sError, &pOp->m_nErrorCode);
             if (!db)
                 return;
 
             std::string query;
-            if (SqliteFormatQuery(op->m_sQuery, op->m_vecParams, &query, &op->m_sError))
-                op->m_bSuccess = SqliteRun(db, query, &op->m_vecSets, &op->m_InsertId, &op->m_AffectedRows,
-                                           &op->m_sError, &op->m_nErrorCode);
+            if (SqliteFormatQuery(pOp->m_sQuery, pOp->m_vecParams, &query, &pOp->m_sError))
+                pOp->m_bSuccess = SqliteRun(db, query, &pOp->m_vecSets, &pOp->m_InsertId, &pOp->m_AffectedRows,
+                                           &pOp->m_sError, &pOp->m_nErrorCode);
 
             sqlite3_close(db);
             return;
         }
 
-        MYSQL *mysql = OpenConnection(op->m_Info, &op->m_sError, &op->m_nErrorCode);
+        MYSQL *mysql = OpenConnection(pOp->m_Info, &pOp->m_sError, &pOp->m_nErrorCode);
         if (!mysql)
         {
             return;
         }
 
         std::string query;
-        if (!FormatQuery(mysql, op->m_sQuery, op->m_vecParams, &query, &op->m_sError))
+        if (!FormatQuery(mysql, pOp->m_sQuery, pOp->m_vecParams, &query, &pOp->m_sError))
         {
             mysql_close(mysql);
             return;
@@ -1090,8 +1091,8 @@ namespace mysql
 
         if (mysql_query(mysql, query.c_str()))
         {
-            op->m_sError = mysql_error(mysql);
-            op->m_nErrorCode = mysql_errno(mysql);
+            pOp->m_sError = mysql_error(mysql);
+            pOp->m_nErrorCode = mysql_errno(mysql);
 
             mysql_close(mysql);
             return;
@@ -1099,14 +1100,14 @@ namespace mysql
 
         // The rows have to come off the wire and into the op here: by the time
         // the callback runs, on the main thread, this connection is closed.
-        if (!ReadResults(mysql, &op->m_vecSets, &op->m_InsertId, &op->m_AffectedRows, &op->m_sError,
-                         &op->m_nErrorCode))
+        if (!ReadResults(mysql, &pOp->m_vecSets, &pOp->m_InsertId, &pOp->m_AffectedRows, &pOp->m_sError,
+                         &pOp->m_nErrorCode))
         {
             mysql_close(mysql);
             return;
         }
 
-        op->m_bSuccess = true;
+        pOp->m_bSuccess = true;
         mysql_close(mysql);
     }
 
@@ -1238,9 +1239,9 @@ namespace mysql
         RunServerlessFrame();
     }
 
-    void MySQLManager::RemoveAllForPlugin(PluginId id)
+    void MySQLManager::RemoveAllForPlugin(PluginId nId)
     {
-        CancelServerlessOps([id](const ServerlessOp *op) { return op->m_Owner == id; });
+        CancelServerlessOps([nId](const ServerlessOp *pOp) { return pOp->m_Owner == nId; });
 
         // Destroy() erases from the same vectors, so the ones to close are
         // picked out first rather than erased while being walked.
@@ -1248,7 +1249,7 @@ namespace mysql
 
         for (auto *handle : m_vecServerless)
         {
-            if (handle->Owner() == id)
+            if (handle->Owner() == nId)
                 handles.push_back(handle);
         }
 
@@ -1259,7 +1260,7 @@ namespace mysql
 
         for (auto* connection : m_vecMysqlConnections)
         {
-            if (connection->Owner() == id)
+            if (connection->Owner() == nId)
                 going.push_back(connection);
         }
 
@@ -1270,7 +1271,7 @@ namespace mysql
 
         for (auto* connection : m_vecSqliteConnections)
         {
-            if (connection->Owner() == id)
+            if (connection->Owner() == nId)
                 goingSqlite.push_back(connection);
         }
 
@@ -1278,7 +1279,7 @@ namespace mysql
             connection->Destroy();
     }
 
-    bool MySQLManager::GetNamedConnection(const char* name, Source2ModSQLConnectionInfo& info)
+    bool MySQLManager::GetNamedConnection(const char* pszName, Source2ModSQLConnectionInfo& info)
     {
         if (!m_bNamedLoaded)
         {
@@ -1320,7 +1321,7 @@ namespace mysql
             }
         }
 
-        const std::string wanted = (name && *name) ? name : "default";
+        const std::string wanted = (pszName && *pszName) ? pszName : "default";
         for (const auto& [key, named] : m_vecNamed)
         {
             if (key != wanted)

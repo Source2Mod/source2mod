@@ -51,11 +51,11 @@ namespace maps
 
         // Everything that ends up in a server command: a map name has no
         // business holding a separator or a quote.
-        bool SafeName(const char* map)
+        bool SafeName(const char* pszMap)
         {
-            if (!map || !*map)
+            if (!pszMap || !*pszMap)
                 return false;
-            for (const char* c = map; *c; c++)
+            for (const char* c = pszMap; *c; c++)
             {
                 if (*c == ';' || *c == '"' || *c == '\n' || *c == '\r' || static_cast<unsigned char>(*c) < 0x20)
                     return false;
@@ -92,9 +92,9 @@ namespace maps
             return true;
         }
 
-        std::filesystem::path GamePath(const std::string& file)
+        std::filesystem::path GamePath(const std::string& strFile)
         {
-            std::filesystem::path p(file);
+            std::filesystem::path p(strFile);
             return p.is_absolute() ? p : std::filesystem::path(paths::GameDirectory()) / p;
         }
 
@@ -120,27 +120,27 @@ namespace maps
             return true;
         }
 
-        std::string ConVarString(const char* name)
+        std::string ConVarString(const char* pszName)
         {
-            ConVarRefAbstract ref(name);
+            ConVarRefAbstract ref(pszName);
             if (!ref.IsValidRef())
                 return {};
             return ref.GetString().Get();
         }
 
-        void SetConVarString(const char* name, const char* value)
+        void SetConVarString(const char* pszName, const char* pszValue)
         {
-            ConVarRefAbstract ref(name);
+            ConVarRefAbstract ref(pszName);
             if (ref.IsValidRef())
-                ref.SetString(value);
+                ref.SetString(pszValue);
         }
     }
 
-    bool MapsManager::WorkshopId(const char* map, std::string& id)
+    bool MapsManager::WorkshopId(const char* pszMap, std::string& strId)
     {
-        if (!map)
+        if (!pszMap)
             return false;
-        std::string s(map);
+        std::string s(pszMap);
         if (s.rfind("workshop/", 0) == 0)
         {
             s = s.substr(9);
@@ -149,7 +149,7 @@ namespace maps
         }
         if (s.empty() || !std::all_of(s.begin(), s.end(), [](char c) { return c >= '0' && c <= '9'; }))
             return false;
-        id = s;
+        strId = s;
         return true;
     }
 
@@ -171,7 +171,7 @@ namespace maps
         m_matchEndHook = 0;
     }
 
-    void MapsManager::OnLevelInit(const char* mapName)
+    void MapsManager::OnLevelInit(const char* pszMapName)
     {
         if (!m_current.empty())
         {
@@ -179,7 +179,7 @@ namespace maps
             if (m_history.size() > kHistorySize)
                 m_history.pop_back();
         }
-        m_current = mapName ? mapName : "";
+        m_current = pszMapName ? pszMapName : "";
         m_mapStart = static_cast<int64_t>(std::time(nullptr));
         m_pendingReason.clear();
         // Spent: it was the map we are on now, or the match ended some other way.
@@ -220,24 +220,24 @@ namespace maps
         return m_current.c_str();
     }
 
-    bool MapsManager::IsMapValid(const char* map)
+    bool MapsManager::IsMapValid(const char* pszMap)
     {
-        if (!SafeName(map))
+        if (!SafeName(pszMap))
             return false;
-        return g_pEngineServer && g_pEngineServer->IsMapValid(map) != 0;
+        return g_pEngineServer && g_pEngineServer->IsMapValid(pszMap) != 0;
     }
 
-    Source2ModFindMapResult MapsManager::FindMap(const char* map, std::string& found)
+    Source2ModFindMapResult MapsManager::FindMap(const char* pszMap, std::string& strFound)
     {
-        found = map ? map : "";
-        if (!SafeName(map))
+        strFound = pszMap ? pszMap : "";
+        if (!SafeName(pszMap))
             return SOURCE2MOD_FINDMAP_NOT_FOUND;
 
-        if (IsMapValid(map))
+        if (IsMapValid(pszMap))
             return SOURCE2MOD_FINDMAP_FOUND;
 
         std::string id;
-        if (WorkshopId(map, id))
+        if (WorkshopId(pszMap, id))
             return SOURCE2MOD_FINDMAP_POSSIBLY_AVAILABLE;
 
         // A part of a name: the one map of the lists (or the maps folder) it fits.
@@ -245,17 +245,17 @@ namespace maps
         ReadMapList("default", candidates, SOURCE2MOD_MAPLIST_MAPSFOLDER);
         ReadMapsFolder(candidates);
 
-        std::string lower(map);
+        std::string lower(pszMap);
         std::transform(lower.begin(), lower.end(), lower.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
 
         std::string match;
         for (const std::string& candidate : candidates)
         {
             std::string c = candidate;
-            std::transform(c.begin(), c.end(), c.begin(), [](unsigned char ch) { return static_cast<char>(std::tolower(ch)); });
+            std::transform(c.begin(), c.end(), c.begin(), [](unsigned char nCh) { return static_cast<char>(std::tolower(nCh)); });
             if (c == lower)
             {
-                found = candidate;
+                strFound = candidate;
                 return SOURCE2MOD_FINDMAP_POSSIBLY_AVAILABLE;
             }
             if (c.find(lower) == std::string::npos)
@@ -267,7 +267,7 @@ namespace maps
 
         if (!match.empty())
         {
-            found = match;
+            strFound = match;
             return SOURCE2MOD_FINDMAP_FUZZY_MATCH;
         }
 
@@ -275,13 +275,13 @@ namespace maps
         return SOURCE2MOD_FINDMAP_NOT_FOUND;
     }
 
-    bool MapsManager::SetNextMap(const char* map)
+    bool MapsManager::SetNextMap(const char* pszMap)
     {
-        if (!SafeName(map))
+        if (!SafeName(pszMap))
             return false;
 
         std::string found;
-        const Source2ModFindMapResult result = FindMap(map, found);
+        const Source2ModFindMapResult result = FindMap(pszMap, found);
         if (result == SOURCE2MOD_FINDMAP_NOT_FOUND)
             return false;
 
@@ -313,7 +313,7 @@ namespace maps
         return m_nextResult.c_str();
     }
 
-    bool MapsManager::ChangeLevel(const char* map, const char* reason)
+    bool MapsManager::ChangeLevel(const char* map, const char* pszReason)
     {
         if (!SafeName(map) || !g_pEngineServer)
             return false;
@@ -326,7 +326,7 @@ namespace maps
         else
             command = std::string("ds_workshop_changelevel ") + map;
 
-        m_pendingReason = reason && *reason ? reason : "";
+        m_pendingReason = pszReason && *pszReason ? pszReason : "";
         FP_INFO("Changing map to {}{}{}", map, m_pendingReason.empty() ? "" : ": ", m_pendingReason);
         g_pEngineServer->ServerCommand((command + "\n").c_str());
         return true;
@@ -337,17 +337,17 @@ namespace maps
         return static_cast<int>(m_history.size());
     }
 
-    bool MapsManager::GetMapHistory(int index, Source2ModMapHistoryEntry& entry)
+    bool MapsManager::GetMapHistory(int nIndex, Source2ModMapHistoryEntry& entry)
     {
-        if (index < 0 || static_cast<size_t>(index) >= m_history.size())
+        if (nIndex < 0 || static_cast<size_t>(nIndex) >= m_history.size())
             return false;
-        entry = m_history[static_cast<size_t>(index)];
+        entry = m_history[static_cast<size_t>(nIndex)];
         return true;
     }
 
-    bool MapsManager::ReadNamedList(const std::string& name, std::vector<std::string>& maps, int depth)
+    bool MapsManager::ReadNamedList(const std::string& name, std::vector<std::string>& maps, int nDepth)
     {
-        if (depth > 8)
+        if (nDepth > 8)
         {
             FP_WARN("maplists.json: \"{}\" is part of a target loop", name);
             return false;
@@ -374,7 +374,7 @@ namespace maps
         {
             const nlohmann::json& entry = config[name];
             if (entry.contains("target") && entry["target"].is_string())
-                return ReadNamedList(entry["target"].get<std::string>(), maps, depth + 1);
+                return ReadNamedList(entry["target"].get<std::string>(), maps, nDepth + 1);
             if (entry.contains("maps") && entry["maps"].is_array())
             {
                 for (const auto& m : entry["maps"])
@@ -398,20 +398,20 @@ namespace maps
         return false;
     }
 
-    bool MapsManager::ReadMapList(const char* name, std::vector<std::string>& maps, int flags)
+    bool MapsManager::ReadMapList(const char* pszName, std::vector<std::string>& maps, int nFlags)
     {
-        const std::string list = name && *name ? name : "default";
+        const std::string list = pszName && *pszName ? pszName : "default";
         std::vector<std::string> read;
 
         bool ok = ReadNamedList(list, read, 0);
-        if (!ok && !(flags & SOURCE2MOD_MAPLIST_NO_DEFAULT))
+        if (!ok && !(nFlags & SOURCE2MOD_MAPLIST_NO_DEFAULT))
         {
             if (list != "default")
                 ok = ReadNamedList("default", read, 0);
             if (!ok && list != "mapcyclefile")
                 ok = ReadNamedList("mapcyclefile", read, 0);
         }
-        if (!ok && (flags & SOURCE2MOD_MAPLIST_MAPSFOLDER))
+        if (!ok && (nFlags & SOURCE2MOD_MAPLIST_MAPSFOLDER))
             ok = ReadMapsFolder(read);
 
         if (!ok)

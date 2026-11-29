@@ -48,10 +48,10 @@ namespace snapshots {
     class SnapshotsManager final : public ISource2ModSnapshots {
     public:
         bool IsAvailable() override;
-        const char* GetNetworkClassName(CEntityInstance* entity) override;
-        int GetFields(CEntityInstance* entity, SnapshotFieldCallback callback) override;
-        bool GetField(CEntityInstance* entity, const char* name, char* value, size_t maxlen) override;
-        int Dump(CEntityInstance* entity, SnapshotLineCallback callback) override;
+        const char* GetNetworkClassName(CEntityInstance* pEntity) override;
+        int GetFields(CEntityInstance* pEntity, SnapshotFieldCallback callback) override;
+        bool GetField(CEntityInstance* pEntity, const char* pszName, char* pszValue, size_t nMaxlen) override;
+        int Dump(CEntityInstance* pEntity, SnapshotLineCallback callback) override;
     };
 
     extern SnapshotsManager snapshotsManager;

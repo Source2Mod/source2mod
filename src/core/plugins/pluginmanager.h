@@ -94,17 +94,17 @@ struct Source2ModPlugin
 class PluginManager
 {
 public:
-    bool IsPluginLoaded(const std::string& fullPath);
+    bool IsPluginLoaded(const std::string& strFullPath);
 
-    bool LoadPlugin(const char* path, char* error, size_t maxlen);
+    bool LoadPlugin(const char* pszPath, char* pszError, size_t nMaxlen);
 
     // Public because the deferred reload in pluginmanager.cpp runs from a
     // next-frame task rather than from inside the manager.
-    bool LoadPluginFromPath(const char* fullPath, char* error, size_t maxlen, bool hotReload);
-    bool LoadScriptFromPath(const char* fullPath, char* error, size_t maxlen, bool hotReload);
+    bool LoadPluginFromPath(const char* fullPath, char* error, size_t maxlen, bool bHotReload);
+    bool LoadScriptFromPath(const char* fullPath, char* pszError, size_t nMaxlen, bool bHotReload);
 
-    bool UnloadPlugin(int id);
-    bool ReloadPlugin(int id);
+    bool UnloadPlugin(int nId);
+    bool ReloadPlugin(int nId);
 
     bool LoadMissing();
 
@@ -119,14 +119,14 @@ public:
     void SetAllLoaded();
     void FireMetamodLoaded();
 
-    void AddListener(ISource2ModPlugin* plugin, ISource2ModListener* listener);
+    void AddListener(ISource2ModPlugin* pPlugin, ISource2ModListener* pListener);
 public:
     // Metamod's own plugin events, not Source2Mod's. Named apart because they
     // carry a Metamod plugin id, which is a different numbering from the one
     // OnPluginLoad/OnPluginUnload report for .smx plugins.
-    void FireMetamodPluginLoaded(SourceMM::PluginId id);
-    void FireMetamodPluginUnloaded(SourceMM::PluginId id);
-    void OnLevelInit(char const* pMapName, char const* pMapEntities, char const* pOldLevel, char const* pLandmarkName, bool loadGame, bool background);
+    void FireMetamodPluginLoaded(SourceMM::PluginId nId);
+    void FireMetamodPluginUnloaded(SourceMM::PluginId nId);
+    void OnLevelInit(char const* pszMapName, char const* pszMapEntities, char const* pszOldLevel, char const* pszLandmarkName, bool bLoadGame, bool bBackground);
     void OnLevelShutdown();
 
     // Engine callbacks (plugin API 2), fanned out from virtualhooks.
@@ -143,14 +143,14 @@ public:
     /// request is queued and "s2m _pending" is pushed into the server
     /// command buffer, which the engine runs between frames, outside every
     /// hooked function. RequestUnload is false when no plugin has that id.
-    bool RequestUnload(int id);
-    void RequestReload(const std::string& fullPath);
+    bool RequestUnload(int nId);
+    void RequestReload(const std::string& strFullPath);
 
     /// Runs the queued requests; only from the "s2m _pending" command.
     void RunPending();
 
     /// The plugin's GetName(), or a placeholder for an id that is not loaded.
-    const char* NameOf(int id) const;
+    const char* NameOf(int nId) const;
 
     /// Whose code an address is: the plugin whose library it lies in, or 0
     /// (the core, or no plugin) -- how every source2mod call that takes a handler
@@ -159,8 +159,8 @@ public:
     std::vector<std::unique_ptr<Source2ModPlugin>> m_plugins;
     int m_nextId = 1;
 public:
-    bool ReloadPluginByPath(const std::string& fullPath);
-    bool HotReloadAllowed(const std::string& fullPath) const;
+    bool ReloadPluginByPath(const std::string& strFullPath);
+    bool HotReloadAllowed(const std::string& strFullPath) const;
 private:
 
     std::thread m_watcherThread;
@@ -178,7 +178,7 @@ private:
 
     // Either kind once it is open: lists it, runs its Load(), tells the others.
     bool AddPlugin(const char* fullPath, LibHandle lib, ISource2ModPlugin* plugin,
-                   std::shared_ptr<sourcepawn::ScriptPlugin> script, char* error, size_t maxlen, bool hotReload);
+                   std::shared_ptr<sourcepawn::ScriptPlugin> script, char* error, size_t maxlen, bool bHotReload);
 
     std::vector<int> m_unloadRequests;
     std::vector<std::string> m_reloadRequests;

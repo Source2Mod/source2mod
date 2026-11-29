@@ -45,6 +45,7 @@
 #include "core/data/gameconfig.h"
 #include "core/game/module.h"
 #include "core/runtime/shared.h"
+#include "utils/format.h"
 
 #include <source2mod/sdk/schema/classes/CBaseEntity.h>
 
@@ -70,68 +71,68 @@ namespace sourcepawn
         constexpr cell_t kPlatformLinux = 0;
         constexpr cell_t kPlatformWindows = 1;
 
-        PluginId CallerId(IPluginContext* ctx)
+        PluginId CallerId(IPluginContext* pCtx)
         {
-            ScriptPlugin* plugin = ScriptPlugin::FromContext(ctx);
+            ScriptPlugin* plugin = ScriptPlugin::FromContext(pCtx);
             return plugin ? plugin->Id() : 0;
         }
 
         // An optional string argument at params[n]: "" when the script was
         // compiled against an include without it.
-        const char* OptionalString(IPluginContext* ctx, const cell_t* params, int n)
+        const char* OptionalString(IPluginContext* pCtx, const cell_t* pParams, int n)
         {
-            return params[0] >= n ? LocalString(ctx, params[n]) : "";
+            return pParams[0] >= n ? LocalString(pCtx, pParams[n]) : "";
         }
 
         // A signature in a module, optionally only in one section (".text").
-        uintptr_t FindSignature(const char* moduleName, const char* signature, const char* section)
+        uintptr_t FindSignature(const char* pszModuleName, const char* pszSignature, const char* pszSection)
         {
-            Source2ModModule module(moduleName);
-            if (!section || !*section)
-                return module.FindPattern(signature).GetAddr();
-            if (!module.GetSectionByName(section).IsValid())
+            Source2ModModule module(pszModuleName);
+            if (!pszSection || !*pszSection)
+                return module.FindPattern(pszSignature).GetAddr();
+            if (!module.GetSectionByName(pszSection).IsValid())
                 return 0;
-            return module.FindPatternInSection(signature, section).GetAddr();
+            return module.FindPatternInSection(pszSignature, pszSection).GetAddr();
         }
 
         // ---- Source2ModGameConfig ------------------------------------------------------
 
-        cell_t ToBuffer(IPluginContext* ctx, cell_t addr, cell_t maxlen, const char* value)
+        cell_t ToBuffer(IPluginContext* pCtx, cell_t nAddr, cell_t nMaxlen, const char* pszValue)
         {
-            if (!value)
+            if (!pszValue)
                 return 0;
-            ctx->StringToLocalUTF8(addr, maxlen, value, nullptr);
+            pCtx->StringToLocalUTF8(nAddr, nMaxlen, pszValue, nullptr);
             return 1;
         }
 
-        cell_t N_GCGetLibrary(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GCGetLibrary(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return ToBuffer(ctx, params[2], params[3], gameconfig::gameConfig.GetLibrary(LocalString(ctx, params[1])));
+            return ToBuffer(pCtx, pParams[2], pParams[3], gameconfig::gameConfig.GetLibrary(LocalString(pCtx, pParams[1])));
         }
 
-        cell_t N_GCGetSignature(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GCGetSignature(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return ToBuffer(ctx, params[2], params[3], gameconfig::gameConfig.GetSignature(LocalString(ctx, params[1])));
+            return ToBuffer(pCtx, pParams[2], pParams[3], gameconfig::gameConfig.GetSignature(LocalString(pCtx, pParams[1])));
         }
 
-        cell_t N_GCGetSymbol(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GCGetSymbol(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return ToBuffer(ctx, params[2], params[3], gameconfig::gameConfig.GetSymbol(LocalString(ctx, params[1])));
+            return ToBuffer(pCtx, pParams[2], pParams[3], gameconfig::gameConfig.GetSymbol(LocalString(pCtx, pParams[1])));
         }
 
-        cell_t N_GCGetPatch(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GCGetPatch(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return ToBuffer(ctx, params[2], params[3], gameconfig::gameConfig.GetPatch(LocalString(ctx, params[1])));
+            return ToBuffer(pCtx, pParams[2], pParams[3], gameconfig::gameConfig.GetPatch(LocalString(pCtx, pParams[1])));
         }
 
-        cell_t N_GCGetOffset(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GCGetOffset(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return gameconfig::gameConfig.GetOffset(LocalString(ctx, params[1]));
+            return gameconfig::gameConfig.GetOffset(LocalString(pCtx, pParams[1]));
         }
 
-        cell_t N_GCIsSymbol(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GCIsSymbol(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return gameconfig::gameConfig.IsSymbol(LocalString(ctx, params[1]));
+            return gameconfig::gameConfig.IsSymbol(LocalString(pCtx, pParams[1]));
         }
 
         cell_t N_GCGetPlatform(IPluginContext*, const cell_t*)
@@ -144,21 +145,21 @@ namespace sourcepawn
         }
 
         // Resolves(const char[] name): the entry's signature or symbol is found.
-        cell_t N_GCResolves(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GCResolves(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return gameconfig::gameConfig.ResolveSignature(LocalString(ctx, params[1])).GetAddr() != 0;
+            return gameconfig::gameConfig.ResolveSignature(LocalString(pCtx, pParams[1])).GetAddr() != 0;
         }
 
         // SignatureMatches(const char[] module, const char[] signature, const char[] section = "")
-        cell_t N_GCSignatureMatches(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GCSignatureMatches(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return FindSignature(LocalString(ctx, params[1]), LocalString(ctx, params[2]), OptionalString(ctx, params, 3)) != 0;
+            return FindSignature(LocalString(pCtx, pParams[1]), LocalString(pCtx, pParams[2]), OptionalString(pCtx, pParams, 3)) != 0;
         }
 
         // ResolveSignature(const char[] name): the entry's address, as a SchemaObject; 0 when it does not resolve.
-        cell_t N_GCResolveSignature(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GCResolveSignature(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return SchemaObjectForPointer(gameconfig::gameConfig.ResolveSignature(LocalString(ctx, params[1])).GetPtr());
+            return SchemaObjectForPointer(gameconfig::gameConfig.ResolveSignature(LocalString(pCtx, pParams[1])).GetPtr());
         }
 
         // ---- Source2ModModule: a module of the game (ISource2ModModule) ---------------
@@ -171,9 +172,9 @@ namespace sourcepawn
             return t;
         }
 
-        Source2ModModule* ModuleOf(IPluginContext* ctx, cell_t handle)
+        Source2ModModule* ModuleOf(IPluginContext* pCtx, cell_t nHandle)
         {
-            return static_cast<Source2ModModule*>(ReadHandle(ctx, handle, ModuleType()));
+            return static_cast<Source2ModModule*>(ReadHandle(pCtx, nHandle, ModuleType()));
         }
 
         cell_t Address(const ISource2ModMemory& memory)
@@ -182,28 +183,28 @@ namespace sourcepawn
         }
 
         // Source2ModModule(name): null when no such module is loaded.
-        cell_t N_ModCreate(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ModCreate(IPluginContext* pCtx, const cell_t* pParams)
         {
-            auto* module = new Source2ModModule(LocalString(ctx, params[1]));
+            auto* module = new Source2ModModule(LocalString(pCtx, pParams[1]));
             if (!module->GetModuleBase())
             {
                 delete module;
                 return 0;
             }
-            const cell_t handle = Handles().Create(ModuleType(), module, CallerId(ctx));
+            const cell_t handle = Handles().Create(ModuleType(), module, CallerId(pCtx));
             if (!handle)
                 delete module;
             return handle;
         }
 
         // FindPattern(pattern, section = "")
-        cell_t N_ModFindPattern(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ModFindPattern(IPluginContext* pCtx, const cell_t* pParams)
         {
-            Source2ModModule* module = ModuleOf(ctx, params[1]);
+            Source2ModModule* module = ModuleOf(pCtx, pParams[1]);
             if (!module)
                 return 0;
-            const char* pattern = LocalString(ctx, params[2]);
-            const char* section = OptionalString(ctx, params, 3);
+            const char* pattern = LocalString(pCtx, pParams[2]);
+            const char* section = OptionalString(pCtx, pParams, 3);
             if (!*section)
                 return Address(module->FindPattern(pattern));
             if (!module->GetSectionByName(section).IsValid())
@@ -212,124 +213,124 @@ namespace sourcepawn
         }
 
         // GetFunctionByName(symbol)
-        cell_t N_ModGetFunctionByName(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ModGetFunctionByName(IPluginContext* pCtx, const cell_t* pParams)
         {
-            Source2ModModule* module = ModuleOf(ctx, params[1]);
-            return module ? Address(module->GetFunctionByName(LocalString(ctx, params[2]))) : 0;
+            Source2ModModule* module = ModuleOf(pCtx, pParams[1]);
+            return module ? Address(module->GetFunctionByName(LocalString(pCtx, pParams[2]))) : 0;
         }
 
         // GetVirtualTable(className, decorated = false)
-        cell_t N_ModGetVirtualTable(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ModGetVirtualTable(IPluginContext* pCtx, const cell_t* pParams)
         {
-            Source2ModModule* module = ModuleOf(ctx, params[1]);
-            return module ? Address(module->GetVirtualTableByName(LocalString(ctx, params[2]), params[3] != 0)) : 0;
+            Source2ModModule* module = ModuleOf(pCtx, pParams[1]);
+            return module ? Address(module->GetVirtualTableByName(LocalString(pCtx, pParams[2]), pParams[3] != 0)) : 0;
         }
 
         // GetVirtualTableByBase(className, baseName, decorated = false)
-        cell_t N_ModGetVirtualTableByBase(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ModGetVirtualTableByBase(IPluginContext* pCtx, const cell_t* pParams)
         {
-            Source2ModModule* module = ModuleOf(ctx, params[1]);
-            return module ? Address(module->GetVirtualTableByBase(LocalString(ctx, params[2]), LocalString(ctx, params[3]), params[4] != 0)) : 0;
+            Source2ModModule* module = ModuleOf(pCtx, pParams[1]);
+            return module ? Address(module->GetVirtualTableByBase(LocalString(pCtx, pParams[2]), LocalString(pCtx, pParams[3]), pParams[4] != 0)) : 0;
         }
 
         // GetVirtualTableByOffset(className, offset, decorated = false)
-        cell_t N_ModGetVirtualTableByOffset(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ModGetVirtualTableByOffset(IPluginContext* pCtx, const cell_t* pParams)
         {
-            Source2ModModule* module = ModuleOf(ctx, params[1]);
-            return module ? Address(module->GetVirtualTableByOffset(LocalString(ctx, params[2]), params[3], params[4] != 0)) : 0;
+            Source2ModModule* module = ModuleOf(pCtx, pParams[1]);
+            return module ? Address(module->GetVirtualTableByOffset(LocalString(pCtx, pParams[2]), pParams[3], pParams[4] != 0)) : 0;
         }
 
-        cell_t N_ModGetBase(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ModGetBase(IPluginContext* pCtx, const cell_t* pParams)
         {
-            Source2ModModule* module = ModuleOf(ctx, params[1]);
+            Source2ModModule* module = ModuleOf(pCtx, pParams[1]);
             return module ? Address(module->GetModuleBase()) : 0;
         }
 
         // GetName(buffer, maxlen) / GetPath(buffer, maxlen)
         template <const char* (Source2ModModule::*Get)() const>
-        cell_t N_ModText(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ModText(IPluginContext* pCtx, const cell_t* pParams)
         {
-            Source2ModModule* module = ModuleOf(ctx, params[1]);
+            Source2ModModule* module = ModuleOf(pCtx, pParams[1]);
             const char* text = module ? (module->*Get)() : nullptr;
             size_t written = 0;
-            ctx->StringToLocalUTF8(params[2], params[3], text ? text : "", &written);
+            pCtx->StringToLocalUTF8(pParams[2], pParams[3], text ? text : "", &written);
             return static_cast<cell_t>(written);
         }
 
         // GetSection(name, &start, &size): false when the module has no such section.
-        cell_t N_ModGetSection(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ModGetSection(IPluginContext* pCtx, const cell_t* pParams)
         {
-            Source2ModModule* module = ModuleOf(ctx, params[1]);
+            Source2ModModule* module = ModuleOf(pCtx, pParams[1]);
             if (!module)
                 return 0;
-            const auto section = module->GetSectionByName(LocalString(ctx, params[2]));
+            const auto section = module->GetSectionByName(LocalString(pCtx, pParams[2]));
             if (!section.IsValid())
                 return 0;
             cell_t* start = nullptr;
             cell_t* size = nullptr;
-            if (ctx->LocalToPhysAddr(params[3], &start) == SP_ERROR_NONE && start)
+            if (pCtx->LocalToPhysAddr(pParams[3], &start) == SP_ERROR_NONE && start)
                 *start = SchemaObjectForPointer(reinterpret_cast<void*>(section.base));
-            if (ctx->LocalToPhysAddr(params[4], &size) == SP_ERROR_NONE && size)
+            if (pCtx->LocalToPhysAddr(pParams[4], &size) == SP_ERROR_NONE && size)
                 *size = static_cast<cell_t>(section.size);
             return 1;
         }
 
         // ---- Source2ModMemory: stepping from an address (ISource2ModMemory) ----------
 
-        ISource2ModMemory MemoryOf(IPluginContext* ctx, cell_t object)
+        ISource2ModMemory MemoryOf(IPluginContext* pCtx, cell_t nObject)
         {
-            if (object == 0)
+            if (nObject == 0)
             {
-                ctx->ThrowNativeError("Null address");
+                pCtx->ThrowNativeError("Null address");
                 return ISource2ModMemory();
             }
-            return ISource2ModMemory(SchemaObjectPointer(ctx, object));
+            return ISource2ModMemory(SchemaObjectPointer(pCtx, nObject));
         }
 
         // Offset(object, offset)
-        cell_t N_MemOffset(IPluginContext* ctx, const cell_t* params)
+        cell_t N_MemOffset(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const ISource2ModMemory memory = MemoryOf(ctx, params[1]);
-            return memory ? Address(memory.Offset(params[2])) : 0;
+            const ISource2ModMemory memory = MemoryOf(pCtx, pParams[1]);
+            return memory ? Address(memory.Offset(pParams[2])) : 0;
         }
 
         // Deref(object, times = 1): the pointer stored there; 0 when it is null.
-        cell_t N_MemDeref(IPluginContext* ctx, const cell_t* params)
+        cell_t N_MemDeref(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const ISource2ModMemory memory = MemoryOf(ctx, params[1]);
-            return memory ? Address(memory.Deref(params[2])) : 0;
+            const ISource2ModMemory memory = MemoryOf(pCtx, pParams[1]);
+            return memory ? Address(memory.Deref(pParams[2])) : 0;
         }
 
         // FollowNearCall(object, opcodeOffset = 1, nextInstructionOffset = 5)
-        cell_t N_MemFollowNearCall(IPluginContext* ctx, const cell_t* params)
+        cell_t N_MemFollowNearCall(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const ISource2ModMemory memory = MemoryOf(ctx, params[1]);
-            return memory ? Address(memory.FollowNearCall(params[2], params[3])) : 0;
+            const ISource2ModMemory memory = MemoryOf(pCtx, pParams[1]);
+            return memory ? Address(memory.FollowNearCall(pParams[2], pParams[3])) : 0;
         }
 
         // ResolveRelativeAddress(object, registerOffset = 0, nextInstructionOffset = 4)
-        cell_t N_MemResolveRelativeAddress(IPluginContext* ctx, const cell_t* params)
+        cell_t N_MemResolveRelativeAddress(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const ISource2ModMemory memory = MemoryOf(ctx, params[1]);
-            return memory ? Address(memory.ResolveRelativeAddress(params[2], params[3])) : 0;
+            const ISource2ModMemory memory = MemoryOf(pCtx, pParams[1]);
+            return memory ? Address(memory.ResolveRelativeAddress(pParams[2], pParams[3])) : 0;
         }
 
         // Format(object, buffer, maxlen): "0x7f1234..." for a log line; "0x0" for null.
-        cell_t N_MemFormat(IPluginContext* ctx, const cell_t* params)
+        cell_t N_MemFormat(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const uintptr_t address = params[1] ? reinterpret_cast<uintptr_t>(SchemaObjectPointer(ctx, params[1])) : 0;
+            const uintptr_t address = pParams[1] ? reinterpret_cast<uintptr_t>(SchemaObjectPointer(pCtx, pParams[1])) : 0;
             char text[32];
-            std::snprintf(text, sizeof(text), "0x%" PRIxPTR, address);
+            utils::Format(text, sizeof(text), "0x%" PRIxPTR, address);
             size_t written = 0;
-            ctx->StringToLocalUTF8(params[2], params[3], text, &written);
+            pCtx->StringToLocalUTF8(pParams[2], pParams[3], text, &written);
             return static_cast<cell_t>(written);
         }
 
         // Distance(from, to): to - from in bytes, for offsets inside a module.
-        cell_t N_MemDistance(IPluginContext* ctx, const cell_t* params)
+        cell_t N_MemDistance(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const ISource2ModMemory from = MemoryOf(ctx, params[1]);
-            const ISource2ModMemory to = MemoryOf(ctx, params[2]);
+            const ISource2ModMemory from = MemoryOf(pCtx, pParams[1]);
+            const ISource2ModMemory to = MemoryOf(pCtx, pParams[2]);
             return (from && to) ? static_cast<cell_t>(static_cast<intptr_t>(to.GetAddr() - from.GetAddr())) : 0;
         }
 

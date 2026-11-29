@@ -53,9 +53,9 @@ namespace sourcepawn
 {
     namespace
     {
-        PluginId CallerId(IPluginContext* ctx)
+        PluginId CallerId(IPluginContext* pCtx)
         {
-            ScriptPlugin* plugin = ScriptPlugin::FromContext(ctx);
+            ScriptPlugin* plugin = ScriptPlugin::FromContext(pCtx);
             return plugin ? plugin->Id() : 0;
         }
 
@@ -64,10 +64,10 @@ namespace sourcepawn
             return translations::translationsManager;
         }
 
-        cell_t ToBuffer(IPluginContext* ctx, cell_t addr, cell_t maxlen, const char* value)
+        cell_t ToBuffer(IPluginContext* pCtx, cell_t nAddr, cell_t nMaxlen, const char* pszValue)
         {
             size_t written = 0;
-            ctx->StringToLocalUTF8(addr, maxlen, value ? value : "", &written);
+            pCtx->StringToLocalUTF8(nAddr, nMaxlen, pszValue ? pszValue : "", &written);
             return static_cast<cell_t>(written);
         }
 
@@ -77,26 +77,26 @@ namespace sourcepawn
         }
 
         // GetLanguageInfo(language, code, codeLen, name, nameLen)
-        cell_t N_GetLanguageInfo(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GetLanguageInfo(IPluginContext* pCtx, const cell_t* pParams)
         {
             const char* code = nullptr;
             const char* name = nullptr;
-            if (!Tr().GetLanguageInfo(params[1], &code, &name))
+            if (!Tr().GetLanguageInfo(pParams[1], &code, &name))
                 return 0;
-            ToBuffer(ctx, params[2], params[3], code);
-            if (params[0] >= 5)
-                ToBuffer(ctx, params[4], params[5], name);
+            ToBuffer(pCtx, pParams[2], pParams[3], code);
+            if (pParams[0] >= 5)
+                ToBuffer(pCtx, pParams[4], pParams[5], name);
             return 1;
         }
 
-        cell_t N_FindLanguage(IPluginContext* ctx, const cell_t* params)
+        cell_t N_FindLanguage(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return Tr().FindLanguage(LocalString(ctx, params[1]));
+            return Tr().FindLanguage(LocalString(pCtx, pParams[1]));
         }
 
-        cell_t N_AddLanguage(IPluginContext* ctx, const cell_t* params)
+        cell_t N_AddLanguage(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return Tr().AddLanguage(LocalString(ctx, params[1]), LocalString(ctx, params[2]));
+            return Tr().AddLanguage(LocalString(pCtx, pParams[1]), LocalString(pCtx, pParams[2]));
         }
 
         cell_t N_GetServerLanguage(IPluginContext*, const cell_t*)
@@ -104,88 +104,88 @@ namespace sourcepawn
             return Tr().GetServerLanguage();
         }
 
-        cell_t N_GetPlayerLanguage(IPluginContext*, const cell_t* params)
+        cell_t N_GetPlayerLanguage(IPluginContext*, const cell_t* pParams)
         {
-            return Tr().GetPlayerLanguage(CPlayerSlot(params[1]));
+            return Tr().GetPlayerLanguage(CPlayerSlot(pParams[1]));
         }
 
-        cell_t N_SetPlayerLanguage(IPluginContext*, const cell_t* params)
+        cell_t N_SetPlayerLanguage(IPluginContext*, const cell_t* pParams)
         {
-            Tr().SetPlayerLanguage(CPlayerSlot(params[1]), params[2]);
+            Tr().SetPlayerLanguage(CPlayerSlot(pParams[1]), pParams[2]);
             return 0;
         }
 
         // LoadPhraseFile(file, error, maxlen) / LoadPhrasesJson(json, error, maxlen)
         template <bool kJson>
-        cell_t LoadPhrases(IPluginContext* ctx, const cell_t* params)
+        cell_t LoadPhrases(IPluginContext* pCtx, const cell_t* pParams)
         {
             char error[256] = "";
-            const bool ok = kJson ? Tr().LoadPhrasesJson(CallerId(ctx), LocalString(ctx, params[1]), error, sizeof(error))
-                                  : Tr().LoadPhraseFile(CallerId(ctx), LocalString(ctx, params[1]), error, sizeof(error));
-            if (params[0] >= 3)
-                ToBuffer(ctx, params[2], params[3], error);
+            const bool ok = kJson ? Tr().LoadPhrasesJson(CallerId(pCtx), LocalString(pCtx, pParams[1]), error, sizeof(error))
+                                  : Tr().LoadPhraseFile(CallerId(pCtx), LocalString(pCtx, pParams[1]), error, sizeof(error));
+            if (pParams[0] >= 3)
+                ToBuffer(pCtx, pParams[2], pParams[3], error);
             return ok;
         }
 
         // AddPhrase(phrase, language, text, format)
-        cell_t N_AddPhrase(IPluginContext* ctx, const cell_t* params)
+        cell_t N_AddPhrase(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const char* format = params[0] >= 4 ? LocalString(ctx, params[4]) : "";
-            Tr().AddPhrase(CallerId(ctx), LocalString(ctx, params[1]), LocalString(ctx, params[2]), LocalString(ctx, params[3]),
+            const char* format = pParams[0] >= 4 ? LocalString(pCtx, pParams[4]) : "";
+            Tr().AddPhrase(CallerId(pCtx), LocalString(pCtx, pParams[1]), LocalString(pCtx, pParams[2]), LocalString(pCtx, pParams[3]),
                            *format ? format : nullptr);
             return 0;
         }
 
-        cell_t N_RemovePhrase(IPluginContext* ctx, const cell_t* params)
+        cell_t N_RemovePhrase(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return Tr().RemovePhrase(CallerId(ctx), LocalString(ctx, params[1]), params[0] >= 2 ? LocalString(ctx, params[2]) : "");
+            return Tr().RemovePhrase(CallerId(pCtx), LocalString(pCtx, pParams[1]), pParams[0] >= 2 ? LocalString(pCtx, pParams[2]) : "");
         }
 
-        cell_t N_ClearPhrases(IPluginContext* ctx, const cell_t*)
+        cell_t N_ClearPhrases(IPluginContext* pCtx, const cell_t*)
         {
-            Tr().ClearPhrases(CallerId(ctx));
+            Tr().ClearPhrases(CallerId(pCtx));
             return 0;
         }
 
-        cell_t N_PhraseExists(IPluginContext* ctx, const cell_t* params)
+        cell_t N_PhraseExists(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return Tr().PhraseExists(CallerId(ctx), LocalString(ctx, params[1]));
+            return Tr().PhraseExists(CallerId(pCtx), LocalString(pCtx, pParams[1]));
         }
 
-        cell_t N_IsTranslatedFor(IPluginContext* ctx, const cell_t* params)
+        cell_t N_IsTranslatedFor(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return Tr().IsTranslatedFor(CallerId(ctx), LocalString(ctx, params[1]), params[2]);
+            return Tr().IsTranslatedFor(CallerId(pCtx), LocalString(pCtx, pParams[1]), pParams[2]);
         }
 
         // Translate(phrase, target, buffer, maxlen)
-        cell_t N_Translate(IPluginContext* ctx, const cell_t* params)
+        cell_t N_Translate(IPluginContext* pCtx, const cell_t* pParams)
         {
-            std::vector<char> buf(std::max<cell_t>(params[4], 1));
-            Tr().Translate(CallerId(ctx), LocalString(ctx, params[1]), CPlayerSlot(params[2]), buf.data(), buf.size());
-            return ToBuffer(ctx, params[3], params[4], buf.data());
+            std::vector<char> buf(std::max<cell_t>(pParams[4], 1));
+            Tr().Translate(CallerId(pCtx), LocalString(pCtx, pParams[1]), CPlayerSlot(pParams[2]), buf.data(), buf.size());
+            return ToBuffer(pCtx, pParams[3], pParams[4], buf.data());
         }
 
         // TranslateLanguage(phrase, language, buffer, maxlen)
-        cell_t N_TranslateLanguage(IPluginContext* ctx, const cell_t* params)
+        cell_t N_TranslateLanguage(IPluginContext* pCtx, const cell_t* pParams)
         {
-            std::vector<char> buf(std::max<cell_t>(params[4], 1));
-            Tr().TranslateLanguage(CallerId(ctx), LocalString(ctx, params[1]), params[2], buf.data(), buf.size());
-            return ToBuffer(ctx, params[3], params[4], buf.data());
+            std::vector<char> buf(std::max<cell_t>(pParams[4], 1));
+            Tr().TranslateLanguage(CallerId(pCtx), LocalString(pCtx, pParams[1]), pParams[2], buf.data(), buf.size());
+            return ToBuffer(pCtx, pParams[3], pParams[4], buf.data());
         }
 
         // FormatPhrase(buffer, maxlen, target, phrase, any ...)
-        cell_t N_FormatPhrase(IPluginContext* ctx, const cell_t* params)
+        cell_t N_FormatPhrase(IPluginContext* pCtx, const cell_t* pParams)
         {
             std::string out;
             int arg = 5;
-            if (!TranslateInto(ctx, params, arg, params[3], LocalString(ctx, params[4]), out))
+            if (!TranslateInto(pCtx, pParams, arg, pParams[3], LocalString(pCtx, pParams[4]), out))
                 return 0;
-            return ToBuffer(ctx, params[1], params[2], out.c_str());
+            return ToBuffer(pCtx, pParams[1], pParams[2], out.c_str());
         }
 
-        cell_t N_SetFormatTarget(IPluginContext*, const cell_t* params)
+        cell_t N_SetFormatTarget(IPluginContext*, const cell_t* pParams)
         {
-            SetFormatTarget(params[1]);
+            SetFormatTarget(pParams[1]);
             return 0;
         }
 

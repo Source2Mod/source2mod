@@ -64,109 +64,109 @@ namespace sourcepawn
             return clients::clientsManager;
         }
 
-        cell_t ToBuffer(IPluginContext* ctx, cell_t addr, cell_t maxlen, const char* value)
+        cell_t ToBuffer(IPluginContext* pCtx, cell_t nAddr, cell_t nMaxlen, const char* pszValue)
         {
             size_t written = 0;
-            ctx->StringToLocalUTF8(addr, maxlen, value ? value : "", &written);
+            pCtx->StringToLocalUTF8(nAddr, nMaxlen, pszValue ? pszValue : "", &written);
             return static_cast<cell_t>(written);
         }
 
-        ESource2ModAuthId Form(cell_t form)
+        ESource2ModAuthId Form(cell_t nForm)
         {
-            return (form >= SOURCE2MOD_AUTHID_ENGINE && form <= SOURCE2MOD_AUTHID_STEAMID64) ? static_cast<ESource2ModAuthId>(form)
+            return (nForm >= SOURCE2MOD_AUTHID_ENGINE && nForm <= SOURCE2MOD_AUTHID_STEAMID64) ? static_cast<ESource2ModAuthId>(nForm)
                                                                                             : SOURCE2MOD_AUTHID_ENGINE;
         }
 
-        cell_t N_IsConnected(IPluginContext*, const cell_t* params)
+        cell_t N_IsConnected(IPluginContext*, const cell_t* pParams)
         {
-            return Clients().IsConnected(CPlayerSlot(params[1]));
+            return Clients().IsConnected(CPlayerSlot(pParams[1]));
         }
 
-        cell_t N_IsInGame(IPluginContext*, const cell_t* params)
+        cell_t N_IsInGame(IPluginContext*, const cell_t* pParams)
         {
-            return Clients().IsInGame(CPlayerSlot(params[1]));
+            return Clients().IsInGame(CPlayerSlot(pParams[1]));
         }
 
-        cell_t N_IsFakeClient(IPluginContext*, const cell_t* params)
+        cell_t N_IsFakeClient(IPluginContext*, const cell_t* pParams)
         {
-            return Clients().IsFakeClient(CPlayerSlot(params[1]));
+            return Clients().IsFakeClient(CPlayerSlot(pParams[1]));
         }
 
-        cell_t N_IsAuthorized(IPluginContext*, const cell_t* params)
+        cell_t N_IsAuthorized(IPluginContext*, const cell_t* pParams)
         {
-            return Clients().IsAuthorized(CPlayerSlot(params[1]));
+            return Clients().IsAuthorized(CPlayerSlot(pParams[1]));
         }
 
         // GetAuthId(slot, form, buffer, maxlen, validated)
-        cell_t N_GetAuthId(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GetAuthId(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const bool validated = params[0] < 5 || params[5];
-            return ToBuffer(ctx, params[3], params[4], Clients().GetAuthId(CPlayerSlot(params[1]), Form(params[2]), validated).c_str());
+            const bool validated = pParams[0] < 5 || pParams[5];
+            return ToBuffer(pCtx, pParams[3], pParams[4], Clients().GetAuthId(CPlayerSlot(pParams[1]), Form(pParams[2]), validated).c_str());
         }
 
-        cell_t N_GetLatency(IPluginContext*, const cell_t* params)
+        cell_t N_GetLatency(IPluginContext*, const cell_t* pParams)
         {
-            return sp_ftoc(Clients().GetLatency(CPlayerSlot(params[1])));
+            return sp_ftoc(Clients().GetLatency(CPlayerSlot(pParams[1])));
         }
 
-        cell_t N_GetConnectionTime(IPluginContext*, const cell_t* params)
+        cell_t N_GetConnectionTime(IPluginContext*, const cell_t* pParams)
         {
-            return sp_ftoc(Clients().GetConnectionTime(CPlayerSlot(params[1])));
+            return sp_ftoc(Clients().GetConnectionTime(CPlayerSlot(pParams[1])));
         }
 
         // GetClientConVar(slot, name, buffer, maxlen)
-        cell_t N_GetClientConVar(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GetClientConVar(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return ToBuffer(ctx, params[3], params[4], Clients().GetClientConVar(CPlayerSlot(params[1]), LocalString(ctx, params[2])).c_str());
+            return ToBuffer(pCtx, pParams[3], pParams[4], Clients().GetClientConVar(CPlayerSlot(pParams[1]), LocalString(pCtx, pParams[2])).c_str());
         }
 
         // Kick(slot, format, ...)
-        cell_t N_Kick(IPluginContext* ctx, const cell_t* params)
+        cell_t N_Kick(IPluginContext* pCtx, const cell_t* pParams)
         {
             std::vector<char> message(1024);
-            if (!FormatParams(ctx, params, 2, message.data(), message.size()))
+            if (!FormatParams(pCtx, pParams, 2, message.data(), message.size()))
                 return 0;
-            Clients().Disconnect(CPlayerSlot(params[1]), NETWORK_DISCONNECT_KICKED, message.data());
+            Clients().Disconnect(CPlayerSlot(pParams[1]), NETWORK_DISCONNECT_KICKED, message.data());
             return 0;
         }
 
-        cell_t N_GetClientCount(IPluginContext*, const cell_t* params)
+        cell_t N_GetClientCount(IPluginContext*, const cell_t* pParams)
         {
-            return Clients().GetClientCount(params[0] < 1 || params[1]);
+            return Clients().GetClientCount(pParams[0] < 1 || pParams[1]);
         }
 
         // ConvertSteamId(steamId, form, buffer, maxlen)
-        cell_t N_ConvertSteamId(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ConvertSteamId(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const uint64_t id = clients::ClientsManager::ParseSteamId(LocalString(ctx, params[1]));
+            const uint64_t id = clients::ClientsManager::ParseSteamId(LocalString(pCtx, pParams[1]));
             if (!id)
                 return 0;
-            ToBuffer(ctx, params[3], params[4], clients::ClientsManager::FormatSteamId(id, Form(params[2])).c_str());
+            ToBuffer(pCtx, pParams[3], pParams[4], clients::ClientsManager::FormatSteamId(id, Form(pParams[2])).c_str());
             return 1;
         }
 
-        cell_t N_GetUserId(IPluginContext*, const cell_t* params)
+        cell_t N_GetUserId(IPluginContext*, const cell_t* pParams)
         {
-            if (!g_pEngineServer || !Clients().IsConnected(CPlayerSlot(params[1])))
+            if (!g_pEngineServer || !Clients().IsConnected(CPlayerSlot(pParams[1])))
                 return -1;
-            return g_pEngineServer->GetPlayerUserId(CPlayerSlot(params[1])).Get();
+            return g_pEngineServer->GetPlayerUserId(CPlayerSlot(pParams[1])).Get();
         }
 
-        cell_t N_FromUserId(IPluginContext*, const cell_t* params)
+        cell_t N_FromUserId(IPluginContext*, const cell_t* pParams)
         {
             if (!g_pEngineServer)
                 return -1;
             for (int slot = 0, n = shared::MaxClients(); slot < n; slot++)
             {
-                if (Clients().IsConnected(CPlayerSlot(slot)) && g_pEngineServer->GetPlayerUserId(CPlayerSlot(slot)).Get() == params[1])
+                if (Clients().IsConnected(CPlayerSlot(slot)) && g_pEngineServer->GetPlayerUserId(CPlayerSlot(slot)).Get() == pParams[1])
                     return slot;
             }
             return -1;
         }
 
-        cell_t N_FromSteamId(IPluginContext* ctx, const cell_t* params)
+        cell_t N_FromSteamId(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const uint64_t id = clients::ClientsManager::ParseSteamId(LocalString(ctx, params[1]));
+            const uint64_t id = clients::ClientsManager::ParseSteamId(LocalString(pCtx, pParams[1]));
             if (!id)
                 return -1;
             const std::string want = clients::ClientsManager::FormatSteamId(id, SOURCE2MOD_AUTHID_STEAMID64);
@@ -180,351 +180,351 @@ namespace sourcepawn
 
         // ---- CServerSideClient (a slot; the client is looked up on every call) ----
 
-        CServerSideClient* ServerClient(const cell_t* params)
+        CServerSideClient* ServerClient(const cell_t* pParams)
         {
-            return Clients().GetServerSideClient(CPlayerSlot(params[1]));
+            return Clients().GetServerSideClient(CPlayerSlot(pParams[1]));
         }
 
-        cell_t N_SscIsValid(IPluginContext*, const cell_t* params)
+        cell_t N_SscIsValid(IPluginContext*, const cell_t* pParams)
         {
-            return ServerClient(params) != nullptr;
+            return ServerClient(pParams) != nullptr;
         }
 
-        cell_t N_SscSignonState(IPluginContext*, const cell_t* params)
+        cell_t N_SscSignonState(IPluginContext*, const cell_t* pParams)
         {
-            CServerSideClient* client = ServerClient(params);
+            CServerSideClient* client = ServerClient(pParams);
             return client ? static_cast<cell_t>(client->GetSignonState()) : 0;
         }
 
-        cell_t N_SscIsFakePlayer(IPluginContext*, const cell_t* params)
+        cell_t N_SscIsFakePlayer(IPluginContext*, const cell_t* pParams)
         {
-            CServerSideClient* client = ServerClient(params);
+            CServerSideClient* client = ServerClient(pParams);
             return client && client->IsFakePlayer();
         }
 
-        cell_t N_SscIsHLTV(IPluginContext*, const cell_t* params)
+        cell_t N_SscIsHLTV(IPluginContext*, const cell_t* pParams)
         {
-            CServerSideClient* client = ServerClient(params);
+            CServerSideClient* client = ServerClient(pParams);
             return client && client->IsHLTV();
         }
 
-        cell_t N_SscHasNetChannel(IPluginContext*, const cell_t* params)
+        cell_t N_SscHasNetChannel(IPluginContext*, const cell_t* pParams)
         {
-            CServerSideClient* client = ServerClient(params);
+            CServerSideClient* client = ServerClient(pParams);
             return client && client->GetNetChannel() != nullptr;
         }
 
-        cell_t N_SscIsFullyAuthenticated(IPluginContext*, const cell_t* params)
+        cell_t N_SscIsFullyAuthenticated(IPluginContext*, const cell_t* pParams)
         {
-            CServerSideClient* client = ServerClient(params);
+            CServerSideClient* client = ServerClient(pParams);
             return client && client->IsFullyAuthenticated();
         }
 
-        cell_t N_SscUserId(IPluginContext*, const cell_t* params)
+        cell_t N_SscUserId(IPluginContext*, const cell_t* pParams)
         {
-            CServerSideClient* client = ServerClient(params);
+            CServerSideClient* client = ServerClient(pParams);
             return client ? client->GetUserID().Get() : -1;
         }
 
         // GetName(buffer, maxlen)
-        cell_t N_SscGetName(IPluginContext* ctx, const cell_t* params)
+        cell_t N_SscGetName(IPluginContext* pCtx, const cell_t* pParams)
         {
-            CServerSideClient* client = ServerClient(params);
-            return ToBuffer(ctx, params[2], params[3], client ? client->GetClientName() : "");
+            CServerSideClient* client = ServerClient(pParams);
+            return ToBuffer(pCtx, pParams[2], pParams[3], client ? client->GetClientName() : "");
         }
 
         // GetNetworkIDString(buffer, maxlen)
-        cell_t N_SscGetNetworkIDString(IPluginContext* ctx, const cell_t* params)
+        cell_t N_SscGetNetworkIDString(IPluginContext* pCtx, const cell_t* pParams)
         {
-            CServerSideClient* client = ServerClient(params);
-            return ToBuffer(ctx, params[2], params[3], client ? client->GetNetworkIDString() : "");
+            CServerSideClient* client = ServerClient(pParams);
+            return ToBuffer(pCtx, pParams[2], pParams[3], client ? client->GetNetworkIDString() : "");
         }
 
         // GetSteamID(buffer, maxlen)
-        cell_t N_SscGetSteamID(IPluginContext* ctx, const cell_t* params)
+        cell_t N_SscGetSteamID(IPluginContext* pCtx, const cell_t* pParams)
         {
-            CServerSideClient* client = ServerClient(params);
+            CServerSideClient* client = ServerClient(pParams);
             const uint64_t id = client ? client->GetClientSteamID().ConvertToUint64() : 0;
-            return ToBuffer(ctx, params[2], params[3], id ? std::to_string(id).c_str() : "");
+            return ToBuffer(pCtx, pParams[2], pParams[3], id ? std::to_string(id).c_str() : "");
         }
 
         // GetAddress(buffer, maxlen)
-        cell_t N_SscGetAddress(IPluginContext* ctx, const cell_t* params)
+        cell_t N_SscGetAddress(IPluginContext* pCtx, const cell_t* pParams)
         {
-            CServerSideClient* client = ServerClient(params);
+            CServerSideClient* client = ServerClient(pParams);
             char address[64] = "";
             if (client && client->GetNetChannel())
                 client->GetRemoteAddress()->ToString(address, sizeof(address));
-            return ToBuffer(ctx, params[2], params[3], address);
+            return ToBuffer(pCtx, pParams[2], pParams[3], address);
         }
 
         // ---- the net channel (INetChannelInfo / INetChannel); none for a bot ----
 
-        INetChannel* NetChannel(const cell_t* params)
+        INetChannel* NetChannel(const cell_t* pParams)
         {
-            CServerSideClient* client = ServerClient(params);
+            CServerSideClient* client = ServerClient(pParams);
             return client ? client->GetNetChannel() : nullptr;
         }
 
-        bool ValidFlow(cell_t flow)
+        bool ValidFlow(cell_t nFlow)
         {
-            return flow == FLOW_OUTGOING || flow == FLOW_INCOMING;
+            return nFlow == FLOW_OUTGOING || nFlow == FLOW_INCOMING;
         }
 
         // GetAvgLoss(flow) and the like
         template <float (INetChannelInfo::*Get)(int) const>
-        cell_t N_SscFlowFloat(IPluginContext*, const cell_t* params)
+        cell_t N_SscFlowFloat(IPluginContext*, const cell_t* pParams)
         {
-            INetChannel* channel = NetChannel(params);
-            return sp_ftoc(channel && ValidFlow(params[2]) ? (channel->*Get)(params[2]) : 0.0f);
+            INetChannel* channel = NetChannel(pParams);
+            return sp_ftoc(channel && ValidFlow(pParams[2]) ? (channel->*Get)(pParams[2]) : 0.0f);
         }
 
         // GetTotalPackets(flow), GetSequenceNr(flow)
         template <int (INetChannelInfo::*Get)(int) const>
-        cell_t N_SscFlowInt(IPluginContext*, const cell_t* params)
+        cell_t N_SscFlowInt(IPluginContext*, const cell_t* pParams)
         {
-            INetChannel* channel = NetChannel(params);
-            return channel && ValidFlow(params[2]) ? (channel->*Get)(params[2]) : 0;
+            INetChannel* channel = NetChannel(pParams);
+            return channel && ValidFlow(pParams[2]) ? (channel->*Get)(pParams[2]) : 0;
         }
 
         // GetTotalData(flow, int bytes[2]): low 32 bits first.
-        cell_t N_SscGetTotalData(IPluginContext* ctx, const cell_t* params)
+        cell_t N_SscGetTotalData(IPluginContext* pCtx, const cell_t* pParams)
         {
             cell_t* bytes = nullptr;
-            if (ctx->LocalToPhysAddr(params[3], &bytes) != SP_ERROR_NONE)
+            if (pCtx->LocalToPhysAddr(pParams[3], &bytes) != SP_ERROR_NONE)
                 return 0;
-            INetChannel* channel = NetChannel(params);
-            const uint64 total = channel && ValidFlow(params[2]) ? channel->GetTotalData(params[2]) : 0;
+            INetChannel* channel = NetChannel(pParams);
+            const uint64 total = channel && ValidFlow(pParams[2]) ? channel->GetTotalData(pParams[2]) : 0;
             bytes[0] = static_cast<cell_t>(total & 0xFFFFFFFFu);
             bytes[1] = static_cast<cell_t>(total >> 32);
             return 0;
         }
 
         template <float (INetChannelInfo::*Get)() const>
-        cell_t N_SscChannelFloat(IPluginContext*, const cell_t* params)
+        cell_t N_SscChannelFloat(IPluginContext*, const cell_t* pParams)
         {
-            INetChannel* channel = NetChannel(params);
+            INetChannel* channel = NetChannel(pParams);
             return sp_ftoc(channel ? (channel->*Get)() : 0.0f);
         }
 
-        cell_t N_SscDataRate(IPluginContext*, const cell_t* params)
+        cell_t N_SscDataRate(IPluginContext*, const cell_t* pParams)
         {
-            INetChannel* channel = NetChannel(params);
+            INetChannel* channel = NetChannel(pParams);
             return channel ? channel->GetDataRate() : 0;
         }
 
-        cell_t N_SscIsTimingOut(IPluginContext*, const cell_t* params)
+        cell_t N_SscIsTimingOut(IPluginContext*, const cell_t* pParams)
         {
-            INetChannel* channel = NetChannel(params);
+            INetChannel* channel = NetChannel(pParams);
             return channel && channel->IsTimingOut();
         }
 
-        cell_t N_SscIsOverflowed(IPluginContext*, const cell_t* params)
+        cell_t N_SscIsOverflowed(IPluginContext*, const cell_t* pParams)
         {
-            INetChannel* channel = NetChannel(params);
+            INetChannel* channel = NetChannel(pParams);
             return channel && channel->IsOverflowed();
         }
 
-        cell_t N_SscHasPendingReliableData(IPluginContext*, const cell_t* params)
+        cell_t N_SscHasPendingReliableData(IPluginContext*, const cell_t* pParams)
         {
-            INetChannel* channel = NetChannel(params);
+            INetChannel* channel = NetChannel(pParams);
             return channel && channel->HasPendingReliableData();
         }
 
         // SetTimeout(seconds)
-        cell_t N_SscSetTimeout(IPluginContext*, const cell_t* params)
+        cell_t N_SscSetTimeout(IPluginContext*, const cell_t* pParams)
         {
-            if (INetChannel* channel = NetChannel(params))
-                channel->SetTimeout(sp_ctof(params[2]));
+            if (INetChannel* channel = NetChannel(pParams))
+                channel->SetTimeout(sp_ctof(pParams[2]));
             return 0;
         }
 
         // GetRemoteFramerate(&frameTime, &stdDev, &startTimeStdDev)
-        cell_t N_SscGetRemoteFramerate(IPluginContext* ctx, const cell_t* params)
+        cell_t N_SscGetRemoteFramerate(IPluginContext* pCtx, const cell_t* pParams)
         {
             cell_t* out[3] = {};
             for (int i = 0; i < 3; i++)
             {
-                if (ctx->LocalToPhysAddr(params[i + 2], &out[i]) != SP_ERROR_NONE)
+                if (pCtx->LocalToPhysAddr(pParams[i + 2], &out[i]) != SP_ERROR_NONE)
                     return 0;
             }
             float values[3] = {};
-            if (INetChannel* channel = NetChannel(params))
+            if (INetChannel* channel = NetChannel(pParams))
                 channel->GetRemoteFramerate(&values[0], &values[1], &values[2]);
             for (int i = 0; i < 3; i++)
                 *out[i] = sp_ftoc(values[i]);
             return 0;
         }
 
-        cell_t N_SscRateGet(IPluginContext*, const cell_t* params)
+        cell_t N_SscRateGet(IPluginContext*, const cell_t* pParams)
         {
-            CServerSideClient* client = ServerClient(params);
+            CServerSideClient* client = ServerClient(pParams);
             return client ? client->GetRate() : 0;
         }
 
-        cell_t N_SscRateSet(IPluginContext*, const cell_t* params)
+        cell_t N_SscRateSet(IPluginContext*, const cell_t* pParams)
         {
-            if (CServerSideClient* client = ServerClient(params))
-                client->SetRate(params[2]);
+            if (CServerSideClient* client = ServerClient(pParams))
+                client->SetRate(pParams[2]);
             return 0;
         }
 
         // SetUpdateRate(rate)
-        cell_t N_SscSetUpdateRate(IPluginContext*, const cell_t* params)
+        cell_t N_SscSetUpdateRate(IPluginContext*, const cell_t* pParams)
         {
-            if (CServerSideClient* client = ServerClient(params))
-                client->SetUpdateRate(sp_ctof(params[2]));
+            if (CServerSideClient* client = ServerClient(pParams))
+                client->SetUpdateRate(sp_ctof(pParams[2]));
             return 0;
         }
 
         // SetUserCVar(name, value)
-        cell_t N_SscSetUserCVar(IPluginContext* ctx, const cell_t* params)
+        cell_t N_SscSetUserCVar(IPluginContext* pCtx, const cell_t* pParams)
         {
-            if (CServerSideClient* client = ServerClient(params))
-                client->SetUserCVar(LocalString(ctx, params[2]), LocalString(ctx, params[3]));
+            if (CServerSideClient* client = ServerClient(pParams))
+                client->SetUserCVar(LocalString(pCtx, pParams[2]), LocalString(pCtx, pParams[3]));
             return 0;
         }
 
-        cell_t N_SscDeltaTick(IPluginContext*, const cell_t* params)
+        cell_t N_SscDeltaTick(IPluginContext*, const cell_t* pParams)
         {
-            CServerSideClient* client = ServerClient(params);
+            CServerSideClient* client = ServerClient(pParams);
             return client ? client->m_nDeltaTick : -1;
         }
 
-        cell_t N_SscLoadingProgress(IPluginContext*, const cell_t* params)
+        cell_t N_SscLoadingProgress(IPluginContext*, const cell_t* pParams)
         {
-            CServerSideClient* client = ServerClient(params);
+            CServerSideClient* client = ServerClient(pParams);
             return client ? client->m_nLoadingProgress : 0;
         }
 
-        cell_t N_SscFailedCommands(IPluginContext*, const cell_t* params)
+        cell_t N_SscFailedCommands(IPluginContext*, const cell_t* pParams)
         {
-            CServerSideClient* client = ServerClient(params);
+            CServerSideClient* client = ServerClient(pParams);
             return client ? client->m_nFailedCommands : 0;
         }
 
         // The next snapshot goes out whole: not UpdateAcknowledgedFramecount, which is known to crash on Linux.
-        cell_t N_SscForceFullUpdate(IPluginContext*, const cell_t* params)
+        cell_t N_SscForceFullUpdate(IPluginContext*, const cell_t* pParams)
         {
-            if (CServerSideClient* client = ServerClient(params))
+            if (CServerSideClient* client = ServerClient(pParams))
                 client->m_nDeltaTick = -1;
             return 0;
         }
 
         // Ban(duration, kick): duration as the engine's banid has it, minutes, 0 for good.
-        cell_t N_SscBan(IPluginContext*, const cell_t* params)
+        cell_t N_SscBan(IPluginContext*, const cell_t* pParams)
         {
-            if (g_pEngineServer && ServerClient(params))
-                g_pEngineServer->BanClient(CPlayerSlot(params[1]), sp_ctof(params[2]), params[0] < 3 || params[3]);
+            if (g_pEngineServer && ServerClient(pParams))
+                g_pEngineServer->BanClient(CPlayerSlot(pParams[1]), sp_ctof(pParams[2]), pParams[0] < 3 || pParams[3]);
             return 0;
         }
 
         // BanSteamId(steamId, duration, kick)
-        cell_t N_BanSteamId(IPluginContext* ctx, const cell_t* params)
+        cell_t N_BanSteamId(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const uint64_t id = clients::ClientsManager::ParseSteamId(LocalString(ctx, params[1]));
+            const uint64_t id = clients::ClientsManager::ParseSteamId(LocalString(pCtx, pParams[1]));
             if (!id || !g_pEngineServer)
                 return 0;
-            g_pEngineServer->BanClient(CSteamID(static_cast<uint64>(id)), sp_ctof(params[2]), params[0] < 3 || params[3]);
+            g_pEngineServer->BanClient(CSteamID(static_cast<uint64>(id)), sp_ctof(pParams[2]), pParams[0] < 3 || pParams[3]);
             return 1;
         }
 
         // CreateFakeClient(name)
-        cell_t N_CreateFakeClient(IPluginContext* ctx, const cell_t* params)
+        cell_t N_CreateFakeClient(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return g_pEngineServer ? g_pEngineServer->CreateFakeClient(LocalString(ctx, params[1])).Get() : -1;
+            return g_pEngineServer ? g_pEngineServer->CreateFakeClient(LocalString(pCtx, pParams[1])).Get() : -1;
         }
 
         // SetFakeClientConVar(slot, name, value)
-        cell_t N_SetFakeClientConVar(IPluginContext* ctx, const cell_t* params)
+        cell_t N_SetFakeClientConVar(IPluginContext* pCtx, const cell_t* pParams)
         {
-            if (g_pEngineServer && Clients().IsFakeClient(CPlayerSlot(params[1])))
-                g_pEngineServer->SetFakeClientConVarValue(CPlayerSlot(params[1]), LocalString(ctx, params[2]), LocalString(ctx, params[3]));
+            if (g_pEngineServer && Clients().IsFakeClient(CPlayerSlot(pParams[1])))
+                g_pEngineServer->SetFakeClientConVarValue(CPlayerSlot(pParams[1]), LocalString(pCtx, pParams[2]), LocalString(pCtx, pParams[3]));
             return 0;
         }
 
         // QueryConVar(name, callback, value)
-        cell_t N_SscQueryConVar(IPluginContext* ctx, const cell_t* params)
+        cell_t N_SscQueryConVar(IPluginContext* pCtx, const cell_t* pParams)
         {
-            IPluginFunction* fn = ctx->GetFunctionById(static_cast<funcid_t>(params[3]));
+            IPluginFunction* fn = pCtx->GetFunctionById(static_cast<funcid_t>(pParams[3]));
             if (!fn)
-                return ctx->ThrowNativeError("Invalid function id (%X)", params[3]);
+                return pCtx->ThrowNativeError("Invalid function id (%X)", pParams[3]);
 
-            ScriptPlugin* plugin = ScriptPlugin::FromContext(ctx);
+            ScriptPlugin* plugin = ScriptPlugin::FromContext(pCtx);
             const PluginId owner = plugin ? plugin->Id() : 0;
-            const cell_t value = params[4];
+            const cell_t value = pParams[4];
 
             // Dropped with the script's other registrations when it unloads,
             // so fn never outlives it.
-            ClientConVarQueryCallback callback([fn, value](CPlayerSlot slot, int cookie, ESource2ModConVarQueryResult result,
-                                                           const char* name, const char* cvarValue)
+            ClientConVarQueryCallback callback([fn, value](CPlayerSlot slot, int nCookie, ESource2ModConVarQueryResult eResult,
+                                                           const char* pszName, const char* pszCvarValue)
             {
                 sp::CallArgs args;
-                args.PushCell(cookie);
+                args.PushCell(nCookie);
                 args.PushCell(slot.Get());
-                args.PushCell(static_cast<cell_t>(result));
-                args.PushString(name);
-                args.PushString(cvarValue);
+                args.PushCell(static_cast<cell_t>(eResult));
+                args.PushString(pszName);
+                args.PushString(pszCvarValue);
                 args.PushCell(value);
                 Invoke(fn, args);
             });
-            return Clients().QueryClientConVar(owner, CPlayerSlot(params[1]), LocalString(ctx, params[2]), std::move(callback));
+            return Clients().QueryClientConVar(owner, CPlayerSlot(pParams[1]), LocalString(pCtx, pParams[2]), std::move(callback));
         }
 
         // ReplicateConVar(name, value)
-        cell_t N_SscReplicateConVar(IPluginContext* ctx, const cell_t* params)
+        cell_t N_SscReplicateConVar(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return Clients().ReplicateConVar(CPlayerSlot(params[1]), LocalString(ctx, params[2]), LocalString(ctx, params[3]));
+            return Clients().ReplicateConVar(CPlayerSlot(pParams[1]), LocalString(pCtx, pParams[2]), LocalString(pCtx, pParams[3]));
         }
 
         // GetIpAddress(buffer, maxlen)
-        cell_t N_SscGetIpAddress(IPluginContext* ctx, const cell_t* params)
+        cell_t N_SscGetIpAddress(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return ToBuffer(ctx, params[2], params[3], Clients().GetIpAddress(CPlayerSlot(params[1])).c_str());
+            return ToBuffer(pCtx, pParams[2], pParams[3], Clients().GetIpAddress(CPlayerSlot(pParams[1])).c_str());
         }
 
         // PrintTo*(message)
         template <void (clients::ClientsManager::*Print)(CPlayerSlot, const char*)>
-        cell_t N_SscPrint(IPluginContext* ctx, const cell_t* params)
+        cell_t N_SscPrint(IPluginContext* pCtx, const cell_t* pParams)
         {
-            (Clients().*Print)(CPlayerSlot(params[1]), LocalString(ctx, params[2]));
+            (Clients().*Print)(CPlayerSlot(pParams[1]), LocalString(pCtx, pParams[2]));
             return 0;
         }
 
         // PrintToCenterHtml(message, duration, menu)
-        cell_t N_SscPrintToCenterHtml(IPluginContext* ctx, const cell_t* params)
+        cell_t N_SscPrintToCenterHtml(IPluginContext* pCtx, const cell_t* pParams)
         {
-            Clients().PrintToCenterHtml(CPlayerSlot(params[1]), LocalString(ctx, params[2]), params[3], params[4] != 0);
+            Clients().PrintToCenterHtml(CPlayerSlot(pParams[1]), LocalString(pCtx, pParams[2]), pParams[3], pParams[4] != 0);
             return 0;
         }
 
         // ExecuteClientCommand(command)
-        cell_t N_SscExecuteClientCommand(IPluginContext* ctx, const cell_t* params)
+        cell_t N_SscExecuteClientCommand(IPluginContext* pCtx, const cell_t* pParams)
         {
-            Clients().ExecuteClientCommand(CPlayerSlot(params[1]), LocalString(ctx, params[2]));
+            Clients().ExecuteClientCommand(CPlayerSlot(pParams[1]), LocalString(pCtx, pParams[2]));
             return 0;
         }
 
         // ExecuteClientCommandFromServer(command)
-        cell_t N_SscExecuteClientCommandFromServer(IPluginContext* ctx, const cell_t* params)
+        cell_t N_SscExecuteClientCommandFromServer(IPluginContext* pCtx, const cell_t* pParams)
         {
-            Clients().ExecuteClientCommandFromServer(CPlayerSlot(params[1]), LocalString(ctx, params[2]));
+            Clients().ExecuteClientCommandFromServer(CPlayerSlot(pParams[1]), LocalString(pCtx, pParams[2]));
             return 0;
         }
 
         // FireEventToClient(event): the event stays the script's.
-        cell_t N_SscFireEventToClient(IPluginContext* ctx, const cell_t* params)
+        cell_t N_SscFireEventToClient(IPluginContext* pCtx, const cell_t* pParams)
         {
-            if (IGameEvent* event = ScriptEvent(ctx, params[2]))
-                Clients().FireEventToClient(CPlayerSlot(params[1]), event);
+            if (IGameEvent* event = ScriptEvent(pCtx, pParams[2]))
+                Clients().FireEventToClient(CPlayerSlot(pParams[1]), event);
             return 0;
         }
 
         // Disconnect(reason, internalReason): "" logs no reason, as the controller's does.
-        cell_t N_SscDisconnect(IPluginContext* ctx, const cell_t* params)
+        cell_t N_SscDisconnect(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const char* internalReason = LocalString(ctx, params[3]);
-            Clients().Disconnect(CPlayerSlot(params[1]), static_cast<ENetworkDisconnectionReason>(params[2]),
+            const char* internalReason = LocalString(pCtx, pParams[3]);
+            Clients().Disconnect(CPlayerSlot(pParams[1]), static_cast<ENetworkDisconnectionReason>(pParams[2]),
                                  internalReason && *internalReason ? internalReason : nullptr);
             return 0;
         }

@@ -55,7 +55,7 @@ namespace inlinehooks {
         void InitListeners();
         void DestructListeners();
     public:
-        KHook::Return<void> Hook_FireOutputInternal(CEntityIOOutput* pThis, CEntityInstance* pActivator, CEntityInstance* pCaller, void* variantValue, float delay, void* unk01, void* unk02);
+        KHook::Return<void> Hook_FireOutputInternal(CEntityIOOutput* pThis, CEntityInstance* pActivator, CEntityInstance* pCaller, void* pVariantValue, float flDelay, void* pUnk01, void* pUnk02);
     protected:
         // KHook hooks only come down in their destructor, so they live behind
         // plain pointers: new in the constructor, delete in DestructListeners().

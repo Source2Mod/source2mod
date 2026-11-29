@@ -64,31 +64,31 @@ namespace sourcepawn
 {
     namespace
     {
-        PluginId CallerId(IPluginContext* ctx)
+        PluginId CallerId(IPluginContext* pCtx)
         {
-            ScriptPlugin* plugin = ScriptPlugin::FromContext(ctx);
+            ScriptPlugin* plugin = ScriptPlugin::FromContext(pCtx);
             return plugin ? plugin->Id() : 0;
         }
 
-        IPluginFunction* Function(IPluginContext* ctx, cell_t id)
+        IPluginFunction* Function(IPluginContext* pCtx, cell_t nId)
         {
-            IPluginFunction* fn = ctx->GetFunctionById(static_cast<funcid_t>(id));
+            IPluginFunction* fn = pCtx->GetFunctionById(static_cast<funcid_t>(nId));
             if (!fn)
-                ctx->ThrowNativeError("Invalid function id (%X)", id);
+                pCtx->ThrowNativeError("Invalid function id (%X)", nId);
             return fn;
         }
 
-        uint64_t ReadMask(IPluginContext* ctx, cell_t addr)
+        uint64_t ReadMask(IPluginContext* pCtx, cell_t nAddr)
         {
             cell_t* m;
-            ctx->LocalToPhysAddr(addr, &m);
+            pCtx->LocalToPhysAddr(nAddr, &m);
             return static_cast<uint64_t>(static_cast<uint32_t>(m[0])) | (static_cast<uint64_t>(static_cast<uint32_t>(m[1])) << 32);
         }
 
-        void WriteMask(cell_t* m, uint64_t mask)
+        void WriteMask(cell_t* m, uint64_t nMask)
         {
-            m[0] = static_cast<cell_t>(static_cast<uint32_t>(mask));
-            m[1] = static_cast<cell_t>(static_cast<uint32_t>(mask >> 32));
+            m[0] = static_cast<cell_t>(static_cast<uint32_t>(nMask));
+            m[1] = static_cast<cell_t>(static_cast<uint32_t>(nMask >> 32));
         }
 
         ISource2ModNetworkMessages& NM()
@@ -128,60 +128,60 @@ namespace sourcepawn
             return t;
         }
 
-        cell_t NewNetMsg(void* msg, bool owned, PluginId owner, bool lent)
+        cell_t NewNetMsg(void* pMsg, bool bOwned, PluginId nOwner, bool bLent)
         {
             auto* obj = new NetMsg();
-            obj->msg = msg;
-            obj->owned = owned;
-            obj->owner = owner;
-            const cell_t h = Handles().Create(lent ? LentNetMsgType() : NetMsgType(), obj, owner);
+            obj->msg = pMsg;
+            obj->owned = bOwned;
+            obj->owner = nOwner;
+            const cell_t h = Handles().Create(bLent ? LentNetMsgType() : NetMsgType(), obj, nOwner);
             if (!h)
             {
                 obj->owned = false;
                 delete obj;
-                if (owned)
-                    NM().DeallocateNetMessage(msg);
+                if (bOwned)
+                    NM().DeallocateNetMessage(pMsg);
             }
             return h;
         }
 
-        NetMsg* MsgOf(IPluginContext* ctx, cell_t handle)
+        NetMsg* MsgOf(IPluginContext* pCtx, cell_t nHandle)
         {
-            auto* m = static_cast<NetMsg*>(ReadHandle(ctx, handle, NetMsgType()));
+            auto* m = static_cast<NetMsg*>(ReadHandle(pCtx, nHandle, NetMsgType()));
             if (m && !m->msg)
             {
-                ctx->ThrowNativeError("NetMessage %x is empty", handle);
+                pCtx->ThrowNativeError("NetMessage %x is empty", nHandle);
                 return nullptr;
             }
             return m;
         }
 
-        cell_t N_AllocateByID(IPluginContext* ctx, const cell_t* params)
+        cell_t N_AllocateByID(IPluginContext* pCtx, const cell_t* pParams)
         {
-            void* msg = NM().AllocateNetMessageByID(params[1]);
-            return msg ? NewNetMsg(msg, true, CallerId(ctx), false) : 0;
+            void* msg = NM().AllocateNetMessageByID(pParams[1]);
+            return msg ? NewNetMsg(msg, true, CallerId(pCtx), false) : 0;
         }
 
-        cell_t N_AllocateByName(IPluginContext* ctx, const cell_t* params)
+        cell_t N_AllocateByName(IPluginContext* pCtx, const cell_t* pParams)
         {
-            void* msg = NM().AllocateNetMessageByPartialName(LocalString(ctx, params[1]));
-            return msg ? NewNetMsg(msg, true, CallerId(ctx), false) : 0;
+            void* msg = NM().AllocateNetMessageByPartialName(LocalString(pCtx, pParams[1]));
+            return msg ? NewNetMsg(msg, true, CallerId(pCtx), false) : 0;
         }
 
-        cell_t N_Deallocate(IPluginContext* ctx, const cell_t* params)
+        cell_t N_Deallocate(IPluginContext* pCtx, const cell_t* pParams)
         {
-            if (!ReadHandle(ctx, params[1], NetMsgType()))
+            if (!ReadHandle(pCtx, pParams[1], NetMsgType()))
                 return 0;
-            const HandleError err = Handles().Free(params[1], CallerId(ctx));
+            const HandleError err = Handles().Free(pParams[1], CallerId(pCtx));
             if (err != HandleError::None)
-                return ReportHandleError(ctx, params[1], err);
+                return ReportHandleError(pCtx, pParams[1], err);
             return 0;
         }
 
-        cell_t N_HasField(IPluginContext* ctx, const cell_t* params)
+        cell_t N_HasField(IPluginContext* pCtx, const cell_t* pParams)
         {
-            NetMsg* m = MsgOf(ctx, params[1]);
-            return m && NM().HasField(m->msg, LocalString(ctx, params[2]));
+            NetMsg* m = MsgOf(pCtx, pParams[1]);
+            return m && NM().HasField(m->msg, LocalString(pCtx, pParams[2]));
         }
 
         // Scalars: Get(msg, field), GetRepeated(msg, field, index), Set(msg, field, v),
@@ -235,219 +235,219 @@ namespace sourcepawn
 #undef NETMSG_SCALAR
 
         // 64-bit fields as decimal text.
-        cell_t N_GetInt64(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GetInt64(IPluginContext* pCtx, const cell_t* pParams)
         {
-            if (NetMsg* m = MsgOf(ctx, params[1]))
-                ctx->StringToLocalUTF8(params[3], params[4], std::to_string(NM().GetInt64(m->msg, LocalString(ctx, params[2]))).c_str(), nullptr);
+            if (NetMsg* m = MsgOf(pCtx, pParams[1]))
+                pCtx->StringToLocalUTF8(pParams[3], pParams[4], std::to_string(NM().GetInt64(m->msg, LocalString(pCtx, pParams[2]))).c_str(), nullptr);
             return 0;
         }
 
-        cell_t N_SetInt64(IPluginContext* ctx, const cell_t* params)
+        cell_t N_SetInt64(IPluginContext* pCtx, const cell_t* pParams)
         {
-            if (NetMsg* m = MsgOf(ctx, params[1]))
-                NM().SetInt64(m->msg, LocalString(ctx, params[2]), strtoll(LocalString(ctx, params[3]), nullptr, 10));
+            if (NetMsg* m = MsgOf(pCtx, pParams[1]))
+                NM().SetInt64(m->msg, LocalString(pCtx, pParams[2]), strtoll(LocalString(pCtx, pParams[3]), nullptr, 10));
             return 0;
         }
 
-        cell_t N_AddInt64(IPluginContext* ctx, const cell_t* params)
+        cell_t N_AddInt64(IPluginContext* pCtx, const cell_t* pParams)
         {
-            if (NetMsg* m = MsgOf(ctx, params[1]))
-                NM().AddInt64(m->msg, LocalString(ctx, params[2]), strtoll(LocalString(ctx, params[3]), nullptr, 10));
+            if (NetMsg* m = MsgOf(pCtx, pParams[1]))
+                NM().AddInt64(m->msg, LocalString(pCtx, pParams[2]), strtoll(LocalString(pCtx, pParams[3]), nullptr, 10));
             return 0;
         }
 
-        cell_t N_GetUInt64(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GetUInt64(IPluginContext* pCtx, const cell_t* pParams)
         {
-            if (NetMsg* m = MsgOf(ctx, params[1]))
-                ctx->StringToLocalUTF8(params[3], params[4], std::to_string(NM().GetUInt64(m->msg, LocalString(ctx, params[2]))).c_str(), nullptr);
+            if (NetMsg* m = MsgOf(pCtx, pParams[1]))
+                pCtx->StringToLocalUTF8(pParams[3], pParams[4], std::to_string(NM().GetUInt64(m->msg, LocalString(pCtx, pParams[2]))).c_str(), nullptr);
             return 0;
         }
 
-        cell_t N_SetUInt64(IPluginContext* ctx, const cell_t* params)
+        cell_t N_SetUInt64(IPluginContext* pCtx, const cell_t* pParams)
         {
-            if (NetMsg* m = MsgOf(ctx, params[1]))
-                NM().SetUInt64(m->msg, LocalString(ctx, params[2]), strtoull(LocalString(ctx, params[3]), nullptr, 10));
+            if (NetMsg* m = MsgOf(pCtx, pParams[1]))
+                NM().SetUInt64(m->msg, LocalString(pCtx, pParams[2]), strtoull(LocalString(pCtx, pParams[3]), nullptr, 10));
             return 0;
         }
 
-        cell_t N_AddUInt64(IPluginContext* ctx, const cell_t* params)
+        cell_t N_AddUInt64(IPluginContext* pCtx, const cell_t* pParams)
         {
-            if (NetMsg* m = MsgOf(ctx, params[1]))
-                NM().AddUInt64(m->msg, LocalString(ctx, params[2]), strtoull(LocalString(ctx, params[3]), nullptr, 10));
+            if (NetMsg* m = MsgOf(pCtx, pParams[1]))
+                NM().AddUInt64(m->msg, LocalString(pCtx, pParams[2]), strtoull(LocalString(pCtx, pParams[3]), nullptr, 10));
             return 0;
         }
 
         // GetRepeatedInt64(msg, field, index, buffer, maxlen)
-        cell_t N_GetRepeatedInt64(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GetRepeatedInt64(IPluginContext* pCtx, const cell_t* pParams)
         {
-            if (NetMsg* m = MsgOf(ctx, params[1]))
-                ctx->StringToLocalUTF8(params[4], params[5], std::to_string(NM().GetRepeatedInt64(m->msg, LocalString(ctx, params[2]), params[3])).c_str(), nullptr);
+            if (NetMsg* m = MsgOf(pCtx, pParams[1]))
+                pCtx->StringToLocalUTF8(pParams[4], pParams[5], std::to_string(NM().GetRepeatedInt64(m->msg, LocalString(pCtx, pParams[2]), pParams[3])).c_str(), nullptr);
             return 0;
         }
 
         // SetRepeatedInt64(msg, field, index, value)
-        cell_t N_SetRepeatedInt64(IPluginContext* ctx, const cell_t* params)
+        cell_t N_SetRepeatedInt64(IPluginContext* pCtx, const cell_t* pParams)
         {
-            if (NetMsg* m = MsgOf(ctx, params[1]))
-                NM().SetRepeatedInt64(m->msg, LocalString(ctx, params[2]), params[3], strtoll(LocalString(ctx, params[4]), nullptr, 10));
+            if (NetMsg* m = MsgOf(pCtx, pParams[1]))
+                NM().SetRepeatedInt64(m->msg, LocalString(pCtx, pParams[2]), pParams[3], strtoll(LocalString(pCtx, pParams[4]), nullptr, 10));
             return 0;
         }
 
-        cell_t N_GetRepeatedUInt64(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GetRepeatedUInt64(IPluginContext* pCtx, const cell_t* pParams)
         {
-            if (NetMsg* m = MsgOf(ctx, params[1]))
-                ctx->StringToLocalUTF8(params[4], params[5], std::to_string(NM().GetRepeatedUInt64(m->msg, LocalString(ctx, params[2]), params[3])).c_str(), nullptr);
+            if (NetMsg* m = MsgOf(pCtx, pParams[1]))
+                pCtx->StringToLocalUTF8(pParams[4], pParams[5], std::to_string(NM().GetRepeatedUInt64(m->msg, LocalString(pCtx, pParams[2]), pParams[3])).c_str(), nullptr);
             return 0;
         }
 
-        cell_t N_SetRepeatedUInt64(IPluginContext* ctx, const cell_t* params)
+        cell_t N_SetRepeatedUInt64(IPluginContext* pCtx, const cell_t* pParams)
         {
-            if (NetMsg* m = MsgOf(ctx, params[1]))
-                NM().SetRepeatedUInt64(m->msg, LocalString(ctx, params[2]), params[3], strtoull(LocalString(ctx, params[4]), nullptr, 10));
+            if (NetMsg* m = MsgOf(pCtx, pParams[1]))
+                NM().SetRepeatedUInt64(m->msg, LocalString(pCtx, pParams[2]), pParams[3], strtoull(LocalString(pCtx, pParams[4]), nullptr, 10));
             return 0;
         }
 
-        cell_t N_GetString(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GetString(IPluginContext* pCtx, const cell_t* pParams)
         {
-            NetMsg* m = MsgOf(ctx, params[1]);
+            NetMsg* m = MsgOf(pCtx, pParams[1]);
             if (!m)
                 return 0;
             size_t written = 0;
-            ctx->StringToLocalUTF8(params[3], params[4], NM().GetString(m->msg, LocalString(ctx, params[2])).c_str(), &written);
+            pCtx->StringToLocalUTF8(pParams[3], pParams[4], NM().GetString(m->msg, LocalString(pCtx, pParams[2])).c_str(), &written);
             return static_cast<cell_t>(written);
         }
 
-        cell_t N_GetRepeatedString(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GetRepeatedString(IPluginContext* pCtx, const cell_t* pParams)
         {
-            NetMsg* m = MsgOf(ctx, params[1]);
+            NetMsg* m = MsgOf(pCtx, pParams[1]);
             if (!m)
                 return 0;
             size_t written = 0;
-            ctx->StringToLocalUTF8(params[4], params[5], NM().GetRepeatedString(m->msg, LocalString(ctx, params[2]), params[3]).c_str(), &written);
+            pCtx->StringToLocalUTF8(pParams[4], pParams[5], NM().GetRepeatedString(m->msg, LocalString(pCtx, pParams[2]), pParams[3]).c_str(), &written);
             return static_cast<cell_t>(written);
         }
 
-        cell_t N_SetString(IPluginContext* ctx, const cell_t* params)
+        cell_t N_SetString(IPluginContext* pCtx, const cell_t* pParams)
         {
-            if (NetMsg* m = MsgOf(ctx, params[1]))
-                NM().SetString(m->msg, LocalString(ctx, params[2]), LocalString(ctx, params[3]));
+            if (NetMsg* m = MsgOf(pCtx, pParams[1]))
+                NM().SetString(m->msg, LocalString(pCtx, pParams[2]), LocalString(pCtx, pParams[3]));
             return 0;
         }
 
-        cell_t N_SetRepeatedString(IPluginContext* ctx, const cell_t* params)
+        cell_t N_SetRepeatedString(IPluginContext* pCtx, const cell_t* pParams)
         {
-            if (NetMsg* m = MsgOf(ctx, params[1]))
-                NM().SetRepeatedString(m->msg, LocalString(ctx, params[2]), params[3], LocalString(ctx, params[4]));
+            if (NetMsg* m = MsgOf(pCtx, pParams[1]))
+                NM().SetRepeatedString(m->msg, LocalString(pCtx, pParams[2]), pParams[3], LocalString(pCtx, pParams[4]));
             return 0;
         }
 
-        cell_t N_AddString(IPluginContext* ctx, const cell_t* params)
+        cell_t N_AddString(IPluginContext* pCtx, const cell_t* pParams)
         {
-            if (NetMsg* m = MsgOf(ctx, params[1]))
-                NM().AddString(m->msg, LocalString(ctx, params[2]), LocalString(ctx, params[3]));
+            if (NetMsg* m = MsgOf(pCtx, pParams[1]))
+                NM().AddString(m->msg, LocalString(pCtx, pParams[2]), LocalString(pCtx, pParams[3]));
             return 0;
         }
 
-        void ToFloats(IPluginContext* ctx, cell_t addr, const float* v, int n)
+        void ToFloats(IPluginContext* pCtx, cell_t nAddr, const float* v, int n)
         {
             cell_t* out;
-            ctx->LocalToPhysAddr(addr, &out);
+            pCtx->LocalToPhysAddr(nAddr, &out);
             for (int i = 0; i < n; i++)
                 out[i] = sp_ftoc(v[i]);
         }
 
-        void FromFloats(IPluginContext* ctx, cell_t addr, float* v, int n)
+        void FromFloats(IPluginContext* pCtx, cell_t nAddr, float* v, int n)
         {
             cell_t* in;
-            ctx->LocalToPhysAddr(addr, &in);
+            pCtx->LocalToPhysAddr(nAddr, &in);
             for (int i = 0; i < n; i++)
                 v[i] = sp_ctof(in[i]);
         }
 
-        cell_t N_GetVector(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GetVector(IPluginContext* pCtx, const cell_t* pParams)
         {
-            if (NetMsg* m = MsgOf(ctx, params[1]))
+            if (NetMsg* m = MsgOf(pCtx, pParams[1]))
             {
-                const Vector v = NM().GetVector(m->msg, LocalString(ctx, params[2]));
+                const Vector v = NM().GetVector(m->msg, LocalString(pCtx, pParams[2]));
                 const float f[3] = { v.x, v.y, v.z };
-                ToFloats(ctx, params[3], f, 3);
+                ToFloats(pCtx, pParams[3], f, 3);
             }
             return 0;
         }
 
-        cell_t N_SetVector(IPluginContext* ctx, const cell_t* params)
+        cell_t N_SetVector(IPluginContext* pCtx, const cell_t* pParams)
         {
-            if (NetMsg* m = MsgOf(ctx, params[1]))
+            if (NetMsg* m = MsgOf(pCtx, pParams[1]))
             {
                 float f[3];
-                FromFloats(ctx, params[3], f, 3);
-                NM().SetVector(m->msg, LocalString(ctx, params[2]), Vector(f[0], f[1], f[2]));
+                FromFloats(pCtx, pParams[3], f, 3);
+                NM().SetVector(m->msg, LocalString(pCtx, pParams[2]), Vector(f[0], f[1], f[2]));
             }
             return 0;
         }
 
-        cell_t N_AddVector(IPluginContext* ctx, const cell_t* params)
+        cell_t N_AddVector(IPluginContext* pCtx, const cell_t* pParams)
         {
-            if (NetMsg* m = MsgOf(ctx, params[1]))
+            if (NetMsg* m = MsgOf(pCtx, pParams[1]))
             {
                 float f[3];
-                FromFloats(ctx, params[3], f, 3);
-                NM().AddVector(m->msg, LocalString(ctx, params[2]), Vector(f[0], f[1], f[2]));
+                FromFloats(pCtx, pParams[3], f, 3);
+                NM().AddVector(m->msg, LocalString(pCtx, pParams[2]), Vector(f[0], f[1], f[2]));
             }
             return 0;
         }
 
-        cell_t N_GetQAngle(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GetQAngle(IPluginContext* pCtx, const cell_t* pParams)
         {
-            if (NetMsg* m = MsgOf(ctx, params[1]))
+            if (NetMsg* m = MsgOf(pCtx, pParams[1]))
             {
-                const QAngle a = NM().GetQAngle(m->msg, LocalString(ctx, params[2]));
+                const QAngle a = NM().GetQAngle(m->msg, LocalString(pCtx, pParams[2]));
                 const float f[3] = { a.x, a.y, a.z };
-                ToFloats(ctx, params[3], f, 3);
+                ToFloats(pCtx, pParams[3], f, 3);
             }
             return 0;
         }
 
-        cell_t N_SetQAngle(IPluginContext* ctx, const cell_t* params)
+        cell_t N_SetQAngle(IPluginContext* pCtx, const cell_t* pParams)
         {
-            if (NetMsg* m = MsgOf(ctx, params[1]))
+            if (NetMsg* m = MsgOf(pCtx, pParams[1]))
             {
                 float f[3];
-                FromFloats(ctx, params[3], f, 3);
-                NM().SetQAngle(m->msg, LocalString(ctx, params[2]), QAngle(f[0], f[1], f[2]));
+                FromFloats(pCtx, pParams[3], f, 3);
+                NM().SetQAngle(m->msg, LocalString(pCtx, pParams[2]), QAngle(f[0], f[1], f[2]));
             }
             return 0;
         }
 
-        cell_t N_GetVector2D(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GetVector2D(IPluginContext* pCtx, const cell_t* pParams)
         {
-            if (NetMsg* m = MsgOf(ctx, params[1]))
+            if (NetMsg* m = MsgOf(pCtx, pParams[1]))
             {
-                const Vector2D v = NM().GetVector2D(m->msg, LocalString(ctx, params[2]));
+                const Vector2D v = NM().GetVector2D(m->msg, LocalString(pCtx, pParams[2]));
                 const float f[2] = { v.x, v.y };
-                ToFloats(ctx, params[3], f, 2);
+                ToFloats(pCtx, pParams[3], f, 2);
             }
             return 0;
         }
 
-        cell_t N_SetVector2D(IPluginContext* ctx, const cell_t* params)
+        cell_t N_SetVector2D(IPluginContext* pCtx, const cell_t* pParams)
         {
-            if (NetMsg* m = MsgOf(ctx, params[1]))
+            if (NetMsg* m = MsgOf(pCtx, pParams[1]))
             {
                 float f[2];
-                FromFloats(ctx, params[3], f, 2);
-                NM().SetVector2D(m->msg, LocalString(ctx, params[2]), Vector2D(f[0], f[1]));
+                FromFloats(pCtx, pParams[3], f, 2);
+                NM().SetVector2D(m->msg, LocalString(pCtx, pParams[2]), Vector2D(f[0], f[1]));
             }
             return 0;
         }
 
-        cell_t N_GetColor(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GetColor(IPluginContext* pCtx, const cell_t* pParams)
         {
-            if (NetMsg* m = MsgOf(ctx, params[1]))
+            if (NetMsg* m = MsgOf(pCtx, pParams[1]))
             {
-                const Color c = NM().GetColor(m->msg, LocalString(ctx, params[2]));
+                const Color c = NM().GetColor(m->msg, LocalString(pCtx, pParams[2]));
                 cell_t* out;
-                ctx->LocalToPhysAddr(params[3], &out);
+                pCtx->LocalToPhysAddr(pParams[3], &out);
                 out[0] = c.r();
                 out[1] = c.g();
                 out[2] = c.b();
@@ -456,41 +456,41 @@ namespace sourcepawn
             return 0;
         }
 
-        cell_t N_SetColor(IPluginContext* ctx, const cell_t* params)
+        cell_t N_SetColor(IPluginContext* pCtx, const cell_t* pParams)
         {
-            if (NetMsg* m = MsgOf(ctx, params[1]))
+            if (NetMsg* m = MsgOf(pCtx, pParams[1]))
             {
                 cell_t* in;
-                ctx->LocalToPhysAddr(params[3], &in);
-                NM().SetColor(m->msg, LocalString(ctx, params[2]), Color(in[0], in[1], in[2], in[3]));
+                pCtx->LocalToPhysAddr(pParams[3], &in);
+                NM().SetColor(m->msg, LocalString(pCtx, pParams[2]), Color(in[0], in[1], in[2], in[3]));
             }
             return 0;
         }
 
         // Repeated elements and Add for the vector types: GetRepeated(msg, field, index, out),
         // SetRepeated(msg, field, index, in), Add(msg, field, in).
-        void ToCells(IPluginContext* ctx, cell_t addr, const Vector2D& v)
+        void ToCells(IPluginContext* pCtx, cell_t nAddr, const Vector2D& v)
         {
             const float f[2] = { v.x, v.y };
-            ToFloats(ctx, addr, f, 2);
+            ToFloats(pCtx, nAddr, f, 2);
         }
 
-        void ToCells(IPluginContext* ctx, cell_t addr, const Vector& v)
+        void ToCells(IPluginContext* pCtx, cell_t nAddr, const Vector& v)
         {
             const float f[3] = { v.x, v.y, v.z };
-            ToFloats(ctx, addr, f, 3);
+            ToFloats(pCtx, nAddr, f, 3);
         }
 
-        void ToCells(IPluginContext* ctx, cell_t addr, const QAngle& a)
+        void ToCells(IPluginContext* pCtx, cell_t nAddr, const QAngle& a)
         {
             const float f[3] = { a.x, a.y, a.z };
-            ToFloats(ctx, addr, f, 3);
+            ToFloats(pCtx, nAddr, f, 3);
         }
 
-        void ToCells(IPluginContext* ctx, cell_t addr, const Color& c)
+        void ToCells(IPluginContext* pCtx, cell_t nAddr, const Color& c)
         {
             cell_t* out;
-            ctx->LocalToPhysAddr(addr, &out);
+            pCtx->LocalToPhysAddr(nAddr, &out);
             out[0] = c.r();
             out[1] = c.g();
             out[2] = c.b();
@@ -498,37 +498,37 @@ namespace sourcepawn
         }
 
         template <typename T>
-        T FromCells(IPluginContext* ctx, cell_t addr);
+        T FromCells(IPluginContext* pCtx, cell_t nAddr);
 
         template <>
-        Vector2D FromCells<Vector2D>(IPluginContext* ctx, cell_t addr)
+        Vector2D FromCells<Vector2D>(IPluginContext* pCtx, cell_t nAddr)
         {
             float f[2];
-            FromFloats(ctx, addr, f, 2);
+            FromFloats(pCtx, nAddr, f, 2);
             return Vector2D(f[0], f[1]);
         }
 
         template <>
-        Vector FromCells<Vector>(IPluginContext* ctx, cell_t addr)
+        Vector FromCells<Vector>(IPluginContext* pCtx, cell_t nAddr)
         {
             float f[3];
-            FromFloats(ctx, addr, f, 3);
+            FromFloats(pCtx, nAddr, f, 3);
             return Vector(f[0], f[1], f[2]);
         }
 
         template <>
-        QAngle FromCells<QAngle>(IPluginContext* ctx, cell_t addr)
+        QAngle FromCells<QAngle>(IPluginContext* pCtx, cell_t nAddr)
         {
             float f[3];
-            FromFloats(ctx, addr, f, 3);
+            FromFloats(pCtx, nAddr, f, 3);
             return QAngle(f[0], f[1], f[2]);
         }
 
         template <>
-        Color FromCells<Color>(IPluginContext* ctx, cell_t addr)
+        Color FromCells<Color>(IPluginContext* pCtx, cell_t nAddr)
         {
             cell_t* in;
-            ctx->LocalToPhysAddr(addr, &in);
+            pCtx->LocalToPhysAddr(nAddr, &in);
             return Color(in[0], in[1], in[2], in[3]);
         }
 
@@ -552,100 +552,100 @@ namespace sourcepawn
         NETMSG_VECTOR_REPEATED(Color, Color)
 #undef NETMSG_VECTOR_REPEATED
 
-        cell_t N_AddVector2D(IPluginContext* ctx, const cell_t* params)
+        cell_t N_AddVector2D(IPluginContext* pCtx, const cell_t* pParams)
         {
-            if (NetMsg* m = MsgOf(ctx, params[1]))
-                NM().AddVector2D(m->msg, LocalString(ctx, params[2]), FromCells<Vector2D>(ctx, params[3]));
+            if (NetMsg* m = MsgOf(pCtx, pParams[1]))
+                NM().AddVector2D(m->msg, LocalString(pCtx, pParams[2]), FromCells<Vector2D>(pCtx, pParams[3]));
             return 0;
         }
 
-        cell_t N_AddQAngle(IPluginContext* ctx, const cell_t* params)
+        cell_t N_AddQAngle(IPluginContext* pCtx, const cell_t* pParams)
         {
-            if (NetMsg* m = MsgOf(ctx, params[1]))
-                NM().AddQAngle(m->msg, LocalString(ctx, params[2]), FromCells<QAngle>(ctx, params[3]));
+            if (NetMsg* m = MsgOf(pCtx, pParams[1]))
+                NM().AddQAngle(m->msg, LocalString(pCtx, pParams[2]), FromCells<QAngle>(pCtx, pParams[3]));
             return 0;
         }
 
-        cell_t N_AddColor(IPluginContext* ctx, const cell_t* params)
+        cell_t N_AddColor(IPluginContext* pCtx, const cell_t* pParams)
         {
-            if (NetMsg* m = MsgOf(ctx, params[1]))
-                NM().AddColor(m->msg, LocalString(ctx, params[2]), FromCells<Color>(ctx, params[3]));
+            if (NetMsg* m = MsgOf(pCtx, pParams[1]))
+                NM().AddColor(m->msg, LocalString(pCtx, pParams[2]), FromCells<Color>(pCtx, pParams[3]));
             return 0;
         }
 
         // Bytes into a script buffer: the interface writes the whole field, so it
         // is sized first (a null out only measures). index -1 = not repeated.
-        cell_t CopyBytes(IPluginContext* ctx, void* msg, const char* field, int index, cell_t addr, cell_t maxlen)
+        cell_t CopyBytes(IPluginContext* pCtx, void* pMsg, const char* pszField, int nIndex, cell_t nAddr, cell_t nMaxlen)
         {
-            if (maxlen <= 0)
+            if (nMaxlen <= 0)
                 return 0;
-            const int size = index < 0 ? NM().GetBytes(nullptr, msg, field) : NM().GetRepeatedBytes(nullptr, msg, field, index);
+            const int size = nIndex < 0 ? NM().GetBytes(nullptr, pMsg, pszField) : NM().GetRepeatedBytes(nullptr, pMsg, pszField, nIndex);
             if (size <= 0)
                 return 0;
             std::vector<uint8_t> tmp(static_cast<size_t>(size));
-            const int n = index < 0 ? NM().GetBytes(tmp.data(), msg, field) : NM().GetRepeatedBytes(tmp.data(), msg, field, index);
+            const int n = nIndex < 0 ? NM().GetBytes(tmp.data(), pMsg, pszField) : NM().GetRepeatedBytes(tmp.data(), pMsg, pszField, nIndex);
             char* dest;
-            ctx->LocalToString(addr, &dest);
-            const int copy = std::min({ n, size, maxlen });
+            pCtx->LocalToString(nAddr, &dest);
+            const int copy = std::min({ n, size, nMaxlen });
             memcpy(dest, tmp.data(), static_cast<size_t>(std::max(copy, 0)));
             return copy;
         }
 
         // GetBytes(msg, field, char[] buffer, maxlen): raw bytes
-        cell_t N_GetBytes(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GetBytes(IPluginContext* pCtx, const cell_t* pParams)
         {
-            NetMsg* m = MsgOf(ctx, params[1]);
-            return m ? CopyBytes(ctx, m->msg, LocalString(ctx, params[2]), -1, params[3], params[4]) : 0;
+            NetMsg* m = MsgOf(pCtx, pParams[1]);
+            return m ? CopyBytes(pCtx, m->msg, LocalString(pCtx, pParams[2]), -1, pParams[3], pParams[4]) : 0;
         }
 
         // GetRepeatedBytes(msg, field, index, char[] buffer, maxlen)
-        cell_t N_GetRepeatedBytes(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GetRepeatedBytes(IPluginContext* pCtx, const cell_t* pParams)
         {
-            NetMsg* m = MsgOf(ctx, params[1]);
-            return m && params[3] >= 0 ? CopyBytes(ctx, m->msg, LocalString(ctx, params[2]), params[3], params[4], params[5]) : 0;
+            NetMsg* m = MsgOf(pCtx, pParams[1]);
+            return m && pParams[3] >= 0 ? CopyBytes(pCtx, m->msg, LocalString(pCtx, pParams[2]), pParams[3], pParams[4], pParams[5]) : 0;
         }
 
-        cell_t N_SetBytes(IPluginContext* ctx, const cell_t* params)
+        cell_t N_SetBytes(IPluginContext* pCtx, const cell_t* pParams)
         {
-            NetMsg* m = MsgOf(ctx, params[1]);
+            NetMsg* m = MsgOf(pCtx, pParams[1]);
             if (!m)
                 return 0;
             char* src;
-            ctx->LocalToString(params[3], &src);
-            NM().SetBytes(m->msg, LocalString(ctx, params[2]), src, params[4]);
+            pCtx->LocalToString(pParams[3], &src);
+            NM().SetBytes(m->msg, LocalString(pCtx, pParams[2]), src, pParams[4]);
             return 0;
         }
 
         // SetRepeatedBytes(msg, field, index, value, length)
-        cell_t N_SetRepeatedBytes(IPluginContext* ctx, const cell_t* params)
+        cell_t N_SetRepeatedBytes(IPluginContext* pCtx, const cell_t* pParams)
         {
-            NetMsg* m = MsgOf(ctx, params[1]);
+            NetMsg* m = MsgOf(pCtx, pParams[1]);
             if (!m)
                 return 0;
             char* src;
-            ctx->LocalToString(params[4], &src);
-            NM().SetRepeatedBytes(m->msg, LocalString(ctx, params[2]), params[3], src, params[5]);
+            pCtx->LocalToString(pParams[4], &src);
+            NM().SetRepeatedBytes(m->msg, LocalString(pCtx, pParams[2]), pParams[3], src, pParams[5]);
             return 0;
         }
 
         // AddBytes(msg, field, value, length)
-        cell_t N_AddBytes(IPluginContext* ctx, const cell_t* params)
+        cell_t N_AddBytes(IPluginContext* pCtx, const cell_t* pParams)
         {
-            NetMsg* m = MsgOf(ctx, params[1]);
+            NetMsg* m = MsgOf(pCtx, pParams[1]);
             if (!m)
                 return 0;
             char* src;
-            ctx->LocalToString(params[3], &src);
-            NM().AddBytes(m->msg, LocalString(ctx, params[2]), src, params[4]);
+            pCtx->LocalToString(pParams[3], &src);
+            NM().AddBytes(m->msg, LocalString(pCtx, pParams[2]), src, pParams[4]);
             return 0;
         }
 
-        cell_t Nested(IPluginContext* ctx, cell_t parentHandle, void* nested)
+        cell_t Nested(IPluginContext* pCtx, cell_t nParentHandle, void* pNested)
         {
-            auto* parent = static_cast<NetMsg*>(Handles().Read(parentHandle, NetMsgType()));
-            if (!parent || !nested)
+            auto* parent = static_cast<NetMsg*>(Handles().Read(nParentHandle, NetMsgType()));
+            if (!parent || !pNested)
                 return 0;
-            const cell_t h = NewNetMsg(nested, false, parent->owner, true);
+            const cell_t h = NewNetMsg(pNested, false, parent->owner, true);
             if (h)
             {
                 static_cast<NetMsg*>(Handles().Read(h, NetMsgType()))->gameOwned = parent->gameOwned;
@@ -654,72 +654,72 @@ namespace sourcepawn
             return h;
         }
 
-        cell_t N_GetNested(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GetNested(IPluginContext* pCtx, const cell_t* pParams)
         {
-            NetMsg* m = MsgOf(ctx, params[1]);
-            if (!m || (m->gameOwned && !NM().HasField(m->msg, LocalString(ctx, params[2]))))
+            NetMsg* m = MsgOf(pCtx, pParams[1]);
+            if (!m || (m->gameOwned && !NM().HasField(m->msg, LocalString(pCtx, pParams[2]))))
                 return 0;
-            return Nested(ctx, params[1], NM().GetNestedMessage(m->msg, LocalString(ctx, params[2])));
+            return Nested(pCtx, pParams[1], NM().GetNestedMessage(m->msg, LocalString(pCtx, pParams[2])));
         }
 
-        cell_t N_GetRepeatedNested(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GetRepeatedNested(IPluginContext* pCtx, const cell_t* pParams)
         {
-            NetMsg* m = MsgOf(ctx, params[1]);
-            return m ? Nested(ctx, params[1], NM().GetRepeatedNestedMessage(m->msg, LocalString(ctx, params[2]), params[3])) : 0;
+            NetMsg* m = MsgOf(pCtx, pParams[1]);
+            return m ? Nested(pCtx, pParams[1], NM().GetRepeatedNestedMessage(m->msg, LocalString(pCtx, pParams[2]), pParams[3])) : 0;
         }
 
-        cell_t N_AddNested(IPluginContext* ctx, const cell_t* params)
+        cell_t N_AddNested(IPluginContext* pCtx, const cell_t* pParams)
         {
-            NetMsg* m = MsgOf(ctx, params[1]);
-            return m ? Nested(ctx, params[1], NM().AddNestedMessage(m->msg, LocalString(ctx, params[2]))) : 0;
+            NetMsg* m = MsgOf(pCtx, pParams[1]);
+            return m ? Nested(pCtx, pParams[1], NM().AddNestedMessage(m->msg, LocalString(pCtx, pParams[2]))) : 0;
         }
 
-        cell_t N_GetRepeatedFieldSize(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GetRepeatedFieldSize(IPluginContext* pCtx, const cell_t* pParams)
         {
-            NetMsg* m = MsgOf(ctx, params[1]);
-            return m ? NM().GetRepeatedFieldSize(m->msg, LocalString(ctx, params[2])) : 0;
+            NetMsg* m = MsgOf(pCtx, pParams[1]);
+            return m ? NM().GetRepeatedFieldSize(m->msg, LocalString(pCtx, pParams[2])) : 0;
         }
 
-        cell_t N_ClearRepeatedField(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ClearRepeatedField(IPluginContext* pCtx, const cell_t* pParams)
         {
-            if (NetMsg* m = MsgOf(ctx, params[1]))
-                NM().ClearRepeatedField(m->msg, LocalString(ctx, params[2]));
+            if (NetMsg* m = MsgOf(pCtx, pParams[1]))
+                NM().ClearRepeatedField(m->msg, LocalString(pCtx, pParams[2]));
             return 0;
         }
 
-        cell_t N_Clear(IPluginContext* ctx, const cell_t* params)
+        cell_t N_Clear(IPluginContext* pCtx, const cell_t* pParams)
         {
-            if (NetMsg* m = MsgOf(ctx, params[1]))
+            if (NetMsg* m = MsgOf(pCtx, pParams[1]))
                 NM().Clear(m->msg);
             return 0;
         }
 
-        cell_t N_SendMessage(IPluginContext* ctx, const cell_t* params)
+        cell_t N_SendMessage(IPluginContext* pCtx, const cell_t* pParams)
         {
-            NetMsg* m = MsgOf(ctx, params[1]);
+            NetMsg* m = MsgOf(pCtx, pParams[1]);
             if (m && m->gameOwned)
-                return ctx->ThrowNativeError("This message belongs to the game and cannot be sent");
+                return pCtx->ThrowNativeError("This message belongs to the game and cannot be sent");
             if (m)
-                NM().SendMessage(m->msg, params[2], CPlayerSlot(params[3]));
+                NM().SendMessage(m->msg, pParams[2], CPlayerSlot(pParams[3]));
             return 0;
         }
 
         // SendMessageDirect(msg, slot, reliable): on the client's own channel, no game event system on the way.
-        cell_t N_SendMessageDirect(IPluginContext* ctx, const cell_t* params)
+        cell_t N_SendMessageDirect(IPluginContext* pCtx, const cell_t* pParams)
         {
-            NetMsg* m = MsgOf(ctx, params[1]);
+            NetMsg* m = MsgOf(pCtx, pParams[1]);
             if (m && m->gameOwned)
-                return ctx->ThrowNativeError("This message belongs to the game and cannot be sent");
-            return m && networkmessages::networkMessagesManager.SendMessageToClient(m->msg, CPlayerSlot(params[2]), params[0] < 3 || params[3]);
+                return pCtx->ThrowNativeError("This message belongs to the game and cannot be sent");
+            return m && networkmessages::networkMessagesManager.SendMessageToClient(m->msg, CPlayerSlot(pParams[2]), pParams[0] < 3 || pParams[3]);
         }
 
-        cell_t N_SendMessageToPlayers(IPluginContext* ctx, const cell_t* params)
+        cell_t N_SendMessageToPlayers(IPluginContext* pCtx, const cell_t* pParams)
         {
-            NetMsg* m = MsgOf(ctx, params[1]);
+            NetMsg* m = MsgOf(pCtx, pParams[1]);
             if (m && m->gameOwned)
-                return ctx->ThrowNativeError("This message belongs to the game and cannot be sent");
+                return pCtx->ThrowNativeError("This message belongs to the game and cannot be sent");
             if (m)
-                NM().SendMessageToPlayers(m->msg, params[2], ReadMask(ctx, params[3]));
+                NM().SendMessageToPlayers(m->msg, pParams[2], ReadMask(pCtx, pParams[3]));
             return 0;
         }
 
@@ -727,13 +727,13 @@ namespace sourcepawn
         struct LentMsg
         {
             cell_t handle;
-            LentMsg(void* msg, PluginId owner) : handle(NewNetMsg(msg, false, owner, true)) {}
+            LentMsg(void* pMsg, PluginId nOwner) : handle(NewNetMsg(pMsg, false, nOwner, true)) {}
             ~LentMsg() { Handles().Free(handle, 0, true); }
         };
 
-        Action ToAction(cell_t res)
+        Action ToAction(cell_t nRes)
         {
-            return static_cast<Action>(std::clamp<cell_t>(res, 0, 2));
+            return static_cast<Action>(std::clamp<cell_t>(nRes, 0, 2));
         }
 
         // The scripts' hook ids by kind: an Unhook* takes only an id of its own
@@ -752,18 +752,18 @@ namespace sourcepawn
         };
         std::map<Source2ModHookId, ScriptHook> g_hooks;
 
-        cell_t Remember(Source2ModHookId id, PluginId owner, HookKind kind)
+        cell_t Remember(Source2ModHookId nId, PluginId nOwner, HookKind eKind)
         {
-            if (id)
-                g_hooks[id] = { owner, kind };
-            return static_cast<cell_t>(id);
+            if (nId)
+                g_hooks[nId] = { nOwner, eKind };
+            return static_cast<cell_t>(nId);
         }
 
         /// Takes the id out of the script's hooks; false when it is not the caller's of that kind.
-        bool Forget(IPluginContext* ctx, cell_t id, HookKind kind)
+        bool Forget(IPluginContext* pCtx, cell_t nId, HookKind eKind)
         {
-            auto it = g_hooks.find(static_cast<Source2ModHookId>(id));
-            if (it == g_hooks.end() || it->second.kind != kind || it->second.owner != CallerId(ctx))
+            auto it = g_hooks.find(static_cast<Source2ModHookId>(nId));
+            if (it == g_hooks.end() || it->second.kind != eKind || it->second.owner != CallerId(pCtx))
                 return false;
             g_hooks.erase(it);
             return true;
@@ -771,82 +771,82 @@ namespace sourcepawn
 
         // The optional messageId of the Hook* natives; -1 (every message) for a
         // script compiled before it existed.
-        int OnlyMessage(const cell_t* params, int index)
+        int OnlyMessage(const cell_t* pParams, int nIndex)
         {
-            return params[0] >= index ? static_cast<int>(params[index]) : -1;
+            return pParams[0] >= nIndex ? static_cast<int>(pParams[nIndex]) : -1;
         }
 
-        cell_t N_HookServerMessage(IPluginContext* ctx, const cell_t* params)
+        cell_t N_HookServerMessage(IPluginContext* pCtx, const cell_t* pParams)
         {
-            IPluginFunction* fn = Function(ctx, params[1]);
+            IPluginFunction* fn = Function(pCtx, pParams[1]);
             if (!fn)
                 return 0;
-            const PluginId owner = CallerId(ctx);
-            const int only = OnlyMessage(params, 2);
-            NetMessageServerHook handler([fn, owner, only](uint64_t* clients, int messageId, void* msg) -> Action
+            const PluginId owner = CallerId(pCtx);
+            const int only = OnlyMessage(pParams, 2);
+            NetMessageServerHook handler([fn, owner, only](uint64_t* pClients, int nMessageId, void* pMsg) -> Action
             {
                 // Ahead of the handle and the call: an unwanted message costs
                 // a compare, not a trip through the VM.
-                if (only != -1 && messageId != only)
+                if (only != -1 && nMessageId != only)
                     return Action::Ignore;
-                LentMsg lent(msg, owner);
+                LentMsg lent(pMsg, owner);
                 cell_t mask[2];
-                WriteMask(mask, *clients);
+                WriteMask(mask, *pClients);
                 sp::CallArgs args;
                 args.PushArray(mask, 2, SM_PARAM_COPYBACK);
-                args.PushCell(messageId);
+                args.PushCell(nMessageId);
                 args.PushCell(lent.handle);
                 cell_t res = 0;
                 Invoke(fn, args, &res);
-                *clients = static_cast<uint64_t>(static_cast<uint32_t>(mask[0])) | (static_cast<uint64_t>(static_cast<uint32_t>(mask[1])) << 32);
+                *pClients = static_cast<uint64_t>(static_cast<uint32_t>(mask[0])) | (static_cast<uint64_t>(static_cast<uint32_t>(mask[1])) << 32);
                 return ToAction(res);
             });
             return Remember(networkmessages::networkMessagesManager.HookServerMessage(owner, std::move(handler)), owner, HookKind::ServerMessage);
         }
 
-        NetMessageClientHook ClientHook(IPluginFunction* fn, PluginId owner, int only)
+        NetMessageClientHook ClientHook(IPluginFunction* pFn, PluginId nOwner, int nOnly)
         {
-            return NetMessageClientHook([fn, owner, only](CPlayerSlot slot, int messageId, void* msg) -> Action
+            return NetMessageClientHook([pFn, nOwner, nOnly](CPlayerSlot slot, int nMessageId, void* pMsg) -> Action
             {
-                if (only != -1 && messageId != only)
+                if (nOnly != -1 && nMessageId != nOnly)
                     return Action::Ignore;
-                LentMsg lent(msg, owner);
+                LentMsg lent(pMsg, nOwner);
                 sp::CallArgs args;
                 args.PushCell(slot.Get());
-                args.PushCell(messageId);
+                args.PushCell(nMessageId);
                 args.PushCell(lent.handle);
                 cell_t res = 0;
-                Invoke(fn, args, &res);
+                Invoke(pFn, args, &res);
                 return ToAction(res);
             });
         }
 
-        cell_t N_HookClientMessage(IPluginContext* ctx, const cell_t* params)
+        cell_t N_HookClientMessage(IPluginContext* pCtx, const cell_t* pParams)
         {
-            IPluginFunction* fn = Function(ctx, params[1]);
+            IPluginFunction* fn = Function(pCtx, pParams[1]);
             if (!fn)
                 return 0;
-            const PluginId owner = CallerId(ctx);
-            return Remember(networkmessages::networkMessagesManager.HookClientMessage(owner, ClientHook(fn, owner, OnlyMessage(params, 2))), owner,
+            const PluginId owner = CallerId(pCtx);
+            return Remember(networkmessages::networkMessagesManager.HookClientMessage(owner, ClientHook(fn, owner, OnlyMessage(pParams, 2))), owner,
                             HookKind::ClientMessage);
         }
 
-        cell_t N_HookServerInternalMessage(IPluginContext* ctx, const cell_t* params)
+        cell_t N_HookServerInternalMessage(IPluginContext* pCtx, const cell_t* pParams)
         {
-            IPluginFunction* fn = Function(ctx, params[1]);
+            IPluginFunction* fn = Function(pCtx, pParams[1]);
             if (!fn)
                 return 0;
-            const PluginId owner = CallerId(ctx);
-            return Remember(networkmessages::networkMessagesManager.HookServerInternalMessage(owner, ClientHook(fn, owner, OnlyMessage(params, 2))), owner,
+            const PluginId owner = CallerId(pCtx);
+            return Remember(networkmessages::networkMessagesManager.HookServerInternalMessage(owner, ClientHook(fn, owner, OnlyMessage(pParams, 2))), owner,
                             HookKind::ServerInternalMessage);
         }
 
         template <HookKind KIND>
-        cell_t N_UnhookNetMessage(IPluginContext* ctx, const cell_t* params)
+        cell_t N_UnhookNetMessage(IPluginContext* pCtx, const cell_t* pParams)
         {
-            if (!Forget(ctx, params[1], KIND))
+            if (!Forget(pCtx, pParams[1], KIND))
                 return 0;
-            return networkmessages::networkMessagesManager.UnhookNetMessage(static_cast<Source2ModHookId>(params[1]));
+            return networkmessages::networkMessagesManager.UnhookNetMessage(static_cast<Source2ModHookId>(pParams[1]));
         }
 
         const sp_nativeinfo_t g_networkMessageNatives[] = {
@@ -938,23 +938,23 @@ namespace sourcepawn
         };
     }
 
-    void ForgetNetworkMessageHooks(PluginId id)
+    void ForgetNetworkMessageHooks(PluginId nId)
     {
         // The core has taken these down already (it unhooks by owner); only the
         // bookkeeping is left.
         for (auto it = g_hooks.begin(); it != g_hooks.end();)
-            it = it->second.owner == id ? g_hooks.erase(it) : std::next(it);
+            it = it->second.owner == nId ? g_hooks.erase(it) : std::next(it);
     }
 
-    void* NetMessagePointer(IPluginContext* ctx, cell_t handle)
+    void* NetMessagePointer(IPluginContext* pCtx, cell_t nHandle)
     {
-        NetMsg* m = MsgOf(ctx, handle);
+        NetMsg* m = MsgOf(pCtx, nHandle);
         return m ? m->msg : nullptr;
     }
 
-    cell_t LendGameMessage(void* msg, PluginId owner)
+    cell_t LendGameMessage(void* pMsg, PluginId nOwner)
     {
-        const cell_t h = NewNetMsg(msg, false, owner, true);
+        const cell_t h = NewNetMsg(pMsg, false, nOwner, true);
         if (h)
             static_cast<NetMsg*>(Handles().Read(h, NetMsgType()))->gameOwned = true;
         return h;

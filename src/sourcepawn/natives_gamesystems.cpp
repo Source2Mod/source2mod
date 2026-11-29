@@ -63,24 +63,24 @@ namespace sourcepawn
 {
     namespace
     {
-        PluginId CallerId(IPluginContext* ctx)
+        PluginId CallerId(IPluginContext* pCtx)
         {
-            ScriptPlugin* plugin = ScriptPlugin::FromContext(ctx);
+            ScriptPlugin* plugin = ScriptPlugin::FromContext(pCtx);
             return plugin ? plugin->Id() : 0;
         }
 
-        IPluginFunction* Function(IPluginContext* ctx, cell_t id)
+        IPluginFunction* Function(IPluginContext* pCtx, cell_t nId)
         {
-            IPluginFunction* fn = ctx->GetFunctionById(static_cast<funcid_t>(id));
+            IPluginFunction* fn = pCtx->GetFunctionById(static_cast<funcid_t>(nId));
             if (!fn)
-                ctx->ThrowNativeError("Invalid function id (%X)", id);
+                pCtx->ThrowNativeError("Invalid function id (%X)", nId);
             return fn;
         }
 
-        cell_t ToBuffer(IPluginContext* ctx, cell_t addr, cell_t maxlen, const char* value)
+        cell_t ToBuffer(IPluginContext* pCtx, cell_t nAddr, cell_t nMaxlen, const char* pszValue)
         {
             size_t written = 0;
-            ctx->StringToLocalUTF8(addr, maxlen, value ? value : "", &written);
+            pCtx->StringToLocalUTF8(nAddr, nMaxlen, pszValue ? pszValue : "", &written);
             return static_cast<cell_t>(written);
         }
 
@@ -104,9 +104,9 @@ namespace sourcepawn
             return t;
         }
 
-        ScriptGameSystem* SystemOf(IPluginContext* ctx, cell_t handle)
+        ScriptGameSystem* SystemOf(IPluginContext* pCtx, cell_t nHandle)
         {
-            return static_cast<ScriptGameSystem*>(ReadHandle(ctx, handle, SystemType()));
+            return static_cast<ScriptGameSystem*>(ReadHandle(pCtx, nHandle, SystemType()));
         }
 
         // The messages of the events being handled, innermost last; a
@@ -118,43 +118,43 @@ namespace sourcepawn
         };
         std::vector<Message> g_messages;
 
-        const Message* MessageOf(IPluginContext* ctx, cell_t token)
+        const Message* MessageOf(IPluginContext* pCtx, cell_t nToken)
         {
-            if (token < 1 || token > static_cast<cell_t>(g_messages.size()))
+            if (nToken < 1 || nToken > static_cast<cell_t>(g_messages.size()))
             {
-                ctx->ThrowNativeError("GameSystemMessage %d is not valid here (only inside its handler)", token);
+                pCtx->ThrowNativeError("GameSystemMessage %d is not valid here (only inside its handler)", nToken);
                 return nullptr;
             }
-            return &g_messages[token - 1];
+            return &g_messages[nToken - 1];
         }
 
-        cell_t N_SystemNew(IPluginContext* ctx, const cell_t* params)
+        cell_t N_SystemNew(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const PluginId owner = CallerId(ctx);
+            const PluginId owner = CallerId(pCtx);
             auto* s = new ScriptGameSystem();
-            s->id = gamesystems::gameSystemsManager.Create(owner, LocalString(ctx, params[1]));
+            s->id = gamesystems::gameSystemsManager.Create(owner, LocalString(pCtx, pParams[1]));
             s->handle = s->id ? Handles().Create(SystemType(), s, owner) : 0;
             if (!s->handle)
             {
                 gamesystems::gameSystemsManager.Destroy(s->id);
                 delete s;
-                return ctx->ThrowNativeError("Could not create the game system");
+                return pCtx->ThrowNativeError("Could not create the game system");
             }
             return s->handle;
         }
 
-        cell_t N_SystemHook(IPluginContext* ctx, const cell_t* params)
+        cell_t N_SystemHook(IPluginContext* pCtx, const cell_t* pParams)
         {
-            ScriptGameSystem* s = SystemOf(ctx, params[1]);
-            IPluginFunction* fn = s ? Function(ctx, params[3]) : nullptr;
+            ScriptGameSystem* s = SystemOf(pCtx, pParams[1]);
+            IPluginFunction* fn = s ? Function(pCtx, pParams[3]) : nullptr;
             if (!fn)
                 return 0;
 
-            const auto event = static_cast<GameSystemEvent>(params[2]);
+            const auto event = static_cast<GameSystemEvent>(pParams[2]);
             const cell_t handle = s->handle;
-            GameSystemHandler handler([fn, handle, event](const void* msg)
+            GameSystemHandler handler([fn, handle, event](const void* pMsg)
             {
-                g_messages.push_back({ event, msg });
+                g_messages.push_back({ event, pMsg });
                 sp::CallArgs args;
                 args.PushCell(handle);
                 args.PushCell(static_cast<cell_t>(event));
@@ -163,42 +163,42 @@ namespace sourcepawn
                 g_messages.pop_back();
             });
 
-            const Source2ModHookId id = gamesystems::gameSystemsManager.Hook(CallerId(ctx), s->id, event, std::move(handler));
+            const Source2ModHookId id = gamesystems::gameSystemsManager.Hook(CallerId(pCtx), s->id, event, std::move(handler));
             if (!id)
-                return ctx->ThrowNativeError("Event %d cannot be hooked", params[2]);
+                return pCtx->ThrowNativeError("Event %d cannot be hooked", pParams[2]);
             return id;
         }
 
-        cell_t N_SystemUnhook(IPluginContext* ctx, const cell_t* params)
+        cell_t N_SystemUnhook(IPluginContext* pCtx, const cell_t* pParams)
         {
-            if (!SystemOf(ctx, params[1]))
+            if (!SystemOf(pCtx, pParams[1]))
                 return 0;
-            return gamesystems::gameSystemsManager.Unhook(params[2]);
+            return gamesystems::gameSystemsManager.Unhook(pParams[2]);
         }
 
-        cell_t N_SystemRegister(IPluginContext* ctx, const cell_t* params)
+        cell_t N_SystemRegister(IPluginContext* pCtx, const cell_t* pParams)
         {
-            ScriptGameSystem* s = SystemOf(ctx, params[1]);
+            ScriptGameSystem* s = SystemOf(pCtx, pParams[1]);
             return s && gamesystems::gameSystemsManager.Register(s->id);
         }
 
-        cell_t N_SystemUnregister(IPluginContext* ctx, const cell_t* params)
+        cell_t N_SystemUnregister(IPluginContext* pCtx, const cell_t* pParams)
         {
-            ScriptGameSystem* s = SystemOf(ctx, params[1]);
+            ScriptGameSystem* s = SystemOf(pCtx, pParams[1]);
             return s && gamesystems::gameSystemsManager.Unregister(s->id);
         }
 
-        cell_t N_SystemIsRegistered(IPluginContext* ctx, const cell_t* params)
+        cell_t N_SystemIsRegistered(IPluginContext* pCtx, const cell_t* pParams)
         {
-            ScriptGameSystem* s = SystemOf(ctx, params[1]);
+            ScriptGameSystem* s = SystemOf(pCtx, pParams[1]);
             return s && gamesystems::gameSystemsManager.IsRegistered(s->id);
         }
 
         // ---- GameSystemMessage -------------------------------------------------------
 
-        cell_t N_MessageAddResource(IPluginContext* ctx, const cell_t* params)
+        cell_t N_MessageAddResource(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const Message* m = MessageOf(ctx, params[1]);
+            const Message* m = MessageOf(pCtx, pParams[1]);
             if (!m)
                 return 0;
 
@@ -208,28 +208,28 @@ namespace sourcepawn
             else if (m->event == GameSystemEvent::SpawnGroupPrecache)
                 manifest = static_cast<const EventSpawnGroupPrecache_t*>(m->msg)->m_pManifest;
             else
-                return ctx->ThrowNativeError("AddResource only works in BuildGameSessionManifest and SpawnGroupPrecache");
+                return pCtx->ThrowNativeError("AddResource only works in BuildGameSessionManifest and SpawnGroupPrecache");
 
             if (manifest)
-                manifest->AddResource(LocalString(ctx, params[2]));
+                manifest->AddResource(LocalString(pCtx, pParams[2]));
             return 0;
         }
 
-        cell_t N_MessageSpawnGroupHandle(IPluginContext* ctx, const cell_t* params)
+        cell_t N_MessageSpawnGroupHandle(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const Message* m = MessageOf(ctx, params[1]);
+            const Message* m = MessageOf(pCtx, pParams[1]);
             if (!m)
                 return 0;
             if (m->event == GameSystemEvent::SpawnGroupPrecache)
                 return static_cast<cell_t>(static_cast<const EventSpawnGroupPrecache_t*>(m->msg)->m_SpawnGroupHandle);
             if (m->event == GameSystemEvent::SpawnGroupUncache)
                 return static_cast<cell_t>(static_cast<const EventSpawnGroupUncache_t*>(m->msg)->m_SpawnGroupHandle);
-            return ctx->ThrowNativeError("SpawnGroupHandle only exists in SpawnGroupPrecache and SpawnGroupUncache");
+            return pCtx->ThrowNativeError("SpawnGroupHandle only exists in SpawnGroupPrecache and SpawnGroupUncache");
         }
 
-        cell_t N_MessageGetSpawnGroupName(IPluginContext* ctx, const cell_t* params)
+        cell_t N_MessageGetSpawnGroupName(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const Message* m = MessageOf(ctx, params[1]);
+            const Message* m = MessageOf(pCtx, pParams[1]);
             if (!m)
                 return 0;
             const char* name = nullptr;
@@ -238,8 +238,8 @@ namespace sourcepawn
             else if (m->event == GameSystemEvent::SpawnGroupUncache)
                 name = static_cast<const EventSpawnGroupUncache_t*>(m->msg)->m_SpawnGroupName.Get();
             else
-                return ctx->ThrowNativeError("GetSpawnGroupName only exists in SpawnGroupPrecache and SpawnGroupUncache");
-            return ToBuffer(ctx, params[2], params[3], name);
+                return pCtx->ThrowNativeError("GetSpawnGroupName only exists in SpawnGroupPrecache and SpawnGroupUncache");
+            return ToBuffer(pCtx, pParams[2], pParams[3], name);
         }
 
         // ---- Source2ModGameSystems -------------------------------------------------
@@ -249,9 +249,9 @@ namespace sourcepawn
             return gamesystems::gameSystemsManager.IsAvailable();
         }
 
-        cell_t N_GameSystemsFindByName(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GameSystemsFindByName(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return SchemaObjectForPointer(gamesystems::gameSystemsManager.FindByName(LocalString(ctx, params[1])));
+            return SchemaObjectForPointer(gamesystems::gameSystemsManager.FindByName(LocalString(pCtx, pParams[1])));
         }
 
         const sp_nativeinfo_t g_gameSystemNatives[] = {

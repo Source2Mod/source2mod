@@ -47,32 +47,32 @@ class PluginApi : public ISource2ModAPI
 {
 public:
     /// One per plugin (Load() gets its own); owner 0 is the core's.
-    explicit PluginApi(PluginId owner = 0) : m_owner(owner) {}
+    explicit PluginApi(PluginId nOwner = 0) : m_owner(nOwner) {}
 
     /// The plugin whose Load() is running: Source2ModFactory records what it
     /// asks for and names it in its messages. Null outside a Load().
-    static void SetLoadingPlugin(Source2ModPlugin* plugin);
+    static void SetLoadingPlugin(Source2ModPlugin* pPlugin);
 
     /// Whether Source2ModFactory() would hand an interface out, without its logging (ISource2ModFeatures).
-    static bool IsInterfaceServed(const char* iface);
+    static bool IsInterfaceServed(const char* pszIface);
 
     void Log(const char* msg, ...) override;
-    void ConPrint(const char* msg) override;
+    void ConPrint(const char* pszMsg) override;
     void ConPrintf(const char* fmt, ...) override;
 
     void AddListener(ISource2ModListener *pListener) override;
 
-    void* QueryInterface(CreateInterfaceFn fn, const char *iface, int min) override;
-    void* InterfaceSearch(CreateInterfaceFn fn, const char *iface, int max, int *ret) override;
-    int FormatIface(char iface[], size_t maxlength) override;
+    void* QueryInterface(CreateInterfaceFn pfnFn, const char *pszIface, int nMin) override;
+    void* InterfaceSearch(CreateInterfaceFn pfnFn, const char *pszIface, int nMax, int *pRet) override;
+    int FormatIface(char pszIface[], size_t nMaxlength) override;
 
-    CreateInterfaceFn GetEngineFactory(bool syn=true) override;
-    CreateInterfaceFn GetPhysicsFactory(bool syn=true) override;
-    CreateInterfaceFn GetFileSystemFactory(bool syn=true) override;
-    CreateInterfaceFn GetServerFactory(bool syn=true) override;
+    CreateInterfaceFn GetEngineFactory(bool bSyn=true) override;
+    CreateInterfaceFn GetPhysicsFactory(bool bSyn=true) override;
+    CreateInterfaceFn GetFileSystemFactory(bool bSyn=true) override;
+    CreateInterfaceFn GetServerFactory(bool bSyn=true) override;
 
-    void* Source2ModFactory(const char *iface, int *ret, PluginId *id) override;
-    void* MetaFactory(const char *iface, int *ret, PluginId *id) override;
+    void* Source2ModFactory(const char *iface, int *pRet, PluginId *pId) override;
+    void* MetaFactory(const char *pszIface, int *pRet, PluginId *pId) override;
 
     ISource2ModCommands* Commands() override;
     ISource2ModConVars* ConVars() override;
@@ -116,8 +116,8 @@ public:
 
     const char* GetBaseDir() override;
 
-    size_t Format(char *buffer, size_t maxlength, const char *format, ...) override;
-    size_t FormatArgs(char *buffer, size_t maxlength, const char *format, va_list ap) override;
+    size_t Format(char *pszBuffer, size_t nMaxlength, const char *pszFormat, ...) override;
+    size_t FormatArgs(char *pszBuffer, size_t nMaxlength, const char *pszFormat, va_list ap) override;
 
     bool FollowsServerGuidelines() override;
 

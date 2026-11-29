@@ -131,8 +131,8 @@ namespace addresses
         return FindEntityByName.RCast<CGameEntitySystem_FindEntityByName_t>();
     }
 
-    DynLibUtils::CModule& Addresses::GetOrLoadModule(void* ptr)
+    DynLibUtils::CModule& Addresses::GetOrLoadModule(void* pPtr)
     {
-        return modules::modulesManager.GetFromAddress(ptr)->Raw();
+        return modules::modulesManager.GetFromAddress(pPtr)->Raw();
     }
 }

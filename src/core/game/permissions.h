@@ -71,74 +71,74 @@ namespace permissions
         void OnGameFrame(bool) override { OnGameFrame(); }
 
         // ISource2ModPermissions
-        bool HasPermission(uint64 steamId, const char* permission) override;
-        bool PlayerHasPermission(CPlayerSlot slot, const char* permission) override;
-        bool CheckAccess(CPlayerSlot slot, const char* name, const char* defaultPermission) override;
-        bool InGroup(uint64 steamId, const char* group) override;
-        int GetImmunity(uint64 steamId) override;
+        bool HasPermission(uint64 nSteamId, const char* pszPermission) override;
+        bool PlayerHasPermission(CPlayerSlot slot, const char* pszPermission) override;
+        bool CheckAccess(CPlayerSlot slot, const char* pszName, const char* pszDefaultPermission) override;
+        bool InGroup(uint64 nSteamId, const char* pszGroup) override;
+        int GetImmunity(uint64 nSteamId) override;
         bool CanTarget(CPlayerSlot caller, CPlayerSlot target) override;
         uint64 GetPlayerSteamID(CPlayerSlot slot) override;
         bool IsPlayerAuthorized(CPlayerSlot slot) override;
 
-        void GrantPermission(uint64 steamId, const char* permission) override { return GrantPermission(PluginId(0), steamId, permission); }
-        void GrantPermission(PluginId owner, uint64 steamId, const char* permission);
-        void RevokePermission(uint64 steamId, const char* permission) override { return RevokePermission(PluginId(0), steamId, permission); }
-        void RevokePermission(PluginId owner, uint64 steamId, const char* permission);
-        void AddToGroup(uint64 steamId, const char* group) override { return AddToGroup(PluginId(0), steamId, group); }
-        void AddToGroup(PluginId owner, uint64 steamId, const char* group);
-        void RemoveFromGroup(uint64 steamId, const char* group) override { return RemoveFromGroup(PluginId(0), steamId, group); }
-        void RemoveFromGroup(PluginId owner, uint64 steamId, const char* group);
-        void SetImmunity(uint64 steamId, int immunity) override { return SetImmunity(PluginId(0), steamId, immunity); }
-        void SetImmunity(PluginId owner, uint64 steamId, int immunity);
-        void ClearPlayer(uint64 steamId) override { return ClearPlayer(PluginId(0), steamId); }
-        void ClearPlayer(PluginId owner, uint64 steamId);
+        void GrantPermission(uint64 nSteamId, const char* pszPermission) override { return GrantPermission(PluginId(0), nSteamId, pszPermission); }
+        void GrantPermission(PluginId nOwner, uint64 nSteamId, const char* pszPermission);
+        void RevokePermission(uint64 nSteamId, const char* pszPermission) override { return RevokePermission(PluginId(0), nSteamId, pszPermission); }
+        void RevokePermission(PluginId nOwner, uint64 nSteamId, const char* pszPermission);
+        void AddToGroup(uint64 nSteamId, const char* pszGroup) override { return AddToGroup(PluginId(0), nSteamId, pszGroup); }
+        void AddToGroup(PluginId nOwner, uint64 nSteamId, const char* pszGroup);
+        void RemoveFromGroup(uint64 nSteamId, const char* pszGroup) override { return RemoveFromGroup(PluginId(0), nSteamId, pszGroup); }
+        void RemoveFromGroup(PluginId nOwner, uint64 nSteamId, const char* pszGroup);
+        void SetImmunity(uint64 nSteamId, int nImmunity) override { return SetImmunity(PluginId(0), nSteamId, nImmunity); }
+        void SetImmunity(PluginId nOwner, uint64 nSteamId, int nImmunity);
+        void ClearPlayer(uint64 nSteamId) override { return ClearPlayer(PluginId(0), nSteamId); }
+        void ClearPlayer(PluginId nOwner, uint64 nSteamId);
 
-        void CreateGroup(const char* group, int immunity) override { return CreateGroup(PluginId(0), group, immunity); }
-        void CreateGroup(PluginId owner, const char* group, int immunity);
-        void DeleteGroup(const char* group) override { return DeleteGroup(PluginId(0), group); }
-        void DeleteGroup(PluginId owner, const char* group);
-        void AddGroupPermission(const char* group, const char* permission) override { return AddGroupPermission(PluginId(0), group, permission); }
-        void AddGroupPermission(PluginId owner, const char* group, const char* permission);
-        void RemoveGroupPermission(const char* group, const char* permission) override { return RemoveGroupPermission(PluginId(0), group, permission); }
-        void RemoveGroupPermission(PluginId owner, const char* group, const char* permission);
-        void AddGroupParent(const char* group, const char* parent) override { return AddGroupParent(PluginId(0), group, parent); }
-        void AddGroupParent(PluginId owner, const char* group, const char* parent);
-        void RemoveGroupParent(const char* group, const char* parent) override { return RemoveGroupParent(PluginId(0), group, parent); }
-        void RemoveGroupParent(PluginId owner, const char* group, const char* parent);
+        void CreateGroup(const char* pszGroup, int nImmunity) override { return CreateGroup(PluginId(0), pszGroup, nImmunity); }
+        void CreateGroup(PluginId nOwner, const char* pszGroup, int nImmunity);
+        void DeleteGroup(const char* pszGroup) override { return DeleteGroup(PluginId(0), pszGroup); }
+        void DeleteGroup(PluginId nOwner, const char* pszGroup);
+        void AddGroupPermission(const char* pszGroup, const char* pszPermission) override { return AddGroupPermission(PluginId(0), pszGroup, pszPermission); }
+        void AddGroupPermission(PluginId nOwner, const char* pszGroup, const char* pszPermission);
+        void RemoveGroupPermission(const char* pszGroup, const char* pszPermission) override { return RemoveGroupPermission(PluginId(0), pszGroup, pszPermission); }
+        void RemoveGroupPermission(PluginId nOwner, const char* pszGroup, const char* pszPermission);
+        void AddGroupParent(const char* pszGroup, const char* pszParent) override { return AddGroupParent(PluginId(0), pszGroup, pszParent); }
+        void AddGroupParent(PluginId nOwner, const char* pszGroup, const char* pszParent);
+        void RemoveGroupParent(const char* pszGroup, const char* pszParent) override { return RemoveGroupParent(PluginId(0), pszGroup, pszParent); }
+        void RemoveGroupParent(PluginId nOwner, const char* pszGroup, const char* pszParent);
 
         Source2ModAccessDeniedHandlerId SetAccessDeniedHandler(AccessDeniedHandler handler) override { return SetAccessDeniedHandler(PluginId(0), std::move(handler)); }
-        Source2ModAccessDeniedHandlerId SetAccessDeniedHandler(PluginId owner, AccessDeniedHandler handler);
-        bool ClearAccessDeniedHandler(Source2ModAccessDeniedHandlerId id) override;
+        Source2ModAccessDeniedHandlerId SetAccessDeniedHandler(PluginId nOwner, AccessDeniedHandler handler);
+        bool ClearAccessDeniedHandler(Source2ModAccessDeniedHandlerId nId) override;
 
         // Core side
-        bool Init(char* error, size_t maxlen) override;
+        bool Init(char* pszError, size_t nMaxlen) override;
         void Shutdown() override;
 
         /// Re-reads permissions.json into the file's layer. False with `error` when it does not parse.
-        bool LoadFile(std::string& error);
+        bool LoadFile(std::string& strError);
         /// Re-reads SteamAuthMode and AccessDeniedMessage from core.json.
         void ApplyCoreConfig();
 
         /// The permission a command needs: its "Overrides" entry, else what it was registered with.
-        std::string CommandPermission(const std::string& command, const std::string& registered) const;
+        std::string CommandPermission(const std::string& strCommand, const std::string& strRegistered) const;
 
         /// Tells a refused player so: the plugin handler set last, else the core's line.
-        void Deny(const Source2ModCommandContext& ctx, const Source2ModCommandArgs& args, const std::string& permission);
+        void Deny(const Source2ModCommandContext& ctx, const Source2ModCommandArgs& args, const std::string& strPermission);
 
-        void OnClientPutInServer(CPlayerSlot slot, int type, uint64 xuid) override;
+        void OnClientPutInServer(CPlayerSlot slot, int nType, uint64 nXuid) override;
         void OnClientDisconnectPost(CPlayerSlot slot) override;
         void OnGameFrame();
         void OnSteamAPIActivated() override;
         void OnSteamAPIDeactivated() override;
 
-        void RemoveAllForPlugin(PluginId id) override;
+        void RemoveAllForPlugin(PluginId nId) override;
 
         /// For "s2m admins": one line per connected player, and what one SteamID holds.
         std::vector<std::string> DescribePlayers();
-        std::vector<std::string> DescribeSteamID(uint64 steamId);
+        std::vector<std::string> DescribeSteamID(uint64 nSteamId);
 
         /// "76561198...", "STEAM_1:0:123", "[U:1:246]"; 0 when it is none of them.
-        static uint64 ParseSteamID(const std::string& text);
+        static uint64 ParseSteamID(const std::string& strText);
 
     private:
         struct GroupDef
@@ -181,15 +181,15 @@ namespace permissions
             uint64 steamId = 0;     // what it is checked under now
         };
 
-        const Effective& Resolve(uint64 steamId);
-        static bool Matches(const std::vector<std::string>& held, const std::string& permission);
+        const Effective& Resolve(uint64 nSteamId);
+        static bool Matches(const std::vector<std::string>& held, const std::string& strPermission);
 
-        Layer& LayerOf(PluginId owner) { return m_layers[owner]; }
-        void Changed(uint64 steamId);
+        Layer& LayerOf(PluginId nOwner) { return m_layers[nOwner]; }
+        void Changed(uint64 nSteamId);
         void ChangedAll();
 
         bool UsesClaimedSteamID() const;
-        void Authorize(int slot);
+        void Authorize(int nSlot);
         void OnValidateAuthTicket(ValidateAuthTicketResponse_t* response);
 
         SlotState* Slot(CPlayerSlot slot);
@@ -200,10 +200,10 @@ namespace permissions
         // permissions.json, on the configs manager. Validate builds the layer
         // (a file that does not build is refused and the old one stays),
         // Changed commits it.
-        bool OnConfigValidate(ISource2ModConfig* config, const ISource2ModJSONValue* root, char* error, size_t maxlen) override;
-        void OnConfigChanged(ISource2ModConfig* config, ConfigChange reason) override;
-        bool Build(const ISource2ModJSONValue* root, Layer& layer, std::unordered_map<std::string, std::string>& overrides,
-                   std::string& error);
+        bool OnConfigValidate(ISource2ModConfig* pConfig, const ISource2ModJSONValue* pRoot, char* pszError, size_t nMaxlen) override;
+        void OnConfigChanged(ISource2ModConfig* pConfig, ConfigChange eReason) override;
+        bool Build(const ISource2ModJSONValue* pRoot, Layer& layer, std::unordered_map<std::string, std::string>& overrides,
+                   std::string& strError);
 
         ISource2ModConfig* m_pConfig = nullptr;
         Layer m_pendingLayer;

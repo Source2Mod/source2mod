@@ -52,7 +52,7 @@ namespace scheduler
 {
     void Init();
     void Shutdown();
-    void Tick(bool simulating = true);
+    void Tick(bool bSimulating = true);
     void RemoveMapChangeTimers();
 
     class Scheduler : public ISource2ModScheduler, public appsystem::ISource2ModAppSystem
@@ -61,31 +61,31 @@ namespace scheduler
         appsystem::SystemId GetSystemId() const override { return appsystem::SystemId::Scheduler; }
         bool Init(char*, size_t) override { scheduler::Init(); return true; }
         void Shutdown() override { scheduler::Shutdown(); }
-        void OnGameFrame(bool simulating) override { Tick(simulating); }
+        void OnGameFrame(bool bSimulating) override { Tick(bSimulating); }
 
         void NextFrame(TimerCallback task) override
         {
             NextFrameFor(PluginId(0), std::move(task));
         }
-        void NextFrameFor(PluginId owner, TimerCallback task)
+        void NextFrameFor(PluginId nOwner, TimerCallback task)
         {
-            NextFrame(owner, std::function<void()>([task = std::move(task)]() { task(); }));
+            NextFrame(nOwner, std::function<void()>([task = std::move(task)]() { task(); }));
         }
-        Timer* AddTimer(float interval, TimerCallback callback, int flags = 0) override
+        Timer* AddTimer(float flInterval, TimerCallback callback, int nFlags = 0) override
         {
             const PluginId owner = PluginId(0);
-            return AddTimer(owner, interval, std::move(callback), flags);
+            return AddTimer(owner, flInterval, std::move(callback), nFlags);
         }
 
         // The same with the owner spelled out: what the calls above resolve
         // to, and what the core itself calls.
-        void NextFrame(PluginId owner, std::function<void()>&& task);
-        Timer* AddTimer(PluginId owner, float interval, TimerCallback callback, int flags = 0);
-        void KillTimer(Timer* timer) override;
+        void NextFrame(PluginId nOwner, std::function<void()>&& task);
+        Timer* AddTimer(PluginId nOwner, float flInterval, TimerCallback callback, int nFlags = 0);
+        void KillTimer(Timer* pTimer) override;
 
         /// Drops every timer and pending next-frame task this plugin owns.
         /// Called while its library is still mapped -- see Timer::Owner.
-        void RemoveAllForPlugin(PluginId id) override;
+        void RemoveAllForPlugin(PluginId nId) override;
     };
 
     extern Scheduler schedulerManager;

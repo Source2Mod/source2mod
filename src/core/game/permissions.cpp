@@ -50,6 +50,7 @@
 #include <tier0_strtools.h>
 
 #include "config_defaults_gen.h"
+#include "utils/format.h"
 
 #include <algorithm>
 #include <cctype>
@@ -70,16 +71,16 @@ namespace permissions
 
         constexpr const char* kDefaultDeniedMessage = "You do not have access to this command.";
 
-        std::string Lower(const char* text)
+        std::string Lower(const char* pszText)
         {
-            std::string out = text ? text : "";
+            std::string out = pszText ? pszText : "";
             std::transform(out.begin(), out.end(), out.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
             return out;
         }
 
-        bool IsValidSlot(int slot)
+        bool IsValidSlot(int nSlot)
         {
-            return slot >= 0 && slot < ABSOLUTE_PLAYER_LIMIT;
+            return nSlot >= 0 && nSlot < ABSOLUTE_PLAYER_LIMIT;
         }
     }
 
@@ -100,38 +101,38 @@ namespace permissions
     ========================= */
 
     // "a.b.*" holds "a.b" and everything below it, never "a.bc"; "*" holds all.
-    bool PermissionsManager::Matches(const std::vector<std::string>& held, const std::string& permission)
+    bool PermissionsManager::Matches(const std::vector<std::string>& held, const std::string& strPermission)
     {
         for (const std::string& h : held)
         {
-            if (h == "*" || h == permission)
+            if (h == "*" || h == strPermission)
                 return true;
 
             if (h.size() >= 2 && h.compare(h.size() - 2, 2, ".*") == 0)
             {
                 const size_t baseLen = h.size() - 2;
-                if (permission.compare(0, baseLen, h, 0, baseLen) == 0
-                    && (permission.size() == baseLen || permission[baseLen] == '.'))
+                if (strPermission.compare(0, baseLen, h, 0, baseLen) == 0
+                    && (strPermission.size() == baseLen || strPermission[baseLen] == '.'))
                     return true;
             }
         }
         return false;
     }
 
-    const PermissionsManager::Effective& PermissionsManager::Resolve(uint64 steamId)
+    const PermissionsManager::Effective& PermissionsManager::Resolve(uint64 nSteamId)
     {
-        if (auto it = m_cache.find(steamId); it != m_cache.end())
+        if (auto it = m_cache.find(nSteamId); it != m_cache.end())
             return it->second;
 
         Effective eff;
         std::set<std::string> held;
         std::vector<std::string> pending{ kDefaultGroup };
 
-        if (steamId != 0)
+        if (nSteamId != 0)
         {
             for (const auto& [owner, layer] : m_layers)
             {
-                auto pit = layer.players.find(steamId);
+                auto pit = layer.players.find(nSteamId);
                 if (pit == layer.players.end())
                     continue;
 
@@ -167,13 +168,13 @@ namespace permissions
         eff.root = held.contains("*");
         eff.permissions.assign(held.begin(), held.end());
 
-        return m_cache.emplace(steamId, std::move(eff)).first->second;
+        return m_cache.emplace(nSteamId, std::move(eff)).first->second;
     }
 
-    void PermissionsManager::Changed(uint64 steamId)
+    void PermissionsManager::Changed(uint64 nSteamId)
     {
         m_cache.clear();
-        pluginManager.OnPermissionsChanged(steamId);
+        pluginManager.OnPermissionsChanged(nSteamId);
     }
 
     // A change that can touch anybody goes out once, on the next frame: a
@@ -188,43 +189,43 @@ namespace permissions
     Checks
     ========================= */
 
-    bool PermissionsManager::HasPermission(uint64 steamId, const char* permission)
+    bool PermissionsManager::HasPermission(uint64 nSteamId, const char* pszPermission)
     {
-        if (!permission || !*permission)
+        if (!pszPermission || !*pszPermission)
             return true;
 
-        return Matches(Resolve(steamId).permissions, Lower(permission));
+        return Matches(Resolve(nSteamId).permissions, Lower(pszPermission));
     }
 
-    bool PermissionsManager::PlayerHasPermission(CPlayerSlot slot, const char* permission)
+    bool PermissionsManager::PlayerHasPermission(CPlayerSlot slot, const char* pszPermission)
     {
         if (!slot.IsValid())
             return true;
 
-        return HasPermission(GetPlayerSteamID(slot), permission);
+        return HasPermission(GetPlayerSteamID(slot), pszPermission);
     }
 
-    std::string PermissionsManager::CommandPermission(const std::string& command, const std::string& registered) const
+    std::string PermissionsManager::CommandPermission(const std::string& strCommand, const std::string& strRegistered) const
     {
-        if (auto it = m_overrides.find(Lower(command.c_str())); it != m_overrides.end())
+        if (auto it = m_overrides.find(Lower(strCommand.c_str())); it != m_overrides.end())
             return it->second;
-        return registered;
+        return strRegistered;
     }
 
-    bool PermissionsManager::CheckAccess(CPlayerSlot slot, const char* name, const char* defaultPermission)
+    bool PermissionsManager::CheckAccess(CPlayerSlot slot, const char* pszName, const char* pszDefaultPermission)
     {
-        const std::string permission = CommandPermission(name ? name : "", defaultPermission ? defaultPermission : "");
+        const std::string permission = CommandPermission(pszName ? pszName : "", pszDefaultPermission ? pszDefaultPermission : "");
         return PlayerHasPermission(slot, permission.c_str());
     }
 
-    bool PermissionsManager::InGroup(uint64 steamId, const char* group)
+    bool PermissionsManager::InGroup(uint64 nSteamId, const char* pszGroup)
     {
-        return Resolve(steamId).groups.contains(Lower(group));
+        return Resolve(nSteamId).groups.contains(Lower(pszGroup));
     }
 
-    int PermissionsManager::GetImmunity(uint64 steamId)
+    int PermissionsManager::GetImmunity(uint64 nSteamId)
     {
-        return Resolve(steamId).immunity;
+        return Resolve(nSteamId).immunity;
     }
 
     bool PermissionsManager::CanTarget(CPlayerSlot caller, CPlayerSlot target)
@@ -261,119 +262,119 @@ namespace permissions
     Players
     ========================= */
 
-    void PermissionsManager::GrantPermission(PluginId owner, uint64 steamId, const char* permission)
+    void PermissionsManager::GrantPermission(PluginId nOwner, uint64 nSteamId, const char* pszPermission)
     {
-        if (!steamId || !permission || !*permission)
+        if (!nSteamId || !pszPermission || !*pszPermission)
             return;
 
-        if (LayerOf(owner).players[steamId].permissions.insert(Lower(permission)).second)
-            Changed(steamId);
+        if (LayerOf(nOwner).players[nSteamId].permissions.insert(Lower(pszPermission)).second)
+            Changed(nSteamId);
     }
 
-    void PermissionsManager::RevokePermission(PluginId owner, uint64 steamId, const char* permission)
+    void PermissionsManager::RevokePermission(PluginId nOwner, uint64 nSteamId, const char* pszPermission)
     {
-        auto lit = m_layers.find(owner);
+        auto lit = m_layers.find(nOwner);
         if (lit == m_layers.end())
             return;
 
-        auto pit = lit->second.players.find(steamId);
-        if (pit != lit->second.players.end() && pit->second.permissions.erase(Lower(permission)))
-            Changed(steamId);
+        auto pit = lit->second.players.find(nSteamId);
+        if (pit != lit->second.players.end() && pit->second.permissions.erase(Lower(pszPermission)))
+            Changed(nSteamId);
     }
 
-    void PermissionsManager::AddToGroup(PluginId owner, uint64 steamId, const char* group)
+    void PermissionsManager::AddToGroup(PluginId nOwner, uint64 nSteamId, const char* pszGroup)
     {
-        if (!steamId || !group || !*group)
+        if (!nSteamId || !pszGroup || !*pszGroup)
             return;
 
-        if (LayerOf(owner).players[steamId].groups.insert(Lower(group)).second)
-            Changed(steamId);
+        if (LayerOf(nOwner).players[nSteamId].groups.insert(Lower(pszGroup)).second)
+            Changed(nSteamId);
     }
 
-    void PermissionsManager::RemoveFromGroup(PluginId owner, uint64 steamId, const char* group)
+    void PermissionsManager::RemoveFromGroup(PluginId nOwner, uint64 nSteamId, const char* pszGroup)
     {
-        auto lit = m_layers.find(owner);
+        auto lit = m_layers.find(nOwner);
         if (lit == m_layers.end())
             return;
 
-        auto pit = lit->second.players.find(steamId);
-        if (pit != lit->second.players.end() && pit->second.groups.erase(Lower(group)))
-            Changed(steamId);
+        auto pit = lit->second.players.find(nSteamId);
+        if (pit != lit->second.players.end() && pit->second.groups.erase(Lower(pszGroup)))
+            Changed(nSteamId);
     }
 
-    void PermissionsManager::SetImmunity(PluginId owner, uint64 steamId, int immunity)
+    void PermissionsManager::SetImmunity(PluginId nOwner, uint64 nSteamId, int nImmunity)
     {
-        if (!steamId)
+        if (!nSteamId)
             return;
 
-        LayerOf(owner).players[steamId].immunity = immunity;
-        Changed(steamId);
+        LayerOf(nOwner).players[nSteamId].immunity = nImmunity;
+        Changed(nSteamId);
     }
 
-    void PermissionsManager::ClearPlayer(PluginId owner, uint64 steamId)
+    void PermissionsManager::ClearPlayer(PluginId nOwner, uint64 nSteamId)
     {
-        auto lit = m_layers.find(owner);
-        if (lit != m_layers.end() && lit->second.players.erase(steamId))
-            Changed(steamId);
+        auto lit = m_layers.find(nOwner);
+        if (lit != m_layers.end() && lit->second.players.erase(nSteamId))
+            Changed(nSteamId);
     }
 
     /* =========================
     Groups
     ========================= */
 
-    void PermissionsManager::CreateGroup(PluginId owner, const char* group, int immunity)
+    void PermissionsManager::CreateGroup(PluginId nOwner, const char* pszGroup, int nImmunity)
     {
-        if (!group || !*group)
+        if (!pszGroup || !*pszGroup)
             return;
 
-        LayerOf(owner).groups[Lower(group)].immunity = immunity;
+        LayerOf(nOwner).groups[Lower(pszGroup)].immunity = nImmunity;
         Changed(0);
     }
 
-    void PermissionsManager::DeleteGroup(PluginId owner, const char* group)
+    void PermissionsManager::DeleteGroup(PluginId nOwner, const char* pszGroup)
     {
-        auto lit = m_layers.find(owner);
-        if (lit != m_layers.end() && lit->second.groups.erase(Lower(group)))
+        auto lit = m_layers.find(nOwner);
+        if (lit != m_layers.end() && lit->second.groups.erase(Lower(pszGroup)))
             Changed(0);
     }
 
-    void PermissionsManager::AddGroupPermission(PluginId owner, const char* group, const char* permission)
+    void PermissionsManager::AddGroupPermission(PluginId nOwner, const char* pszGroup, const char* pszPermission)
     {
-        if (!group || !*group || !permission || !*permission)
+        if (!pszGroup || !*pszGroup || !pszPermission || !*pszPermission)
             return;
 
-        if (LayerOf(owner).groups[Lower(group)].permissions.insert(Lower(permission)).second)
+        if (LayerOf(nOwner).groups[Lower(pszGroup)].permissions.insert(Lower(pszPermission)).second)
             Changed(0);
     }
 
-    void PermissionsManager::RemoveGroupPermission(PluginId owner, const char* group, const char* permission)
+    void PermissionsManager::RemoveGroupPermission(PluginId nOwner, const char* pszGroup, const char* pszPermission)
     {
-        auto lit = m_layers.find(owner);
+        auto lit = m_layers.find(nOwner);
         if (lit == m_layers.end())
             return;
 
-        auto git = lit->second.groups.find(Lower(group));
-        if (git != lit->second.groups.end() && git->second.permissions.erase(Lower(permission)))
+        auto git = lit->second.groups.find(Lower(pszGroup));
+        if (git != lit->second.groups.end() && git->second.permissions.erase(Lower(pszPermission)))
             Changed(0);
     }
 
-    void PermissionsManager::AddGroupParent(PluginId owner, const char* group, const char* parent)
+    void PermissionsManager::AddGroupParent(PluginId nOwner, const char* pszGroup, const char* pszParent)
     {
-        if (!group || !*group || !parent || !*parent)
+        if (!pszGroup || !*pszGroup || !pszParent || !*pszParent)
             return;
 
-        if (LayerOf(owner).groups[Lower(group)].parents.insert(Lower(parent)).second)
+        if (LayerOf(nOwner).groups[Lower(pszGroup)].parents.insert(Lower(pszParent)).second)
             Changed(0);
     }
 
-    void PermissionsManager::RemoveGroupParent(PluginId owner, const char* group, const char* parent)
+    void PermissionsManager::RemoveGroupParent(PluginId nOwner, const char* pszGroup, const char* pszParent)
     {
-        auto lit = m_layers.find(owner);
+        auto lit = m_layers.find(nOwner);
         if (lit == m_layers.end())
             return;
 
-        auto git = lit->second.groups.find(Lower(group));
-        if (git != lit->second.groups.end() && git->second.parents.erase(Lower(parent)))
+        auto git = lit->second.groups.find(Lower(pszGroup));
+        if (git != lit->second.groups.end() && git->second.parents.erase(Lower(pszParent)))
             Changed(0);
     }
 
@@ -381,22 +382,22 @@ namespace permissions
     Refused commands
     ========================= */
 
-    Source2ModAccessDeniedHandlerId PermissionsManager::SetAccessDeniedHandler(PluginId owner, AccessDeniedHandler handler)
+    Source2ModAccessDeniedHandlerId PermissionsManager::SetAccessDeniedHandler(PluginId nOwner, AccessDeniedHandler handler)
     {
-        return m_deniedHandlers.Add(owner, std::move(handler));
+        return m_deniedHandlers.Add(nOwner, std::move(handler));
     }
 
-    bool PermissionsManager::ClearAccessDeniedHandler(Source2ModAccessDeniedHandlerId id)
+    bool PermissionsManager::ClearAccessDeniedHandler(Source2ModAccessDeniedHandlerId nId)
     {
-        return m_deniedHandlers.RemoveId(id);
+        return m_deniedHandlers.RemoveId(nId);
     }
 
-    void PermissionsManager::Deny(const Source2ModCommandContext& ctx, const Source2ModCommandArgs& args, const std::string& permission)
+    void PermissionsManager::Deny(const Source2ModCommandContext& ctx, const Source2ModCommandArgs& args, const std::string& strPermission)
     {
         const std::vector<AccessDeniedHandler> handlers = m_deniedHandlers.Snapshot();
         if (!handlers.empty())
         {
-            handlers.back()(ctx, args, permission.c_str());
+            handlers.back()(ctx, args, strPermission.c_str());
             return;
         }
 
@@ -407,46 +408,46 @@ namespace permissions
     permissions.json
     ========================= */
 
-    uint64 PermissionsManager::ParseSteamID(const std::string& text)
+    uint64 PermissionsManager::ParseSteamID(const std::string& strText)
     {
-        if (text.empty())
+        if (strText.empty())
             return 0;
 
         // STEAM_X:Y:Z -- the universe X is 0 or 1 depending on who prints it.
-        if (text.rfind("STEAM_", 0) == 0)
+        if (strText.rfind("STEAM_", 0) == 0)
         {
             unsigned universe = 0, y = 0;
             unsigned long long z = 0;
-            if (sscanf(text.c_str(), "STEAM_%u:%u:%llu", &universe, &y, &z) == 3 && y <= 1)
+            if (sscanf(strText.c_str(), "STEAM_%u:%u:%llu", &universe, &y, &z) == 3 && y <= 1)
                 return kSteamID64Base + z * 2 + y;
             return 0;
         }
 
         // [U:1:N]
-        if (text.rfind("[U:", 0) == 0)
+        if (strText.rfind("[U:", 0) == 0)
         {
             unsigned universe = 0;
             unsigned long long account = 0;
-            if (sscanf(text.c_str(), "[U:%u:%llu]", &universe, &account) == 2)
+            if (sscanf(strText.c_str(), "[U:%u:%llu]", &universe, &account) == 2)
                 return kSteamID64Base + account;
             return 0;
         }
 
-        if (!std::all_of(text.begin(), text.end(), [](unsigned char c) { return std::isdigit(c); }))
+        if (!std::all_of(strText.begin(), strText.end(), [](unsigned char c) { return std::isdigit(c); }))
             return 0;
 
-        const uint64 value = std::strtoull(text.c_str(), nullptr, 10);
+        const uint64 value = std::strtoull(strText.c_str(), nullptr, 10);
         return value > kSteamID64Base ? value : 0;
     }
 
-    bool PermissionsManager::Build(const ISource2ModJSONValue* rootValue, Layer& layer,
-                                   std::unordered_map<std::string, std::string>& overrides, std::string& error)
+    bool PermissionsManager::Build(const ISource2ModJSONValue* pRoot, Layer& layer,
+                                   std::unordered_map<std::string, std::string>& overrides, std::string& strError)
     {
         using json = nlohmann::json;
 
         try
         {
-            const json root = json::parse(rootValue->Dump());
+            const json root = json::parse(pRoot->Dump());
 
             if (auto it = root.find("Groups"); it != root.end() && it->is_object())
             {
@@ -491,28 +492,28 @@ namespace permissions
         }
         catch (const std::exception& ex)
         {
-            error = ex.what();
+            strError = ex.what();
             return false;
         }
 
         return true;
     }
 
-    bool PermissionsManager::OnConfigValidate(ISource2ModConfig* config, const ISource2ModJSONValue* root, char* error, size_t maxlen)
+    bool PermissionsManager::OnConfigValidate(ISource2ModConfig* pConfig, const ISource2ModJSONValue* pRoot, char* pszError, size_t nMaxlen)
     {
         m_pendingLayer = Layer();
         m_pendingOverrides.clear();
 
         std::string why;
-        if (!Build(root, m_pendingLayer, m_pendingOverrides, why))
+        if (!Build(pRoot, m_pendingLayer, m_pendingOverrides, why))
         {
-            V_snprintf(error, maxlen, "%s", why.c_str());
+            utils::Format(pszError, nMaxlen, "%s", why.c_str());
             return false;
         }
         return true;
     }
 
-    void PermissionsManager::OnConfigChanged(ISource2ModConfig* config, ConfigChange reason)
+    void PermissionsManager::OnConfigChanged(ISource2ModConfig* pConfig, ConfigChange eReason)
     {
         m_layers[0] = std::move(m_pendingLayer);
         m_overrides = std::move(m_pendingOverrides);
@@ -521,21 +522,21 @@ namespace permissions
         ChangedAll();
     }
 
-    bool PermissionsManager::LoadFile(std::string& error)
+    bool PermissionsManager::LoadFile(std::string& strError)
     {
         if (!m_pConfig)
         {
             // configs/permissions.json, seeded from the shipped example and
             // read as written: the example's groups are not merged back in.
             m_pConfig = configs::configsManager.RegisterCore("permissions", kPermissionsConfigDefaults,
-                                                             SOURCE2MOD_CONFIG_NO_MERGE, this, error);
+                                                             SOURCE2MOD_CONFIG_NO_MERGE, this, strError);
             return m_pConfig != nullptr;
         }
 
         char why[512] = "";
         if (!m_pConfig->Reload(why, sizeof(why)))
         {
-            error = why;
+            strError = why;
             return false;
         }
         return true;
@@ -575,11 +576,11 @@ namespace permissions
         m_deniedHandlers.Clear();
     }
 
-    void PermissionsManager::RemoveAllForPlugin(PluginId id)
+    void PermissionsManager::RemoveAllForPlugin(PluginId nId)
     {
-        m_deniedHandlers.RemoveOwner(id);
+        m_deniedHandlers.RemoveOwner(nId);
 
-        if (id != 0 && m_layers.erase(id))
+        if (nId != 0 && m_layers.erase(nId))
             ChangedAll();
     }
 
@@ -609,13 +610,13 @@ namespace permissions
         return !steam || !steam->BLoggedOn();
     }
 
-    void PermissionsManager::Authorize(int slot)
+    void PermissionsManager::Authorize(int nSlot)
     {
-        SlotState& st = m_slots[slot];
+        SlotState& st = m_slots[nSlot];
         if (st.authorized)
             return;
 
-        const CSteamID* validated = g_pEngineServer->GetClientSteamID(CPlayerSlot(slot));
+        const CSteamID* validated = g_pEngineServer->GetClientSteamID(CPlayerSlot(nSlot));
         const uint64 steamId = validated ? validated->ConvertToUint64() : st.xuid;
 
         st.authorized = true;
@@ -626,13 +627,13 @@ namespace permissions
 
         // Before the plugins: a cookie read in their OnClientAuthorized finds
         // the values loading, and the cached forward follows next frame.
-        cookies::cookiesManager.OnClientAuthorized(CPlayerSlot(slot), steamId);
-        pluginManager.OnClientAuthorized(CPlayerSlot(slot), steamId);
+        cookies::cookiesManager.OnClientAuthorized(CPlayerSlot(nSlot), steamId);
+        pluginManager.OnClientAuthorized(CPlayerSlot(nSlot), steamId);
         if (changed)
             Changed(steamId);
     }
 
-    void PermissionsManager::OnClientPutInServer(CPlayerSlot slot, int type, uint64 xuid)
+    void PermissionsManager::OnClientPutInServer(CPlayerSlot slot, int nType, uint64 nXuid)
     {
         SlotState* st = Slot(slot);
         if (!st)
@@ -640,13 +641,13 @@ namespace permissions
 
         // The same player again (a map change puts everybody in once more):
         // nothing to redo, and OnClientAuthorized must not fire twice.
-        if (st->connected && st->xuid == xuid && (st->authorized || st->fake))
+        if (st->connected && st->xuid == nXuid && (st->authorized || st->fake))
             return;
 
         *st = {};
         st->connected = true;
-        st->xuid = xuid;
-        st->fake = xuid == 0 || type != 0;
+        st->xuid = nXuid;
+        st->fake = nXuid == 0 || nType != 0;
 
         if (st->fake)
             return;
@@ -659,8 +660,8 @@ namespace permissions
 
         if (UsesClaimedSteamID())
         {
-            st->steamId = xuid;
-            Changed(xuid);
+            st->steamId = nXuid;
+            Changed(nXuid);
         }
     }
 
@@ -745,9 +746,9 @@ namespace permissions
     s2m admins
     ========================= */
 
-    std::vector<std::string> PermissionsManager::DescribeSteamID(uint64 steamId)
+    std::vector<std::string> PermissionsManager::DescribeSteamID(uint64 nSteamId)
     {
-        const Effective& eff = Resolve(steamId);
+        const Effective& eff = Resolve(nSteamId);
 
         std::string groups, perms;
         for (const auto& g : std::set<std::string>(eff.groups.begin(), eff.groups.end()))
@@ -756,7 +757,7 @@ namespace permissions
             perms += (perms.empty() ? "" : ", ") + p;
 
         return {
-            "SteamID: " + std::to_string(steamId),
+            "SteamID: " + std::to_string(nSteamId),
             "Groups: " + (groups.empty() ? std::string("(none)") : groups),
             "Permissions: " + (perms.empty() ? std::string("(none)") : perms),
             "Immunity: " + std::to_string(eff.immunity) + (eff.root ? " (root)" : ""),

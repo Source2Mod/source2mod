@@ -56,9 +56,9 @@ namespace spawngroups
 
     namespace
     {
-        bool Valid(Source2ModSpawnGroup group)
+        bool Valid(Source2ModSpawnGroup nGroup)
         {
-            return group != 0 && group != SPAWN_GROUP_HANDLE_DEFAULT;
+            return nGroup != 0 && nGroup != SPAWN_GROUP_HANDLE_DEFAULT;
         }
 
         // A world the engine cannot open is not refused by LoadSpawnGroup: the group
@@ -67,9 +67,9 @@ namespace spawngroups
         // it has to be there first: maps/<world>.vpk (a map, a prefab of its own) or
         // maps/<world>/world.vwrld_c (inside a mounted one), "maps/" added when the
         // name has none, as the engine does.
-        bool WorldExists(const char* worldName)
+        bool WorldExists(const char* pszWorldName)
         {
-            std::string base = worldName;
+            std::string base = pszWorldName;
             if (base.rfind("maps/", 0) != 0)
                 base = "maps/" + base;
 
@@ -79,11 +79,11 @@ namespace spawngroups
                     g_pFullFileSystem->FileExists((base + "/world.vwrld_c").c_str(), "GAME"))
                     return true;
             }
-            return !strchr(worldName, '/') && g_pEngineServer->IsMapValid(worldName);
+            return !strchr(pszWorldName, '/') && g_pEngineServer->IsMapValid(pszWorldName);
         }
     }
 
-    Source2ModSpawnGroup SpawnGroupsManager::Load(PluginId owner, const SpawnGroupLoadInfo& info, SpawnGroupCallback callback)
+    Source2ModSpawnGroup SpawnGroupsManager::Load(PluginId nOwner, const SpawnGroupLoadInfo& info, SpawnGroupCallback callback)
     {
         if (!g_pEngineServer || !info.worldName || !*info.worldName)
             return 0;
@@ -122,7 +122,7 @@ namespace spawngroups
         }
 
         Group& group = m_groups[handle];
-        group.owner = owner;
+        group.owner = nOwner;
         group.callback = std::move(callback);
         group.name = desc.m_sDescriptiveName.Get();
         group.ready = false;
@@ -130,57 +130,57 @@ namespace spawngroups
         return handle;
     }
 
-    bool SpawnGroupsManager::Unload(Source2ModSpawnGroup group)
+    bool SpawnGroupsManager::Unload(Source2ModSpawnGroup nGroup)
     {
-        if (!g_pEngineServer || !Valid(group))
+        if (!g_pEngineServer || !Valid(nGroup))
             return false;
-        if (!g_pEngineServer->IsSpawnGroupLoaded(group) && !g_pEngineServer->IsSpawnGroupLoading(group))
+        if (!g_pEngineServer->IsSpawnGroupLoaded(nGroup) && !g_pEngineServer->IsSpawnGroupLoading(nGroup))
         {
-            m_groups.erase(group);
+            m_groups.erase(nGroup);
             return false;
         }
 
         // Forgotten first: the engine hands the handle out again.
-        m_groups.erase(group);
-        g_pEngineServer->UnloadSpawnGroup(group, kSGUO_None);
+        m_groups.erase(nGroup);
+        g_pEngineServer->UnloadSpawnGroup(nGroup, kSGUO_None);
         return true;
     }
 
-    Source2ModSpawnGroup SpawnGroupsManager::FindByName(const char* name)
+    Source2ModSpawnGroup SpawnGroupsManager::FindByName(const char* pszName)
     {
-        if (!g_pEngineServer || !name || !*name)
+        if (!g_pEngineServer || !pszName || !*pszName)
             return 0;
         for (auto& [handle, group] : m_groups)
-            if (group.name == name)
+            if (group.name == pszName)
                 return handle;
         // The engine looks up the world name ("de_dust2", "maps/prefabs/...").
-        const SpawnGroupHandle_t handle = g_pEngineServer->FindSpawnGroupByName(name);
+        const SpawnGroupHandle_t handle = g_pEngineServer->FindSpawnGroupByName(pszName);
         return Valid(handle) ? handle : 0;
     }
 
-    bool SpawnGroupsManager::IsLoaded(Source2ModSpawnGroup group)
+    bool SpawnGroupsManager::IsLoaded(Source2ModSpawnGroup nGroup)
     {
-        return g_pEngineServer && Valid(group) && g_pEngineServer->IsSpawnGroupLoaded(group);
+        return g_pEngineServer && Valid(nGroup) && g_pEngineServer->IsSpawnGroupLoaded(nGroup);
     }
 
-    bool SpawnGroupsManager::IsLoading(Source2ModSpawnGroup group)
+    bool SpawnGroupsManager::IsLoading(Source2ModSpawnGroup nGroup)
     {
-        return g_pEngineServer && Valid(group) && g_pEngineServer->IsSpawnGroupLoading(group);
+        return g_pEngineServer && Valid(nGroup) && g_pEngineServer->IsSpawnGroupLoading(nGroup);
     }
 
-    bool SpawnGroupsManager::MakeActive(Source2ModSpawnGroup group)
+    bool SpawnGroupsManager::MakeActive(Source2ModSpawnGroup nGroup)
     {
-        if (!IsLoaded(group))
+        if (!IsLoaded(nGroup))
             return false;
-        g_pEngineServer->MakeSpawnGroupActive(group);
+        g_pEngineServer->MakeSpawnGroupActive(nGroup);
         return true;
     }
 
-    Source2ModSpawnGroup SpawnGroupsManager::GetEntitySpawnGroup(CEntityInstance* entity)
+    Source2ModSpawnGroup SpawnGroupsManager::GetEntitySpawnGroup(CEntityInstance* pEntity)
     {
-        if (!entity || !entity->m_pEntity)
+        if (!pEntity || !pEntity->m_pEntity)
             return 0;
-        const SpawnGroupHandle_t handle = entity->m_pEntity->GetSpawnGroup();
+        const SpawnGroupHandle_t handle = pEntity->m_pEntity->GetSpawnGroup();
         return Valid(handle) ? handle : 0;
     }
 
@@ -234,11 +234,11 @@ namespace spawngroups
             callback(handle, false);
     }
 
-    void SpawnGroupsManager::RemoveAllForPlugin(PluginId owner)
+    void SpawnGroupsManager::RemoveAllForPlugin(PluginId nOwner)
     {
         std::vector<Source2ModSpawnGroup> mine;
         for (auto& [handle, group] : m_groups)
-            if (group.owner == owner)
+            if (group.owner == nOwner)
                 mine.push_back(handle);
 
         for (Source2ModSpawnGroup handle : mine)

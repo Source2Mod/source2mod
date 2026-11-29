@@ -45,19 +45,20 @@
 #include <tier0_strtools.h>
 
 #include "config_defaults_gen.h"
+#include "utils/format.h"
 
 namespace coreconfig
 {
     CoreConfig coreConfig;
 
-    bool CoreConfig::Init(char* error, size_t maxlen)
+    bool CoreConfig::Init(char* pszError, size_t nMaxlen)
     {
         const std::string path = paths::GetConfigsDirectory() + "/core";
         char confError[255] = "";
 
         if (!LoadFrom(path, confError, sizeof(confError)))
         {
-            snprintf(error, maxlen, "Failed to load the core config. Could not read '%s'. Error: %s", path.c_str(), confError);
+            utils::Format(pszError, nMaxlen, "Failed to load the core config. Could not read '%s'. Error: %s", path.c_str(), confError);
             return false;
         }
 
@@ -65,14 +66,14 @@ namespace coreconfig
         return true;
     }
 
-    bool CoreConfig::LoadFrom(const std::string& path, char* conf_error, int conf_error_size)
+    bool CoreConfig::LoadFrom(const std::string& strPath, char* pszConf_error, int nConf_error_size)
     {
-        m_sPath = path;
+        m_sPath = strPath;
 
         std::string error;
         if (!configs::configsManager.RegisterCore("core", kCoreConfigDefaults, SOURCE2MOD_CONFIG_DEFAULT, this, error))
         {
-            V_snprintf(conf_error, conf_error_size, "%s", error.c_str());
+            utils::Format(pszConf_error, nConf_error_size, "%s", error.c_str());
             return false;
         }
 
@@ -95,15 +96,15 @@ namespace coreconfig
          * there, else from its place in the new layout.
          */
         template <typename T>
-        T Setting(const ojson& data, const char* legacy, const char* pointer, const T& current, std::vector<std::string>& legacyUsed)
+        T Setting(const ojson& data, const char* pszLegacy, const char* pszPointer, const T& current, std::vector<std::string>& legacyUsed)
         {
-            if (auto it = data.find(legacy); it != data.end())
+            if (auto it = data.find(pszLegacy); it != data.end())
             {
-                legacyUsed.emplace_back(legacy);
+                legacyUsed.emplace_back(pszLegacy);
                 return it->get<T>();
             }
 
-            const ojson::json_pointer at(pointer);
+            const ojson::json_pointer at(pszPointer);
             return data.contains(at) ? data.at(at).get<T>() : current;
         }
     }
@@ -159,13 +160,13 @@ namespace coreconfig
         }
     }
 
-    void CoreConfig::OnConfigChanged(ISource2ModConfig* config, ConfigChange reason)
+    void CoreConfig::OnConfigChanged(ISource2ModConfig* pConfig, ConfigChange eReason)
     {
-        const auto& data = static_cast<configs::ConfigFile*>(config)->Data();
+        const auto& data = static_cast<configs::ConfigFile*>(pConfig)->Data();
 
         try
         {
-            if (reason == ConfigChange::Loaded)
+            if (eReason == ConfigChange::Loaded)
             {
                 Apply(data);
                 return;
@@ -194,14 +195,14 @@ namespace coreconfig
 
     const std::string CoreConfig::GetPath() const { return m_sPath; }
 
-    bool CoreConfig::IsTriggerInternal(std::vector<std::string> triggers, const std::string& message,
-                                        std::string& prefix) const
+    bool CoreConfig::IsTriggerInternal(std::vector<std::string> triggers, const std::string& strMessage,
+                                        std::string& strPrefix) const
     {
         for (std::string& trigger : triggers)
         {
-            if (message.rfind(trigger, 0) == 0)
+            if (strMessage.rfind(trigger, 0) == 0)
             {
-                prefix = trigger;
+                strPrefix = trigger;
                 return true;
             }
         }
@@ -209,13 +210,13 @@ namespace coreconfig
         return false;
     }
 
-    bool CoreConfig::IsSilentChatTrigger(const std::string& message, std::string& prefix) const
+    bool CoreConfig::IsSilentChatTrigger(const std::string& strMessage, std::string& strPrefix) const
     {
-        return IsTriggerInternal(SilentChatTrigger, message, prefix);
+        return IsTriggerInternal(SilentChatTrigger, strMessage, strPrefix);
     }
 
-    bool CoreConfig::IsPublicChatTrigger(const std::string& message, std::string& prefix) const
+    bool CoreConfig::IsPublicChatTrigger(const std::string& strMessage, std::string& strPrefix) const
     {
-        return IsTriggerInternal(PublicChatTrigger, message, prefix);
+        return IsTriggerInternal(PublicChatTrigger, strMessage, strPrefix);
     }
 }

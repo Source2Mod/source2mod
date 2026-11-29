@@ -53,65 +53,65 @@ bool INavPhysicsInterface::Bind()
     return vTable != nullptr;
 }
 
-void INavPhysicsInterface::TraceLine(const Vector& vStart, const Vector& vEnd, CBaseEntity* pIgnore, uint64 nInteractsWith, uint8 nCollisionGroup, uint8 nObjectSetMask, CGameTrace* trace)
+void INavPhysicsInterface::TraceLine(const Vector& vecStart, const Vector& vecEnd, CBaseEntity* pIgnore, uint64 nInteractsWith, uint8 nCollisionGroup, uint8 nObjectSetMask, CGameTrace* pTrace)
 {
     if (!Bind())
         return;
 
     auto *iface = reinterpret_cast<INavPhysicsInterface *>(&vTable);
-    iface->Nav_TraceLine(vStart, vEnd, pIgnore, nInteractsWith, nCollisionGroup, nObjectSetMask, trace);
+    iface->Nav_TraceLine(vecStart, vecEnd, pIgnore, nInteractsWith, nCollisionGroup, nObjectSetMask, pTrace);
 }
 
-void INavPhysicsInterface::TraceLine(const Vector &vStart, const Vector &vEnd, CTraceFilter *pFilter, CGameTrace *trace)
+void INavPhysicsInterface::TraceLine(const Vector &vecStart, const Vector &vecEnd, CTraceFilter *pFilter, CGameTrace *pTraceOut)
 {
     if (!Bind())
         return;
 
     auto *iface = reinterpret_cast<INavPhysicsInterface *>(&vTable);
-    iface->Nav_TraceLine(vStart, vEnd, pFilter, trace);
+    iface->Nav_TraceLine(vecStart, vecEnd, pFilter, pTraceOut);
 }
 
-void INavPhysicsInterface::TraceShape(const Ray_t& ray, const Vector& vStart, const Vector& vEnd, CBaseEntity* pIgnore, uint64 nInteractsWith, uint8 nCollisionGroup, uint8 nObjectSetMask, CGameTrace* trace)
+void INavPhysicsInterface::TraceShape(const Ray_t& ray, const Vector& vecStart, const Vector& vecEnd, CBaseEntity* pIgnore, uint64 nInteractsWith, uint8 nCollisionGroup, uint8 nObjectSetMask, CGameTrace* pTrace)
 {
     if (!Bind())
         return;
 
     auto *iface = reinterpret_cast<INavPhysicsInterface *>(&vTable);
-    iface->Nav_TraceShape(ray, vStart, vEnd, pIgnore, nInteractsWith, nCollisionGroup, nObjectSetMask, trace);
+    iface->Nav_TraceShape(ray, vecStart, vecEnd, pIgnore, nInteractsWith, nCollisionGroup, nObjectSetMask, pTrace);
 }
 
-void INavPhysicsInterface::TraceShape(const Ray_t &ray, const Vector &vStart, const Vector &vEnd, CTraceFilter *pFilter, CGameTrace *trace)
+void INavPhysicsInterface::TraceShape(const Ray_t &ray, const Vector &vecStart, const Vector &vecEnd, CTraceFilter *pFilter, CGameTrace *pTrace)
 {
     if (!Bind())
         return;
 
     auto *iface = reinterpret_cast<INavPhysicsInterface *>(&vTable);
-    iface->Nav_TraceShape(ray, vStart, vEnd, pFilter, trace);
+    iface->Nav_TraceShape(ray, vecStart, vecEnd, pFilter, pTrace);
 }
 
-uint64 INavPhysicsInterface::PointContents(const Vector* const vTestPos, uint64 nContentsMask)
+uint64 INavPhysicsInterface::PointContents(const Vector* const pTestPos, uint64 nContentsMask)
 {
     if (!Bind())
         return 0;
 
     auto *iface = reinterpret_cast<INavPhysicsInterface *>(&vTable);
-    return iface->Nav_PointContents(vTestPos, nContentsMask);
+    return iface->Nav_PointContents(pTestPos, nContentsMask);
 }
 
-bool INavPhysicsInterface::CheckAreaOverlappingEntity(const CCSNavArea* const rArea, const CBaseEntity* const rEntity, bool bExtrudeHullHeight)
+bool INavPhysicsInterface::CheckAreaOverlappingEntity(const CCSNavArea* const pRArea, const CBaseEntity* const pREntity, bool bExtrudeHullHeight)
 {
     if (!Bind())
         return false;
 
     auto *iface = reinterpret_cast<INavPhysicsInterface *>(&vTable);
-    return iface->Nav_CheckAreaOverlappingEntity(rArea, rEntity, bExtrudeHullHeight);
+    return iface->Nav_CheckAreaOverlappingEntity(pRArea, pREntity, bExtrudeHullHeight);
 }
 
-void INavPhysicsInterface::GetEntityWorldSpaceAABB(const CBaseEntity* const rEntity, Vector* pMinsOut, Vector* pMaxsOut)
+void INavPhysicsInterface::GetEntityWorldSpaceAABB(const CBaseEntity* const pREntity, Vector* pMinsOut, Vector* pMaxsOut)
 {
     if (!Bind())
         return;
 
     auto *iface = reinterpret_cast<INavPhysicsInterface *>(&vTable);
-    iface->Nav_GetEntityWorldSpaceAABB(rEntity, pMinsOut, pMaxsOut);
+    iface->Nav_GetEntityWorldSpaceAABB(pREntity, pMinsOut, pMaxsOut);
 }

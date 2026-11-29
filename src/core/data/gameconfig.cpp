@@ -39,6 +39,7 @@
 #include "utils/paths.h"
 #include "core/plugin.h"
 #include "utils/log.h"
+#include "utils/format.h"
 
 #include <cstring>
 #include <fstream>
@@ -47,12 +48,12 @@ namespace gameconfig
 {
     GameConfig gameConfig;
 
-    bool GameConfig::LoadSingle(const std::string& path, char* conf_error, int conf_error_size)
+    bool GameConfig::LoadSingle(const std::string& strPath, char* pszConf_error, int nConf_error_size)
     {
-        std::ifstream ifs(path);
+        std::ifstream ifs(strPath);
         if (!ifs)
         {
-            V_snprintf(conf_error, conf_error_size, "Failed to open: %s", path.c_str());
+            utils::Format(pszConf_error, nConf_error_size, "Failed to open: %s", strPath.c_str());
             return false;
         }
 
@@ -107,24 +108,24 @@ namespace gameconfig
         }
         catch (const std::exception& ex)
         {
-            V_snprintf(conf_error, conf_error_size, "Parse error in %s: %s", path.c_str(), ex.what());
+            utils::Format(pszConf_error, nConf_error_size, "Parse error in %s: %s", strPath.c_str(), ex.what());
             return false;
         }
 
         return true;
     }
 
-    bool GameConfig::Init(char* error, size_t maxlen)
+    bool GameConfig::Init(char* pszError, size_t nMaxlen)
     {
         char confError[255] = {};
         if (InitAll(paths::GetGamedataDirectory(), confError, sizeof(confError)))
             return true;
 
-        snprintf(error, maxlen, "Failed to load the gamedata. Error: %s", confError);
+        utils::Format(pszError, nMaxlen, "Failed to load the gamedata. Error: %s", confError);
         return false;
     }
 
-    bool GameConfig::InitAll(const std::string& folder, char* conf_error, int conf_error_size)
+    bool GameConfig::InitAll(const std::string& folder, char* pszConf_error, int nConf_error_size)
     {
         m_sPath = folder;
 
@@ -159,7 +160,7 @@ namespace gameconfig
 
         for (const auto& file : files)
         {
-            if (!LoadSingle(file.string(), conf_error, conf_error_size))
+            if (!LoadSingle(file.string(), pszConf_error, nConf_error_size))
             {
                 return false;
             }
@@ -170,9 +171,9 @@ namespace gameconfig
 
     const std::string GameConfig::GetPath() { return m_sPath; }
 
-    const char* GameConfig::GetLibrary(const char* pchName)
+    const char* GameConfig::GetLibrary(const char* pszName)
     {
-        auto it = m_umLibraries.find(pchName);
+        auto it = m_umLibraries.find(pszName);
         if (it == m_umLibraries.end())
         {
             return nullptr;
@@ -180,9 +181,9 @@ namespace gameconfig
         return it->second.c_str();
     }
 
-    const char* GameConfig::GetSignature(const char* pchName)
+    const char* GameConfig::GetSignature(const char* pszName)
     {
-        auto it = m_umSignatures.find(pchName);
+        auto it = m_umSignatures.find(pszName);
         if (it == m_umSignatures.end())
         {
             return nullptr;
@@ -284,15 +285,15 @@ namespace gameconfig
         return ISource2ModMemory(pAddress);
     }
 
-    void GameConfig::RememberAddress(const char* pchName, void* pAddress)
+    void GameConfig::RememberAddress(const char* pszName, void* pAddress)
     {
-        if (pchName && pAddress)
-            m_umAddresses.emplace(pchName, pAddress);
+        if (pszName && pAddress)
+            m_umAddresses.emplace(pszName, pAddress);
     }
 
-    const char* GameConfig::GetPatch(const char* pchName)
+    const char* GameConfig::GetPatch(const char* pszName)
     {
-        auto it = m_umPatches.find(pchName);
+        auto it = m_umPatches.find(pszName);
         if (it == m_umPatches.end())
         {
             return nullptr;
@@ -300,9 +301,9 @@ namespace gameconfig
         return it->second.c_str();
     }
 
-    int GameConfig::GetOffset(const char* pchName)
+    int GameConfig::GetOffset(const char* pszName)
     {
-        auto it = m_umOffsets.find(pchName);
+        auto it = m_umOffsets.find(pszName);
         if (it == m_umOffsets.end())
         {
             return -1;
@@ -310,14 +311,14 @@ namespace gameconfig
         return it->second;
     }
 
-    const GameConfig::json* GameConfig::GetFunction(const char* pchName) const
+    const GameConfig::json* GameConfig::GetFunction(const char* pszName) const
     {
-        auto it = m_umFunctions.find(pchName);
+        auto it = m_umFunctions.find(pszName);
         return it == m_umFunctions.end() ? nullptr : &it->second;
     }
 
-    bool GameConfig::HasSignature(const char* pchName) const
+    bool GameConfig::HasSignature(const char* pszName) const
     {
-        return m_umSignatures.find(pchName) != m_umSignatures.end();
+        return m_umSignatures.find(pszName) != m_umSignatures.end();
     }
 }

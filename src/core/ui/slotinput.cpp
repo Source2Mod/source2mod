@@ -204,10 +204,10 @@ namespace slotinput {
         // apart: both leave the client in the same frame. 150 ms at 64 tick.
         constexpr int kWindowTicks = 10;
 
-        Learned& LearnedFor(int slot, CCSPlayerController* player)
+        Learned& LearnedFor(int nSlot, CCSPlayerController* pPlayer)
         {
-            Learned& learned = g_Learned[slot];
-            CHandle<CCSPlayerController> handle(player);
+            Learned& learned = g_Learned[nSlot];
+            CHandle<CCSPlayerController> handle(pPlayer);
             if (learned.Owner != handle)
             {
                 learned = Learned{};
@@ -220,23 +220,23 @@ namespace slotinput {
         // element. The plain field NSC (array index -1) only sends the size,
         // so a list that kept its length but changed its contents (page 1 with
         // fake 8, page 2 with fake 7) stayed on the client as it was.
-        void MarkListChanged(CPlayer_WeaponServices* ws)
+        void MarkListChanged(CPlayer_WeaponServices* pWs)
         {
             static const int16_t chainOffset = schema::FindChainOffset("CPlayer_WeaponServices");
             static const int32_t fieldOffset = schema::GetServerOffset("CPlayer_WeaponServices", "m_hMyWeapons");
 
             if (chainOffset == 0 || fieldOffset < 0)
             {
-                ws->m_hMyWeapons.NetworkStateChanged();
+                pWs->m_hMyWeapons.NetworkStateChanged();
                 return;
             }
 
-            auto* chainer = reinterpret_cast<CNetworkVarChainer*>(reinterpret_cast<uintptr_t>(ws) + chainOffset);
+            auto* chainer = reinterpret_cast<CNetworkVarChainer*>(reinterpret_cast<uintptr_t>(pWs) + chainOffset);
 
             NetworkStateChangedData list(static_cast<uint32>(fieldOffset));
             chainer->NetworkStateChanged(list);
 
-            const int count = ws->m_hMyWeapons().Count();
+            const int count = pWs->m_hMyWeapons().Count();
             for (int i = 0; i < count; i++)
             {
                 NetworkStateChangedData element(static_cast<uint32>(fieldOffset), i);
@@ -277,11 +277,11 @@ namespace slotinput {
             ~OwnEntityWork() { --g_nOwnEntityWork; }
         };
 
-        void RemoveOwn(CBaseEntity* entity)
+        void RemoveOwn(CBaseEntity* pEntity)
         {
             OwnEntityWork work;
             g_bOwnRemove = true;
-            entity->Remove();
+            pEntity->Remove();
             g_bOwnRemove = false;
         }
 
@@ -311,7 +311,7 @@ namespace slotinput {
             return fn;
         }
 
-        CBasePlayerWeapon* CreateFake(CCSPlayerPawn* pawn, const KeyDef& def)
+        CBasePlayerWeapon* CreateFake(CCSPlayerPawn* pPawn, const KeyDef& def)
         {
             UpdateSubclassVData_t updateSubclassVData = GetUpdateSubclassVData();
             if (!updateSubclassVData)
@@ -352,7 +352,7 @@ namespace slotinput {
             weapon->m_iClip1() = 1;
             weapon->m_iClip1.NetworkStateChanged();
 
-            Vector origin = pawn->GetAbsOrigin();
+            Vector origin = pPawn->GetAbsOrigin();
             weapon->Teleport(&origin, nullptr, nullptr);
 
             // No owner while the menu is open (see above). Non-solid, so
@@ -372,7 +372,7 @@ namespace slotinput {
             weapon->CollisionRulesChanged();
 
             // Follows the pawn, so it stays in the owner's PVS.
-            weapon->AcceptInput("SetParent", pawn, pawn, "!activator");
+            weapon->AcceptInput("SetParent", pPawn, pPawn, "!activator");
             return weapon;
         }
 
@@ -382,9 +382,9 @@ namespace slotinput {
         // takes out a weapon it owns), and those piled up until nothing fitted
         // in the inventory (a shop molotov that landed on the floor). Run on
         // every Eject for every open menu, injected or not.
-        void RemoveFromList(CPlayer_WeaponServices* ws, Session& s)
+        void RemoveFromList(CPlayer_WeaponServices* pWs, Session& s)
         {
-            auto& myWeapons = ws->m_hMyWeapons();
+            auto& myWeapons = pWs->m_hMyWeapons();
             bool deadRemoved = false;
             for (int i = myWeapons.Count() - 1; i >= 0; --i)
             {
@@ -407,7 +407,7 @@ namespace slotinput {
 
             // The client had the dead entries too: it gets the clean list.
             if (deadRemoved)
-                MarkListChanged(ws);
+                MarkListChanged(pWs);
         }
 
         // Closing, in two steps: the fakes are sent again (out of dormancy)
@@ -445,9 +445,9 @@ namespace slotinput {
             }
         }
 
-        void Stop(int slot)
+        void Stop(int nSlot)
         {
-            Session& s = g_Sessions[slot];
+            Session& s = g_Sessions[nSlot];
             if (!s.Active)
                 return;
 
@@ -526,36 +526,36 @@ namespace slotinput {
 
         // Keys the player's open menu does something with right now; 0 = no
         // menu, a menu that takes no keys, or nobody alive to hold a fake.
-        uint32_t MenuKeys(CCSPlayerController* player)
+        uint32_t MenuKeys(CCSPlayerController* pPlayer)
         {
-            if (!player || player->IsBot() || !player->m_bPawnIsAlive())
+            if (!pPlayer || pPlayer->IsBot() || !pPlayer->m_bPawnIsAlive())
                 return 0;
 
-            const int slot = player->GetPlayerSlot().Get();
+            const int slot = pPlayer->GetPlayerSlot().Get();
             if (slot < 0 || slot >= ABSOLUTE_PLAYER_LIMIT || g_KeyWeaponsOff[slot])
                 return 0;
 
-            CCSPlayerPawn* pawn = player->GetPlayerPawn();
+            CCSPlayerPawn* pawn = pPlayer->GetPlayerPawn();
             if (!pawn || !pawn->m_pWeaponServices())
                 return 0;
 
-            return menus::menuManager.ActiveKeyMask(player);
+            return menus::menuManager.ActiveKeyMask(pPlayer);
         }
 
         // The menu sound SourceMod menus had, for a key from the keyboard and
         // only one the page does something with. Stock CS2 UI soundevents.
-        void PlayKeySound(CCSPlayerController* player, int key)
+        void PlayKeySound(CCSPlayerController* pPlayer, int nKey)
         {
-            const int slot = player->GetPlayerSlot().Get();
+            const int slot = pPlayer->GetPlayerSlot().Get();
             if (slot < 0 || slot >= ABSOLUTE_PLAYER_LIMIT)
                 return;
 
             const Session& s = g_Sessions[slot];
-            if (!s.Active || !(s.MenuKeys & (1u << key)))
+            if (!s.Active || !(s.MenuKeys & (1u << nKey)))
                 return;
 
-            const char* sound = key == 9 ? "UIPanorama.mainmenu_press_quit"
-                : (key == 7 || key == 8) ? "UIPanorama.sidemenu_select"
+            const char* sound = nKey == 9 ? "UIPanorama.mainmenu_press_quit"
+                : (nKey == 7 || nKey == 8) ? "UIPanorama.sidemenu_select"
                 : "UIPanorama.submenu_select";
 
             static_cast<ISource2ModSounds&>(sounds::soundsManager).EmitSoundToPlayers(SoundRecipients(1) << slot, sound);
@@ -564,21 +564,21 @@ namespace slotinput {
         // A slot key read from a usercmd. Either the command already brought
         // it, or it goes out right away; should the "N" of a "slotN;N" bind
         // turn up after it, OnMenuCommand swallows that one.
-        void OnSlotKey(int slot, CCSPlayerController* player, int key)
+        void OnSlotKey(int nSlot, CCSPlayerController* pPlayer, int nKey)
         {
-            Learned& learned = LearnedFor(slot, player);
+            Learned& learned = LearnedFor(nSlot, pPlayer);
             const int tick = TickCount();
 
-            if (learned.Source[key] == KeySource::CommandBound)
+            if (learned.Source[nKey] == KeySource::CommandBound)
                 return;
 
-            if (learned.CommandTick[key] && tick - learned.CommandTick[key] <= kWindowTicks)
+            if (learned.CommandTick[nKey] && tick - learned.CommandTick[nKey] <= kWindowTicks)
             {
-                learned.Source[key] = KeySource::CommandBound;
+                learned.Source[nKey] = KeySource::CommandBound;
                 return;
             }
 
-            g_Pending.push_back({ slot, key, tick });
+            g_Pending.push_back({ nSlot, nKey, tick });
         }
 
         void DeliverPending()
@@ -638,9 +638,9 @@ namespace slotinput {
             }
         };
 
-        bool WheelPosOf(CBasePlayerWeapon* weapon, WheelPos& pos)
+        bool WheelPosOf(CBasePlayerWeapon* pWeapon, WheelPos& pos)
         {
-            auto* vdata = weapon ? weapon->GetWeaponVData() : nullptr;
+            auto* vdata = pWeapon ? pWeapon->GetWeaponVData() : nullptr;
             if (!vdata)
                 return false;
 
@@ -651,18 +651,18 @@ namespace slotinput {
         // What CCSHudWeaponSelection's next (sub_1811AB5D0) and previous
         // (sub_1811AB860) step take from `from`: the closest position after or
         // before it, wrapping around at the end of the list.
-        const WheelPos* WheelStep(const std::vector<WheelPos>& list, const WheelPos& from, bool next)
+        const WheelPos* WheelStep(const std::vector<WheelPos>& list, const WheelPos& from, bool bNext)
         {
             const WheelPos* closest = nullptr;
             const WheelPos* wrapped = nullptr;
             for (const WheelPos& pos : list)
             {
-                if (next ? from < pos : pos < from)
+                if (bNext ? from < pos : pos < from)
                 {
-                    if (!closest || (next ? pos < *closest : *closest < pos))
+                    if (!closest || (bNext ? pos < *closest : *closest < pos))
                         closest = &pos;
                 }
-                if (!wrapped || (next ? pos < *wrapped : *wrapped < pos))
+                if (!wrapped || (bNext ? pos < *wrapped : *wrapped < pos))
                     wrapped = &pos;
             }
             return closest ? closest : wrapped;
@@ -672,20 +672,20 @@ namespace slotinput {
         // so its direction comes from walking the list the client walked, real
         // weapons and decoys, and the same step over the real weapons alone is
         // the one the game would have taken. Null: no other weapon to go to.
-        CBasePlayerWeapon* WheelTarget(const Session& s, CPlayer_WeaponServices* ws, CBasePlayerWeapon* decoy)
+        CBasePlayerWeapon* WheelTarget(const Session& s, CPlayer_WeaponServices* pWs, CBasePlayerWeapon* pDecoy)
         {
             WheelPos landed;
-            if (!WheelPosOf(decoy, landed))
+            if (!WheelPosOf(pDecoy, landed))
                 return nullptr;
 
-            CBasePlayerWeapon* active = ws->m_hActiveWeapon().Get();
+            CBasePlayerWeapon* active = pWs->m_hActiveWeapon().Get();
             WheelPos from;
             if (!WheelPosOf(active, from))
                 from = { -1, -1 };
 
             std::vector<WheelPos> real;
             std::vector<WheelPos> seen;
-            auto& myWeapons = ws->m_hMyWeapons();
+            auto& myWeapons = pWs->m_hMyWeapons();
             FOR_EACH_VEC(myWeapons, i)
             {
                 WheelPos pos;
@@ -737,14 +737,14 @@ namespace slotinput {
         // decoy is a wheel step. A real weapon is an ordinary switch (the
         // wheel, lastinv) -- a key the menu uses finds its fake instead --
         // unless it is the switch half of a "slotN;N" bind.
-        bool OnWeaponSelect(CCSPlayerController* player, CUserCmd* cmd)
+        bool OnWeaponSelect(CCSPlayerController* pPlayer, CUserCmd* pCmd)
         {
-            const int slot = player->GetPlayerSlot().Get();
+            const int slot = pPlayer->GetPlayerSlot().Get();
             if (slot < 0 || slot >= ABSOLUTE_PLAYER_LIMIT)
                 return false;
 
             Session& s = g_Sessions[slot];
-            const int index = cmd->base().weaponselect();
+            const int index = pCmd->base().weaponselect();
 
             if (s.Active)
             {
@@ -757,31 +757,31 @@ namespace slotinput {
                         {
                             // The switch half of a "slotN;N" bind whose fake is
                             // gone and who has no weapon in that slot: not a step.
-                            const Learned& bound = LearnedFor(slot, player);
+                            const Learned& bound = LearnedFor(slot, pPlayer);
                             const int boundKey = fake.Key - kMaxKey;
                             if (bound.MenuCommandTick[boundKey] && TickCount() - bound.MenuCommandTick[boundKey] <= kWindowTicks)
                             {
-                                cmd->mutable_base()->clear_weaponselect();
+                                pCmd->mutable_base()->clear_weaponselect();
                                 return true;
                             }
 
-                            CCSPlayerPawn* owner = player->GetPlayerPawn();
+                            CCSPlayerPawn* owner = pPlayer->GetPlayerPawn();
                             CBasePlayerWeapon* target = owner && owner->m_pWeaponServices() ? WheelTarget(s, owner->m_pWeaponServices(), weapon) : nullptr;
                             if (target)
-                                cmd->mutable_base()->set_weaponselect(target->GetEntityIndex().Get());
+                                pCmd->mutable_base()->set_weaponselect(target->GetEntityIndex().Get());
                             else
-                                cmd->mutable_base()->clear_weaponselect();
+                                pCmd->mutable_base()->clear_weaponselect();
                             return true;
                         }
 
-                        cmd->mutable_base()->clear_weaponselect();
-                        OnSlotKey(slot, player, fake.Key);
+                        pCmd->mutable_base()->clear_weaponselect();
+                        OnSlotKey(slot, pPlayer, fake.Key);
                         return true;
                     }
                 }
             }
 
-            CCSPlayerPawn* pawn = player->GetPlayerPawn();
+            CCSPlayerPawn* pawn = pPlayer->GetPlayerPawn();
             CPlayer_WeaponServices* ws = pawn ? pawn->m_pWeaponServices() : nullptr;
             if (!ws)
                 return false;
@@ -814,13 +814,13 @@ namespace slotinput {
 
             // The switch half of a "slotN;N" bind whose "N" was a menu action a
             // moment ago -- the menu may have changed page or closed since.
-            Learned& learned = LearnedFor(slot, player);
+            Learned& learned = LearnedFor(slot, pPlayer);
             const int tick = TickCount();
             for (int key = 1; key <= kMaxKey; key++)
             {
                 if (learned.MenuCommandTick[key] && tick - learned.MenuCommandTick[key] <= kWindowTicks && fitsKey(key))
                 {
-                    cmd->mutable_base()->clear_weaponselect();
+                    pCmd->mutable_base()->clear_weaponselect();
                     return true;
                 }
             }
@@ -838,7 +838,7 @@ namespace slotinput {
                 });
                 if (sharesDecoy)
                 {
-                    cmd->mutable_base()->clear_weaponselect();
+                    pCmd->mutable_base()->clear_weaponselect();
                     return true;
                 }
             }
@@ -846,7 +846,7 @@ namespace slotinput {
             return false;
         }
 
-        HookReturn<void> OnRunCommand(RunCommandContext& ctx, bool post)
+        HookReturn<void> OnRunCommand(RunCommandContext& ctx, bool bPost)
         {
             Eject();
 
@@ -900,7 +900,7 @@ namespace slotinput {
         // A fake belongs to the player whose menu made it: nobody else picks it
         // up. The item is compared by address with the fakes' own, so an item
         // that is not a weapon's (a loadout's) is never read as one.
-        HookReturn<CanAcquireContext::Return> OnCanAcquire(CanAcquireContext& ctx, bool post)
+        HookReturn<CanAcquireContext::Return> OnCanAcquire(CanAcquireContext& ctx, bool bPost)
         {
             // Every weapon a player gets asks here first (GiveNamedItem, a pickup, a purchase): whenever
             // it runs, the fakes leave the list before the game counts the player's slots, or the
@@ -939,12 +939,12 @@ namespace slotinput {
         // so stale frames can be among them. The offsets are for IDA. It stops
         // at the game frame: below that is only the engine's main loop.
 #if defined(__linux__)
-        bool FollowsCall(uintptr_t address, uintptr_t base)
+        bool FollowsCall(uintptr_t nAddress, uintptr_t nBase)
         {
-            if (address < base + 7)
+            if (nAddress < nBase + 7)
                 return false;
 
-            const auto* code = reinterpret_cast<const uint8_t*>(address);
+            const auto* code = reinterpret_cast<const uint8_t*>(nAddress);
             if (code[-5] == 0xE8)
                 return true;
             if (code[-2] == 0xFF && ((code[-1] >> 3) & 7) == 2)
@@ -991,9 +991,9 @@ namespace slotinput {
         void LogStack() {}
 #endif
 
-        void LogIfFake(const char* how, const void* entity)
+        void LogIfFake(const char* how, const void* pEntity)
         {
-            if (!entity || g_bOwnRemove || !hooks::DebugOn("slotinput"))
+            if (!pEntity || g_bOwnRemove || !hooks::DebugOn("slotinput"))
                 return;
 
             for (int slot = 0; slot < ABSOLUTE_PLAYER_LIMIT; slot++)
@@ -1001,7 +1001,7 @@ namespace slotinput {
                 const Session& s = g_Sessions[slot];
                 for (const Fake& fake : s.Fakes)
                 {
-                    if (fake.Weapon.Get() != entity)
+                    if (fake.Weapon.Get() != pEntity)
                         continue;
 
                     FP_INFO("hookdebug slotinput {} fake for key {} of slot {}: owner {} cleanup-owned {} injected {} handover {}", how, fake.Key, slot,
@@ -1024,7 +1024,7 @@ namespace slotinput {
                 FOR_EACH_VEC(myWeapons, i)
                 {
                     CBasePlayerWeapon* weapon = myWeapons[i].Get();
-                    if (weapon != entity)
+                    if (weapon != pEntity)
                         continue;
 
                     FP_INFO("hookdebug slotinput {} real weapon {} def {} of slot {}: injected {} handover {}", how, weapon->GetClassname(),
@@ -1038,15 +1038,15 @@ namespace slotinput {
         KHook::Function<void, CBaseEntity*>* g_hRemove = nullptr;
         KHook::Function<void, void*, CBasePlayerWeapon*>* g_hDestroy = nullptr;
 
-        KHook::Return<void> Hook_Remove(CBaseEntity* entity)
+        KHook::Return<void> Hook_Remove(CBaseEntity* pEntity)
         {
-            LogIfFake("UTIL_Remove", entity);
+            LogIfFake("UTIL_Remove", pEntity);
             return { KHook::Action::Ignore };
         }
 
-        KHook::Return<void> Hook_Destroy(void*, CBasePlayerWeapon* weapon)
+        KHook::Return<void> Hook_Destroy(void*, CBasePlayerWeapon* pWeapon)
         {
-            LogIfFake("WeaponServices::Destroy", weapon);
+            LogIfFake("WeaponServices::Destroy", pWeapon);
             return { KHook::Action::Ignore };
         }
     }
@@ -1129,11 +1129,11 @@ namespace slotinput {
         std::erase_if(g_Pending, [s](const PendingKey& p) { return p.Slot == s; });
     }
 
-    void SetKeyWeapons(CPlayerSlot slot, bool enabled)
+    void SetKeyWeapons(CPlayerSlot slot, bool bEnabled)
     {
         const int s = slot.Get();
         if (s >= 0 && s < ABSOLUTE_PLAYER_LIMIT)
-            g_KeyWeaponsOff[s] = !enabled;
+            g_KeyWeaponsOff[s] = !bEnabled;
     }
 
     bool GetKeyWeapons(CPlayerSlot slot)
@@ -1142,10 +1142,10 @@ namespace slotinput {
         return s >= 0 && s < ABSOLUTE_PLAYER_LIMIT && !g_KeyWeaponsOff[s];
     }
 
-    bool OnMenuCommand(CPlayerSlot playerSlot, int key)
+    bool OnMenuCommand(CPlayerSlot playerSlot, int nKey)
     {
         const int slot = playerSlot.Get();
-        if (key < 1 || key > kMaxKey || slot < 0 || slot >= ABSOLUTE_PLAYER_LIMIT)
+        if (nKey < 1 || nKey > kMaxKey || slot < 0 || slot >= ABSOLUTE_PLAYER_LIMIT)
             return true;
 
         CCSPlayerController* player = CCSPlayerController::FromSlot(slot);
@@ -1154,29 +1154,29 @@ namespace slotinput {
 
         Learned& learned = LearnedFor(slot, player);
         const int tick = TickCount();
-        learned.CommandTick[key] = tick;
+        learned.CommandTick[nKey] = tick;
 
         // Called before the menu gets the key: MenuKeys is the page it was
         // pressed on.
         const Session& session = g_Sessions[slot];
-        if (session.Active && (session.MenuKeys & (1u << key)))
-            learned.MenuCommandTick[key] = tick;
+        if (session.Active && (session.MenuKeys & (1u << nKey)))
+            learned.MenuCommandTick[nKey] = tick;
 
         // The same press already queued through the slot path: drop that.
         const auto pending = std::find_if(g_Pending.begin(), g_Pending.end(),
-            [&](const PendingKey& p) { return p.Slot == slot && p.Key == key; });
+            [&](const PendingKey& p) { return p.Slot == slot && p.Key == nKey; });
 
-        const bool slotDelivered = learned.SlotDeliveredTick[key] && tick - learned.SlotDeliveredTick[key] <= kWindowTicks;
+        const bool slotDelivered = learned.SlotDeliveredTick[nKey] && tick - learned.SlotDeliveredTick[nKey] <= kWindowTicks;
         const bool twin = pending != g_Pending.end() || slotDelivered;
 
         if (pending != g_Pending.end())
             g_Pending.erase(pending);
 
         if (!slotDelivered)
-            PlayKeySound(player, key);
+            PlayKeySound(player, nKey);
 
         if (twin)
-            learned.Source[key] = KeySource::CommandBound;
+            learned.Source[nKey] = KeySource::CommandBound;
 
         return !slotDelivered;
     }
@@ -1260,9 +1260,9 @@ namespace slotinput {
         return g_nOwnEntityWork > 0;
     }
 
-    bool IsFake(const CEntityInstance* entity)
+    bool IsFake(const CEntityInstance* pEntity)
     {
-        if (!entity)
+        if (!pEntity)
             return false;
 
         for (const Session& s : g_Sessions)
@@ -1271,7 +1271,7 @@ namespace slotinput {
                 continue;
             for (const Fake& fake : s.Fakes)
             {
-                if (fake.Weapon.Get() == entity)
+                if (fake.Weapon.Get() == pEntity)
                     return true;
             }
         }
@@ -1288,7 +1288,7 @@ namespace slotinput {
         InjectFakes(false);
     }
 
-    void InjectFakes(bool mark)
+    void InjectFakes(bool bMark)
     {
         if (g_bAnyInjected)
             Eject();
@@ -1338,7 +1338,7 @@ namespace slotinput {
                 signature = (signature ^ static_cast<uint32_t>(myWeapons[i].ToInt())) * 1099511628211ull;
             // Reinject (a plugin call in the middle of a pack) puts back what
             // was there: no mark, nothing extra on the wire.
-            if (mark && signature != s.SentSignature)
+            if (bMark && signature != s.SentSignature)
             {
                 MarkListChanged(pawn->m_pWeaponServices());
                 s.SentSignature = signature;
@@ -1374,12 +1374,12 @@ namespace slotinput {
     // selection still finds the dormant fake and sends the key. The owner gets
     // them again on a full update, and during the handover, so the owner the
     // fakes get before they go reaches the client.
-    void BlockForViewer(CCheckTransmitInfo* info)
+    void BlockForViewer(CCheckTransmitInfo* pInfo)
     {
-        if (!info || !info->m_pTransmitEntity || !info->m_pNonTransmitEntity)
+        if (!pInfo || !pInfo->m_pTransmitEntity || !pInfo->m_pNonTransmitEntity)
             return;
 
-        const int viewerSlot = info->m_nPlayerSlot.Get();
+        const int viewerSlot = pInfo->m_nPlayerSlot.Get();
         for (int slot = 0; slot < ABSOLUTE_PLAYER_LIMIT; slot++)
         {
             Session& s = g_Sessions[slot];
@@ -1395,14 +1395,14 @@ namespace slotinput {
 
                 if (own)
                 {
-                    if (info->m_bFullUpdate || s.Handover > 0)
+                    if (pInfo->m_bFullUpdate || s.Handover > 0)
                         fake.Sent = 0;
                     if (s.Handover > 0 || fake.Sent++ < kSendsBeforeDormant)
                         continue;
                 }
 
                 const int index = weapon->GetEntityIndex().Get();
-                info->m_pTransmitEntity->Clear(index);
+                pInfo->m_pTransmitEntity->Clear(index);
                 // "Keep a dormant record" only for the owner, whose client was
                 // sent the fake. Everybody else never had it: a non-transmit
                 // bit tells their client to keep an entity it does not know --
@@ -1410,9 +1410,9 @@ namespace slotinput {
                 // index was often one their client still held as another
                 // entity, and every other player lost the connection.
                 if (own)
-                    info->m_pNonTransmitEntity->Set(index);
+                    pInfo->m_pNonTransmitEntity->Set(index);
                 else
-                    info->m_pNonTransmitEntity->Clear(index);
+                    pInfo->m_pNonTransmitEntity->Clear(index);
             }
         }
     }

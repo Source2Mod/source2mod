@@ -71,28 +71,28 @@ namespace sourcepawn
 {
     namespace
     {
-        PluginId CallerId(IPluginContext* ctx)
+        PluginId CallerId(IPluginContext* pCtx)
         {
-            ScriptPlugin* plugin = ScriptPlugin::FromContext(ctx);
+            ScriptPlugin* plugin = ScriptPlugin::FromContext(pCtx);
             return plugin ? plugin->Id() : 0;
         }
 
-        IPluginFunction* Function(IPluginContext* ctx, cell_t id)
+        IPluginFunction* Function(IPluginContext* pCtx, cell_t nId)
         {
-            IPluginFunction* fn = ctx->GetFunctionById(static_cast<funcid_t>(id));
+            IPluginFunction* fn = pCtx->GetFunctionById(static_cast<funcid_t>(nId));
             if (!fn)
-                ctx->ThrowNativeError("Invalid function id (%X)", id);
+                pCtx->ThrowNativeError("Invalid function id (%X)", nId);
             return fn;
         }
 
-        CEntityInstance* EntityAt(IPluginContext* ctx, cell_t entity)
+        CEntityInstance* EntityAt(IPluginContext* pCtx, cell_t nEntity)
         {
-            return EntityArg(ctx, entity);
+            return EntityArg(pCtx, nEntity);
         }
 
-        HandleType FrameType(const char* name)
+        HandleType FrameType(const char* pszName)
         {
-            return Handles().CreateType(name, nullptr, 0, false);
+            return Handles().CreateType(pszName, nullptr, 0, false);
         }
 
         // ---- transmit -----------------------------------------------------------------
@@ -102,77 +102,77 @@ namespace sourcepawn
             return transmit::transmitManager;
         }
 
-        cell_t N_THookEntity(IPluginContext* ctx, const cell_t* params)
+        cell_t N_THookEntity(IPluginContext* pCtx, const cell_t* pParams)
         {
-            CEntityInstance* e = EntityAt(ctx, params[1]);
-            return e && TM().HookEntity(CallerId(ctx), e, params[2] != 0);
+            CEntityInstance* e = EntityAt(pCtx, pParams[1]);
+            return e && TM().HookEntity(CallerId(pCtx), e, pParams[2] != 0);
         }
 
-        cell_t N_TUnhookEntity(IPluginContext* ctx, const cell_t* params)
+        cell_t N_TUnhookEntity(IPluginContext* pCtx, const cell_t* pParams)
         {
-            if (CEntityInstance* e = EntityAt(ctx, params[1]))
+            if (CEntityInstance* e = EntityAt(pCtx, pParams[1]))
                 TM().UnhookEntity(e);
             return 0;
         }
 
-        cell_t N_TIsEntityHooked(IPluginContext* ctx, const cell_t* params)
+        cell_t N_TIsEntityHooked(IPluginContext* pCtx, const cell_t* pParams)
         {
-            CEntityInstance* e = EntityAt(ctx, params[1]);
+            CEntityInstance* e = EntityAt(pCtx, pParams[1]);
             return e && TM().IsEntityHooked(e);
         }
 
-        cell_t N_TSetVisible(IPluginContext* ctx, const cell_t* params)
+        cell_t N_TSetVisible(IPluginContext* pCtx, const cell_t* pParams)
         {
-            CEntityInstance* e = EntityAt(ctx, params[1]);
-            return e && TM().SetVisible(e, CPlayerSlot(params[2]), params[3] != 0, params[4]);
+            CEntityInstance* e = EntityAt(pCtx, pParams[1]);
+            return e && TM().SetVisible(e, CPlayerSlot(pParams[2]), pParams[3] != 0, pParams[4]);
         }
 
-        cell_t N_TSetVisibleToAll(IPluginContext* ctx, const cell_t* params)
+        cell_t N_TSetVisibleToAll(IPluginContext* pCtx, const cell_t* pParams)
         {
-            CEntityInstance* e = EntityAt(ctx, params[1]);
-            return e && TM().SetVisibleToAll(e, params[2] != 0, params[3]);
+            CEntityInstance* e = EntityAt(pCtx, pParams[1]);
+            return e && TM().SetVisibleToAll(e, pParams[2] != 0, pParams[3]);
         }
 
-        cell_t N_TIsVisible(IPluginContext* ctx, const cell_t* params)
+        cell_t N_TIsVisible(IPluginContext* pCtx, const cell_t* pParams)
         {
-            CEntityInstance* e = EntityAt(ctx, params[1]);
-            return e && TM().IsVisible(e, CPlayerSlot(params[2]));
+            CEntityInstance* e = EntityAt(pCtx, pParams[1]);
+            return e && TM().IsVisible(e, CPlayerSlot(pParams[2]));
         }
 
-        cell_t N_TIsHiddenOnChannel(IPluginContext* ctx, const cell_t* params)
+        cell_t N_TIsHiddenOnChannel(IPluginContext* pCtx, const cell_t* pParams)
         {
-            CEntityInstance* e = EntityAt(ctx, params[1]);
-            return e && TM().IsHiddenOnChannel(e, CPlayerSlot(params[2]), params[3]);
+            CEntityInstance* e = EntityAt(pCtx, pParams[1]);
+            return e && TM().IsHiddenOnChannel(e, CPlayerSlot(pParams[2]), pParams[3]);
         }
 
-        cell_t N_TSetBlockAll(IPluginContext* ctx, const cell_t* params)
+        cell_t N_TSetBlockAll(IPluginContext* pCtx, const cell_t* pParams)
         {
-            CEntityInstance* e = EntityAt(ctx, params[1]);
-            return e && TM().SetBlockAll(e, params[2] != 0);
+            CEntityInstance* e = EntityAt(pCtx, pParams[1]);
+            return e && TM().SetBlockAll(e, pParams[2] != 0);
         }
 
-        cell_t N_TGetBlockAll(IPluginContext* ctx, const cell_t* params)
+        cell_t N_TGetBlockAll(IPluginContext* pCtx, const cell_t* pParams)
         {
-            CEntityInstance* e = EntityAt(ctx, params[1]);
+            CEntityInstance* e = EntityAt(pCtx, pParams[1]);
             return e && TM().GetBlockAll(e);
         }
 
-        cell_t N_TSetOwner(IPluginContext* ctx, const cell_t* params)
+        cell_t N_TSetOwner(IPluginContext* pCtx, const cell_t* pParams)
         {
-            CEntityInstance* e = EntityAt(ctx, params[1]);
-            CEntityInstance* owner = params[2] == -1 ? nullptr : EntityAt(ctx, params[2]);
-            return e && (owner || params[2] == -1) && TM().SetOwner(e, owner);
+            CEntityInstance* e = EntityAt(pCtx, pParams[1]);
+            CEntityInstance* owner = pParams[2] == -1 ? nullptr : EntityAt(pCtx, pParams[2]);
+            return e && (owner || pParams[2] == -1) && TM().SetOwner(e, owner);
         }
 
-        cell_t N_TGetOwner(IPluginContext* ctx, const cell_t* params)
+        cell_t N_TGetOwner(IPluginContext* pCtx, const cell_t* pParams)
         {
-            CEntityInstance* e = EntityAt(ctx, params[1]);
+            CEntityInstance* e = EntityAt(pCtx, pParams[1]);
             return e ? EntityCell(TM().GetOwner(e)) : -1;
         }
 
-        cell_t N_TResetViewer(IPluginContext*, const cell_t* params)
+        cell_t N_TResetViewer(IPluginContext*, const cell_t* pParams)
         {
-            TM().ResetViewer(CPlayerSlot(params[1]));
+            TM().ResetViewer(CPlayerSlot(pParams[1]));
             return 0;
         }
 
@@ -196,23 +196,23 @@ namespace sourcepawn
             std::vector<cell_t> handles;    // one per viewer, made on first Get()
         };
 
-        cell_t N_THookCheckTransmit(IPluginContext* ctx, const cell_t* params)
+        cell_t N_THookCheckTransmit(IPluginContext* pCtx, const cell_t* pParams)
         {
-            IPluginFunction* fn = Function(ctx, params[1]);
+            IPluginFunction* fn = Function(pCtx, pParams[1]);
             if (!fn)
                 return 0;
-            const PluginId owner = CallerId(ctx);
-            CheckTransmitHook handler([fn, owner](ISource2ModTransmitInfo* const* infos, int infoCount, const uint16_t* indices, int entityCount)
+            const PluginId owner = CallerId(pCtx);
+            CheckTransmitHook handler([fn, owner](ISource2ModTransmitInfo* const* ppInfos, int nInfoCount, const uint16_t* pIndices, int nEntityCount)
             {
-                InfoList list{ infos, infoCount, owner, std::vector<cell_t>(static_cast<size_t>(std::max(infoCount, 0)), 0) };
+                InfoList list{ ppInfos, nInfoCount, owner, std::vector<cell_t>(static_cast<size_t>(std::max(nInfoCount, 0)), 0) };
                 const cell_t listHandle = Handles().Create(InfoListType(), &list, owner);
 
-                std::vector<cell_t> cells(indices, indices + std::max(entityCount, 0));
+                std::vector<cell_t> cells(pIndices, pIndices + std::max(nEntityCount, 0));
                 sp::CallArgs args;
                 args.PushCell(listHandle);
-                args.PushCell(infoCount);
+                args.PushCell(nInfoCount);
                 args.PushArray(cells.data(), static_cast<unsigned>(cells.size()));
-                args.PushCell(entityCount);
+                args.PushCell(nEntityCount);
                 Invoke(fn, args);
 
                 for (cell_t h : list.handles)
@@ -223,92 +223,92 @@ namespace sourcepawn
             return static_cast<cell_t>(TM().HookCheckTransmit(owner, std::move(handler)));
         }
 
-        cell_t N_TUnhookCheckTransmit(IPluginContext*, const cell_t* params)
+        cell_t N_TUnhookCheckTransmit(IPluginContext*, const cell_t* pParams)
         {
-            return static_cast<ISource2ModTransmit&>(TM()).UnhookCheckTransmit(static_cast<Source2ModTransmitHookId>(params[1]));
+            return static_cast<ISource2ModTransmit&>(TM()).UnhookCheckTransmit(static_cast<Source2ModTransmitHookId>(pParams[1]));
         }
 
-        cell_t N_ListGet(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ListGet(IPluginContext* pCtx, const cell_t* pParams)
         {
-            auto* list = static_cast<InfoList*>(ReadHandle(ctx, params[1], InfoListType()));
+            auto* list = static_cast<InfoList*>(ReadHandle(pCtx, pParams[1], InfoListType()));
             if (!list)
                 return 0;
-            const cell_t i = params[2];
+            const cell_t i = pParams[2];
             if (i < 0 || i >= list->count)
-                return ctx->ThrowNativeError("Viewer %d is out of range (%d viewers)", i, list->count);
+                return pCtx->ThrowNativeError("Viewer %d is out of range (%d viewers)", i, list->count);
             if (!list->handles[i])
                 list->handles[i] = Handles().Create(TransmitInfoType(), list->infos[i], list->owner);
             return list->handles[i];
         }
 
-        ISource2ModTransmitInfo* InfoOf(IPluginContext* ctx, cell_t handle)
+        ISource2ModTransmitInfo* InfoOf(IPluginContext* pCtx, cell_t nHandle)
         {
-            return static_cast<ISource2ModTransmitInfo*>(ReadHandle(ctx, handle, TransmitInfoType()));
+            return static_cast<ISource2ModTransmitInfo*>(ReadHandle(pCtx, nHandle, TransmitInfoType()));
         }
 
-        cell_t N_InfoGetPlayerSlot(IPluginContext* ctx, const cell_t* params)
+        cell_t N_InfoGetPlayerSlot(IPluginContext* pCtx, const cell_t* pParams)
         {
-            ISource2ModTransmitInfo* i = InfoOf(ctx, params[1]);
+            ISource2ModTransmitInfo* i = InfoOf(pCtx, pParams[1]);
             return i ? i->GetPlayerSlot().Get() : -1;
         }
 
-        cell_t N_InfoIsFullUpdate(IPluginContext* ctx, const cell_t* params)
+        cell_t N_InfoIsFullUpdate(IPluginContext* pCtx, const cell_t* pParams)
         {
-            ISource2ModTransmitInfo* i = InfoOf(ctx, params[1]);
+            ISource2ModTransmitInfo* i = InfoOf(pCtx, pParams[1]);
             return i && i->IsFullUpdate();
         }
 
-        cell_t N_InfoIsTransmitting(IPluginContext* ctx, const cell_t* params)
+        cell_t N_InfoIsTransmitting(IPluginContext* pCtx, const cell_t* pParams)
         {
-            ISource2ModTransmitInfo* i = InfoOf(ctx, params[1]);
-            return i && i->IsTransmitting(params[2]);
+            ISource2ModTransmitInfo* i = InfoOf(pCtx, pParams[1]);
+            return i && i->IsTransmitting(pParams[2]);
         }
 
-        cell_t N_InfoBlockTransmit(IPluginContext* ctx, const cell_t* params)
+        cell_t N_InfoBlockTransmit(IPluginContext* pCtx, const cell_t* pParams)
         {
-            if (ISource2ModTransmitInfo* i = InfoOf(ctx, params[1]))
-                i->BlockTransmit(params[2]);
+            if (ISource2ModTransmitInfo* i = InfoOf(pCtx, pParams[1]))
+                i->BlockTransmit(pParams[2]);
             return 0;
         }
 
-        cell_t N_InfoAllowTransmit(IPluginContext* ctx, const cell_t* params)
+        cell_t N_InfoAllowTransmit(IPluginContext* pCtx, const cell_t* pParams)
         {
-            if (ISource2ModTransmitInfo* i = InfoOf(ctx, params[1]))
-                i->AllowTransmit(params[2]);
+            if (ISource2ModTransmitInfo* i = InfoOf(pCtx, pParams[1]))
+                i->AllowTransmit(pParams[2]);
             return 0;
         }
 
         // Get/SetTransmitEntity, ...NonPlayers, ...OutOfPVS, ...Always: one bit of a set.
         template <CBitVec<MAX_EDICTS>* (ISource2ModTransmitInfo::*SET)()>
-        CBitVec<MAX_EDICTS>* BitsOf(IPluginContext* ctx, const cell_t* params)
+        CBitVec<MAX_EDICTS>* BitsOf(IPluginContext* pCtx, const cell_t* pParams)
         {
-            ISource2ModTransmitInfo* i = InfoOf(ctx, params[1]);
+            ISource2ModTransmitInfo* i = InfoOf(pCtx, pParams[1]);
             if (!i)
                 return nullptr;
-            if (params[2] < 0 || params[2] >= MAX_EDICTS)
+            if (pParams[2] < 0 || pParams[2] >= MAX_EDICTS)
             {
-                ctx->ThrowNativeError("Entity index %d is out of range", params[2]);
+                pCtx->ThrowNativeError("Entity index %d is out of range", pParams[2]);
                 return nullptr;
             }
             return (i->*SET)();
         }
 
         template <CBitVec<MAX_EDICTS>* (ISource2ModTransmitInfo::*SET)()>
-        cell_t N_InfoGetBit(IPluginContext* ctx, const cell_t* params)
+        cell_t N_InfoGetBit(IPluginContext* pCtx, const cell_t* pParams)
         {
-            CBitVec<MAX_EDICTS>* bits = BitsOf<SET>(ctx, params);
-            return bits && bits->IsBitSet(params[2]);
+            CBitVec<MAX_EDICTS>* bits = BitsOf<SET>(pCtx, pParams);
+            return bits && bits->IsBitSet(pParams[2]);
         }
 
         template <CBitVec<MAX_EDICTS>* (ISource2ModTransmitInfo::*SET)()>
-        cell_t N_InfoSetBit(IPluginContext* ctx, const cell_t* params)
+        cell_t N_InfoSetBit(IPluginContext* pCtx, const cell_t* pParams)
         {
-            if (CBitVec<MAX_EDICTS>* bits = BitsOf<SET>(ctx, params))
+            if (CBitVec<MAX_EDICTS>* bits = BitsOf<SET>(pCtx, pParams))
             {
-                if (params[3])
-                    bits->Set(params[2]);
+                if (pParams[3])
+                    bits->Set(pParams[2]);
                 else
-                    bits->Clear(params[2]);
+                    bits->Clear(pParams[2]);
             }
             return 0;
         }

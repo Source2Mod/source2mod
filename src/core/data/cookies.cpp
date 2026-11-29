@@ -33,6 +33,7 @@
 #include "sourcepawn/scriptplugin.h"
 #include "utils/log.h"
 #include "utils/paths.h"
+#include "utils/format.h"
 
 #include <sqlite3.h>
 
@@ -62,23 +63,23 @@ namespace cookies
             }
             ~Statement() { sqlite3_finalize(stmt); }
 
-            Statement& Text(int index, const std::string& value)
+            Statement& Text(int nIndex, const std::string& strValue)
             {
                 if (stmt)
-                    sqlite3_bind_text(stmt, index, value.c_str(), static_cast<int>(value.size()), SQLITE_TRANSIENT);
+                    sqlite3_bind_text(stmt, nIndex, strValue.c_str(), static_cast<int>(strValue.size()), SQLITE_TRANSIENT);
                 return *this;
             }
 
-            Statement& Int(int index, int64_t value)
+            Statement& Int(int nIndex, int64_t nValue)
             {
                 if (stmt)
-                    sqlite3_bind_int64(stmt, index, value);
+                    sqlite3_bind_int64(stmt, nIndex, nValue);
                 return *this;
             }
 
-            std::string Column(int index) const
+            std::string Column(int nIndex) const
             {
-                const unsigned char* text = sqlite3_column_text(stmt, index);
+                const unsigned char* text = sqlite3_column_text(stmt, nIndex);
                 return text ? reinterpret_cast<const char*>(text) : "";
             }
 
@@ -91,27 +92,27 @@ namespace cookies
         }
     }
 
-    std::string CookiesManager::AuthId(uint64 steamId)
+    std::string CookiesManager::AuthId(uint64 nSteamId)
     {
-        const uint32_t account = static_cast<uint32_t>(steamId & 0xFFFFFFFFull);
+        const uint32_t account = static_cast<uint32_t>(nSteamId & 0xFFFFFFFFull);
         char buf[48];
-        snprintf(buf, sizeof(buf), "STEAM_1:%u:%u", account & 1u, account >> 1);
+        utils::Format(buf, sizeof(buf), "STEAM_1:%u:%u", account & 1u, account >> 1);
         return buf;
     }
 
-    uint64 CookiesManager::ParseAuthId(const char* authId)
+    uint64 CookiesManager::ParseAuthId(const char* pszAuthId)
     {
-        if (!authId || !*authId)
+        if (!pszAuthId || !*pszAuthId)
             return 0;
 
         unsigned int universe = 0, y = 0, z = 0;
-        if (sscanf(authId, "STEAM_%u:%u:%u", &universe, &y, &z) == 3)
+        if (sscanf(pszAuthId, "STEAM_%u:%u:%u", &universe, &y, &z) == 3)
             return 76561197960265728ull + (static_cast<uint64>(z) << 1) + y;
-        if (sscanf(authId, "[U:1:%u]", &z) == 1)
+        if (sscanf(pszAuthId, "[U:1:%u]", &z) == 1)
             return 76561197960265728ull + z;
 
         char* end = nullptr;
-        const unsigned long long id = strtoull(authId, &end, 10);
+        const unsigned long long id = strtoull(pszAuthId, &end, 10);
         return end && *end == '\0' && id > 76561197960265728ull ? static_cast<uint64>(id) : 0;
     }
 
@@ -218,9 +219,9 @@ namespace cookies
             FP_ERROR("ClientPrefs: saving '{}' for {}: {}", cookie.name, AuthId(steamId), sqlite3_errmsg(m_db));
     }
 
-    void CookiesManager::Load(int slot)
+    void CookiesManager::Load(int nSlot)
     {
-        Player& player = m_players[slot];
+        Player& player = m_players[nSlot];
         if (m_db)
         {
             Statement load(m_db, "SELECT sm_cookies.name, sm_cookie_cache.value, sm_cookie_cache.timestamp FROM sm_cookie_cache "
@@ -249,34 +250,34 @@ namespace cookies
 
         // Next frame: every plugin has had its OnClientAuthorized by then.
         const uint64 steamId = player.steamId;
-        scheduler::schedulerManager.NextFrame(0, std::function<void()>([this, slot, steamId]() { Cached(slot, steamId); }));
+        scheduler::schedulerManager.NextFrame(0, std::function<void()>([this, nSlot, steamId]() { Cached(nSlot, steamId); }));
     }
 
-    void CookiesManager::Cached(int slot, uint64 steamId)
+    void CookiesManager::Cached(int nSlot, uint64 nSteamId)
     {
         // Gone, or somebody else in the slot, since.
-        if (m_players[slot].steamId != steamId || !m_players[slot].cached)
+        if (m_players[nSlot].steamId != nSteamId || !m_players[nSlot].cached)
             return;
 
         // Copied: a listener may add or remove listeners.
         const std::vector<Listener> listeners = m_listeners;
         for (const Listener& l : listeners)
-            l.callback(CPlayerSlot(slot));
+            l.callback(CPlayerSlot(nSlot));
 
         for (sourcepawn::ScriptPlugin* script : sourcepawn::ScriptPlugin::Running())
-            script->CallForwardClient("Source2Mod_OnClientCookiesCached", slot);
+            script->CallForwardClient("Source2Mod_OnClientCookiesCached", nSlot);
     }
 
     // ---- players -----------------------------------------------------------------
 
-    void CookiesManager::OnClientAuthorized(CPlayerSlot slot, uint64 steamId)
+    void CookiesManager::OnClientAuthorized(CPlayerSlot slot, uint64 nSteamId)
     {
-        if (!ValidSlot(slot) || !steamId)
+        if (!ValidSlot(slot) || !nSteamId)
             return;
         Player& player = m_players[slot.Get()];
-        if (player.steamId == steamId && player.cached)
+        if (player.steamId == nSteamId && player.cached)
             return;
-        player.steamId = steamId;
+        player.steamId = nSteamId;
         player.cached = false;
         Load(slot.Get());
     }
@@ -302,84 +303,84 @@ namespace cookies
 
     // ---- cookies -----------------------------------------------------------------
 
-    const CookiesManager::Cookie* CookiesManager::Get(Source2ModCookieId cookie) const
+    const CookiesManager::Cookie* CookiesManager::Get(Source2ModCookieId nCookie) const
     {
-        return cookie >= 1 && static_cast<size_t>(cookie) <= m_cookies.size() ? &m_cookies[static_cast<size_t>(cookie - 1)] : nullptr;
+        return nCookie >= 1 && static_cast<size_t>(nCookie) <= m_cookies.size() ? &m_cookies[static_cast<size_t>(nCookie - 1)] : nullptr;
     }
 
-    Source2ModCookieId CookiesManager::RegisterCookie(const char* name, const char* description, Source2ModCookieAccess access)
+    Source2ModCookieId CookiesManager::RegisterCookie(const char* pszName, const char* pszDescription, Source2ModCookieAccess eAccess)
     {
-        if (!name || !*name || strlen(name) > SOURCE2MOD_COOKIE_MAX_NAME_LENGTH)
+        if (!pszName || !*pszName || strlen(pszName) > SOURCE2MOD_COOKIE_MAX_NAME_LENGTH)
             return 0;
-        if (const Source2ModCookieId existing = FindCookie(name))
+        if (const Source2ModCookieId existing = FindCookie(pszName))
             return existing;
 
         Cookie cookie;
-        cookie.name = name;
-        cookie.description = description ? description : "";
-        cookie.access = access;
+        cookie.name = pszName;
+        cookie.description = pszDescription ? pszDescription : "";
+        cookie.access = eAccess;
         EnsureDbId(cookie);
         m_cookies.push_back(std::move(cookie));
         return static_cast<Source2ModCookieId>(m_cookies.size());
     }
 
-    Source2ModCookieId CookiesManager::FindCookie(const char* name)
+    Source2ModCookieId CookiesManager::FindCookie(const char* pszName)
     {
-        if (!name)
+        if (!pszName)
             return 0;
         for (size_t i = 0; i < m_cookies.size(); i++)
-            if (m_cookies[i].name == name)
+            if (m_cookies[i].name == pszName)
                 return static_cast<Source2ModCookieId>(i + 1);
         return 0;
     }
 
-    const char* CookiesManager::GetCookieName(Source2ModCookieId cookie)
+    const char* CookiesManager::GetCookieName(Source2ModCookieId nCookie)
     {
-        const Cookie* c = Get(cookie);
+        const Cookie* c = Get(nCookie);
         return c ? c->name.c_str() : nullptr;
     }
 
-    const char* CookiesManager::GetCookieDescription(Source2ModCookieId cookie)
+    const char* CookiesManager::GetCookieDescription(Source2ModCookieId nCookie)
     {
-        const Cookie* c = Get(cookie);
+        const Cookie* c = Get(nCookie);
         return c ? c->description.c_str() : nullptr;
     }
 
-    Source2ModCookieAccess CookiesManager::GetCookieAccess(Source2ModCookieId cookie)
+    Source2ModCookieAccess CookiesManager::GetCookieAccess(Source2ModCookieId nCookie)
     {
-        const Cookie* c = Get(cookie);
+        const Cookie* c = Get(nCookie);
         return c ? c->access : SOURCE2MOD_COOKIE_PUBLIC;
     }
 
     // ---- values ------------------------------------------------------------------
 
-    bool CookiesManager::GetCookie(CPlayerSlot slot, Source2ModCookieId cookie, char* out, size_t maxlen)
+    bool CookiesManager::GetCookie(CPlayerSlot slot, Source2ModCookieId nCookie, char* pszOut, size_t nMaxlen)
     {
-        if (out && maxlen)
-            out[0] = '\0';
+        if (pszOut && nMaxlen)
+            pszOut[0] = '\0';
         Player* player = PlayerAt(slot);
-        const Cookie* c = Get(cookie);
+        const Cookie* c = Get(nCookie);
         if (!player || !c)
             return false;
         auto it = player->values.find(c->name);
         if (it == player->values.end() || (!player->cached && !it->second.early))
             return false;
-        if (out && maxlen)
-            snprintf(out, maxlen, "%s", it->second.value.c_str());
+        if (pszOut && nMaxlen)
+            utils::Format(pszOut, nMaxlen, "%s", it->second.value.c_str());
         return true;
     }
 
-    bool CookiesManager::SetCookie(CPlayerSlot slot, Source2ModCookieId cookie, const char* value)
+    bool CookiesManager::SetCookie(CPlayerSlot slot, Source2ModCookieId nCookie, const char* pszValue)
     {
         Player* player = PlayerAt(slot);
-        if (!player || !Get(cookie) || !value || strlen(value) > SOURCE2MOD_COOKIE_MAX_VALUE_LENGTH)
+        if (!player || !Get(nCookie) || !pszValue || strlen(pszValue) > SOURCE2MOD_COOKIE_MAX_VALUE_LENGTH)
             return false;
-        Cookie& c = m_cookies[static_cast<size_t>(cookie - 1)];
+        Cookie& c = m_cookies[static_cast<size_t>(nCookie - 1)];
 
         // A bot or a player not authorized yet: nothing to key the value by
         // until OnClientAuthorized, which keeps an early value.
         Value& v = player->values[c.name];
-        v.value = value;
+        v.value = pszValue;
         v.time = static_cast<int64_t>(std::time(nullptr));
         if (!player->cached)
         {
@@ -390,51 +391,51 @@ namespace cookies
         return true;
     }
 
-    int64_t CookiesManager::GetCookieTime(CPlayerSlot slot, Source2ModCookieId cookie)
+    int64_t CookiesManager::GetCookieTime(CPlayerSlot slot, Source2ModCookieId nCookie)
     {
         Player* player = PlayerAt(slot);
-        const Cookie* c = Get(cookie);
+        const Cookie* c = Get(nCookie);
         if (!player || !c)
             return 0;
         auto it = player->values.find(c->name);
         return it == player->values.end() ? 0 : it->second.time;
     }
 
-    bool CookiesManager::SetCookieBySteamID(uint64 steamId, Source2ModCookieId cookie, const char* value)
+    bool CookiesManager::SetCookieBySteamID(uint64 nSteamId, Source2ModCookieId nCookie, const char* pszValue)
     {
-        if (!steamId || !Get(cookie) || !value || strlen(value) > SOURCE2MOD_COOKIE_MAX_VALUE_LENGTH)
+        if (!nSteamId || !Get(nCookie) || !pszValue || strlen(pszValue) > SOURCE2MOD_COOKIE_MAX_VALUE_LENGTH)
             return false;
 
         // Connected: through the slot, so the cache follows.
         for (int slot = 0, n = shared::MaxClients(); slot < n; slot++)
         {
-            if (m_players[slot].steamId == steamId && m_players[slot].cached)
-                return SetCookie(CPlayerSlot(slot), cookie, value);
+            if (m_players[slot].steamId == nSteamId && m_players[slot].cached)
+                return SetCookie(CPlayerSlot(slot), nCookie, pszValue);
         }
 
-        Value v{ value, static_cast<int64_t>(std::time(nullptr)), false };
-        Save(steamId, m_cookies[static_cast<size_t>(cookie - 1)], v);
+        Value v{ pszValue, static_cast<int64_t>(std::time(nullptr)), false };
+        Save(nSteamId, m_cookies[static_cast<size_t>(nCookie - 1)], v);
         return true;
     }
 
     // ---- listeners ---------------------------------------------------------------
 
-    Source2ModCookiesListenerId CookiesManager::AddCookiesCachedListener(PluginId owner, CookiesCachedCallback callback)
+    Source2ModCookiesListenerId CookiesManager::AddCookiesCachedListener(PluginId nOwner, CookiesCachedCallback callback)
     {
         const Source2ModHookId id = hookid::Next();
-        m_listeners.push_back({ id, owner, std::move(callback) });
+        m_listeners.push_back({ id, nOwner, std::move(callback) });
         return id;
     }
 
-    bool CookiesManager::RemoveCookiesCachedListener(Source2ModCookiesListenerId id)
+    bool CookiesManager::RemoveCookiesCachedListener(Source2ModCookiesListenerId nId)
     {
         const size_t before = m_listeners.size();
-        std::erase_if(m_listeners, [id](const Listener& l) { return l.id == id; });
+        std::erase_if(m_listeners, [nId](const Listener& l) { return l.id == nId; });
         return m_listeners.size() != before;
     }
 
-    void CookiesManager::RemoveAllForPlugin(PluginId id)
+    void CookiesManager::RemoveAllForPlugin(PluginId nId)
     {
-        std::erase_if(m_listeners, [id](const Listener& l) { return l.owner == id; });
+        std::erase_if(m_listeners, [nId](const Listener& l) { return l.owner == nId; });
     }
 }

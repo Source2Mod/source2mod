@@ -59,35 +59,35 @@ namespace sourcepawn
             return geoip::geoIpManager;
         }
 
-        bool FieldOf(IPluginContext* ctx, cell_t value, Source2ModGeoIPField& field)
+        bool FieldOf(IPluginContext* pCtx, cell_t nValue, Source2ModGeoIPField& eField)
         {
-            if (value < SOURCE2MOD_GEOIP_COUNTRY_CODE || value > SOURCE2MOD_GEOIP_POSTAL_CODE)
+            if (nValue < SOURCE2MOD_GEOIP_COUNTRY_CODE || nValue > SOURCE2MOD_GEOIP_POSTAL_CODE)
             {
-                ctx->ThrowNativeError("Invalid GeoIP field %d", value);
+                pCtx->ThrowNativeError("Invalid GeoIP field %d", nValue);
                 return false;
             }
-            field = static_cast<Source2ModGeoIPField>(value);
+            eField = static_cast<Source2ModGeoIPField>(nValue);
             return true;
         }
 
         /// A CPlayerSlot argument (source2mod/*.inc pass slots, 0-based).
-        bool PlayerSlot(IPluginContext* ctx, cell_t value, CPlayerSlot& slot)
+        bool PlayerSlot(IPluginContext* pCtx, cell_t nValue, CPlayerSlot& slot)
         {
-            if (value < 0 || value >= shared::MaxClients())
+            if (nValue < 0 || nValue >= shared::MaxClients())
             {
-                ctx->ThrowNativeError("Player slot %d is invalid", value);
+                pCtx->ThrowNativeError("Player slot %d is invalid", nValue);
                 return false;
             }
-            slot = CPlayerSlot(value);
+            slot = CPlayerSlot(nValue);
             return true;
         }
 
         /// A lookup into a script buffer.
-        cell_t Field(IPluginContext* ctx, const char* ip, Source2ModGeoIPField field, cell_t addr, cell_t maxlen, const char* language = nullptr)
+        cell_t Field(IPluginContext* pCtx, const char* pszIp, Source2ModGeoIPField eField, cell_t nAddr, cell_t nMaxlen, const char* pszLanguage = nullptr)
         {
             char value[256];
-            const bool ok = Geo().Lookup(ip, field, value, sizeof(value), language);
-            ctx->StringToLocalUTF8(addr, maxlen, ok ? value : "", nullptr);
+            const bool ok = Geo().Lookup(pszIp, eField, value, sizeof(value), pszLanguage);
+            pCtx->StringToLocalUTF8(nAddr, nMaxlen, ok ? value : "", nullptr);
             return ok;
         }
 
@@ -98,66 +98,66 @@ namespace sourcepawn
             return Geo().IsLoaded();
         }
 
-        cell_t N_GeoGetDatabaseType(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GeoGetDatabaseType(IPluginContext* pCtx, const cell_t* pParams)
         {
-            ctx->StringToLocalUTF8(params[1], params[2], Geo().GetDatabaseType(), nullptr);
+            pCtx->StringToLocalUTF8(pParams[1], pParams[2], Geo().GetDatabaseType(), nullptr);
             return 0;
         }
 
         // (const char[] ip, GeoIPField field, char[] buffer, int maxlen, const char[] language="en")
-        cell_t N_GeoLookup(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GeoLookup(IPluginContext* pCtx, const cell_t* pParams)
         {
             Source2ModGeoIPField field;
-            if (!FieldOf(ctx, params[2], field))
+            if (!FieldOf(pCtx, pParams[2], field))
                 return 0;
-            return Field(ctx, LocalString(ctx, params[1]), field, params[3], params[4], LocalString(ctx, params[5]));
+            return Field(pCtx, LocalString(pCtx, pParams[1]), field, pParams[3], pParams[4], LocalString(pCtx, pParams[5]));
         }
 
         // (CPlayerSlot slot, GeoIPField field, char[] buffer, int maxlen, const char[] language="en")
-        cell_t N_GeoLookupPlayer(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GeoLookupPlayer(IPluginContext* pCtx, const cell_t* pParams)
         {
             Source2ModGeoIPField field;
             CPlayerSlot slot(0);
-            if (!FieldOf(ctx, params[2], field) || !PlayerSlot(ctx, params[1], slot))
+            if (!FieldOf(pCtx, pParams[2], field) || !PlayerSlot(pCtx, pParams[1], slot))
                 return 0;
             char value[256];
-            const bool ok = Geo().LookupPlayer(slot, field, value, sizeof(value), LocalString(ctx, params[5]));
-            ctx->StringToLocalUTF8(params[3], params[4], ok ? value : "", nullptr);
+            const bool ok = Geo().LookupPlayer(slot, field, value, sizeof(value), LocalString(pCtx, pParams[5]));
+            pCtx->StringToLocalUTF8(pParams[3], pParams[4], ok ? value : "", nullptr);
             return ok;
         }
 
         // (const char[] ip, float &latitude, float &longitude)
-        cell_t N_GeoGetLocation(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GeoGetLocation(IPluginContext* pCtx, const cell_t* pParams)
         {
             double lat = 0.0, lon = 0.0;
-            if (!Geo().GetLocation(LocalString(ctx, params[1]), lat, lon))
+            if (!Geo().GetLocation(LocalString(pCtx, pParams[1]), lat, lon))
                 return 0;
             cell_t* out;
-            ctx->LocalToPhysAddr(params[2], &out);
+            pCtx->LocalToPhysAddr(pParams[2], &out);
             *out = sp_ftoc(static_cast<float>(lat));
-            ctx->LocalToPhysAddr(params[3], &out);
+            pCtx->LocalToPhysAddr(pParams[3], &out);
             *out = sp_ftoc(static_cast<float>(lon));
             return 1;
         }
 
         // (const char[] ip, const char[] path, char[] buffer, int maxlen)
-        cell_t N_GeoLookupPath(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GeoLookupPath(IPluginContext* pCtx, const cell_t* pParams)
         {
             char value[256];
-            const bool ok = Geo().LookupPath(LocalString(ctx, params[1]), LocalString(ctx, params[2]), value, sizeof(value));
-            ctx->StringToLocalUTF8(params[3], params[4], ok ? value : "", nullptr);
+            const bool ok = Geo().LookupPath(LocalString(pCtx, pParams[1]), LocalString(pCtx, pParams[2]), value, sizeof(value));
+            pCtx->StringToLocalUTF8(pParams[3], pParams[4], ok ? value : "", nullptr);
             return ok;
         }
 
         // (CPlayerSlot slot, char[] buffer, int maxlen)
-        cell_t N_GeoGetPlayerIP(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GeoGetPlayerIP(IPluginContext* pCtx, const cell_t* pParams)
         {
             CPlayerSlot slot(0);
-            if (!PlayerSlot(ctx, params[1], slot))
+            if (!PlayerSlot(pCtx, pParams[1], slot))
                 return 0;
             char ip[64];
             const bool ok = Geo().GetPlayerIP(slot, ip, sizeof(ip));
-            ctx->StringToLocalUTF8(params[2], params[3], ok ? ip : "", nullptr);
+            pCtx->StringToLocalUTF8(pParams[2], pParams[3], ok ? ip : "", nullptr);
             return ok;
         }
 

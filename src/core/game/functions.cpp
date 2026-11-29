@@ -106,26 +106,26 @@ namespace functions
         // gamedata says (`desc`). Any C++ pointer fits an entity / object /
         // pointer, and a pointer in the gamedata takes any C++ pointer: the
         // ABI passes them all alike.
-        bool Fits(Source2ModType cpp, Source2ModType desc)
+        bool Fits(Source2ModType eCpp, Source2ModType eDesc)
         {
-            if (cpp == desc)
+            if (eCpp == eDesc)
                 return true;
-            if (cpp == Source2ModType::Pointer)
-                return IsPointerLike(desc) || desc == Source2ModType::String || desc == Source2ModType::BufferString
-                    || desc == Source2ModType::IntRef || desc == Source2ModType::BoolRef || desc == Source2ModType::FloatRef
-                    || desc == Source2ModType::Vector || desc == Source2ModType::Command;
-            if (desc == Source2ModType::Pointer)
-                return cpp != Source2ModType::Void && cpp != Source2ModType::VectorValue && cpp != Source2ModType::Float
-                    && cpp != Source2ModType::Double && cpp != Source2ModType::Bool && cpp != Source2ModType::Int8
-                    && cpp != Source2ModType::Int16 && cpp != Source2ModType::Int32 && cpp != Source2ModType::Int64;
+            if (eCpp == Source2ModType::Pointer)
+                return IsPointerLike(eDesc) || eDesc == Source2ModType::String || eDesc == Source2ModType::BufferString
+                    || eDesc == Source2ModType::IntRef || eDesc == Source2ModType::BoolRef || eDesc == Source2ModType::FloatRef
+                    || eDesc == Source2ModType::Vector || eDesc == Source2ModType::Command;
+            if (eDesc == Source2ModType::Pointer)
+                return eCpp != Source2ModType::Void && eCpp != Source2ModType::VectorValue && eCpp != Source2ModType::Float
+                    && eCpp != Source2ModType::Double && eCpp != Source2ModType::Bool && eCpp != Source2ModType::Int8
+                    && eCpp != Source2ModType::Int16 && eCpp != Source2ModType::Int32 && eCpp != Source2ModType::Int64;
             return false;
         }
 
-        bool ParseList(const nlohmann::json& list, std::vector<Source2ModType>& out, std::string& error)
+        bool ParseList(const nlohmann::json& list, std::vector<Source2ModType>& out, std::string& strError)
         {
             if (!list.is_array())
             {
-                error = "\"params\" is not a list";
+                strError = "\"params\" is not a list";
                 return false;
             }
             for (const auto& item : list)
@@ -133,7 +133,7 @@ namespace functions
                 Source2ModType t;
                 if (!item.is_string() || !FunctionsManager::ParseType(item.get<std::string>(), t) || t == Source2ModType::Void)
                 {
-                    error = "unknown parameter type " + item.dump();
+                    strError = "unknown parameter type " + item.dump();
                     return false;
                 }
                 out.push_back(t);
@@ -142,7 +142,7 @@ namespace functions
         }
 
         // A "function" object into `fn` (member, return, params).
-        bool ParseDescriptor(const nlohmann::json& d, CFunction& fn, std::string& error)
+        bool ParseDescriptor(const nlohmann::json& d, CFunction& fn, std::string& strError)
         {
 #if defined(_WIN32)
             constexpr const char* platform = "windows";
@@ -154,7 +154,7 @@ namespace functions
                 Source2ModType t;
                 if (!it->is_string() || !FunctionsManager::ParseType(it->get<std::string>(), t) || !IsPointerLike(t))
                 {
-                    error = "\"this\" must be entity, object or pointer";
+                    strError = "\"this\" must be entity, object or pointer";
                     return false;
                 }
                 fn.member = true;
@@ -166,7 +166,7 @@ namespace functions
             {
                 if (!it->is_string() || !FunctionsManager::ParseType(it->get<std::string>(), fn.returnType))
                 {
-                    error = "unknown return type " + it->dump();
+                    strError = "unknown return type " + it->dump();
                     return false;
                 }
             }
@@ -178,12 +178,12 @@ namespace functions
                     auto p = it->find(platform);
                     if (p == it->end())
                     {
-                        error = std::string("\"params\" has no ") + platform + " list";
+                        strError = std::string("\"params\" has no ") + platform + " list";
                         return false;
                     }
-                    return ParseList(*p, fn.params, error);
+                    return ParseList(*p, fn.params, strError);
                 }
-                return ParseList(*it, fn.params, error);
+                return ParseList(*it, fn.params, strError);
             }
             return true;
         }
@@ -191,12 +191,12 @@ namespace functions
 
     // ---- CFunction ------------------------------------------------------------------
 
-    Source2ModType CFunction::GetParamType(int index) const
+    Source2ModType CFunction::GetParamType(int nIndex) const
     {
-        return index >= 0 && index < static_cast<int>(params.size()) ? params[index] : Source2ModType::Void;
+        return nIndex >= 0 && nIndex < static_cast<int>(params.size()) ? params[nIndex] : Source2ModType::Void;
     }
 
-    void* CFunction::GetAddress(void* pThis, bool bypassHooks) const
+    void* CFunction::GetAddress(void* pThis, bool bBypassHooks) const
     {
         if (vtableIndex >= 0)
         {
@@ -207,36 +207,36 @@ namespace functions
                     return nullptr;
                 table = *static_cast<void***>(pThis);
             }
-            return bypassHooks ? KHook::FindOriginal(KHook::FindOriginalVirtual(table, vtableIndex)) : table[vtableIndex];
+            return bBypassHooks ? KHook::FindOriginal(KHook::FindOriginalVirtual(table, vtableIndex)) : table[vtableIndex];
         }
         if (!address)
             return nullptr;
-        return bypassHooks ? KHook::FindOriginal(address) : address;
+        return bBypassHooks ? KHook::FindOriginal(address) : address;
     }
 
-    bool CFunction::CheckCall(Source2ModType ret, const Source2ModType* types, int count) const
+    bool CFunction::CheckCall(Source2ModType eRet, const Source2ModType* pTypes, int nCount) const
     {
         std::string problem;
-        if (count != static_cast<int>(params.size()))
-            problem = "takes " + std::to_string(params.size()) + " parameter(s), the call passes " + std::to_string(count);
+        if (nCount != static_cast<int>(params.size()))
+            problem = "takes " + std::to_string(params.size()) + " parameter(s), the call passes " + std::to_string(nCount);
         else
         {
-            for (int i = 0; i < count && problem.empty(); i++)
-                if (!Fits(types[i], params[i]))
+            for (int i = 0; i < nCount && problem.empty(); i++)
+                if (!Fits(pTypes[i], params[i]))
                     problem = "parameter " + std::to_string(i + 1) + " is " + FunctionsManager::TypeName(params[i]) + ", the call passes "
-                        + FunctionsManager::TypeName(types[i]);
+                        + FunctionsManager::TypeName(pTypes[i]);
             // Ignoring a result is fine, except a struct returned by value:
             // where it goes depends on the caller knowing about it.
-            const bool ignored = ret == Source2ModType::Void && returnType != Source2ModType::VectorValue;
-            if (problem.empty() && !ignored && !Fits(ret, returnType))
-                problem = std::string("returns ") + FunctionsManager::TypeName(returnType) + ", the call expects " + FunctionsManager::TypeName(ret);
+            const bool ignored = eRet == Source2ModType::Void && returnType != Source2ModType::VectorValue;
+            if (problem.empty() && !ignored && !Fits(eRet, returnType))
+                problem = std::string("returns ") + FunctionsManager::TypeName(returnType) + ", the call expects " + FunctionsManager::TypeName(eRet);
         }
         if (problem.empty())
             return true;
 
-        std::string shape = std::to_string(static_cast<int>(ret));
-        for (int i = 0; i < count; i++)
-            shape += "," + std::to_string(static_cast<int>(types[i]));
+        std::string shape = std::to_string(static_cast<int>(eRet));
+        for (int i = 0; i < nCount; i++)
+            shape += "," + std::to_string(static_cast<int>(pTypes[i]));
         if (reported_.insert(shape).second)
             FP_ERROR("Function {}: {}; not called", name.empty() ? "(created)" : name, problem);
         return false;
@@ -244,25 +244,25 @@ namespace functions
 
     // ---- FunctionsManager -----------------------------------------------------------
 
-    bool FunctionsManager::ParseType(const std::string& text, Source2ModType& out)
+    bool FunctionsManager::ParseType(const std::string& strText, Source2ModType& eOut)
     {
-        std::string lower = text;
+        std::string lower = strText;
         std::transform(lower.begin(), lower.end(), lower.begin(), [](unsigned char c) { return static_cast<char>(tolower(c)); });
         for (const auto& t : kTypes)
         {
             if (lower == t.name)
             {
-                out = t.type;
+                eOut = t.type;
                 return true;
             }
         }
         return false;
     }
 
-    const char* FunctionsManager::TypeName(Source2ModType type)
+    const char* FunctionsManager::TypeName(Source2ModType eType)
     {
         for (const auto& t : kTypes)
-            if (t.type == type)
+            if (t.type == eType)
                 return t.name;
         return "?";
     }
@@ -340,98 +340,98 @@ namespace functions
         return slot.get();
     }
 
-    ISource2ModFunction* FunctionsManager::Create(PluginId owner, void* address, void** vtable, int vtableIndex, bool isMember,
-                                                  Source2ModType returnType, const Source2ModType* params, int count)
+    ISource2ModFunction* FunctionsManager::Create(PluginId nOwner, void* pAddress, void** ppVtable, int nVtableIndex, bool bIsMember,
+                                                  Source2ModType eReturnType, const Source2ModType* pParams, int nCount)
     {
-        if (!address && vtableIndex < 0)
+        if (!pAddress && nVtableIndex < 0)
             return nullptr;
         auto fn = std::make_unique<CFunction>();
-        fn->owner = owner;
-        fn->address = vtableIndex >= 0 ? nullptr : address;
-        fn->vtable = vtable;
-        fn->vtableIndex = vtableIndex;
-        fn->member = isMember || vtableIndex >= 0;
-        fn->returnType = returnType;
-        if (params && count > 0)
-            fn->params.assign(params, params + count);
+        fn->owner = nOwner;
+        fn->address = nVtableIndex >= 0 ? nullptr : pAddress;
+        fn->vtable = ppVtable;
+        fn->vtableIndex = nVtableIndex;
+        fn->member = bIsMember || nVtableIndex >= 0;
+        fn->returnType = eReturnType;
+        if (pParams && nCount > 0)
+            fn->params.assign(pParams, pParams + nCount);
         created_.push_back(std::move(fn));
         return created_.back().get();
     }
 
-    uintptr_t FunctionsManager::FindSignature(ISource2ModModule* module, const char* signature, const char* section)
+    uintptr_t FunctionsManager::FindSignature(ISource2ModModule* pModule, const char* pszSignature, const char* pszSection)
     {
-        if (!module || !signature)
+        if (!pModule || !pszSignature)
             return 0;
-        if (!section || !*section)
-            return module->FindPattern(signature).GetAddr();
-        if (!module->GetSectionByName(section).IsValid())
+        if (!pszSection || !*pszSection)
+            return pModule->FindPattern(pszSignature).GetAddr();
+        if (!pModule->GetSectionByName(pszSection).IsValid())
             return 0;
-        return module->FindPatternInSection(signature, section).GetAddr();
+        return pModule->FindPatternInSection(pszSignature, pszSection).GetAddr();
     }
 
     namespace
     {
-        ISource2ModFunction* CreateWith(FunctionsManager& m, PluginId owner, void* address, void** vtable, int index, const FunctionTypes& t)
+        ISource2ModFunction* CreateWith(FunctionsManager& m, PluginId nOwner, void* pAddress, void** ppVtable, int nIndex, const FunctionTypes& t)
         {
-            return m.Create(owner, address, vtable, index, t.isMember || index >= 0, t.returnType, t.params, t.count);
+            return m.Create(nOwner, pAddress, ppVtable, nIndex, t.isMember || nIndex >= 0, t.returnType, t.params, t.count);
         }
     }
 
-    ISource2ModFunction* FunctionsManager::FromGameConfig(PluginId owner, const char* name, const FunctionTypes& types)
+    ISource2ModFunction* FunctionsManager::FromGameConfig(PluginId nOwner, const char* pszName, const FunctionTypes& types)
     {
         gameconfig::GameConfig* config = &gameconfig::gameConfig;
-        if (!config || !name)
+        if (!config || !pszName)
             return nullptr;
-        if (config->HasSignature(name))
+        if (config->HasSignature(pszName))
         {
-            void* address = reinterpret_cast<void*>(config->ResolveSignature(name).GetAddr());
-            return address ? CreateWith(*this, owner, address, nullptr, -1, types) : nullptr;
+            void* address = reinterpret_cast<void*>(config->ResolveSignature(pszName).GetAddr());
+            return address ? CreateWith(*this, nOwner, address, nullptr, -1, types) : nullptr;
         }
-        const int offset = config->GetOffset(name);
-        return offset >= 0 ? CreateWith(*this, owner, nullptr, nullptr, offset, types) : nullptr;
+        const int offset = config->GetOffset(pszName);
+        return offset >= 0 ? CreateWith(*this, nOwner, nullptr, nullptr, offset, types) : nullptr;
     }
 
-    ISource2ModFunction* FunctionsManager::FromSignature(PluginId owner, ISource2ModModule* module, const char* signature,
-                                                         const FunctionTypes& types, const char* section)
+    ISource2ModFunction* FunctionsManager::FromSignature(PluginId nOwner, ISource2ModModule* pModule, const char* pszSignature,
+                                                         const FunctionTypes& types, const char* pszSection)
     {
-        const uintptr_t address = FindSignature(module, signature, section);
-        return address ? CreateWith(*this, owner, reinterpret_cast<void*>(address), nullptr, -1, types) : nullptr;
+        const uintptr_t address = FindSignature(pModule, pszSignature, pszSection);
+        return address ? CreateWith(*this, nOwner, reinterpret_cast<void*>(address), nullptr, -1, types) : nullptr;
     }
 
-    ISource2ModFunction* FunctionsManager::FromSignatureRelative(PluginId owner, ISource2ModModule* module, const char* signature, int offset,
-                                                                 int nextInstructionOffset, const FunctionTypes& types, const char* section)
+    ISource2ModFunction* FunctionsManager::FromSignatureRelative(PluginId nOwner, ISource2ModModule* pModule, const char* pszSignature, int nOffset,
+                                                                 int nNextInstructionOffset, const FunctionTypes& types, const char* pszSection)
     {
-        const uintptr_t match = FindSignature(module, signature, section);
+        const uintptr_t match = FindSignature(pModule, pszSignature, pszSection);
         if (!match)
             return nullptr;
-        const uintptr_t address = ISource2ModMemory(match).ResolveRelativeAddress(offset, nextInstructionOffset).GetAddr();
-        return address ? CreateWith(*this, owner, reinterpret_cast<void*>(address), nullptr, -1, types) : nullptr;
+        const uintptr_t address = ISource2ModMemory(match).ResolveRelativeAddress(nOffset, nNextInstructionOffset).GetAddr();
+        return address ? CreateWith(*this, nOwner, reinterpret_cast<void*>(address), nullptr, -1, types) : nullptr;
     }
 
-    ISource2ModFunction* FunctionsManager::FromSymbol(PluginId owner, ISource2ModModule* module, const char* symbol, const FunctionTypes& types)
+    ISource2ModFunction* FunctionsManager::FromSymbol(PluginId nOwner, ISource2ModModule* pModule, const char* pszSymbol, const FunctionTypes& types)
     {
-        if (!module || !symbol)
+        if (!pModule || !pszSymbol)
             return nullptr;
-        const uintptr_t address = module->GetFunctionByName(symbol).GetAddr();
-        return address ? CreateWith(*this, owner, reinterpret_cast<void*>(address), nullptr, -1, types) : nullptr;
+        const uintptr_t address = pModule->GetFunctionByName(pszSymbol).GetAddr();
+        return address ? CreateWith(*this, nOwner, reinterpret_cast<void*>(address), nullptr, -1, types) : nullptr;
     }
 
-    ISource2ModFunction* FunctionsManager::FromVirtualTable(PluginId owner, ISource2ModModule* module, const char* className, int index,
-                                                            const FunctionTypes& types, const char* baseName)
+    ISource2ModFunction* FunctionsManager::FromVirtualTable(PluginId nOwner, ISource2ModModule* pModule, const char* pszClassName, int nIndex,
+                                                            const FunctionTypes& types, const char* pszBaseName)
     {
-        if (!module || !className || index < 0)
+        if (!pModule || !pszClassName || nIndex < 0)
             return nullptr;
-        const uintptr_t vtable = (baseName && *baseName ? module->GetVirtualTableByBase(className, baseName) : module->GetVirtualTableByName(className)).GetAddr();
-        return vtable ? CreateWith(*this, owner, nullptr, reinterpret_cast<void**>(vtable), index, types) : nullptr;
+        const uintptr_t vtable = (pszBaseName && *pszBaseName ? pModule->GetVirtualTableByBase(pszClassName, pszBaseName) : pModule->GetVirtualTableByName(pszClassName)).GetAddr();
+        return vtable ? CreateWith(*this, nOwner, nullptr, reinterpret_cast<void**>(vtable), nIndex, types) : nullptr;
     }
 
-    void* FunctionsManager::FindDatamapFunction(const char* className, const char* functionName)
+    void* FunctionsManager::FindDatamapFunction(const char* pszClassName, const char* pszFunctionName)
     {
         CGameEntitySystem* entitySystem = pluginApi.GetEntitySystem();
-        if (!entitySystem || !className || !functionName)
+        if (!entitySystem || !pszClassName || !pszFunctionName)
             return nullptr;
 
-        const auto index = entitySystem->m_entClassesByCPPClassname.Find(className);
+        const auto index = entitySystem->m_entClassesByCPPClassname.Find(pszClassName);
         if (!entitySystem->m_entClassesByCPPClassname.IsValidIndex(index))
             return nullptr;
 
@@ -441,7 +441,7 @@ namespace functions
 
         // On Linux a member function pointer is the code address and an adjustment;
         // odd means a virtual, which has no address of its own.
-        const BASEPTR function = entityClass->m_NameToThinkFunc(functionName);
+        const BASEPTR function = entityClass->m_NameToThinkFunc(pszFunctionName);
         uintptr_t code = 0;
         std::memcpy(&code, &function, sizeof(code));
 #if !defined(_WIN32)
@@ -451,32 +451,32 @@ namespace functions
         return reinterpret_cast<void*>(code);
     }
 
-    ISource2ModFunction* FunctionsManager::FromDatamap(PluginId owner, const char* className, const char* functionName, const FunctionTypes& types)
+    ISource2ModFunction* FunctionsManager::FromDatamap(PluginId nOwner, const char* pszClassName, const char* pszFunctionName, const FunctionTypes& types)
     {
-        void* address = FindDatamapFunction(className, functionName);
-        return address ? CreateWith(*this, owner, address, nullptr, -1, types) : nullptr;
+        void* address = FindDatamapFunction(pszClassName, pszFunctionName);
+        return address ? CreateWith(*this, nOwner, address, nullptr, -1, types) : nullptr;
     }
 
-    ISource2ModFunction* FunctionsManager::FromVirtual(PluginId owner, int index, const FunctionTypes& types)
+    ISource2ModFunction* FunctionsManager::FromVirtual(PluginId nOwner, int nIndex, const FunctionTypes& types)
     {
-        return index >= 0 ? CreateWith(*this, owner, nullptr, nullptr, index, types) : nullptr;
+        return nIndex >= 0 ? CreateWith(*this, nOwner, nullptr, nullptr, nIndex, types) : nullptr;
     }
 
-    void FunctionsManager::Destroy(ISource2ModFunction* function)
+    void FunctionsManager::Destroy(ISource2ModFunction* pFunction)
     {
-        dynamichooks::dynamicHooksManager.ForgetFunction(function);
+        dynamichooks::dynamicHooksManager.ForgetFunction(pFunction);
         created_.erase(std::remove_if(created_.begin(), created_.end(),
-                                      [function](const std::unique_ptr<CFunction>& f) { return f.get() == function; }),
+                                      [pFunction](const std::unique_ptr<CFunction>& f) { return f.get() == pFunction; }),
                        created_.end());
     }
 
-    void FunctionsManager::RemoveAllForPlugin(PluginId id)
+    void FunctionsManager::RemoveAllForPlugin(PluginId nId)
     {
         for (const auto& f : created_)
-            if (f->owner == id)
+            if (f->owner == nId)
                 dynamichooks::dynamicHooksManager.ForgetFunction(f.get());
         created_.erase(std::remove_if(created_.begin(), created_.end(),
-                                      [id](const std::unique_ptr<CFunction>& f) { return f->owner == id; }),
+                                      [nId](const std::unique_ptr<CFunction>& f) { return f->owner == nId; }),
                        created_.end());
     }
 }

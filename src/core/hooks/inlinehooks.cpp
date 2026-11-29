@@ -79,7 +79,7 @@ namespace inlinehooks
         m_hFireOutputInternal = nullptr;
     }
 
-    KHook::Return<void> Inlines::Hook_FireOutputInternal(CEntityIOOutput* pThis, CEntityInstance* pActivator, CEntityInstance* pCaller, void* variantValue, float delay, void* unk01, void* unk02)
+    KHook::Return<void> Inlines::Hook_FireOutputInternal(CEntityIOOutput* pThis, CEntityInstance* pActivator, CEntityInstance* pCaller, void* pVariantValue, float flDelay, void* pUnk01, void* pUnk02)
     {
         FP_VPROF("Source2Mod::FireOutputInternal");
 
@@ -90,7 +90,7 @@ namespace inlinehooks
         if (!entities::entitiesManager.HasOutputListeners())
             return { KHook::Action::Ignore };
 
-        if (entities::entitiesManager.NotifyOutput(pCaller, outputName, pActivator, delay, false) == Action::Supersede)
+        if (entities::entitiesManager.NotifyOutput(pCaller, outputName, pActivator, flDelay, false) == Action::Supersede)
             return { KHook::Action::Supersede };
 
         // Run the rest of the hook chain and the original now, so the post
@@ -99,9 +99,9 @@ namespace inlinehooks
         // type of the member pointer matters, KHook recalls through the detour.
         using FireOutputInternal_t = void (CEntityIOOutput::*)(CEntityInstance*, CEntityInstance*, void*, float, void*, void*);
         auto result = KHook::Recall(static_cast<FireOutputInternal_t>(nullptr), KHook::Return<void>{ KHook::Action::Ignore },
-                                    pThis, pActivator, pCaller, variantValue, delay, unk01, unk02);
+                                    pThis, pActivator, pCaller, pVariantValue, flDelay, pUnk01, pUnk02);
 
-        entities::entitiesManager.NotifyOutput(pCaller, outputName, pActivator, delay, true);
+        entities::entitiesManager.NotifyOutput(pCaller, outputName, pActivator, flDelay, true);
 
         return result;
     }

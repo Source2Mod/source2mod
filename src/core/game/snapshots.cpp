@@ -37,6 +37,7 @@
 #include "core/game/snapshots.h"
 
 #include "core/runtime/shared.h"
+#include "utils/format.h"
 
 #include <engine2/isource2server.h>
 #include <entity2/entityclass.h>
@@ -68,11 +69,11 @@ namespace snapshots
             FlattenedSerializerDesc_t flattenedSerializer;
         };
 
-        const ServerClassHead* ServerClassOf(CEntityInstance* entity)
+        const ServerClassHead* ServerClassOf(CEntityInstance* pEntity)
         {
-            if (!entity || !entity->m_pEntity || !entity->m_pEntity->m_pClass || !g_pSource2Server)
+            if (!pEntity || !pEntity->m_pEntity || !pEntity->m_pEntity->m_pClass || !g_pSource2Server)
                 return nullptr;
-            CEntityClass* cls = entity->m_pEntity->m_pClass;
+            CEntityClass* cls = pEntity->m_pEntity->m_pClass;
             CUtlVector<ServerClass*>* classes = g_pSource2Server->GetAllServerClasses();
             if (!classes)
                 return nullptr;
@@ -85,18 +86,18 @@ namespace snapshots
             return nullptr;
         }
 
-        const FlattenedSerializerDesc_t* SerializerOf(CEntityInstance* entity)
+        const FlattenedSerializerDesc_t* SerializerOf(CEntityInstance* pEntity)
         {
-            const ServerClassHead* c = ServerClassOf(entity);
+            const ServerClassHead* c = ServerClassOf(pEntity);
             return c ? &c->flattenedSerializer : nullptr;
         }
 
         // Encodes the entity now; null when it cannot be. ReleaseSerializedEntity() after.
-        CSerializedEntity* Encode(CEntityInstance* entity, const FlattenedSerializerDesc_t*& desc)
+        CSerializedEntity* Encode(CEntityInstance* pEntity, const FlattenedSerializerDesc_t*& desc)
         {
             if (!g_pFlattenedSerializers || !g_pSerializedEntities)
                 return nullptr;
-            desc = SerializerOf(entity);
+            desc = SerializerOf(pEntity);
             if (!desc)
                 return nullptr;
 
@@ -105,7 +106,7 @@ namespace snapshots
                 return nullptr;
 
             CSendProxyDataList proxies{};
-            if (!g_pFlattenedSerializers->Encode(*desc, ser, entity, entity->GetEntityIndex().Get(), kMode, &proxies))
+            if (!g_pFlattenedSerializers->Encode(*desc, ser, pEntity, pEntity->GetEntityIndex().Get(), kMode, &proxies))
             {
                 g_pSerializedEntities->ReleaseSerializedEntity(ser);
                 return nullptr;
@@ -119,21 +120,21 @@ namespace snapshots
         return g_pFlattenedSerializers && g_pSerializedEntities;
     }
 
-    const char* SnapshotsManager::GetNetworkClassName(CEntityInstance* entity)
+    const char* SnapshotsManager::GetNetworkClassName(CEntityInstance* pEntity)
     {
-        const ServerClassHead* c = ServerClassOf(entity);
+        const ServerClassHead* c = ServerClassOf(pEntity);
         return c ? c->networkName : nullptr;
     }
 
-    int SnapshotsManager::Dump(CEntityInstance* entity, SnapshotLineCallback callback)
+    int SnapshotsManager::Dump(CEntityInstance* pEntity, SnapshotLineCallback callback)
     {
         const FlattenedSerializerDesc_t* desc = nullptr;
-        CSerializedEntity* ser = Encode(entity, desc);
+        CSerializedEntity* ser = Encode(pEntity, desc);
         if (!ser)
             return -1;
 
         CUtlVector<CUtlString> lines;
-        g_pFlattenedSerializers->DumpSerializedEntityToLines(*desc, "", ser, entity->GetEntityIndex().Get(), kMode, &lines);
+        g_pFlattenedSerializers->DumpSerializedEntityToLines(*desc, "", ser, pEntity->GetEntityIndex().Get(), kMode, &lines);
         g_pSerializedEntities->ReleaseSerializedEntity(ser);
 
         if (callback)
@@ -154,15 +155,15 @@ namespace snapshots
             std::string name, type, value;
         };
 
-        bool ParseDumpLine(const char* line, DumpField& out)
+        bool ParseDumpLine(const char* pszLine, DumpField& out)
         {
-            const char* bits = strstr(line, " bits ");
+            const char* bits = strstr(pszLine, " bits ");
             const char* close = bits ? strstr(bits, " bits] : ") : nullptr;
             if (!bits || !close)
                 return false;
 
             // The index: the number before the path, "<n> : <path>".
-            const char* colon = strstr(line, ":  ");
+            const char* colon = strstr(pszLine, ":  ");
             if (!colon || colon > bits)
                 return false;
             out.index = atoi(colon + 3);
@@ -187,17 +188,17 @@ namespace snapshots
         }
     }
 
-    int SnapshotsManager::GetFields(CEntityInstance* entity, SnapshotFieldCallback callback)
+    int SnapshotsManager::GetFields(CEntityInstance* pEntity, SnapshotFieldCallback callback)
     {
         const FlattenedSerializerDesc_t* desc = nullptr;
-        CSerializedEntity* ser = Encode(entity, desc);
+        CSerializedEntity* ser = Encode(pEntity, desc);
         if (!ser)
             return -1;
 
         CUtlLeanVectorFixedGrowable<uint32> paths;
         g_pSerializedEntities->GetSerializedEntityFieldCount(ser, &paths);
         CUtlVector<CUtlString> lines;
-        g_pFlattenedSerializers->DumpSerializedEntityToLines(*desc, "", ser, entity->GetEntityIndex().Get(), kMode, &lines);
+        g_pFlattenedSerializers->DumpSerializedEntityToLines(*desc, "", ser, pEntity->GetEntityIndex().Get(), kMode, &lines);
         g_pSerializedEntities->ReleaseSerializedEntity(ser);
 
         int count = 0;
@@ -216,17 +217,17 @@ namespace snapshots
         return count;
     }
 
-    bool SnapshotsManager::GetField(CEntityInstance* entity, const char* name, char* value, size_t maxlen)
+    bool SnapshotsManager::GetField(CEntityInstance* pEntity, const char* pszName, char* pszValue, size_t nMaxlen)
     {
-        if (!name || !value || !maxlen)
+        if (!pszName || !pszValue || !nMaxlen)
             return false;
         bool found = false;
-        GetFields(entity, [&](uint32_t, const char* field, const char*, const char* text)
+        GetFields(pEntity, [&](uint32_t, const char* pszField, const char*, const char* pszText)
         {
-            if (!found && !strcmp(field, name))
+            if (!found && !strcmp(pszField, pszName))
             {
                 found = true;
-                snprintf(value, maxlen, "%s", text);
+                utils::Format(pszValue, nMaxlen, "%s", pszText);
             }
         });
         return found;

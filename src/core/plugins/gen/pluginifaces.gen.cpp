@@ -48,23 +48,23 @@ public:
     bool IsInGame(CPlayerSlot slot) override { return clients::clientsManager.IsInGame(static_cast<decltype(slot)&&>(slot)); }
     bool IsFakeClient(CPlayerSlot slot) override { return clients::clientsManager.IsFakeClient(static_cast<decltype(slot)&&>(slot)); }
     bool IsAuthorized(CPlayerSlot slot) override { return clients::clientsManager.IsAuthorized(static_cast<decltype(slot)&&>(slot)); }
-    std::string GetAuthId(CPlayerSlot slot, ESource2ModAuthId form, bool validated) override { return clients::clientsManager.GetAuthId(static_cast<decltype(slot)&&>(slot), static_cast<decltype(form)&&>(form), static_cast<decltype(validated)&&>(validated)); }
+    std::string GetAuthId(CPlayerSlot slot, ESource2ModAuthId eForm, bool bValidated) override { return clients::clientsManager.GetAuthId(static_cast<decltype(slot)&&>(slot), static_cast<decltype(eForm)&&>(eForm), static_cast<decltype(bValidated)&&>(bValidated)); }
     std::string GetIpAddress(CPlayerSlot slot) override { return clients::clientsManager.GetIpAddress(static_cast<decltype(slot)&&>(slot)); }
     float GetLatency(CPlayerSlot slot) override { return clients::clientsManager.GetLatency(static_cast<decltype(slot)&&>(slot)); }
     float GetConnectionTime(CPlayerSlot slot) override { return clients::clientsManager.GetConnectionTime(static_cast<decltype(slot)&&>(slot)); }
-    std::string GetClientConVar(CPlayerSlot slot, const char* name) override { return clients::clientsManager.GetClientConVar(static_cast<decltype(slot)&&>(slot), static_cast<decltype(name)&&>(name)); }
-    int QueryClientConVar(CPlayerSlot slot, const char* name, ClientConVarQueryCallback callback) override { return clients::clientsManager.QueryClientConVar(m_owner, static_cast<decltype(slot)&&>(slot), static_cast<decltype(name)&&>(name), static_cast<decltype(callback)&&>(callback)); }
-    bool ReplicateConVar(CPlayerSlot slot, const char* name, const char* value) override { return clients::clientsManager.ReplicateConVar(static_cast<decltype(slot)&&>(slot), static_cast<decltype(name)&&>(name), static_cast<decltype(value)&&>(value)); }
-    void PrintToConsole(CPlayerSlot slot, const char* message) override { return clients::clientsManager.PrintToConsole(static_cast<decltype(slot)&&>(slot), static_cast<decltype(message)&&>(message)); }
-    void PrintToChat(CPlayerSlot slot, const char* message) override { return clients::clientsManager.PrintToChat(static_cast<decltype(slot)&&>(slot), static_cast<decltype(message)&&>(message)); }
-    void PrintToCenter(CPlayerSlot slot, const char* message) override { return clients::clientsManager.PrintToCenter(static_cast<decltype(slot)&&>(slot), static_cast<decltype(message)&&>(message)); }
-    void PrintToCenterAlert(CPlayerSlot slot, const char* message) override { return clients::clientsManager.PrintToCenterAlert(static_cast<decltype(slot)&&>(slot), static_cast<decltype(message)&&>(message)); }
-    void PrintToCenterHtml(CPlayerSlot slot, const char* message, int duration, bool menu) override { return clients::clientsManager.PrintToCenterHtml(static_cast<decltype(slot)&&>(slot), static_cast<decltype(message)&&>(message), static_cast<decltype(duration)&&>(duration), static_cast<decltype(menu)&&>(menu)); }
-    void ExecuteClientCommand(CPlayerSlot slot, const char* command) override { return clients::clientsManager.ExecuteClientCommand(static_cast<decltype(slot)&&>(slot), static_cast<decltype(command)&&>(command)); }
-    void ExecuteClientCommandFromServer(CPlayerSlot slot, const char* command) override { return clients::clientsManager.ExecuteClientCommandFromServer(static_cast<decltype(slot)&&>(slot), static_cast<decltype(command)&&>(command)); }
-    void FireEventToClient(CPlayerSlot slot, IGameEvent* event) override { return clients::clientsManager.FireEventToClient(static_cast<decltype(slot)&&>(slot), static_cast<decltype(event)&&>(event)); }
-    void Disconnect(CPlayerSlot slot, ENetworkDisconnectionReason reason, const char* internalReason) override { return clients::clientsManager.Disconnect(static_cast<decltype(slot)&&>(slot), static_cast<decltype(reason)&&>(reason), static_cast<decltype(internalReason)&&>(internalReason)); }
-    int GetClientCount(bool inGameOnly) override { return clients::clientsManager.GetClientCount(static_cast<decltype(inGameOnly)&&>(inGameOnly)); }
+    std::string GetClientConVar(CPlayerSlot slot, const char* pszName) override { return clients::clientsManager.GetClientConVar(static_cast<decltype(slot)&&>(slot), static_cast<decltype(pszName)&&>(pszName)); }
+    int QueryClientConVar(CPlayerSlot slot, const char* pszName, ClientConVarQueryCallback callback) override { return clients::clientsManager.QueryClientConVar(m_owner, static_cast<decltype(slot)&&>(slot), static_cast<decltype(pszName)&&>(pszName), static_cast<decltype(callback)&&>(callback)); }
+    bool ReplicateConVar(CPlayerSlot slot, const char* pszName, const char* pszValue) override { return clients::clientsManager.ReplicateConVar(static_cast<decltype(slot)&&>(slot), static_cast<decltype(pszName)&&>(pszName), static_cast<decltype(pszValue)&&>(pszValue)); }
+    void PrintToConsole(CPlayerSlot slot, const char* pszMessage) override { return clients::clientsManager.PrintToConsole(static_cast<decltype(slot)&&>(slot), static_cast<decltype(pszMessage)&&>(pszMessage)); }
+    void PrintToChat(CPlayerSlot slot, const char* pszMessage) override { return clients::clientsManager.PrintToChat(static_cast<decltype(slot)&&>(slot), static_cast<decltype(pszMessage)&&>(pszMessage)); }
+    void PrintToCenter(CPlayerSlot slot, const char* pszMessage) override { return clients::clientsManager.PrintToCenter(static_cast<decltype(slot)&&>(slot), static_cast<decltype(pszMessage)&&>(pszMessage)); }
+    void PrintToCenterAlert(CPlayerSlot slot, const char* pszMessage) override { return clients::clientsManager.PrintToCenterAlert(static_cast<decltype(slot)&&>(slot), static_cast<decltype(pszMessage)&&>(pszMessage)); }
+    void PrintToCenterHtml(CPlayerSlot slot, const char* pszMessage, int nDuration, bool bMenu) override { return clients::clientsManager.PrintToCenterHtml(static_cast<decltype(slot)&&>(slot), static_cast<decltype(pszMessage)&&>(pszMessage), static_cast<decltype(nDuration)&&>(nDuration), static_cast<decltype(bMenu)&&>(bMenu)); }
+    void ExecuteClientCommand(CPlayerSlot slot, const char* pszCommand) override { return clients::clientsManager.ExecuteClientCommand(static_cast<decltype(slot)&&>(slot), static_cast<decltype(pszCommand)&&>(pszCommand)); }
+    void ExecuteClientCommandFromServer(CPlayerSlot slot, const char* pszCommand) override { return clients::clientsManager.ExecuteClientCommandFromServer(static_cast<decltype(slot)&&>(slot), static_cast<decltype(pszCommand)&&>(pszCommand)); }
+    void FireEventToClient(CPlayerSlot slot, IGameEvent* pEvent) override { return clients::clientsManager.FireEventToClient(static_cast<decltype(slot)&&>(slot), static_cast<decltype(pEvent)&&>(pEvent)); }
+    void Disconnect(CPlayerSlot slot, ENetworkDisconnectionReason eReason, const char* pszInternalReason) override { return clients::clientsManager.Disconnect(static_cast<decltype(slot)&&>(slot), static_cast<decltype(eReason)&&>(eReason), static_cast<decltype(pszInternalReason)&&>(pszInternalReason)); }
+    int GetClientCount(bool bInGameOnly) override { return clients::clientsManager.GetClientCount(static_cast<decltype(bInGameOnly)&&>(bInGameOnly)); }
 
 private:
     PluginId m_owner;
@@ -75,18 +75,18 @@ class CommandsForPlugin final : public ISource2ModCommands
 public:
     explicit CommandsForPlugin(PluginId owner) : m_owner(owner) {}
 
-    Source2ModChatListenerId RegisterChatListener(const char* pchName, ChatHandler handler, const char* pchPermission) override { return commands::commandsManager.RegisterChatListener(m_owner, static_cast<decltype(pchName)&&>(pchName), static_cast<decltype(handler)&&>(handler), static_cast<decltype(pchPermission)&&>(pchPermission)); }
-    bool UnregisterChatListener(const char* pchName, const ChatHandler& handler) override { return commands::commandsManager.UnregisterChatListener(m_owner, static_cast<decltype(pchName)&&>(pchName), static_cast<decltype(handler)&&>(handler)); }
-    bool UnregisterChatListener(Source2ModChatListenerId id) override { return commands::commandsManager.UnregisterChatListener(static_cast<decltype(id)&&>(id)); }
-    Source2ModCommandId RegisterConCommand(const char* pchName, ChatHandler handler, const char* pchPermission) override { return commands::commandsManager.RegisterConCommand(m_owner, static_cast<decltype(pchName)&&>(pchName), static_cast<decltype(handler)&&>(handler), static_cast<decltype(pchPermission)&&>(pchPermission)); }
-    bool UnregisterConCommand(const char* pchName, const ChatHandler& handler) override { return commands::commandsManager.UnregisterConCommand(m_owner, static_cast<decltype(pchName)&&>(pchName), static_cast<decltype(handler)&&>(handler)); }
-    bool UnregisterConCommand(Source2ModCommandId id) override { return commands::commandsManager.UnregisterConCommand(static_cast<decltype(id)&&>(id)); }
-    Source2ModCommandHookId HookConCommand(const char* pchName, CommandHandler handler, bool post) override { return commands::commandsManager.HookConCommand(m_owner, static_cast<decltype(pchName)&&>(pchName), static_cast<decltype(handler)&&>(handler), static_cast<decltype(post)&&>(post)); }
-    bool UnhookConCommand(const char* pchName, const CommandHandler& handler, bool post) override { return commands::commandsManager.UnhookConCommand(m_owner, static_cast<decltype(pchName)&&>(pchName), static_cast<decltype(handler)&&>(handler), static_cast<decltype(post)&&>(post)); }
-    bool UnhookConCommand(Source2ModCommandHookId id) override { return commands::commandsManager.UnhookConCommand(static_cast<decltype(id)&&>(id)); }
+    Source2ModChatListenerId RegisterChatListener(const char* pszName, ChatHandler handler, const char* pszPermission) override { return commands::commandsManager.RegisterChatListener(m_owner, static_cast<decltype(pszName)&&>(pszName), static_cast<decltype(handler)&&>(handler), static_cast<decltype(pszPermission)&&>(pszPermission)); }
+    bool UnregisterChatListener(const char* pszName, const ChatHandler& handler) override { return commands::commandsManager.UnregisterChatListener(m_owner, static_cast<decltype(pszName)&&>(pszName), static_cast<decltype(handler)&&>(handler)); }
+    bool UnregisterChatListener(Source2ModChatListenerId nId) override { return commands::commandsManager.UnregisterChatListener(static_cast<decltype(nId)&&>(nId)); }
+    Source2ModCommandId RegisterConCommand(const char* pszName, ChatHandler handler, const char* pszPermission) override { return commands::commandsManager.RegisterConCommand(m_owner, static_cast<decltype(pszName)&&>(pszName), static_cast<decltype(handler)&&>(handler), static_cast<decltype(pszPermission)&&>(pszPermission)); }
+    bool UnregisterConCommand(const char* pszName, const ChatHandler& handler) override { return commands::commandsManager.UnregisterConCommand(m_owner, static_cast<decltype(pszName)&&>(pszName), static_cast<decltype(handler)&&>(handler)); }
+    bool UnregisterConCommand(Source2ModCommandId nId) override { return commands::commandsManager.UnregisterConCommand(static_cast<decltype(nId)&&>(nId)); }
+    Source2ModCommandHookId HookConCommand(const char* pszName, CommandHandler handler, bool bPost) override { return commands::commandsManager.HookConCommand(m_owner, static_cast<decltype(pszName)&&>(pszName), static_cast<decltype(handler)&&>(handler), static_cast<decltype(bPost)&&>(bPost)); }
+    bool UnhookConCommand(const char* pszName, const CommandHandler& handler, bool bPost) override { return commands::commandsManager.UnhookConCommand(m_owner, static_cast<decltype(pszName)&&>(pszName), static_cast<decltype(handler)&&>(handler), static_cast<decltype(bPost)&&>(bPost)); }
+    bool UnhookConCommand(Source2ModCommandHookId nId) override { return commands::commandsManager.UnhookConCommand(static_cast<decltype(nId)&&>(nId)); }
     void ReplyToCommand(const Source2ModCommandContext& ctx, const char* pszMessage) override { return commands::commandsManager.ReplyToCommand(static_cast<decltype(ctx)&&>(ctx), static_cast<decltype(pszMessage)&&>(pszMessage)); }
-    void ExecuteClientCommand(CPlayerSlot slot, const char* command) override { return commands::commandsManager.ExecuteClientCommand(static_cast<decltype(slot)&&>(slot), static_cast<decltype(command)&&>(command)); }
-    void ExecuteClientCommandFromServer(CPlayerSlot slot, const char* command) override { return commands::commandsManager.ExecuteClientCommandFromServer(static_cast<decltype(slot)&&>(slot), static_cast<decltype(command)&&>(command)); }
+    void ExecuteClientCommand(CPlayerSlot slot, const char* pszCommand) override { return commands::commandsManager.ExecuteClientCommand(static_cast<decltype(slot)&&>(slot), static_cast<decltype(pszCommand)&&>(pszCommand)); }
+    void ExecuteClientCommandFromServer(CPlayerSlot slot, const char* pszCommand) override { return commands::commandsManager.ExecuteClientCommandFromServer(static_cast<decltype(slot)&&>(slot), static_cast<decltype(pszCommand)&&>(pszCommand)); }
 
 private:
     PluginId m_owner;
@@ -97,10 +97,10 @@ class ConfigsForPlugin final : public ISource2ModConfigs
 public:
     explicit ConfigsForPlugin(PluginId owner) : m_owner(owner) {}
 
-    bool AddListener(ISource2ModConfigListener* listener, char* error, size_t maxlen) override { return configs::configsManager.AddListener(m_owner, static_cast<decltype(listener)&&>(listener), static_cast<decltype(error)&&>(error), static_cast<decltype(maxlen)&&>(maxlen)); }
-    void RemoveListener(ISource2ModConfigListener* listener) override { return configs::configsManager.RemoveListener(m_owner, static_cast<decltype(listener)&&>(listener)); }
-    ISource2ModConfig* Register(const char* pszName, const char* pszDefaults, uint32_t nFlags, ISource2ModConfigListener* listener, char* error, size_t maxlen) override { return configs::configsManager.RegisterFor(m_owner, static_cast<decltype(pszName)&&>(pszName), static_cast<decltype(pszDefaults)&&>(pszDefaults), static_cast<decltype(nFlags)&&>(nFlags), static_cast<decltype(listener)&&>(listener), static_cast<decltype(error)&&>(error), static_cast<decltype(maxlen)&&>(maxlen)); }
-    void Unregister(ISource2ModConfig* config) override { return configs::configsManager.Unregister(static_cast<decltype(config)&&>(config)); }
+    bool AddListener(ISource2ModConfigListener* pListener, char* pszError, size_t nMaxlen) override { return configs::configsManager.AddListener(m_owner, static_cast<decltype(pListener)&&>(pListener), static_cast<decltype(pszError)&&>(pszError), static_cast<decltype(nMaxlen)&&>(nMaxlen)); }
+    void RemoveListener(ISource2ModConfigListener* pListener) override { return configs::configsManager.RemoveListener(m_owner, static_cast<decltype(pListener)&&>(pListener)); }
+    ISource2ModConfig* Register(const char* pszName, const char* pszDefaults, uint32_t nFlags, ISource2ModConfigListener* pListener, char* pszError, size_t nMaxlen) override { return configs::configsManager.RegisterFor(m_owner, static_cast<decltype(pszName)&&>(pszName), static_cast<decltype(pszDefaults)&&>(pszDefaults), static_cast<decltype(nFlags)&&>(nFlags), static_cast<decltype(pListener)&&>(pListener), static_cast<decltype(pszError)&&>(pszError), static_cast<decltype(nMaxlen)&&>(nMaxlen)); }
+    void Unregister(ISource2ModConfig* pConfig) override { return configs::configsManager.Unregister(static_cast<decltype(pConfig)&&>(pConfig)); }
     ISource2ModConfig* Get(const char* pszName) override { return configs::configsManager.Get(m_owner, static_cast<decltype(pszName)&&>(pszName)); }
 
 private:
@@ -112,45 +112,45 @@ class ConVarsForPlugin final : public ISource2ModConVars
 public:
     explicit ConVarsForPlugin(PluginId owner) : m_owner(owner) {}
 
-    uint16 GetConvarAccessIndexByName(const char* name) override { return convars::convarsManager.GetConvarAccessIndexByName(static_cast<decltype(name)&&>(name)); }
-    ConVarRefAbstract GetConvarRef(uint16 accessIndex) override { return convars::convarsManager.GetConvarRef(static_cast<decltype(accessIndex)&&>(accessIndex)); }
-    const char* GetName(uint16 accessIndex) override { return convars::convarsManager.GetName(static_cast<decltype(accessIndex)&&>(accessIndex)); }
-    const char* GetHelpText(uint16 accessIndex) override { return convars::convarsManager.GetHelpText(static_cast<decltype(accessIndex)&&>(accessIndex)); }
-    EConVarType GetType(uint16 accessIndex) override { return convars::convarsManager.GetType(static_cast<decltype(accessIndex)&&>(accessIndex)); }
-    uint64 GetFlags(uint16 accessIndex) override { return convars::convarsManager.GetFlags(static_cast<decltype(accessIndex)&&>(accessIndex)); }
-    void SetFlags(uint16 accessIndex, uint64 flags) override { return convars::convarsManager.SetFlags(static_cast<decltype(accessIndex)&&>(accessIndex), static_cast<decltype(flags)&&>(flags)); }
-    void* GetValueAddress(uint16 accessIndex, CSplitScreenSlot slot) override { return convars::convarsManager.GetValueAddress(static_cast<decltype(accessIndex)&&>(accessIndex), static_cast<decltype(slot)&&>(slot)); }
-    const char* GetString(uint16 accessIndex, CSplitScreenSlot slot) override { return convars::convarsManager.GetString(static_cast<decltype(accessIndex)&&>(accessIndex), static_cast<decltype(slot)&&>(slot)); }
-    bool GetBool(uint16 accessIndex, CSplitScreenSlot slot) override { return convars::convarsManager.GetBool(static_cast<decltype(accessIndex)&&>(accessIndex), static_cast<decltype(slot)&&>(slot)); }
-    int32 GetInt(uint16 accessIndex, CSplitScreenSlot slot) override { return convars::convarsManager.GetInt(static_cast<decltype(accessIndex)&&>(accessIndex), static_cast<decltype(slot)&&>(slot)); }
-    float GetFloat(uint16 accessIndex, CSplitScreenSlot slot) override { return convars::convarsManager.GetFloat(static_cast<decltype(accessIndex)&&>(accessIndex), static_cast<decltype(slot)&&>(slot)); }
-    double GetDouble(uint16 accessIndex, CSplitScreenSlot slot) override { return convars::convarsManager.GetDouble(static_cast<decltype(accessIndex)&&>(accessIndex), static_cast<decltype(slot)&&>(slot)); }
-    void SetString(uint16 accessIndex, const char* value, CSplitScreenSlot slot) override { return convars::convarsManager.SetString(static_cast<decltype(accessIndex)&&>(accessIndex), static_cast<decltype(value)&&>(value), static_cast<decltype(slot)&&>(slot)); }
-    void SetBool(uint16 accessIndex, bool value, CSplitScreenSlot slot) override { return convars::convarsManager.SetBool(static_cast<decltype(accessIndex)&&>(accessIndex), static_cast<decltype(value)&&>(value), static_cast<decltype(slot)&&>(slot)); }
-    void SetInt(uint16 accessIndex, int32 value, CSplitScreenSlot slot) override { return convars::convarsManager.SetInt(static_cast<decltype(accessIndex)&&>(accessIndex), static_cast<decltype(value)&&>(value), static_cast<decltype(slot)&&>(slot)); }
-    void SetFloat(uint16 accessIndex, float value, CSplitScreenSlot slot) override { return convars::convarsManager.SetFloat(static_cast<decltype(accessIndex)&&>(accessIndex), static_cast<decltype(value)&&>(value), static_cast<decltype(slot)&&>(slot)); }
-    void SetDouble(uint16 accessIndex, double value, CSplitScreenSlot slot) override { return convars::convarsManager.SetDouble(static_cast<decltype(accessIndex)&&>(accessIndex), static_cast<decltype(value)&&>(value), static_cast<decltype(slot)&&>(slot)); }
-    Vector2D GetVector2(uint16 accessIndex, CSplitScreenSlot slot) override { return convars::convarsManager.GetVector2(static_cast<decltype(accessIndex)&&>(accessIndex), static_cast<decltype(slot)&&>(slot)); }
-    Vector GetVector3(uint16 accessIndex, CSplitScreenSlot slot) override { return convars::convarsManager.GetVector3(static_cast<decltype(accessIndex)&&>(accessIndex), static_cast<decltype(slot)&&>(slot)); }
-    Vector4D GetVector4(uint16 accessIndex, CSplitScreenSlot slot) override { return convars::convarsManager.GetVector4(static_cast<decltype(accessIndex)&&>(accessIndex), static_cast<decltype(slot)&&>(slot)); }
-    QAngle GetQAngle(uint16 accessIndex, CSplitScreenSlot slot) override { return convars::convarsManager.GetQAngle(static_cast<decltype(accessIndex)&&>(accessIndex), static_cast<decltype(slot)&&>(slot)); }
-    Color GetColor(uint16 accessIndex, CSplitScreenSlot slot) override { return convars::convarsManager.GetColor(static_cast<decltype(accessIndex)&&>(accessIndex), static_cast<decltype(slot)&&>(slot)); }
-    void SetVector2(uint16 accessIndex, const Vector2D& value, CSplitScreenSlot slot) override { return convars::convarsManager.SetVector2(static_cast<decltype(accessIndex)&&>(accessIndex), static_cast<decltype(value)&&>(value), static_cast<decltype(slot)&&>(slot)); }
-    void SetVector3(uint16 accessIndex, const Vector& value, CSplitScreenSlot slot) override { return convars::convarsManager.SetVector3(static_cast<decltype(accessIndex)&&>(accessIndex), static_cast<decltype(value)&&>(value), static_cast<decltype(slot)&&>(slot)); }
-    void SetVector4(uint16 accessIndex, const Vector4D& value, CSplitScreenSlot slot) override { return convars::convarsManager.SetVector4(static_cast<decltype(accessIndex)&&>(accessIndex), static_cast<decltype(value)&&>(value), static_cast<decltype(slot)&&>(slot)); }
-    void SetQAngle(uint16 accessIndex, const QAngle& value, CSplitScreenSlot slot) override { return convars::convarsManager.SetQAngle(static_cast<decltype(accessIndex)&&>(accessIndex), static_cast<decltype(value)&&>(value), static_cast<decltype(slot)&&>(slot)); }
-    void SetColor(uint16 accessIndex, const Color& value, CSplitScreenSlot slot) override { return convars::convarsManager.SetColor(static_cast<decltype(accessIndex)&&>(accessIndex), static_cast<decltype(value)&&>(value), static_cast<decltype(slot)&&>(slot)); }
-    void GetValue(uint16 accessIndex, void* outValue, CSplitScreenSlot slot) override { return convars::convarsManager.GetValue(static_cast<decltype(accessIndex)&&>(accessIndex), static_cast<decltype(outValue)&&>(outValue), static_cast<decltype(slot)&&>(slot)); }
+    uint16 GetConvarAccessIndexByName(const char* pszName) override { return convars::convarsManager.GetConvarAccessIndexByName(static_cast<decltype(pszName)&&>(pszName)); }
+    ConVarRefAbstract GetConvarRef(uint16 nAccessIndex) override { return convars::convarsManager.GetConvarRef(static_cast<decltype(nAccessIndex)&&>(nAccessIndex)); }
+    const char* GetName(uint16 nAccessIndex) override { return convars::convarsManager.GetName(static_cast<decltype(nAccessIndex)&&>(nAccessIndex)); }
+    const char* GetHelpText(uint16 nAccessIndex) override { return convars::convarsManager.GetHelpText(static_cast<decltype(nAccessIndex)&&>(nAccessIndex)); }
+    EConVarType GetType(uint16 nAccessIndex) override { return convars::convarsManager.GetType(static_cast<decltype(nAccessIndex)&&>(nAccessIndex)); }
+    uint64 GetFlags(uint16 nAccessIndex) override { return convars::convarsManager.GetFlags(static_cast<decltype(nAccessIndex)&&>(nAccessIndex)); }
+    void SetFlags(uint16 nAccessIndex, uint64 nFlags) override { return convars::convarsManager.SetFlags(static_cast<decltype(nAccessIndex)&&>(nAccessIndex), static_cast<decltype(nFlags)&&>(nFlags)); }
+    void* GetValueAddress(uint16 nAccessIndex, CSplitScreenSlot slot) override { return convars::convarsManager.GetValueAddress(static_cast<decltype(nAccessIndex)&&>(nAccessIndex), static_cast<decltype(slot)&&>(slot)); }
+    const char* GetString(uint16 nAccessIndex, CSplitScreenSlot slot) override { return convars::convarsManager.GetString(static_cast<decltype(nAccessIndex)&&>(nAccessIndex), static_cast<decltype(slot)&&>(slot)); }
+    bool GetBool(uint16 nAccessIndex, CSplitScreenSlot slot) override { return convars::convarsManager.GetBool(static_cast<decltype(nAccessIndex)&&>(nAccessIndex), static_cast<decltype(slot)&&>(slot)); }
+    int32 GetInt(uint16 nAccessIndex, CSplitScreenSlot slot) override { return convars::convarsManager.GetInt(static_cast<decltype(nAccessIndex)&&>(nAccessIndex), static_cast<decltype(slot)&&>(slot)); }
+    float GetFloat(uint16 nAccessIndex, CSplitScreenSlot slot) override { return convars::convarsManager.GetFloat(static_cast<decltype(nAccessIndex)&&>(nAccessIndex), static_cast<decltype(slot)&&>(slot)); }
+    double GetDouble(uint16 nAccessIndex, CSplitScreenSlot slot) override { return convars::convarsManager.GetDouble(static_cast<decltype(nAccessIndex)&&>(nAccessIndex), static_cast<decltype(slot)&&>(slot)); }
+    void SetString(uint16 nAccessIndex, const char* pszValue, CSplitScreenSlot slot) override { return convars::convarsManager.SetString(static_cast<decltype(nAccessIndex)&&>(nAccessIndex), static_cast<decltype(pszValue)&&>(pszValue), static_cast<decltype(slot)&&>(slot)); }
+    void SetBool(uint16 nAccessIndex, bool bValue, CSplitScreenSlot slot) override { return convars::convarsManager.SetBool(static_cast<decltype(nAccessIndex)&&>(nAccessIndex), static_cast<decltype(bValue)&&>(bValue), static_cast<decltype(slot)&&>(slot)); }
+    void SetInt(uint16 nAccessIndex, int32 nValue, CSplitScreenSlot slot) override { return convars::convarsManager.SetInt(static_cast<decltype(nAccessIndex)&&>(nAccessIndex), static_cast<decltype(nValue)&&>(nValue), static_cast<decltype(slot)&&>(slot)); }
+    void SetFloat(uint16 nAccessIndex, float flValue, CSplitScreenSlot slot) override { return convars::convarsManager.SetFloat(static_cast<decltype(nAccessIndex)&&>(nAccessIndex), static_cast<decltype(flValue)&&>(flValue), static_cast<decltype(slot)&&>(slot)); }
+    void SetDouble(uint16 nAccessIndex, double flValue, CSplitScreenSlot slot) override { return convars::convarsManager.SetDouble(static_cast<decltype(nAccessIndex)&&>(nAccessIndex), static_cast<decltype(flValue)&&>(flValue), static_cast<decltype(slot)&&>(slot)); }
+    Vector2D GetVector2(uint16 nAccessIndex, CSplitScreenSlot slot) override { return convars::convarsManager.GetVector2(static_cast<decltype(nAccessIndex)&&>(nAccessIndex), static_cast<decltype(slot)&&>(slot)); }
+    Vector GetVector3(uint16 nAccessIndex, CSplitScreenSlot slot) override { return convars::convarsManager.GetVector3(static_cast<decltype(nAccessIndex)&&>(nAccessIndex), static_cast<decltype(slot)&&>(slot)); }
+    Vector4D GetVector4(uint16 nAccessIndex, CSplitScreenSlot slot) override { return convars::convarsManager.GetVector4(static_cast<decltype(nAccessIndex)&&>(nAccessIndex), static_cast<decltype(slot)&&>(slot)); }
+    QAngle GetQAngle(uint16 nAccessIndex, CSplitScreenSlot slot) override { return convars::convarsManager.GetQAngle(static_cast<decltype(nAccessIndex)&&>(nAccessIndex), static_cast<decltype(slot)&&>(slot)); }
+    Color GetColor(uint16 nAccessIndex, CSplitScreenSlot slot) override { return convars::convarsManager.GetColor(static_cast<decltype(nAccessIndex)&&>(nAccessIndex), static_cast<decltype(slot)&&>(slot)); }
+    void SetVector2(uint16 nAccessIndex, const Vector2D& vecValue, CSplitScreenSlot slot) override { return convars::convarsManager.SetVector2(static_cast<decltype(nAccessIndex)&&>(nAccessIndex), static_cast<decltype(vecValue)&&>(vecValue), static_cast<decltype(slot)&&>(slot)); }
+    void SetVector3(uint16 nAccessIndex, const Vector& vecValue, CSplitScreenSlot slot) override { return convars::convarsManager.SetVector3(static_cast<decltype(nAccessIndex)&&>(nAccessIndex), static_cast<decltype(vecValue)&&>(vecValue), static_cast<decltype(slot)&&>(slot)); }
+    void SetVector4(uint16 nAccessIndex, const Vector4D& vecValue, CSplitScreenSlot slot) override { return convars::convarsManager.SetVector4(static_cast<decltype(nAccessIndex)&&>(nAccessIndex), static_cast<decltype(vecValue)&&>(vecValue), static_cast<decltype(slot)&&>(slot)); }
+    void SetQAngle(uint16 nAccessIndex, const QAngle& angValue, CSplitScreenSlot slot) override { return convars::convarsManager.SetQAngle(static_cast<decltype(nAccessIndex)&&>(nAccessIndex), static_cast<decltype(angValue)&&>(angValue), static_cast<decltype(slot)&&>(slot)); }
+    void SetColor(uint16 nAccessIndex, const Color& clrValue, CSplitScreenSlot slot) override { return convars::convarsManager.SetColor(static_cast<decltype(nAccessIndex)&&>(nAccessIndex), static_cast<decltype(clrValue)&&>(clrValue), static_cast<decltype(slot)&&>(slot)); }
+    void GetValue(uint16 nAccessIndex, void* pOutValue, CSplitScreenSlot slot) override { return convars::convarsManager.GetValue(static_cast<decltype(nAccessIndex)&&>(nAccessIndex), static_cast<decltype(pOutValue)&&>(pOutValue), static_cast<decltype(slot)&&>(slot)); }
     Source2ModConVarHookId HookConVarChange(ConVarChangeHandler handler) override { return convars::convarsManager.HookConVarChange(m_owner, static_cast<decltype(handler)&&>(handler)); }
     bool UnhookConVarChange(const ConVarChangeHandler& handler) override { return convars::convarsManager.UnhookConVarChange(m_owner, static_cast<decltype(handler)&&>(handler)); }
-    bool UnhookConVarChange(Source2ModConVarHookId id) override { return convars::convarsManager.UnhookConVarChange(static_cast<decltype(id)&&>(id)); }
-    void SetValue(uint16 accessIndex, const void* value, CSplitScreenSlot slot) override { return convars::convarsManager.SetValue(static_cast<decltype(accessIndex)&&>(accessIndex), static_cast<decltype(value)&&>(value), static_cast<decltype(slot)&&>(slot)); }
-    uint16 CreateConVar(const char* name, EConVarType type, const char* help, uint64 flags, bool hasMin, bool hasMax, void* defaultValue, const void* minValue, const void* maxValue) override { return convars::convarsManager.CreateConVar(static_cast<decltype(name)&&>(name), static_cast<decltype(type)&&>(type), static_cast<decltype(help)&&>(help), static_cast<decltype(flags)&&>(flags), static_cast<decltype(hasMin)&&>(hasMin), static_cast<decltype(hasMax)&&>(hasMax), static_cast<decltype(defaultValue)&&>(defaultValue), static_cast<decltype(minValue)&&>(minValue), static_cast<decltype(maxValue)&&>(maxValue)); }
-    void DeleteConVar(uint16 accessIndex) override { return convars::convarsManager.DeleteConVar(static_cast<decltype(accessIndex)&&>(accessIndex)); }
-    void TrackConVar(ConVarRefAbstract* ref) override { return convars::convarsManager.TrackConVar(m_owner, static_cast<decltype(ref)&&>(ref)); }
-    void TrackConCommand(ConCommandRef* ref) override { return convars::convarsManager.TrackConCommand(m_owner, static_cast<decltype(ref)&&>(ref)); }
-    int QueryClientConVar(CPlayerSlot slot, const char* name, ClientConVarQueryCallback callback) override { return convars::convarsManager.QueryClientConVar(static_cast<decltype(slot)&&>(slot), static_cast<decltype(name)&&>(name), static_cast<decltype(callback)&&>(callback)); }
-    bool ReplicateConVar(CPlayerSlot slot, const char* name, const char* value) override { return convars::convarsManager.ReplicateConVar(static_cast<decltype(slot)&&>(slot), static_cast<decltype(name)&&>(name), static_cast<decltype(value)&&>(value)); }
+    bool UnhookConVarChange(Source2ModConVarHookId nId) override { return convars::convarsManager.UnhookConVarChange(static_cast<decltype(nId)&&>(nId)); }
+    void SetValue(uint16 nAccessIndex, const void* pValue, CSplitScreenSlot slot) override { return convars::convarsManager.SetValue(static_cast<decltype(nAccessIndex)&&>(nAccessIndex), static_cast<decltype(pValue)&&>(pValue), static_cast<decltype(slot)&&>(slot)); }
+    uint16 CreateConVar(const char* pszName, EConVarType eType, const char* pszHelp, uint64 nFlags, bool bHasMin, bool bHasMax, void* pDefaultValue, const void* pMinValue, const void* pMaxValue) override { return convars::convarsManager.CreateConVar(static_cast<decltype(pszName)&&>(pszName), static_cast<decltype(eType)&&>(eType), static_cast<decltype(pszHelp)&&>(pszHelp), static_cast<decltype(nFlags)&&>(nFlags), static_cast<decltype(bHasMin)&&>(bHasMin), static_cast<decltype(bHasMax)&&>(bHasMax), static_cast<decltype(pDefaultValue)&&>(pDefaultValue), static_cast<decltype(pMinValue)&&>(pMinValue), static_cast<decltype(pMaxValue)&&>(pMaxValue)); }
+    void DeleteConVar(uint16 nAccessIndex) override { return convars::convarsManager.DeleteConVar(static_cast<decltype(nAccessIndex)&&>(nAccessIndex)); }
+    void TrackConVar(ConVarRefAbstract* pRef) override { return convars::convarsManager.TrackConVar(m_owner, static_cast<decltype(pRef)&&>(pRef)); }
+    void TrackConCommand(ConCommandRef* pRef) override { return convars::convarsManager.TrackConCommand(m_owner, static_cast<decltype(pRef)&&>(pRef)); }
+    int QueryClientConVar(CPlayerSlot slot, const char* pszName, ClientConVarQueryCallback callback) override { return convars::convarsManager.QueryClientConVar(static_cast<decltype(slot)&&>(slot), static_cast<decltype(pszName)&&>(pszName), static_cast<decltype(callback)&&>(callback)); }
+    bool ReplicateConVar(CPlayerSlot slot, const char* pszName, const char* pszValue) override { return convars::convarsManager.ReplicateConVar(static_cast<decltype(slot)&&>(slot), static_cast<decltype(pszName)&&>(pszName), static_cast<decltype(pszValue)&&>(pszValue)); }
 
 private:
     PluginId m_owner;
@@ -162,19 +162,19 @@ public:
     explicit CookiesForPlugin(PluginId owner) : m_owner(owner) {}
 
     bool IsConnected() override { return cookies::cookiesManager.IsConnected(); }
-    Source2ModCookieId RegisterCookie(const char* name, const char* description, Source2ModCookieAccess access) override { return cookies::cookiesManager.RegisterCookie(static_cast<decltype(name)&&>(name), static_cast<decltype(description)&&>(description), static_cast<decltype(access)&&>(access)); }
-    Source2ModCookieId FindCookie(const char* name) override { return cookies::cookiesManager.FindCookie(static_cast<decltype(name)&&>(name)); }
-    const char* GetCookieName(Source2ModCookieId cookie) override { return cookies::cookiesManager.GetCookieName(static_cast<decltype(cookie)&&>(cookie)); }
-    const char* GetCookieDescription(Source2ModCookieId cookie) override { return cookies::cookiesManager.GetCookieDescription(static_cast<decltype(cookie)&&>(cookie)); }
-    Source2ModCookieAccess GetCookieAccess(Source2ModCookieId cookie) override { return cookies::cookiesManager.GetCookieAccess(static_cast<decltype(cookie)&&>(cookie)); }
+    Source2ModCookieId RegisterCookie(const char* pszName, const char* pszDescription, Source2ModCookieAccess eAccess) override { return cookies::cookiesManager.RegisterCookie(static_cast<decltype(pszName)&&>(pszName), static_cast<decltype(pszDescription)&&>(pszDescription), static_cast<decltype(eAccess)&&>(eAccess)); }
+    Source2ModCookieId FindCookie(const char* pszName) override { return cookies::cookiesManager.FindCookie(static_cast<decltype(pszName)&&>(pszName)); }
+    const char* GetCookieName(Source2ModCookieId nCookie) override { return cookies::cookiesManager.GetCookieName(static_cast<decltype(nCookie)&&>(nCookie)); }
+    const char* GetCookieDescription(Source2ModCookieId nCookie) override { return cookies::cookiesManager.GetCookieDescription(static_cast<decltype(nCookie)&&>(nCookie)); }
+    Source2ModCookieAccess GetCookieAccess(Source2ModCookieId nCookie) override { return cookies::cookiesManager.GetCookieAccess(static_cast<decltype(nCookie)&&>(nCookie)); }
     int GetCookieCount() override { return cookies::cookiesManager.GetCookieCount(); }
     bool AreCookiesCached(CPlayerSlot slot) override { return cookies::cookiesManager.AreCookiesCached(static_cast<decltype(slot)&&>(slot)); }
-    bool GetCookie(CPlayerSlot slot, Source2ModCookieId cookie, char* out, size_t maxlen) override { return cookies::cookiesManager.GetCookie(static_cast<decltype(slot)&&>(slot), static_cast<decltype(cookie)&&>(cookie), static_cast<decltype(out)&&>(out), static_cast<decltype(maxlen)&&>(maxlen)); }
-    bool SetCookie(CPlayerSlot slot, Source2ModCookieId cookie, const char* value) override { return cookies::cookiesManager.SetCookie(static_cast<decltype(slot)&&>(slot), static_cast<decltype(cookie)&&>(cookie), static_cast<decltype(value)&&>(value)); }
-    int64_t GetCookieTime(CPlayerSlot slot, Source2ModCookieId cookie) override { return cookies::cookiesManager.GetCookieTime(static_cast<decltype(slot)&&>(slot), static_cast<decltype(cookie)&&>(cookie)); }
-    bool SetCookieBySteamID(uint64 steamId, Source2ModCookieId cookie, const char* value) override { return cookies::cookiesManager.SetCookieBySteamID(static_cast<decltype(steamId)&&>(steamId), static_cast<decltype(cookie)&&>(cookie), static_cast<decltype(value)&&>(value)); }
+    bool GetCookie(CPlayerSlot slot, Source2ModCookieId nCookie, char* pszOut, size_t nMaxlen) override { return cookies::cookiesManager.GetCookie(static_cast<decltype(slot)&&>(slot), static_cast<decltype(nCookie)&&>(nCookie), static_cast<decltype(pszOut)&&>(pszOut), static_cast<decltype(nMaxlen)&&>(nMaxlen)); }
+    bool SetCookie(CPlayerSlot slot, Source2ModCookieId nCookie, const char* pszValue) override { return cookies::cookiesManager.SetCookie(static_cast<decltype(slot)&&>(slot), static_cast<decltype(nCookie)&&>(nCookie), static_cast<decltype(pszValue)&&>(pszValue)); }
+    int64_t GetCookieTime(CPlayerSlot slot, Source2ModCookieId nCookie) override { return cookies::cookiesManager.GetCookieTime(static_cast<decltype(slot)&&>(slot), static_cast<decltype(nCookie)&&>(nCookie)); }
+    bool SetCookieBySteamID(uint64 nSteamId, Source2ModCookieId nCookie, const char* pszValue) override { return cookies::cookiesManager.SetCookieBySteamID(static_cast<decltype(nSteamId)&&>(nSteamId), static_cast<decltype(nCookie)&&>(nCookie), static_cast<decltype(pszValue)&&>(pszValue)); }
     Source2ModCookiesListenerId AddCookiesCachedListener(CookiesCachedCallback callback) override { return cookies::cookiesManager.AddCookiesCachedListener(m_owner, static_cast<decltype(callback)&&>(callback)); }
-    bool RemoveCookiesCachedListener(Source2ModCookiesListenerId id) override { return cookies::cookiesManager.RemoveCookiesCachedListener(static_cast<decltype(id)&&>(id)); }
+    bool RemoveCookiesCachedListener(Source2ModCookiesListenerId nId) override { return cookies::cookiesManager.RemoveCookiesCachedListener(static_cast<decltype(nId)&&>(nId)); }
 
 private:
     PluginId m_owner;
@@ -185,8 +185,8 @@ class CrashForPlugin final : public ISource2ModCrash
 public:
     explicit CrashForPlugin(PluginId owner) : m_owner(owner) {}
 
-    bool AddListener(ISource2ModCrashListener* listener) override { return crashhandler::crashListeners.AddListener(m_owner, static_cast<decltype(listener)&&>(listener)); }
-    void RemoveListener(ISource2ModCrashListener* listener) override { return crashhandler::crashListeners.RemoveListener(static_cast<decltype(listener)&&>(listener)); }
+    bool AddListener(ISource2ModCrashListener* pListener) override { return crashhandler::crashListeners.AddListener(m_owner, static_cast<decltype(pListener)&&>(pListener)); }
+    void RemoveListener(ISource2ModCrashListener* pListener) override { return crashhandler::crashListeners.RemoveListener(static_cast<decltype(pListener)&&>(pListener)); }
 
 private:
     PluginId m_owner;
@@ -199,7 +199,7 @@ public:
 
     Source2ModCustomHudHookId HookCustomHudClick(CCSCustomHudLayout* pLayout, CustomHudClickHandler handler) override { return customhud::customHudManager.HookCustomHudClick(m_owner, static_cast<decltype(pLayout)&&>(pLayout), static_cast<decltype(handler)&&>(handler)); }
     bool UnhookCustomHudClick(CCSCustomHudLayout* pLayout, const CustomHudClickHandler& handler) override { return customhud::customHudManager.UnhookCustomHudClick(m_owner, static_cast<decltype(pLayout)&&>(pLayout), static_cast<decltype(handler)&&>(handler)); }
-    bool UnhookCustomHudClick(Source2ModCustomHudHookId id) override { return customhud::customHudManager.UnhookCustomHudClick(static_cast<decltype(id)&&>(id)); }
+    bool UnhookCustomHudClick(Source2ModCustomHudHookId nId) override { return customhud::customHudManager.UnhookCustomHudClick(static_cast<decltype(nId)&&>(nId)); }
     void UnhookCustomHudClick(CCSCustomHudLayout* pLayout) override { return customhud::customHudManager.UnhookCustomHudClick(static_cast<decltype(pLayout)&&>(pLayout)); }
 
 private:
@@ -213,8 +213,8 @@ public:
 
     CCSGameRules* GetGameRules() override { return entities::entitiesManager.GetGameRules(); }
     CBaseEntity* FindPickerEntity(CBasePlayerController* pPlayer, CCSGameRules* pGameRules) override { return entities::entitiesManager.FindPickerEntity(static_cast<decltype(pPlayer)&&>(pPlayer), static_cast<decltype(pGameRules)&&>(pGameRules)); }
-    CBaseEntity* FindEntityByClassname(CEntityInstance* pStart, const char* name) override { return entities::entitiesManager.FindEntityByClassname(static_cast<decltype(pStart)&&>(pStart), static_cast<decltype(name)&&>(name)); }
-    CBaseEntity* FindEntityByName(CEntityInstance* pStartEntity, const char* szName, CEntityInstance* pSearchingEntity, CEntityInstance* pActivator, CEntityInstance* pCaller, IEntityFindFilter* pFilter) override { return entities::entitiesManager.FindEntityByName(static_cast<decltype(pStartEntity)&&>(pStartEntity), static_cast<decltype(szName)&&>(szName), static_cast<decltype(pSearchingEntity)&&>(pSearchingEntity), static_cast<decltype(pActivator)&&>(pActivator), static_cast<decltype(pCaller)&&>(pCaller), static_cast<decltype(pFilter)&&>(pFilter)); }
+    CBaseEntity* FindEntityByClassname(CEntityInstance* pStart, const char* pszName) override { return entities::entitiesManager.FindEntityByClassname(static_cast<decltype(pStart)&&>(pStart), static_cast<decltype(pszName)&&>(pszName)); }
+    CBaseEntity* FindEntityByName(CEntityInstance* pStartEntity, const char* pszName, CEntityInstance* pSearchingEntity, CEntityInstance* pActivator, CEntityInstance* pCaller, IEntityFindFilter* pFilter) override { return entities::entitiesManager.FindEntityByName(static_cast<decltype(pStartEntity)&&>(pStartEntity), static_cast<decltype(pszName)&&>(pszName), static_cast<decltype(pSearchingEntity)&&>(pSearchingEntity), static_cast<decltype(pActivator)&&>(pActivator), static_cast<decltype(pCaller)&&>(pCaller), static_cast<decltype(pFilter)&&>(pFilter)); }
     std::vector<CBaseEntity*> FindAllEntitiesByDesignerName(const char* pszDesignerName) override { return entities::entitiesManager.FindAllEntitiesByDesignerName(static_cast<decltype(pszDesignerName)&&>(pszDesignerName)); }
     CBaseEntity* CreateEntityByName(const char* pszClassName) override { return entities::entitiesManager.CreateEntityByName(static_cast<decltype(pszClassName)&&>(pszClassName)); }
     void AcceptInput(CEntityInstance* pTarget, const char* pszInput, CEntityInstance* pActivator, CEntityInstance* pCaller, const char* pszValue) override { return entities::entitiesManager.AcceptInput(static_cast<decltype(pTarget)&&>(pTarget), static_cast<decltype(pszInput)&&>(pszInput), static_cast<decltype(pActivator)&&>(pActivator), static_cast<decltype(pCaller)&&>(pCaller), static_cast<decltype(pszValue)&&>(pszValue)); }
@@ -235,18 +235,18 @@ class EventsForPlugin final : public ISource2ModEvents
 public:
     explicit EventsForPlugin(PluginId owner) : m_owner(owner) {}
 
-    Source2ModEventHookId HookGameEvent(const char* pchName, GameEventHandler handler, bool post) override { return events::eventManager.HookGameEvent(m_owner, static_cast<decltype(pchName)&&>(pchName), static_cast<decltype(handler)&&>(handler), static_cast<decltype(post)&&>(post)); }
-    bool UnhookGameEvent(const char* pchName, const GameEventHandler& handler, bool post) override { return events::eventManager.UnhookGameEvent(m_owner, static_cast<decltype(pchName)&&>(pchName), static_cast<decltype(handler)&&>(handler), static_cast<decltype(post)&&>(post)); }
-    bool UnhookGameEvent(Source2ModEventHookId id) override { return events::eventManager.UnhookGameEvent(static_cast<decltype(id)&&>(id)); }
-    void FireEventToClient(CPlayerSlot slot, IGameEvent* event) override { return events::eventManager.FireEventToClient(static_cast<decltype(slot)&&>(slot), static_cast<decltype(event)&&>(event)); }
+    Source2ModEventHookId HookGameEvent(const char* pszName, GameEventHandler handler, bool bPost) override { return events::eventManager.HookGameEvent(m_owner, static_cast<decltype(pszName)&&>(pszName), static_cast<decltype(handler)&&>(handler), static_cast<decltype(bPost)&&>(bPost)); }
+    bool UnhookGameEvent(const char* pszName, const GameEventHandler& handler, bool bPost) override { return events::eventManager.UnhookGameEvent(m_owner, static_cast<decltype(pszName)&&>(pszName), static_cast<decltype(handler)&&>(handler), static_cast<decltype(bPost)&&>(bPost)); }
+    bool UnhookGameEvent(Source2ModEventHookId nId) override { return events::eventManager.UnhookGameEvent(static_cast<decltype(nId)&&>(nId)); }
+    void FireEventToClient(CPlayerSlot slot, IGameEvent* pEvent) override { return events::eventManager.FireEventToClient(static_cast<decltype(slot)&&>(slot), static_cast<decltype(pEvent)&&>(pEvent)); }
     int GetEventCount() override { return events::eventManager.GetEventCount(); }
-    const char* GetEventName(int eventId) override { return events::eventManager.GetEventName(static_cast<decltype(eventId)&&>(eventId)); }
-    int GetEventID(const char* pchName) override { return events::eventManager.GetEventID(static_cast<decltype(pchName)&&>(pchName)); }
-    int GetEventListenerCount(const char* pchName, Source2ModEventListenerType type) override { return events::eventManager.GetEventListenerCount(static_cast<decltype(pchName)&&>(pchName), static_cast<decltype(type)&&>(type)); }
-    bool IsClientListening(CPlayerSlot slot, const char* pchName) override { return events::eventManager.IsClientListening(static_cast<decltype(slot)&&>(slot), static_cast<decltype(pchName)&&>(pchName)); }
-    const char* GetEventFile(const char* pchName) override { return events::eventManager.GetEventFile(static_cast<decltype(pchName)&&>(pchName)); }
-    bool IsEventLocal(const char* pchName) override { return events::eventManager.IsEventLocal(static_cast<decltype(pchName)&&>(pchName)); }
-    bool IsEventReliable(const char* pchName) override { return events::eventManager.IsEventReliable(static_cast<decltype(pchName)&&>(pchName)); }
+    const char* GetEventName(int nEventId) override { return events::eventManager.GetEventName(static_cast<decltype(nEventId)&&>(nEventId)); }
+    int GetEventID(const char* pszName) override { return events::eventManager.GetEventID(static_cast<decltype(pszName)&&>(pszName)); }
+    int GetEventListenerCount(const char* pszName, Source2ModEventListenerType eType) override { return events::eventManager.GetEventListenerCount(static_cast<decltype(pszName)&&>(pszName), static_cast<decltype(eType)&&>(eType)); }
+    bool IsClientListening(CPlayerSlot slot, const char* pszName) override { return events::eventManager.IsClientListening(static_cast<decltype(slot)&&>(slot), static_cast<decltype(pszName)&&>(pszName)); }
+    const char* GetEventFile(const char* pszName) override { return events::eventManager.GetEventFile(static_cast<decltype(pszName)&&>(pszName)); }
+    bool IsEventLocal(const char* pszName) override { return events::eventManager.IsEventLocal(static_cast<decltype(pszName)&&>(pszName)); }
+    bool IsEventReliable(const char* pszName) override { return events::eventManager.IsEventReliable(static_cast<decltype(pszName)&&>(pszName)); }
 
 private:
     PluginId m_owner;
@@ -257,16 +257,16 @@ class FunctionsForPlugin final : public ISource2ModFunctions
 public:
     explicit FunctionsForPlugin(PluginId owner) : m_owner(owner) {}
 
-    ISource2ModFunction* Find(const char* name) override { return functions::functionsManager.Find(static_cast<decltype(name)&&>(name)); }
-    ISource2ModFunction* Create(void* address, void** vtable, int vtableIndex, bool isMember, Source2ModType returnType, const Source2ModType* params, int count) override { return functions::functionsManager.Create(m_owner, static_cast<decltype(address)&&>(address), static_cast<decltype(vtable)&&>(vtable), static_cast<decltype(vtableIndex)&&>(vtableIndex), static_cast<decltype(isMember)&&>(isMember), static_cast<decltype(returnType)&&>(returnType), static_cast<decltype(params)&&>(params), static_cast<decltype(count)&&>(count)); }
-    void Destroy(ISource2ModFunction* function) override { return functions::functionsManager.Destroy(static_cast<decltype(function)&&>(function)); }
-    ISource2ModFunction* FromGameConfig(const char* name, const FunctionTypes& types) override { return functions::functionsManager.FromGameConfig(m_owner, static_cast<decltype(name)&&>(name), static_cast<decltype(types)&&>(types)); }
-    ISource2ModFunction* FromSignature(ISource2ModModule* module, const char* signature, const FunctionTypes& types, const char* section) override { return functions::functionsManager.FromSignature(m_owner, static_cast<decltype(module)&&>(module), static_cast<decltype(signature)&&>(signature), static_cast<decltype(types)&&>(types), static_cast<decltype(section)&&>(section)); }
-    ISource2ModFunction* FromSignatureRelative(ISource2ModModule* module, const char* signature, int offset, int nextInstructionOffset, const FunctionTypes& types, const char* section) override { return functions::functionsManager.FromSignatureRelative(m_owner, static_cast<decltype(module)&&>(module), static_cast<decltype(signature)&&>(signature), static_cast<decltype(offset)&&>(offset), static_cast<decltype(nextInstructionOffset)&&>(nextInstructionOffset), static_cast<decltype(types)&&>(types), static_cast<decltype(section)&&>(section)); }
-    ISource2ModFunction* FromSymbol(ISource2ModModule* module, const char* symbol, const FunctionTypes& types) override { return functions::functionsManager.FromSymbol(m_owner, static_cast<decltype(module)&&>(module), static_cast<decltype(symbol)&&>(symbol), static_cast<decltype(types)&&>(types)); }
-    ISource2ModFunction* FromVirtualTable(ISource2ModModule* module, const char* className, int index, const FunctionTypes& types, const char* baseName) override { return functions::functionsManager.FromVirtualTable(m_owner, static_cast<decltype(module)&&>(module), static_cast<decltype(className)&&>(className), static_cast<decltype(index)&&>(index), static_cast<decltype(types)&&>(types), static_cast<decltype(baseName)&&>(baseName)); }
-    ISource2ModFunction* FromVirtual(int index, const FunctionTypes& types) override { return functions::functionsManager.FromVirtual(m_owner, static_cast<decltype(index)&&>(index), static_cast<decltype(types)&&>(types)); }
-    ISource2ModFunction* FromDatamap(const char* className, const char* functionName, const FunctionTypes& types) override { return functions::functionsManager.FromDatamap(m_owner, static_cast<decltype(className)&&>(className), static_cast<decltype(functionName)&&>(functionName), static_cast<decltype(types)&&>(types)); }
+    ISource2ModFunction* Find(const char* pszName) override { return functions::functionsManager.Find(static_cast<decltype(pszName)&&>(pszName)); }
+    ISource2ModFunction* Create(void* pAddress, void** ppVtable, int nVtableIndex, bool bIsMember, Source2ModType eReturnType, const Source2ModType* pParams, int nCount) override { return functions::functionsManager.Create(m_owner, static_cast<decltype(pAddress)&&>(pAddress), static_cast<decltype(ppVtable)&&>(ppVtable), static_cast<decltype(nVtableIndex)&&>(nVtableIndex), static_cast<decltype(bIsMember)&&>(bIsMember), static_cast<decltype(eReturnType)&&>(eReturnType), static_cast<decltype(pParams)&&>(pParams), static_cast<decltype(nCount)&&>(nCount)); }
+    void Destroy(ISource2ModFunction* pFunction) override { return functions::functionsManager.Destroy(static_cast<decltype(pFunction)&&>(pFunction)); }
+    ISource2ModFunction* FromGameConfig(const char* pszName, const FunctionTypes& types) override { return functions::functionsManager.FromGameConfig(m_owner, static_cast<decltype(pszName)&&>(pszName), static_cast<decltype(types)&&>(types)); }
+    ISource2ModFunction* FromSignature(ISource2ModModule* pModule, const char* pszSignature, const FunctionTypes& types, const char* pszSection) override { return functions::functionsManager.FromSignature(m_owner, static_cast<decltype(pModule)&&>(pModule), static_cast<decltype(pszSignature)&&>(pszSignature), static_cast<decltype(types)&&>(types), static_cast<decltype(pszSection)&&>(pszSection)); }
+    ISource2ModFunction* FromSignatureRelative(ISource2ModModule* pModule, const char* pszSignature, int nOffset, int nNextInstructionOffset, const FunctionTypes& types, const char* pszSection) override { return functions::functionsManager.FromSignatureRelative(m_owner, static_cast<decltype(pModule)&&>(pModule), static_cast<decltype(pszSignature)&&>(pszSignature), static_cast<decltype(nOffset)&&>(nOffset), static_cast<decltype(nNextInstructionOffset)&&>(nNextInstructionOffset), static_cast<decltype(types)&&>(types), static_cast<decltype(pszSection)&&>(pszSection)); }
+    ISource2ModFunction* FromSymbol(ISource2ModModule* pModule, const char* pszSymbol, const FunctionTypes& types) override { return functions::functionsManager.FromSymbol(m_owner, static_cast<decltype(pModule)&&>(pModule), static_cast<decltype(pszSymbol)&&>(pszSymbol), static_cast<decltype(types)&&>(types)); }
+    ISource2ModFunction* FromVirtualTable(ISource2ModModule* pModule, const char* pszClassName, int nIndex, const FunctionTypes& types, const char* pszBaseName) override { return functions::functionsManager.FromVirtualTable(m_owner, static_cast<decltype(pModule)&&>(pModule), static_cast<decltype(pszClassName)&&>(pszClassName), static_cast<decltype(nIndex)&&>(nIndex), static_cast<decltype(types)&&>(types), static_cast<decltype(pszBaseName)&&>(pszBaseName)); }
+    ISource2ModFunction* FromVirtual(int nIndex, const FunctionTypes& types) override { return functions::functionsManager.FromVirtual(m_owner, static_cast<decltype(nIndex)&&>(nIndex), static_cast<decltype(types)&&>(types)); }
+    ISource2ModFunction* FromDatamap(const char* pszClassName, const char* pszFunctionName, const FunctionTypes& types) override { return functions::functionsManager.FromDatamap(m_owner, static_cast<decltype(pszClassName)&&>(pszClassName), static_cast<decltype(pszFunctionName)&&>(pszFunctionName), static_cast<decltype(types)&&>(types)); }
 
 private:
     PluginId m_owner;
@@ -278,14 +278,14 @@ public:
     explicit GameSystemsForPlugin(PluginId owner) : m_owner(owner) {}
 
     bool IsAvailable() const override { return gamesystems::gameSystemsManager.IsAvailable(); }
-    IGameSystem* FindByName(const char* name) override { return gamesystems::gameSystemsManager.FindByName(static_cast<decltype(name)&&>(name)); }
-    Source2ModGameSystemId Create(const char* name) override { return gamesystems::gameSystemsManager.Create(m_owner, static_cast<decltype(name)&&>(name)); }
-    Source2ModHookId Hook(Source2ModGameSystemId system, GameSystemEvent event, GameSystemHandler handler) override { return gamesystems::gameSystemsManager.Hook(m_owner, static_cast<decltype(system)&&>(system), static_cast<decltype(event)&&>(event), static_cast<decltype(handler)&&>(handler)); }
-    bool Unhook(Source2ModHookId hook) override { return gamesystems::gameSystemsManager.Unhook(static_cast<decltype(hook)&&>(hook)); }
-    bool Register(Source2ModGameSystemId system) override { return gamesystems::gameSystemsManager.Register(static_cast<decltype(system)&&>(system)); }
-    bool Unregister(Source2ModGameSystemId system) override { return gamesystems::gameSystemsManager.Unregister(static_cast<decltype(system)&&>(system)); }
-    bool IsRegistered(Source2ModGameSystemId system) override { return gamesystems::gameSystemsManager.IsRegistered(static_cast<decltype(system)&&>(system)); }
-    bool Destroy(Source2ModGameSystemId system) override { return gamesystems::gameSystemsManager.Destroy(static_cast<decltype(system)&&>(system)); }
+    IGameSystem* FindByName(const char* pszName) override { return gamesystems::gameSystemsManager.FindByName(static_cast<decltype(pszName)&&>(pszName)); }
+    Source2ModGameSystemId Create(const char* pszName) override { return gamesystems::gameSystemsManager.Create(m_owner, static_cast<decltype(pszName)&&>(pszName)); }
+    Source2ModHookId Hook(Source2ModGameSystemId nSystem, GameSystemEvent eEvent, GameSystemHandler handler) override { return gamesystems::gameSystemsManager.Hook(m_owner, static_cast<decltype(nSystem)&&>(nSystem), static_cast<decltype(eEvent)&&>(eEvent), static_cast<decltype(handler)&&>(handler)); }
+    bool Unhook(Source2ModHookId nHook) override { return gamesystems::gameSystemsManager.Unhook(static_cast<decltype(nHook)&&>(nHook)); }
+    bool Register(Source2ModGameSystemId nSystem) override { return gamesystems::gameSystemsManager.Register(static_cast<decltype(nSystem)&&>(nSystem)); }
+    bool Unregister(Source2ModGameSystemId nSystem) override { return gamesystems::gameSystemsManager.Unregister(static_cast<decltype(nSystem)&&>(nSystem)); }
+    bool IsRegistered(Source2ModGameSystemId nSystem) override { return gamesystems::gameSystemsManager.IsRegistered(static_cast<decltype(nSystem)&&>(nSystem)); }
+    bool Destroy(Source2ModGameSystemId nSystem) override { return gamesystems::gameSystemsManager.Destroy(static_cast<decltype(nSystem)&&>(nSystem)); }
 
 private:
     PluginId m_owner;
@@ -296,9 +296,9 @@ class HooksForPlugin final : public ISource2ModHooks
 public:
     explicit HooksForPlugin(PluginId owner) : m_owner(owner) {}
 
-    bool Unhook(Source2ModHookId id) override { return hooks::hooksManager.Unhook(static_cast<decltype(id)&&>(id)); }
-    bool IsAvailable(HookPointId point) override { return hooks::hooksManager.IsAvailable(static_cast<decltype(point)&&>(point)); }
-    Source2ModHookId AddHook(HookPointId point, ISource2ModFunction* function, const HookTarget& target, const HookFilter& filter, const void* handler, bool post) override { return hooks::hooksManager.AddHookFor(m_owner, static_cast<decltype(point)&&>(point), static_cast<decltype(function)&&>(function), static_cast<decltype(target)&&>(target), static_cast<decltype(filter)&&>(filter), static_cast<decltype(handler)&&>(handler), static_cast<decltype(post)&&>(post)); }
+    bool Unhook(Source2ModHookId nId) override { return hooks::hooksManager.Unhook(static_cast<decltype(nId)&&>(nId)); }
+    bool IsAvailable(HookPointId ePoint) override { return hooks::hooksManager.IsAvailable(static_cast<decltype(ePoint)&&>(ePoint)); }
+    Source2ModHookId AddHook(HookPointId ePoint, ISource2ModFunction* pFunction, const HookTarget& target, const HookFilter& filter, const void* pHandler, bool bPost) override { return hooks::hooksManager.AddHookFor(m_owner, static_cast<decltype(ePoint)&&>(ePoint), static_cast<decltype(pFunction)&&>(pFunction), static_cast<decltype(target)&&>(target), static_cast<decltype(filter)&&>(filter), static_cast<decltype(pHandler)&&>(pHandler), static_cast<decltype(bPost)&&>(bPost)); }
 
 private:
     PluginId m_owner;
@@ -311,7 +311,7 @@ public:
 
     bool IsAvailable() const override { return http::httpManager.IsAvailable(); }
     int PendingCount() const override { return http::httpManager.PendingCount(); }
-    void Request(ESource2ModHTTPMethod method, const char* pszUrl, const char* pszBody, Source2ModHTTPCallback callback, const std::vector<Source2ModHTTPHeader>* pHeaders) override { return http::httpManager.Request(m_owner, static_cast<decltype(method)&&>(method), static_cast<decltype(pszUrl)&&>(pszUrl), static_cast<decltype(pszBody)&&>(pszBody), static_cast<decltype(callback)&&>(callback), static_cast<decltype(pHeaders)&&>(pHeaders)); }
+    void Request(ESource2ModHTTPMethod eMethod, const char* pszUrl, const char* pszBody, Source2ModHTTPCallback callback, const std::vector<Source2ModHTTPHeader>* pHeaders) override { return http::httpManager.Request(m_owner, static_cast<decltype(eMethod)&&>(eMethod), static_cast<decltype(pszUrl)&&>(pszUrl), static_cast<decltype(pszBody)&&>(pszBody), static_cast<decltype(callback)&&>(callback), static_cast<decltype(pHeaders)&&>(pHeaders)); }
     void Get(const char* pszUrl, Source2ModHTTPCallback callback, const std::vector<Source2ModHTTPHeader>* pHeaders) override { return http::httpManager.Get(m_owner, static_cast<decltype(pszUrl)&&>(pszUrl), static_cast<decltype(callback)&&>(callback), static_cast<decltype(pHeaders)&&>(pHeaders)); }
     void Post(const char* pszUrl, const char* pszBody, Source2ModHTTPCallback callback, const std::vector<Source2ModHTTPHeader>* pHeaders) override { return http::httpManager.Post(m_owner, static_cast<decltype(pszUrl)&&>(pszUrl), static_cast<decltype(pszBody)&&>(pszBody), static_cast<decltype(callback)&&>(callback), static_cast<decltype(pHeaders)&&>(pHeaders)); }
     void Put(const char* pszUrl, const char* pszBody, Source2ModHTTPCallback callback, const std::vector<Source2ModHTTPHeader>* pHeaders) override { return http::httpManager.Put(m_owner, static_cast<decltype(pszUrl)&&>(pszUrl), static_cast<decltype(pszBody)&&>(pszBody), static_cast<decltype(callback)&&>(callback), static_cast<decltype(pHeaders)&&>(pHeaders)); }
@@ -327,17 +327,17 @@ class MenusForPlugin final : public ISource2ModMenus
 public:
     explicit MenusForPlugin(PluginId owner) : m_owner(owner) {}
 
-    void OpenCenterHtmlMenu(CCSPlayerController* player, CenterHtmlMenu* menu) override { return menus::menuManager.OpenCenterHtmlMenu(m_owner, static_cast<decltype(player)&&>(player), static_cast<decltype(menu)&&>(menu)); }
-    IMenuInstance* GetActiveMenu(CCSPlayerController* player) override { return menus::menuManager.GetActiveMenu(static_cast<decltype(player)&&>(player)); }
-    void CloseActiveMenu(CCSPlayerController* player) override { return menus::menuManager.CloseActiveMenu(static_cast<decltype(player)&&>(player)); }
-    void OnKeyPress(CCSPlayerController* player, int key) override { return menus::menuManager.OnKeyPress(static_cast<decltype(player)&&>(player), static_cast<decltype(key)&&>(key)); }
-    void OpenMenu(CCSPlayerController* player, IMenuInstance* instance) override { return menus::menuManager.OpenMenu(m_owner, static_cast<decltype(player)&&>(player), static_cast<decltype(instance)&&>(instance)); }
-    void OpenMenuFor(ISource2ModPlugin* owner, CCSPlayerController* player, IMenuInstance* instance) override { return menus::menuManager.OpenMenuFor(static_cast<decltype(owner)&&>(owner), static_cast<decltype(player)&&>(player), static_cast<decltype(instance)&&>(instance)); }
-    void CloseMenu(IMenu* menu) override { return menus::menuManager.CloseMenu(static_cast<decltype(menu)&&>(menu)); }
-    bool IsMenuOpen(CCSPlayerController* player, IMenu* menu) override { return menus::menuManager.IsMenuOpen(static_cast<decltype(player)&&>(player), static_cast<decltype(menu)&&>(menu)); }
-    IMenu* GetOpenMenu(CCSPlayerController* player) override { return menus::menuManager.GetOpenMenu(static_cast<decltype(player)&&>(player)); }
-    void SetKeyWeapons(CCSPlayerController* player, bool enabled) override { return menus::menuManager.SetKeyWeapons(static_cast<decltype(player)&&>(player), static_cast<decltype(enabled)&&>(enabled)); }
-    bool GetKeyWeapons(CCSPlayerController* player) override { return menus::menuManager.GetKeyWeapons(static_cast<decltype(player)&&>(player)); }
+    void OpenCenterHtmlMenu(CCSPlayerController* pPlayer, CenterHtmlMenu* pMenu) override { return menus::menuManager.OpenCenterHtmlMenu(m_owner, static_cast<decltype(pPlayer)&&>(pPlayer), static_cast<decltype(pMenu)&&>(pMenu)); }
+    IMenuInstance* GetActiveMenu(CCSPlayerController* pPlayer) override { return menus::menuManager.GetActiveMenu(static_cast<decltype(pPlayer)&&>(pPlayer)); }
+    void CloseActiveMenu(CCSPlayerController* pPlayer) override { return menus::menuManager.CloseActiveMenu(static_cast<decltype(pPlayer)&&>(pPlayer)); }
+    void OnKeyPress(CCSPlayerController* pPlayer, int nKey) override { return menus::menuManager.OnKeyPress(static_cast<decltype(pPlayer)&&>(pPlayer), static_cast<decltype(nKey)&&>(nKey)); }
+    void OpenMenu(CCSPlayerController* pPlayer, IMenuInstance* pInstance) override { return menus::menuManager.OpenMenu(m_owner, static_cast<decltype(pPlayer)&&>(pPlayer), static_cast<decltype(pInstance)&&>(pInstance)); }
+    void OpenMenuFor(ISource2ModPlugin* pOwner, CCSPlayerController* pPlayer, IMenuInstance* pInstance) override { return menus::menuManager.OpenMenuFor(static_cast<decltype(pOwner)&&>(pOwner), static_cast<decltype(pPlayer)&&>(pPlayer), static_cast<decltype(pInstance)&&>(pInstance)); }
+    void CloseMenu(IMenu* pMenu) override { return menus::menuManager.CloseMenu(static_cast<decltype(pMenu)&&>(pMenu)); }
+    bool IsMenuOpen(CCSPlayerController* pPlayer, IMenu* pMenu) override { return menus::menuManager.IsMenuOpen(static_cast<decltype(pPlayer)&&>(pPlayer), static_cast<decltype(pMenu)&&>(pMenu)); }
+    IMenu* GetOpenMenu(CCSPlayerController* pPlayer) override { return menus::menuManager.GetOpenMenu(static_cast<decltype(pPlayer)&&>(pPlayer)); }
+    void SetKeyWeapons(CCSPlayerController* pPlayer, bool bEnabled) override { return menus::menuManager.SetKeyWeapons(static_cast<decltype(pPlayer)&&>(pPlayer), static_cast<decltype(bEnabled)&&>(bEnabled)); }
+    bool GetKeyWeapons(CCSPlayerController* pPlayer) override { return menus::menuManager.GetKeyWeapons(static_cast<decltype(pPlayer)&&>(pPlayer)); }
 
 private:
     PluginId m_owner;
@@ -348,92 +348,92 @@ class NetworkMessagesForPlugin final : public ISource2ModNetworkMessages
 public:
     explicit NetworkMessagesForPlugin(PluginId owner) : m_owner(owner) {}
 
-    void* AllocateNetMessageByID(int msgid) override { return networkmessages::networkMessagesManager.AllocateNetMessageByID(static_cast<decltype(msgid)&&>(msgid)); }
-    void* AllocateNetMessageByPartialName(const char* name) override { return networkmessages::networkMessagesManager.AllocateNetMessageByPartialName(static_cast<decltype(name)&&>(name)); }
-    void DeallocateNetMessage(void* msg) override { return networkmessages::networkMessagesManager.DeallocateNetMessage(static_cast<decltype(msg)&&>(msg)); }
-    bool HasField(void* msg, const char* fieldName) override { return networkmessages::networkMessagesManager.HasField(static_cast<decltype(msg)&&>(msg), static_cast<decltype(fieldName)&&>(fieldName)); }
-    int GetInt32(void* msg, const char* fieldName) override { return networkmessages::networkMessagesManager.GetInt32(static_cast<decltype(msg)&&>(msg), static_cast<decltype(fieldName)&&>(fieldName)); }
-    int GetRepeatedInt32(void* msg, const char* fieldName, int index) override { return networkmessages::networkMessagesManager.GetRepeatedInt32(static_cast<decltype(msg)&&>(msg), static_cast<decltype(fieldName)&&>(fieldName), static_cast<decltype(index)&&>(index)); }
-    void SetInt32(void* msg, const char* fieldName, int value) override { return networkmessages::networkMessagesManager.SetInt32(static_cast<decltype(msg)&&>(msg), static_cast<decltype(fieldName)&&>(fieldName), static_cast<decltype(value)&&>(value)); }
-    void SetRepeatedInt32(void* msg, const char* fieldName, int index, int value) override { return networkmessages::networkMessagesManager.SetRepeatedInt32(static_cast<decltype(msg)&&>(msg), static_cast<decltype(fieldName)&&>(fieldName), static_cast<decltype(index)&&>(index), static_cast<decltype(value)&&>(value)); }
-    void AddInt32(void* msg, const char* fieldName, int value) override { return networkmessages::networkMessagesManager.AddInt32(static_cast<decltype(msg)&&>(msg), static_cast<decltype(fieldName)&&>(fieldName), static_cast<decltype(value)&&>(value)); }
-    int64_t GetInt64(void* msg, const char* fieldName) override { return networkmessages::networkMessagesManager.GetInt64(static_cast<decltype(msg)&&>(msg), static_cast<decltype(fieldName)&&>(fieldName)); }
-    int64_t GetRepeatedInt64(void* msg, const char* fieldName, int index) override { return networkmessages::networkMessagesManager.GetRepeatedInt64(static_cast<decltype(msg)&&>(msg), static_cast<decltype(fieldName)&&>(fieldName), static_cast<decltype(index)&&>(index)); }
-    void SetInt64(void* msg, const char* fieldName, int64_t value) override { return networkmessages::networkMessagesManager.SetInt64(static_cast<decltype(msg)&&>(msg), static_cast<decltype(fieldName)&&>(fieldName), static_cast<decltype(value)&&>(value)); }
-    void SetRepeatedInt64(void* msg, const char* fieldName, int index, int64_t value) override { return networkmessages::networkMessagesManager.SetRepeatedInt64(static_cast<decltype(msg)&&>(msg), static_cast<decltype(fieldName)&&>(fieldName), static_cast<decltype(index)&&>(index), static_cast<decltype(value)&&>(value)); }
-    void AddInt64(void* msg, const char* fieldName, int64_t value) override { return networkmessages::networkMessagesManager.AddInt64(static_cast<decltype(msg)&&>(msg), static_cast<decltype(fieldName)&&>(fieldName), static_cast<decltype(value)&&>(value)); }
-    uint32_t GetUInt32(void* msg, const char* fieldName) override { return networkmessages::networkMessagesManager.GetUInt32(static_cast<decltype(msg)&&>(msg), static_cast<decltype(fieldName)&&>(fieldName)); }
-    uint32_t GetRepeatedUInt32(void* msg, const char* fieldName, int index) override { return networkmessages::networkMessagesManager.GetRepeatedUInt32(static_cast<decltype(msg)&&>(msg), static_cast<decltype(fieldName)&&>(fieldName), static_cast<decltype(index)&&>(index)); }
-    void SetUInt32(void* msg, const char* fieldName, uint32_t value) override { return networkmessages::networkMessagesManager.SetUInt32(static_cast<decltype(msg)&&>(msg), static_cast<decltype(fieldName)&&>(fieldName), static_cast<decltype(value)&&>(value)); }
-    void SetRepeatedUInt32(void* msg, const char* fieldName, int index, uint32_t value) override { return networkmessages::networkMessagesManager.SetRepeatedUInt32(static_cast<decltype(msg)&&>(msg), static_cast<decltype(fieldName)&&>(fieldName), static_cast<decltype(index)&&>(index), static_cast<decltype(value)&&>(value)); }
-    void AddUInt32(void* msg, const char* fieldName, uint32_t value) override { return networkmessages::networkMessagesManager.AddUInt32(static_cast<decltype(msg)&&>(msg), static_cast<decltype(fieldName)&&>(fieldName), static_cast<decltype(value)&&>(value)); }
-    uint64_t GetUInt64(void* msg, const char* fieldName) override { return networkmessages::networkMessagesManager.GetUInt64(static_cast<decltype(msg)&&>(msg), static_cast<decltype(fieldName)&&>(fieldName)); }
-    uint64_t GetRepeatedUInt64(void* msg, const char* fieldName, int index) override { return networkmessages::networkMessagesManager.GetRepeatedUInt64(static_cast<decltype(msg)&&>(msg), static_cast<decltype(fieldName)&&>(fieldName), static_cast<decltype(index)&&>(index)); }
-    void SetUInt64(void* msg, const char* fieldName, uint64_t value) override { return networkmessages::networkMessagesManager.SetUInt64(static_cast<decltype(msg)&&>(msg), static_cast<decltype(fieldName)&&>(fieldName), static_cast<decltype(value)&&>(value)); }
-    void SetRepeatedUInt64(void* msg, const char* fieldName, int index, uint64_t value) override { return networkmessages::networkMessagesManager.SetRepeatedUInt64(static_cast<decltype(msg)&&>(msg), static_cast<decltype(fieldName)&&>(fieldName), static_cast<decltype(index)&&>(index), static_cast<decltype(value)&&>(value)); }
-    void AddUInt64(void* msg, const char* fieldName, uint64_t value) override { return networkmessages::networkMessagesManager.AddUInt64(static_cast<decltype(msg)&&>(msg), static_cast<decltype(fieldName)&&>(fieldName), static_cast<decltype(value)&&>(value)); }
-    bool GetBool(void* msg, const char* fieldName) override { return networkmessages::networkMessagesManager.GetBool(static_cast<decltype(msg)&&>(msg), static_cast<decltype(fieldName)&&>(fieldName)); }
-    bool GetRepeatedBool(void* msg, const char* fieldName, int index) override { return networkmessages::networkMessagesManager.GetRepeatedBool(static_cast<decltype(msg)&&>(msg), static_cast<decltype(fieldName)&&>(fieldName), static_cast<decltype(index)&&>(index)); }
-    void SetBool(void* msg, const char* fieldName, bool value) override { return networkmessages::networkMessagesManager.SetBool(static_cast<decltype(msg)&&>(msg), static_cast<decltype(fieldName)&&>(fieldName), static_cast<decltype(value)&&>(value)); }
-    void SetRepeatedBool(void* msg, const char* fieldName, int index, bool value) override { return networkmessages::networkMessagesManager.SetRepeatedBool(static_cast<decltype(msg)&&>(msg), static_cast<decltype(fieldName)&&>(fieldName), static_cast<decltype(index)&&>(index), static_cast<decltype(value)&&>(value)); }
-    void AddBool(void* msg, const char* fieldName, bool value) override { return networkmessages::networkMessagesManager.AddBool(static_cast<decltype(msg)&&>(msg), static_cast<decltype(fieldName)&&>(fieldName), static_cast<decltype(value)&&>(value)); }
-    float GetFloat(void* msg, const char* fieldName) override { return networkmessages::networkMessagesManager.GetFloat(static_cast<decltype(msg)&&>(msg), static_cast<decltype(fieldName)&&>(fieldName)); }
-    float GetRepeatedFloat(void* msg, const char* fieldName, int index) override { return networkmessages::networkMessagesManager.GetRepeatedFloat(static_cast<decltype(msg)&&>(msg), static_cast<decltype(fieldName)&&>(fieldName), static_cast<decltype(index)&&>(index)); }
-    void SetFloat(void* msg, const char* fieldName, float value) override { return networkmessages::networkMessagesManager.SetFloat(static_cast<decltype(msg)&&>(msg), static_cast<decltype(fieldName)&&>(fieldName), static_cast<decltype(value)&&>(value)); }
-    void SetRepeatedFloat(void* msg, const char* fieldName, int index, float value) override { return networkmessages::networkMessagesManager.SetRepeatedFloat(static_cast<decltype(msg)&&>(msg), static_cast<decltype(fieldName)&&>(fieldName), static_cast<decltype(index)&&>(index), static_cast<decltype(value)&&>(value)); }
-    void AddFloat(void* msg, const char* fieldName, float value) override { return networkmessages::networkMessagesManager.AddFloat(static_cast<decltype(msg)&&>(msg), static_cast<decltype(fieldName)&&>(fieldName), static_cast<decltype(value)&&>(value)); }
-    double GetDouble(void* msg, const char* fieldName) override { return networkmessages::networkMessagesManager.GetDouble(static_cast<decltype(msg)&&>(msg), static_cast<decltype(fieldName)&&>(fieldName)); }
-    double GetRepeatedDouble(void* msg, const char* fieldName, int index) override { return networkmessages::networkMessagesManager.GetRepeatedDouble(static_cast<decltype(msg)&&>(msg), static_cast<decltype(fieldName)&&>(fieldName), static_cast<decltype(index)&&>(index)); }
-    void SetDouble(void* msg, const char* fieldName, double value) override { return networkmessages::networkMessagesManager.SetDouble(static_cast<decltype(msg)&&>(msg), static_cast<decltype(fieldName)&&>(fieldName), static_cast<decltype(value)&&>(value)); }
-    void SetRepeatedDouble(void* msg, const char* fieldName, int index, double value) override { return networkmessages::networkMessagesManager.SetRepeatedDouble(static_cast<decltype(msg)&&>(msg), static_cast<decltype(fieldName)&&>(fieldName), static_cast<decltype(index)&&>(index), static_cast<decltype(value)&&>(value)); }
-    void AddDouble(void* msg, const char* fieldName, double value) override { return networkmessages::networkMessagesManager.AddDouble(static_cast<decltype(msg)&&>(msg), static_cast<decltype(fieldName)&&>(fieldName), static_cast<decltype(value)&&>(value)); }
-    std::string GetString(void* msg, const char* fieldName) override { return networkmessages::networkMessagesManager.GetString(static_cast<decltype(msg)&&>(msg), static_cast<decltype(fieldName)&&>(fieldName)); }
-    std::string GetRepeatedString(void* msg, const char* fieldName, int index) override { return networkmessages::networkMessagesManager.GetRepeatedString(static_cast<decltype(msg)&&>(msg), static_cast<decltype(fieldName)&&>(fieldName), static_cast<decltype(index)&&>(index)); }
-    void SetString(void* msg, const char* fieldName, const char* value) override { return networkmessages::networkMessagesManager.SetString(static_cast<decltype(msg)&&>(msg), static_cast<decltype(fieldName)&&>(fieldName), static_cast<decltype(value)&&>(value)); }
-    void SetRepeatedString(void* msg, const char* fieldName, int index, const char* value) override { return networkmessages::networkMessagesManager.SetRepeatedString(static_cast<decltype(msg)&&>(msg), static_cast<decltype(fieldName)&&>(fieldName), static_cast<decltype(index)&&>(index), static_cast<decltype(value)&&>(value)); }
-    void AddString(void* msg, const char* fieldName, const char* value) override { return networkmessages::networkMessagesManager.AddString(static_cast<decltype(msg)&&>(msg), static_cast<decltype(fieldName)&&>(fieldName), static_cast<decltype(value)&&>(value)); }
-    Vector2D GetVector2D(void* msg, const char* fieldName) override { return networkmessages::networkMessagesManager.GetVector2D(static_cast<decltype(msg)&&>(msg), static_cast<decltype(fieldName)&&>(fieldName)); }
-    Vector2D GetRepeatedVector2D(void* msg, const char* fieldName, int index) override { return networkmessages::networkMessagesManager.GetRepeatedVector2D(static_cast<decltype(msg)&&>(msg), static_cast<decltype(fieldName)&&>(fieldName), static_cast<decltype(index)&&>(index)); }
-    void SetVector2D(void* msg, const char* fieldName, Vector2D value) override { return networkmessages::networkMessagesManager.SetVector2D(static_cast<decltype(msg)&&>(msg), static_cast<decltype(fieldName)&&>(fieldName), static_cast<decltype(value)&&>(value)); }
-    void SetRepeatedVector2D(void* msg, const char* fieldName, int index, Vector2D value) override { return networkmessages::networkMessagesManager.SetRepeatedVector2D(static_cast<decltype(msg)&&>(msg), static_cast<decltype(fieldName)&&>(fieldName), static_cast<decltype(index)&&>(index), static_cast<decltype(value)&&>(value)); }
-    void AddVector2D(void* msg, const char* fieldName, Vector2D value) override { return networkmessages::networkMessagesManager.AddVector2D(static_cast<decltype(msg)&&>(msg), static_cast<decltype(fieldName)&&>(fieldName), static_cast<decltype(value)&&>(value)); }
-    Vector GetVector(void* msg, const char* fieldName) override { return networkmessages::networkMessagesManager.GetVector(static_cast<decltype(msg)&&>(msg), static_cast<decltype(fieldName)&&>(fieldName)); }
-    Vector GetRepeatedVector(void* msg, const char* fieldName, int index) override { return networkmessages::networkMessagesManager.GetRepeatedVector(static_cast<decltype(msg)&&>(msg), static_cast<decltype(fieldName)&&>(fieldName), static_cast<decltype(index)&&>(index)); }
-    void SetVector(void* msg, const char* fieldName, Vector value) override { return networkmessages::networkMessagesManager.SetVector(static_cast<decltype(msg)&&>(msg), static_cast<decltype(fieldName)&&>(fieldName), static_cast<decltype(value)&&>(value)); }
-    void SetRepeatedVector(void* msg, const char* fieldName, int index, Vector value) override { return networkmessages::networkMessagesManager.SetRepeatedVector(static_cast<decltype(msg)&&>(msg), static_cast<decltype(fieldName)&&>(fieldName), static_cast<decltype(index)&&>(index), static_cast<decltype(value)&&>(value)); }
-    void AddVector(void* msg, const char* fieldName, Vector value) override { return networkmessages::networkMessagesManager.AddVector(static_cast<decltype(msg)&&>(msg), static_cast<decltype(fieldName)&&>(fieldName), static_cast<decltype(value)&&>(value)); }
-    Color GetColor(void* msg, const char* fieldName) override { return networkmessages::networkMessagesManager.GetColor(static_cast<decltype(msg)&&>(msg), static_cast<decltype(fieldName)&&>(fieldName)); }
-    Color GetRepeatedColor(void* msg, const char* fieldName, int index) override { return networkmessages::networkMessagesManager.GetRepeatedColor(static_cast<decltype(msg)&&>(msg), static_cast<decltype(fieldName)&&>(fieldName), static_cast<decltype(index)&&>(index)); }
-    void SetColor(void* msg, const char* fieldName, Color value) override { return networkmessages::networkMessagesManager.SetColor(static_cast<decltype(msg)&&>(msg), static_cast<decltype(fieldName)&&>(fieldName), static_cast<decltype(value)&&>(value)); }
-    void SetRepeatedColor(void* msg, const char* fieldName, int index, Color value) override { return networkmessages::networkMessagesManager.SetRepeatedColor(static_cast<decltype(msg)&&>(msg), static_cast<decltype(fieldName)&&>(fieldName), static_cast<decltype(index)&&>(index), static_cast<decltype(value)&&>(value)); }
-    void AddColor(void* msg, const char* fieldName, Color value) override { return networkmessages::networkMessagesManager.AddColor(static_cast<decltype(msg)&&>(msg), static_cast<decltype(fieldName)&&>(fieldName), static_cast<decltype(value)&&>(value)); }
-    QAngle GetQAngle(void* msg, const char* fieldName) override { return networkmessages::networkMessagesManager.GetQAngle(static_cast<decltype(msg)&&>(msg), static_cast<decltype(fieldName)&&>(fieldName)); }
-    QAngle GetRepeatedQAngle(void* msg, const char* fieldName, int index) override { return networkmessages::networkMessagesManager.GetRepeatedQAngle(static_cast<decltype(msg)&&>(msg), static_cast<decltype(fieldName)&&>(fieldName), static_cast<decltype(index)&&>(index)); }
-    void SetQAngle(void* msg, const char* fieldName, QAngle value) override { return networkmessages::networkMessagesManager.SetQAngle(static_cast<decltype(msg)&&>(msg), static_cast<decltype(fieldName)&&>(fieldName), static_cast<decltype(value)&&>(value)); }
-    void SetRepeatedQAngle(void* msg, const char* fieldName, int index, QAngle value) override { return networkmessages::networkMessagesManager.SetRepeatedQAngle(static_cast<decltype(msg)&&>(msg), static_cast<decltype(fieldName)&&>(fieldName), static_cast<decltype(index)&&>(index), static_cast<decltype(value)&&>(value)); }
-    void AddQAngle(void* msg, const char* fieldName, QAngle value) override { return networkmessages::networkMessagesManager.AddQAngle(static_cast<decltype(msg)&&>(msg), static_cast<decltype(fieldName)&&>(fieldName), static_cast<decltype(value)&&>(value)); }
-    int GetBytes(uint8_t* out, void* msg, const char* fieldName) override { return networkmessages::networkMessagesManager.GetBytes(static_cast<decltype(out)&&>(out), static_cast<decltype(msg)&&>(msg), static_cast<decltype(fieldName)&&>(fieldName)); }
-    int GetRepeatedBytes(uint8_t* out, void* msg, const char* fieldName, int index) override { return networkmessages::networkMessagesManager.GetRepeatedBytes(static_cast<decltype(out)&&>(out), static_cast<decltype(msg)&&>(msg), static_cast<decltype(fieldName)&&>(fieldName), static_cast<decltype(index)&&>(index)); }
-    void SetBytes(void* msg, const char* fieldName, const char* value, int valueLength) override { return networkmessages::networkMessagesManager.SetBytes(static_cast<decltype(msg)&&>(msg), static_cast<decltype(fieldName)&&>(fieldName), static_cast<decltype(value)&&>(value), static_cast<decltype(valueLength)&&>(valueLength)); }
-    void SetRepeatedBytes(void* msg, const char* fieldName, int index, const char* value, int valueLength) override { return networkmessages::networkMessagesManager.SetRepeatedBytes(static_cast<decltype(msg)&&>(msg), static_cast<decltype(fieldName)&&>(fieldName), static_cast<decltype(index)&&>(index), static_cast<decltype(value)&&>(value), static_cast<decltype(valueLength)&&>(valueLength)); }
-    void AddBytes(void* msg, const char* fieldName, const char* value, int valueLength) override { return networkmessages::networkMessagesManager.AddBytes(static_cast<decltype(msg)&&>(msg), static_cast<decltype(fieldName)&&>(fieldName), static_cast<decltype(value)&&>(value), static_cast<decltype(valueLength)&&>(valueLength)); }
-    void* GetNestedMessage(void* msg, const char* fieldName) override { return networkmessages::networkMessagesManager.GetNestedMessage(static_cast<decltype(msg)&&>(msg), static_cast<decltype(fieldName)&&>(fieldName)); }
-    void* GetRepeatedNestedMessage(void* msg, const char* fieldName, int index) override { return networkmessages::networkMessagesManager.GetRepeatedNestedMessage(static_cast<decltype(msg)&&>(msg), static_cast<decltype(fieldName)&&>(fieldName), static_cast<decltype(index)&&>(index)); }
-    void* AddNestedMessage(void* msg, const char* fieldName) override { return networkmessages::networkMessagesManager.AddNestedMessage(static_cast<decltype(msg)&&>(msg), static_cast<decltype(fieldName)&&>(fieldName)); }
-    int GetRepeatedFieldSize(void* msg, const char* fieldName) override { return networkmessages::networkMessagesManager.GetRepeatedFieldSize(static_cast<decltype(msg)&&>(msg), static_cast<decltype(fieldName)&&>(fieldName)); }
-    void ClearRepeatedField(void* msg, const char* fieldName) override { return networkmessages::networkMessagesManager.ClearRepeatedField(static_cast<decltype(msg)&&>(msg), static_cast<decltype(fieldName)&&>(fieldName)); }
-    void Clear(void* msg) override { return networkmessages::networkMessagesManager.Clear(static_cast<decltype(msg)&&>(msg)); }
-    void SendMessage(void* msg, int msgid, CPlayerSlot slot) override { return networkmessages::networkMessagesManager.SendMessage(static_cast<decltype(msg)&&>(msg), static_cast<decltype(msgid)&&>(msgid), static_cast<decltype(slot)&&>(slot)); }
-    void SendMessageToPlayers(void* msg, int msgid, uint64_t playermask) override { return networkmessages::networkMessagesManager.SendMessageToPlayers(static_cast<decltype(msg)&&>(msg), static_cast<decltype(msgid)&&>(msgid), static_cast<decltype(playermask)&&>(playermask)); }
+    void* AllocateNetMessageByID(int nMsgid) override { return networkmessages::networkMessagesManager.AllocateNetMessageByID(static_cast<decltype(nMsgid)&&>(nMsgid)); }
+    void* AllocateNetMessageByPartialName(const char* pszName) override { return networkmessages::networkMessagesManager.AllocateNetMessageByPartialName(static_cast<decltype(pszName)&&>(pszName)); }
+    void DeallocateNetMessage(void* pMsg) override { return networkmessages::networkMessagesManager.DeallocateNetMessage(static_cast<decltype(pMsg)&&>(pMsg)); }
+    bool HasField(void* pMsg, const char* pszFieldName) override { return networkmessages::networkMessagesManager.HasField(static_cast<decltype(pMsg)&&>(pMsg), static_cast<decltype(pszFieldName)&&>(pszFieldName)); }
+    int GetInt32(void* pMsg, const char* pszFieldName) override { return networkmessages::networkMessagesManager.GetInt32(static_cast<decltype(pMsg)&&>(pMsg), static_cast<decltype(pszFieldName)&&>(pszFieldName)); }
+    int GetRepeatedInt32(void* pMsg, const char* pszFieldName, int nIndex) override { return networkmessages::networkMessagesManager.GetRepeatedInt32(static_cast<decltype(pMsg)&&>(pMsg), static_cast<decltype(pszFieldName)&&>(pszFieldName), static_cast<decltype(nIndex)&&>(nIndex)); }
+    void SetInt32(void* pMsg, const char* pszFieldName, int nValue) override { return networkmessages::networkMessagesManager.SetInt32(static_cast<decltype(pMsg)&&>(pMsg), static_cast<decltype(pszFieldName)&&>(pszFieldName), static_cast<decltype(nValue)&&>(nValue)); }
+    void SetRepeatedInt32(void* pMsg, const char* pszFieldName, int nIndex, int nValue) override { return networkmessages::networkMessagesManager.SetRepeatedInt32(static_cast<decltype(pMsg)&&>(pMsg), static_cast<decltype(pszFieldName)&&>(pszFieldName), static_cast<decltype(nIndex)&&>(nIndex), static_cast<decltype(nValue)&&>(nValue)); }
+    void AddInt32(void* pMsg, const char* pszFieldName, int nValue) override { return networkmessages::networkMessagesManager.AddInt32(static_cast<decltype(pMsg)&&>(pMsg), static_cast<decltype(pszFieldName)&&>(pszFieldName), static_cast<decltype(nValue)&&>(nValue)); }
+    int64_t GetInt64(void* pMsg, const char* pszFieldName) override { return networkmessages::networkMessagesManager.GetInt64(static_cast<decltype(pMsg)&&>(pMsg), static_cast<decltype(pszFieldName)&&>(pszFieldName)); }
+    int64_t GetRepeatedInt64(void* pMsg, const char* pszFieldName, int nIndex) override { return networkmessages::networkMessagesManager.GetRepeatedInt64(static_cast<decltype(pMsg)&&>(pMsg), static_cast<decltype(pszFieldName)&&>(pszFieldName), static_cast<decltype(nIndex)&&>(nIndex)); }
+    void SetInt64(void* pMsg, const char* pszFieldName, int64_t nValue) override { return networkmessages::networkMessagesManager.SetInt64(static_cast<decltype(pMsg)&&>(pMsg), static_cast<decltype(pszFieldName)&&>(pszFieldName), static_cast<decltype(nValue)&&>(nValue)); }
+    void SetRepeatedInt64(void* pMsg, const char* pszFieldName, int nIndex, int64_t nValue) override { return networkmessages::networkMessagesManager.SetRepeatedInt64(static_cast<decltype(pMsg)&&>(pMsg), static_cast<decltype(pszFieldName)&&>(pszFieldName), static_cast<decltype(nIndex)&&>(nIndex), static_cast<decltype(nValue)&&>(nValue)); }
+    void AddInt64(void* pMsg, const char* pszFieldName, int64_t nValue) override { return networkmessages::networkMessagesManager.AddInt64(static_cast<decltype(pMsg)&&>(pMsg), static_cast<decltype(pszFieldName)&&>(pszFieldName), static_cast<decltype(nValue)&&>(nValue)); }
+    uint32_t GetUInt32(void* pMsg, const char* pszFieldName) override { return networkmessages::networkMessagesManager.GetUInt32(static_cast<decltype(pMsg)&&>(pMsg), static_cast<decltype(pszFieldName)&&>(pszFieldName)); }
+    uint32_t GetRepeatedUInt32(void* pMsg, const char* pszFieldName, int nIndex) override { return networkmessages::networkMessagesManager.GetRepeatedUInt32(static_cast<decltype(pMsg)&&>(pMsg), static_cast<decltype(pszFieldName)&&>(pszFieldName), static_cast<decltype(nIndex)&&>(nIndex)); }
+    void SetUInt32(void* pMsg, const char* pszFieldName, uint32_t nValue) override { return networkmessages::networkMessagesManager.SetUInt32(static_cast<decltype(pMsg)&&>(pMsg), static_cast<decltype(pszFieldName)&&>(pszFieldName), static_cast<decltype(nValue)&&>(nValue)); }
+    void SetRepeatedUInt32(void* pMsg, const char* pszFieldName, int nIndex, uint32_t nValue) override { return networkmessages::networkMessagesManager.SetRepeatedUInt32(static_cast<decltype(pMsg)&&>(pMsg), static_cast<decltype(pszFieldName)&&>(pszFieldName), static_cast<decltype(nIndex)&&>(nIndex), static_cast<decltype(nValue)&&>(nValue)); }
+    void AddUInt32(void* pMsg, const char* pszFieldName, uint32_t nValue) override { return networkmessages::networkMessagesManager.AddUInt32(static_cast<decltype(pMsg)&&>(pMsg), static_cast<decltype(pszFieldName)&&>(pszFieldName), static_cast<decltype(nValue)&&>(nValue)); }
+    uint64_t GetUInt64(void* pMsg, const char* pszFieldName) override { return networkmessages::networkMessagesManager.GetUInt64(static_cast<decltype(pMsg)&&>(pMsg), static_cast<decltype(pszFieldName)&&>(pszFieldName)); }
+    uint64_t GetRepeatedUInt64(void* pMsg, const char* pszFieldName, int nIndex) override { return networkmessages::networkMessagesManager.GetRepeatedUInt64(static_cast<decltype(pMsg)&&>(pMsg), static_cast<decltype(pszFieldName)&&>(pszFieldName), static_cast<decltype(nIndex)&&>(nIndex)); }
+    void SetUInt64(void* pMsg, const char* pszFieldName, uint64_t nValue) override { return networkmessages::networkMessagesManager.SetUInt64(static_cast<decltype(pMsg)&&>(pMsg), static_cast<decltype(pszFieldName)&&>(pszFieldName), static_cast<decltype(nValue)&&>(nValue)); }
+    void SetRepeatedUInt64(void* pMsg, const char* pszFieldName, int nIndex, uint64_t nValue) override { return networkmessages::networkMessagesManager.SetRepeatedUInt64(static_cast<decltype(pMsg)&&>(pMsg), static_cast<decltype(pszFieldName)&&>(pszFieldName), static_cast<decltype(nIndex)&&>(nIndex), static_cast<decltype(nValue)&&>(nValue)); }
+    void AddUInt64(void* pMsg, const char* pszFieldName, uint64_t nValue) override { return networkmessages::networkMessagesManager.AddUInt64(static_cast<decltype(pMsg)&&>(pMsg), static_cast<decltype(pszFieldName)&&>(pszFieldName), static_cast<decltype(nValue)&&>(nValue)); }
+    bool GetBool(void* pMsg, const char* pszFieldName) override { return networkmessages::networkMessagesManager.GetBool(static_cast<decltype(pMsg)&&>(pMsg), static_cast<decltype(pszFieldName)&&>(pszFieldName)); }
+    bool GetRepeatedBool(void* pMsg, const char* pszFieldName, int nIndex) override { return networkmessages::networkMessagesManager.GetRepeatedBool(static_cast<decltype(pMsg)&&>(pMsg), static_cast<decltype(pszFieldName)&&>(pszFieldName), static_cast<decltype(nIndex)&&>(nIndex)); }
+    void SetBool(void* pMsg, const char* pszFieldName, bool bValue) override { return networkmessages::networkMessagesManager.SetBool(static_cast<decltype(pMsg)&&>(pMsg), static_cast<decltype(pszFieldName)&&>(pszFieldName), static_cast<decltype(bValue)&&>(bValue)); }
+    void SetRepeatedBool(void* pMsg, const char* pszFieldName, int nIndex, bool bValue) override { return networkmessages::networkMessagesManager.SetRepeatedBool(static_cast<decltype(pMsg)&&>(pMsg), static_cast<decltype(pszFieldName)&&>(pszFieldName), static_cast<decltype(nIndex)&&>(nIndex), static_cast<decltype(bValue)&&>(bValue)); }
+    void AddBool(void* pMsg, const char* pszFieldName, bool bValue) override { return networkmessages::networkMessagesManager.AddBool(static_cast<decltype(pMsg)&&>(pMsg), static_cast<decltype(pszFieldName)&&>(pszFieldName), static_cast<decltype(bValue)&&>(bValue)); }
+    float GetFloat(void* pMsg, const char* pszFieldName) override { return networkmessages::networkMessagesManager.GetFloat(static_cast<decltype(pMsg)&&>(pMsg), static_cast<decltype(pszFieldName)&&>(pszFieldName)); }
+    float GetRepeatedFloat(void* pMsg, const char* pszFieldName, int nIndex) override { return networkmessages::networkMessagesManager.GetRepeatedFloat(static_cast<decltype(pMsg)&&>(pMsg), static_cast<decltype(pszFieldName)&&>(pszFieldName), static_cast<decltype(nIndex)&&>(nIndex)); }
+    void SetFloat(void* pMsg, const char* pszFieldName, float flValue) override { return networkmessages::networkMessagesManager.SetFloat(static_cast<decltype(pMsg)&&>(pMsg), static_cast<decltype(pszFieldName)&&>(pszFieldName), static_cast<decltype(flValue)&&>(flValue)); }
+    void SetRepeatedFloat(void* pMsg, const char* pszFieldName, int nIndex, float flValue) override { return networkmessages::networkMessagesManager.SetRepeatedFloat(static_cast<decltype(pMsg)&&>(pMsg), static_cast<decltype(pszFieldName)&&>(pszFieldName), static_cast<decltype(nIndex)&&>(nIndex), static_cast<decltype(flValue)&&>(flValue)); }
+    void AddFloat(void* pMsg, const char* pszFieldName, float flValue) override { return networkmessages::networkMessagesManager.AddFloat(static_cast<decltype(pMsg)&&>(pMsg), static_cast<decltype(pszFieldName)&&>(pszFieldName), static_cast<decltype(flValue)&&>(flValue)); }
+    double GetDouble(void* pMsg, const char* pszFieldName) override { return networkmessages::networkMessagesManager.GetDouble(static_cast<decltype(pMsg)&&>(pMsg), static_cast<decltype(pszFieldName)&&>(pszFieldName)); }
+    double GetRepeatedDouble(void* pMsg, const char* pszFieldName, int nIndex) override { return networkmessages::networkMessagesManager.GetRepeatedDouble(static_cast<decltype(pMsg)&&>(pMsg), static_cast<decltype(pszFieldName)&&>(pszFieldName), static_cast<decltype(nIndex)&&>(nIndex)); }
+    void SetDouble(void* pMsg, const char* pszFieldName, double flValue) override { return networkmessages::networkMessagesManager.SetDouble(static_cast<decltype(pMsg)&&>(pMsg), static_cast<decltype(pszFieldName)&&>(pszFieldName), static_cast<decltype(flValue)&&>(flValue)); }
+    void SetRepeatedDouble(void* pMsg, const char* pszFieldName, int nIndex, double flValue) override { return networkmessages::networkMessagesManager.SetRepeatedDouble(static_cast<decltype(pMsg)&&>(pMsg), static_cast<decltype(pszFieldName)&&>(pszFieldName), static_cast<decltype(nIndex)&&>(nIndex), static_cast<decltype(flValue)&&>(flValue)); }
+    void AddDouble(void* pMsg, const char* pszFieldName, double flValue) override { return networkmessages::networkMessagesManager.AddDouble(static_cast<decltype(pMsg)&&>(pMsg), static_cast<decltype(pszFieldName)&&>(pszFieldName), static_cast<decltype(flValue)&&>(flValue)); }
+    std::string GetString(void* pMsg, const char* pszFieldName) override { return networkmessages::networkMessagesManager.GetString(static_cast<decltype(pMsg)&&>(pMsg), static_cast<decltype(pszFieldName)&&>(pszFieldName)); }
+    std::string GetRepeatedString(void* pMsg, const char* pszFieldName, int nIndex) override { return networkmessages::networkMessagesManager.GetRepeatedString(static_cast<decltype(pMsg)&&>(pMsg), static_cast<decltype(pszFieldName)&&>(pszFieldName), static_cast<decltype(nIndex)&&>(nIndex)); }
+    void SetString(void* pMsg, const char* pszFieldName, const char* pszValue) override { return networkmessages::networkMessagesManager.SetString(static_cast<decltype(pMsg)&&>(pMsg), static_cast<decltype(pszFieldName)&&>(pszFieldName), static_cast<decltype(pszValue)&&>(pszValue)); }
+    void SetRepeatedString(void* pMsg, const char* pszFieldName, int nIndex, const char* pszValue) override { return networkmessages::networkMessagesManager.SetRepeatedString(static_cast<decltype(pMsg)&&>(pMsg), static_cast<decltype(pszFieldName)&&>(pszFieldName), static_cast<decltype(nIndex)&&>(nIndex), static_cast<decltype(pszValue)&&>(pszValue)); }
+    void AddString(void* pMsg, const char* pszFieldName, const char* pszValue) override { return networkmessages::networkMessagesManager.AddString(static_cast<decltype(pMsg)&&>(pMsg), static_cast<decltype(pszFieldName)&&>(pszFieldName), static_cast<decltype(pszValue)&&>(pszValue)); }
+    Vector2D GetVector2D(void* pMsg, const char* pszFieldName) override { return networkmessages::networkMessagesManager.GetVector2D(static_cast<decltype(pMsg)&&>(pMsg), static_cast<decltype(pszFieldName)&&>(pszFieldName)); }
+    Vector2D GetRepeatedVector2D(void* pMsg, const char* pszFieldName, int nIndex) override { return networkmessages::networkMessagesManager.GetRepeatedVector2D(static_cast<decltype(pMsg)&&>(pMsg), static_cast<decltype(pszFieldName)&&>(pszFieldName), static_cast<decltype(nIndex)&&>(nIndex)); }
+    void SetVector2D(void* pMsg, const char* pszFieldName, Vector2D vecValue) override { return networkmessages::networkMessagesManager.SetVector2D(static_cast<decltype(pMsg)&&>(pMsg), static_cast<decltype(pszFieldName)&&>(pszFieldName), static_cast<decltype(vecValue)&&>(vecValue)); }
+    void SetRepeatedVector2D(void* pMsg, const char* pszFieldName, int nIndex, Vector2D vecValue) override { return networkmessages::networkMessagesManager.SetRepeatedVector2D(static_cast<decltype(pMsg)&&>(pMsg), static_cast<decltype(pszFieldName)&&>(pszFieldName), static_cast<decltype(nIndex)&&>(nIndex), static_cast<decltype(vecValue)&&>(vecValue)); }
+    void AddVector2D(void* pMsg, const char* pszFieldName, Vector2D vecValue) override { return networkmessages::networkMessagesManager.AddVector2D(static_cast<decltype(pMsg)&&>(pMsg), static_cast<decltype(pszFieldName)&&>(pszFieldName), static_cast<decltype(vecValue)&&>(vecValue)); }
+    Vector GetVector(void* pMsg, const char* pszFieldName) override { return networkmessages::networkMessagesManager.GetVector(static_cast<decltype(pMsg)&&>(pMsg), static_cast<decltype(pszFieldName)&&>(pszFieldName)); }
+    Vector GetRepeatedVector(void* pMsg, const char* pszFieldName, int nIndex) override { return networkmessages::networkMessagesManager.GetRepeatedVector(static_cast<decltype(pMsg)&&>(pMsg), static_cast<decltype(pszFieldName)&&>(pszFieldName), static_cast<decltype(nIndex)&&>(nIndex)); }
+    void SetVector(void* pMsg, const char* pszFieldName, Vector vecValue) override { return networkmessages::networkMessagesManager.SetVector(static_cast<decltype(pMsg)&&>(pMsg), static_cast<decltype(pszFieldName)&&>(pszFieldName), static_cast<decltype(vecValue)&&>(vecValue)); }
+    void SetRepeatedVector(void* pMsg, const char* pszFieldName, int nIndex, Vector vecValue) override { return networkmessages::networkMessagesManager.SetRepeatedVector(static_cast<decltype(pMsg)&&>(pMsg), static_cast<decltype(pszFieldName)&&>(pszFieldName), static_cast<decltype(nIndex)&&>(nIndex), static_cast<decltype(vecValue)&&>(vecValue)); }
+    void AddVector(void* pMsg, const char* pszFieldName, Vector vecValue) override { return networkmessages::networkMessagesManager.AddVector(static_cast<decltype(pMsg)&&>(pMsg), static_cast<decltype(pszFieldName)&&>(pszFieldName), static_cast<decltype(vecValue)&&>(vecValue)); }
+    Color GetColor(void* pMsg, const char* pszFieldName) override { return networkmessages::networkMessagesManager.GetColor(static_cast<decltype(pMsg)&&>(pMsg), static_cast<decltype(pszFieldName)&&>(pszFieldName)); }
+    Color GetRepeatedColor(void* pMsg, const char* pszFieldName, int nIndex) override { return networkmessages::networkMessagesManager.GetRepeatedColor(static_cast<decltype(pMsg)&&>(pMsg), static_cast<decltype(pszFieldName)&&>(pszFieldName), static_cast<decltype(nIndex)&&>(nIndex)); }
+    void SetColor(void* pMsg, const char* pszFieldName, Color clrValue) override { return networkmessages::networkMessagesManager.SetColor(static_cast<decltype(pMsg)&&>(pMsg), static_cast<decltype(pszFieldName)&&>(pszFieldName), static_cast<decltype(clrValue)&&>(clrValue)); }
+    void SetRepeatedColor(void* pMsg, const char* pszFieldName, int nIndex, Color clrValue) override { return networkmessages::networkMessagesManager.SetRepeatedColor(static_cast<decltype(pMsg)&&>(pMsg), static_cast<decltype(pszFieldName)&&>(pszFieldName), static_cast<decltype(nIndex)&&>(nIndex), static_cast<decltype(clrValue)&&>(clrValue)); }
+    void AddColor(void* pMsg, const char* pszFieldName, Color clrValue) override { return networkmessages::networkMessagesManager.AddColor(static_cast<decltype(pMsg)&&>(pMsg), static_cast<decltype(pszFieldName)&&>(pszFieldName), static_cast<decltype(clrValue)&&>(clrValue)); }
+    QAngle GetQAngle(void* pMsg, const char* pszFieldName) override { return networkmessages::networkMessagesManager.GetQAngle(static_cast<decltype(pMsg)&&>(pMsg), static_cast<decltype(pszFieldName)&&>(pszFieldName)); }
+    QAngle GetRepeatedQAngle(void* pMsg, const char* pszFieldName, int nIndex) override { return networkmessages::networkMessagesManager.GetRepeatedQAngle(static_cast<decltype(pMsg)&&>(pMsg), static_cast<decltype(pszFieldName)&&>(pszFieldName), static_cast<decltype(nIndex)&&>(nIndex)); }
+    void SetQAngle(void* pMsg, const char* pszFieldName, QAngle angValue) override { return networkmessages::networkMessagesManager.SetQAngle(static_cast<decltype(pMsg)&&>(pMsg), static_cast<decltype(pszFieldName)&&>(pszFieldName), static_cast<decltype(angValue)&&>(angValue)); }
+    void SetRepeatedQAngle(void* pMsg, const char* pszFieldName, int nIndex, QAngle angValue) override { return networkmessages::networkMessagesManager.SetRepeatedQAngle(static_cast<decltype(pMsg)&&>(pMsg), static_cast<decltype(pszFieldName)&&>(pszFieldName), static_cast<decltype(nIndex)&&>(nIndex), static_cast<decltype(angValue)&&>(angValue)); }
+    void AddQAngle(void* pMsg, const char* pszFieldName, QAngle angValue) override { return networkmessages::networkMessagesManager.AddQAngle(static_cast<decltype(pMsg)&&>(pMsg), static_cast<decltype(pszFieldName)&&>(pszFieldName), static_cast<decltype(angValue)&&>(angValue)); }
+    int GetBytes(uint8_t* pOut, void* pMsg, const char* pszFieldName) override { return networkmessages::networkMessagesManager.GetBytes(static_cast<decltype(pOut)&&>(pOut), static_cast<decltype(pMsg)&&>(pMsg), static_cast<decltype(pszFieldName)&&>(pszFieldName)); }
+    int GetRepeatedBytes(uint8_t* pOut, void* pMsg, const char* pszFieldName, int nIndex) override { return networkmessages::networkMessagesManager.GetRepeatedBytes(static_cast<decltype(pOut)&&>(pOut), static_cast<decltype(pMsg)&&>(pMsg), static_cast<decltype(pszFieldName)&&>(pszFieldName), static_cast<decltype(nIndex)&&>(nIndex)); }
+    void SetBytes(void* pMsg, const char* pszFieldName, const char* pszValue, int nValueLength) override { return networkmessages::networkMessagesManager.SetBytes(static_cast<decltype(pMsg)&&>(pMsg), static_cast<decltype(pszFieldName)&&>(pszFieldName), static_cast<decltype(pszValue)&&>(pszValue), static_cast<decltype(nValueLength)&&>(nValueLength)); }
+    void SetRepeatedBytes(void* pMsg, const char* pszFieldName, int nIndex, const char* pszValue, int nValueLength) override { return networkmessages::networkMessagesManager.SetRepeatedBytes(static_cast<decltype(pMsg)&&>(pMsg), static_cast<decltype(pszFieldName)&&>(pszFieldName), static_cast<decltype(nIndex)&&>(nIndex), static_cast<decltype(pszValue)&&>(pszValue), static_cast<decltype(nValueLength)&&>(nValueLength)); }
+    void AddBytes(void* pMsg, const char* pszFieldName, const char* pszValue, int nValueLength) override { return networkmessages::networkMessagesManager.AddBytes(static_cast<decltype(pMsg)&&>(pMsg), static_cast<decltype(pszFieldName)&&>(pszFieldName), static_cast<decltype(pszValue)&&>(pszValue), static_cast<decltype(nValueLength)&&>(nValueLength)); }
+    void* GetNestedMessage(void* pMsg, const char* pszFieldName) override { return networkmessages::networkMessagesManager.GetNestedMessage(static_cast<decltype(pMsg)&&>(pMsg), static_cast<decltype(pszFieldName)&&>(pszFieldName)); }
+    void* GetRepeatedNestedMessage(void* pMsg, const char* pszFieldName, int nIndex) override { return networkmessages::networkMessagesManager.GetRepeatedNestedMessage(static_cast<decltype(pMsg)&&>(pMsg), static_cast<decltype(pszFieldName)&&>(pszFieldName), static_cast<decltype(nIndex)&&>(nIndex)); }
+    void* AddNestedMessage(void* pMsg, const char* pszFieldName) override { return networkmessages::networkMessagesManager.AddNestedMessage(static_cast<decltype(pMsg)&&>(pMsg), static_cast<decltype(pszFieldName)&&>(pszFieldName)); }
+    int GetRepeatedFieldSize(void* pMsg, const char* pszFieldName) override { return networkmessages::networkMessagesManager.GetRepeatedFieldSize(static_cast<decltype(pMsg)&&>(pMsg), static_cast<decltype(pszFieldName)&&>(pszFieldName)); }
+    void ClearRepeatedField(void* pMsg, const char* pszFieldName) override { return networkmessages::networkMessagesManager.ClearRepeatedField(static_cast<decltype(pMsg)&&>(pMsg), static_cast<decltype(pszFieldName)&&>(pszFieldName)); }
+    void Clear(void* pMsg) override { return networkmessages::networkMessagesManager.Clear(static_cast<decltype(pMsg)&&>(pMsg)); }
+    void SendMessage(void* pMsg, int nMsgid, CPlayerSlot slot) override { return networkmessages::networkMessagesManager.SendMessage(static_cast<decltype(pMsg)&&>(pMsg), static_cast<decltype(nMsgid)&&>(nMsgid), static_cast<decltype(slot)&&>(slot)); }
+    void SendMessageToPlayers(void* pMsg, int nMsgid, uint64_t nPlayermask) override { return networkmessages::networkMessagesManager.SendMessageToPlayers(static_cast<decltype(pMsg)&&>(pMsg), static_cast<decltype(nMsgid)&&>(nMsgid), static_cast<decltype(nPlayermask)&&>(nPlayermask)); }
     Source2ModNetMessageHookId HookServerMessage(NetMessageServerHook handler) override { return networkmessages::networkMessagesManager.HookServerMessage(m_owner, static_cast<decltype(handler)&&>(handler)); }
     bool UnhookServerMessage(const NetMessageServerHook& handler) override { return networkmessages::networkMessagesManager.UnhookServerMessage(m_owner, static_cast<decltype(handler)&&>(handler)); }
-    bool UnhookServerMessage(Source2ModNetMessageHookId id) override { return networkmessages::networkMessagesManager.UnhookServerMessage(static_cast<decltype(id)&&>(id)); }
+    bool UnhookServerMessage(Source2ModNetMessageHookId nId) override { return networkmessages::networkMessagesManager.UnhookServerMessage(static_cast<decltype(nId)&&>(nId)); }
     Source2ModNetMessageHookId HookClientMessage(NetMessageClientHook handler) override { return networkmessages::networkMessagesManager.HookClientMessage(m_owner, static_cast<decltype(handler)&&>(handler)); }
     bool UnhookClientMessage(const NetMessageClientHook& handler) override { return networkmessages::networkMessagesManager.UnhookClientMessage(m_owner, static_cast<decltype(handler)&&>(handler)); }
-    bool UnhookClientMessage(Source2ModNetMessageHookId id) override { return networkmessages::networkMessagesManager.UnhookClientMessage(static_cast<decltype(id)&&>(id)); }
+    bool UnhookClientMessage(Source2ModNetMessageHookId nId) override { return networkmessages::networkMessagesManager.UnhookClientMessage(static_cast<decltype(nId)&&>(nId)); }
     Source2ModNetMessageHookId HookServerInternalMessage(NetMessageClientHook handler) override { return networkmessages::networkMessagesManager.HookServerInternalMessage(m_owner, static_cast<decltype(handler)&&>(handler)); }
     bool UnhookServerInternalMessage(const NetMessageClientHook& handler) override { return networkmessages::networkMessagesManager.UnhookServerInternalMessage(m_owner, static_cast<decltype(handler)&&>(handler)); }
-    bool UnhookServerInternalMessage(Source2ModNetMessageHookId id) override { return networkmessages::networkMessagesManager.UnhookServerInternalMessage(static_cast<decltype(id)&&>(id)); }
+    bool UnhookServerInternalMessage(Source2ModNetMessageHookId nId) override { return networkmessages::networkMessagesManager.UnhookServerInternalMessage(static_cast<decltype(nId)&&>(nId)); }
 
 private:
     PluginId m_owner;
@@ -462,28 +462,28 @@ class PermissionsForPlugin final : public ISource2ModPermissions
 public:
     explicit PermissionsForPlugin(PluginId owner) : m_owner(owner) {}
 
-    bool HasPermission(uint64 steamId, const char* permission) override { return permissions::permissionsManager.HasPermission(static_cast<decltype(steamId)&&>(steamId), static_cast<decltype(permission)&&>(permission)); }
-    bool PlayerHasPermission(CPlayerSlot slot, const char* permission) override { return permissions::permissionsManager.PlayerHasPermission(static_cast<decltype(slot)&&>(slot), static_cast<decltype(permission)&&>(permission)); }
-    bool CheckAccess(CPlayerSlot slot, const char* name, const char* defaultPermission) override { return permissions::permissionsManager.CheckAccess(static_cast<decltype(slot)&&>(slot), static_cast<decltype(name)&&>(name), static_cast<decltype(defaultPermission)&&>(defaultPermission)); }
-    bool InGroup(uint64 steamId, const char* group) override { return permissions::permissionsManager.InGroup(static_cast<decltype(steamId)&&>(steamId), static_cast<decltype(group)&&>(group)); }
-    int GetImmunity(uint64 steamId) override { return permissions::permissionsManager.GetImmunity(static_cast<decltype(steamId)&&>(steamId)); }
+    bool HasPermission(uint64 nSteamId, const char* pszPermission) override { return permissions::permissionsManager.HasPermission(static_cast<decltype(nSteamId)&&>(nSteamId), static_cast<decltype(pszPermission)&&>(pszPermission)); }
+    bool PlayerHasPermission(CPlayerSlot slot, const char* pszPermission) override { return permissions::permissionsManager.PlayerHasPermission(static_cast<decltype(slot)&&>(slot), static_cast<decltype(pszPermission)&&>(pszPermission)); }
+    bool CheckAccess(CPlayerSlot slot, const char* pszName, const char* pszDefaultPermission) override { return permissions::permissionsManager.CheckAccess(static_cast<decltype(slot)&&>(slot), static_cast<decltype(pszName)&&>(pszName), static_cast<decltype(pszDefaultPermission)&&>(pszDefaultPermission)); }
+    bool InGroup(uint64 nSteamId, const char* pszGroup) override { return permissions::permissionsManager.InGroup(static_cast<decltype(nSteamId)&&>(nSteamId), static_cast<decltype(pszGroup)&&>(pszGroup)); }
+    int GetImmunity(uint64 nSteamId) override { return permissions::permissionsManager.GetImmunity(static_cast<decltype(nSteamId)&&>(nSteamId)); }
     bool CanTarget(CPlayerSlot caller, CPlayerSlot target) override { return permissions::permissionsManager.CanTarget(static_cast<decltype(caller)&&>(caller), static_cast<decltype(target)&&>(target)); }
     uint64 GetPlayerSteamID(CPlayerSlot slot) override { return permissions::permissionsManager.GetPlayerSteamID(static_cast<decltype(slot)&&>(slot)); }
     bool IsPlayerAuthorized(CPlayerSlot slot) override { return permissions::permissionsManager.IsPlayerAuthorized(static_cast<decltype(slot)&&>(slot)); }
-    void GrantPermission(uint64 steamId, const char* permission) override { return permissions::permissionsManager.GrantPermission(m_owner, static_cast<decltype(steamId)&&>(steamId), static_cast<decltype(permission)&&>(permission)); }
-    void RevokePermission(uint64 steamId, const char* permission) override { return permissions::permissionsManager.RevokePermission(m_owner, static_cast<decltype(steamId)&&>(steamId), static_cast<decltype(permission)&&>(permission)); }
-    void AddToGroup(uint64 steamId, const char* group) override { return permissions::permissionsManager.AddToGroup(m_owner, static_cast<decltype(steamId)&&>(steamId), static_cast<decltype(group)&&>(group)); }
-    void RemoveFromGroup(uint64 steamId, const char* group) override { return permissions::permissionsManager.RemoveFromGroup(m_owner, static_cast<decltype(steamId)&&>(steamId), static_cast<decltype(group)&&>(group)); }
-    void SetImmunity(uint64 steamId, int immunity) override { return permissions::permissionsManager.SetImmunity(m_owner, static_cast<decltype(steamId)&&>(steamId), static_cast<decltype(immunity)&&>(immunity)); }
-    void ClearPlayer(uint64 steamId) override { return permissions::permissionsManager.ClearPlayer(m_owner, static_cast<decltype(steamId)&&>(steamId)); }
-    void CreateGroup(const char* group, int immunity) override { return permissions::permissionsManager.CreateGroup(m_owner, static_cast<decltype(group)&&>(group), static_cast<decltype(immunity)&&>(immunity)); }
-    void DeleteGroup(const char* group) override { return permissions::permissionsManager.DeleteGroup(m_owner, static_cast<decltype(group)&&>(group)); }
-    void AddGroupPermission(const char* group, const char* permission) override { return permissions::permissionsManager.AddGroupPermission(m_owner, static_cast<decltype(group)&&>(group), static_cast<decltype(permission)&&>(permission)); }
-    void RemoveGroupPermission(const char* group, const char* permission) override { return permissions::permissionsManager.RemoveGroupPermission(m_owner, static_cast<decltype(group)&&>(group), static_cast<decltype(permission)&&>(permission)); }
-    void AddGroupParent(const char* group, const char* parent) override { return permissions::permissionsManager.AddGroupParent(m_owner, static_cast<decltype(group)&&>(group), static_cast<decltype(parent)&&>(parent)); }
-    void RemoveGroupParent(const char* group, const char* parent) override { return permissions::permissionsManager.RemoveGroupParent(m_owner, static_cast<decltype(group)&&>(group), static_cast<decltype(parent)&&>(parent)); }
+    void GrantPermission(uint64 nSteamId, const char* pszPermission) override { return permissions::permissionsManager.GrantPermission(m_owner, static_cast<decltype(nSteamId)&&>(nSteamId), static_cast<decltype(pszPermission)&&>(pszPermission)); }
+    void RevokePermission(uint64 nSteamId, const char* pszPermission) override { return permissions::permissionsManager.RevokePermission(m_owner, static_cast<decltype(nSteamId)&&>(nSteamId), static_cast<decltype(pszPermission)&&>(pszPermission)); }
+    void AddToGroup(uint64 nSteamId, const char* pszGroup) override { return permissions::permissionsManager.AddToGroup(m_owner, static_cast<decltype(nSteamId)&&>(nSteamId), static_cast<decltype(pszGroup)&&>(pszGroup)); }
+    void RemoveFromGroup(uint64 nSteamId, const char* pszGroup) override { return permissions::permissionsManager.RemoveFromGroup(m_owner, static_cast<decltype(nSteamId)&&>(nSteamId), static_cast<decltype(pszGroup)&&>(pszGroup)); }
+    void SetImmunity(uint64 nSteamId, int nImmunity) override { return permissions::permissionsManager.SetImmunity(m_owner, static_cast<decltype(nSteamId)&&>(nSteamId), static_cast<decltype(nImmunity)&&>(nImmunity)); }
+    void ClearPlayer(uint64 nSteamId) override { return permissions::permissionsManager.ClearPlayer(m_owner, static_cast<decltype(nSteamId)&&>(nSteamId)); }
+    void CreateGroup(const char* pszGroup, int nImmunity) override { return permissions::permissionsManager.CreateGroup(m_owner, static_cast<decltype(pszGroup)&&>(pszGroup), static_cast<decltype(nImmunity)&&>(nImmunity)); }
+    void DeleteGroup(const char* pszGroup) override { return permissions::permissionsManager.DeleteGroup(m_owner, static_cast<decltype(pszGroup)&&>(pszGroup)); }
+    void AddGroupPermission(const char* pszGroup, const char* pszPermission) override { return permissions::permissionsManager.AddGroupPermission(m_owner, static_cast<decltype(pszGroup)&&>(pszGroup), static_cast<decltype(pszPermission)&&>(pszPermission)); }
+    void RemoveGroupPermission(const char* pszGroup, const char* pszPermission) override { return permissions::permissionsManager.RemoveGroupPermission(m_owner, static_cast<decltype(pszGroup)&&>(pszGroup), static_cast<decltype(pszPermission)&&>(pszPermission)); }
+    void AddGroupParent(const char* pszGroup, const char* pszParent) override { return permissions::permissionsManager.AddGroupParent(m_owner, static_cast<decltype(pszGroup)&&>(pszGroup), static_cast<decltype(pszParent)&&>(pszParent)); }
+    void RemoveGroupParent(const char* pszGroup, const char* pszParent) override { return permissions::permissionsManager.RemoveGroupParent(m_owner, static_cast<decltype(pszGroup)&&>(pszGroup), static_cast<decltype(pszParent)&&>(pszParent)); }
     Source2ModAccessDeniedHandlerId SetAccessDeniedHandler(AccessDeniedHandler handler) override { return permissions::permissionsManager.SetAccessDeniedHandler(m_owner, static_cast<decltype(handler)&&>(handler)); }
-    bool ClearAccessDeniedHandler(Source2ModAccessDeniedHandlerId id) override { return permissions::permissionsManager.ClearAccessDeniedHandler(static_cast<decltype(id)&&>(id)); }
+    bool ClearAccessDeniedHandler(Source2ModAccessDeniedHandlerId nId) override { return permissions::permissionsManager.ClearAccessDeniedHandler(static_cast<decltype(nId)&&>(nId)); }
 
 private:
     PluginId m_owner;
@@ -495,8 +495,8 @@ public:
     explicit SchedulerForPlugin(PluginId owner) : m_owner(owner) {}
 
     void NextFrame(TimerCallback task) override { return scheduler::schedulerManager.NextFrameFor(m_owner, static_cast<decltype(task)&&>(task)); }
-    Timer* AddTimer(float interval, TimerCallback callback, int flags) override { return scheduler::schedulerManager.AddTimer(m_owner, static_cast<decltype(interval)&&>(interval), static_cast<decltype(callback)&&>(callback), static_cast<decltype(flags)&&>(flags)); }
-    void KillTimer(Timer* timer) override { return scheduler::schedulerManager.KillTimer(static_cast<decltype(timer)&&>(timer)); }
+    Timer* AddTimer(float flInterval, TimerCallback callback, int nFlags) override { return scheduler::schedulerManager.AddTimer(m_owner, static_cast<decltype(flInterval)&&>(flInterval), static_cast<decltype(callback)&&>(callback), static_cast<decltype(nFlags)&&>(nFlags)); }
+    void KillTimer(Timer* pTimer) override { return scheduler::schedulerManager.KillTimer(static_cast<decltype(pTimer)&&>(pTimer)); }
 
 private:
     PluginId m_owner;
@@ -517,7 +517,7 @@ public:
     bool FireInput(const char* pszName, const char* pszInput) override { return scripts::scriptsManager.FireInput(static_cast<decltype(pszName)&&>(pszName), static_cast<decltype(pszInput)&&>(pszInput)); }
     Source2ModScriptMessageHookId HookScriptMessage(const char* pszChannel, ScriptMessageHandler handler) override { return scripts::scriptsManager.HookScriptMessage(m_owner, static_cast<decltype(pszChannel)&&>(pszChannel), static_cast<decltype(handler)&&>(handler)); }
     bool UnhookScriptMessage(const char* pszChannel, const ScriptMessageHandler& handler) override { return scripts::scriptsManager.UnhookScriptMessage(m_owner, static_cast<decltype(pszChannel)&&>(pszChannel), static_cast<decltype(handler)&&>(handler)); }
-    bool UnhookScriptMessage(Source2ModScriptMessageHookId id) override { return scripts::scriptsManager.UnhookScriptMessage(static_cast<decltype(id)&&>(id)); }
+    bool UnhookScriptMessage(Source2ModScriptMessageHookId nId) override { return scripts::scriptsManager.UnhookScriptMessage(static_cast<decltype(nId)&&>(nId)); }
 
 private:
     PluginId m_owner;
@@ -528,25 +528,25 @@ class SoundsForPlugin final : public ISource2ModSounds
 public:
     explicit SoundsForPlugin(PluginId owner) : m_owner(owner) {}
 
-    ISource2ModSound* CreateSound(const char* name) override { return sounds::soundsManager.CreateSound(m_owner, static_cast<decltype(name)&&>(name)); }
-    void DestroySound(ISource2ModSound* sound) override { return sounds::soundsManager.DestroySound(static_cast<decltype(sound)&&>(sound)); }
-    SoundGuid EmitSoundToPlayer(CPlayerSlot slot, const char* name, float volume, float pitch, const char* channel) override { return sounds::soundsManager.EmitSoundToPlayer(static_cast<decltype(slot)&&>(slot), static_cast<decltype(name)&&>(name), static_cast<decltype(volume)&&>(volume), static_cast<decltype(pitch)&&>(pitch), static_cast<decltype(channel)&&>(channel)); }
-    SoundGuid EmitSoundToPlayers(SoundRecipients recipients, const char* name, float volume, float pitch, const char* channel) override { return sounds::soundsManager.EmitSoundToPlayers(static_cast<decltype(recipients)&&>(recipients), static_cast<decltype(name)&&>(name), static_cast<decltype(volume)&&>(volume), static_cast<decltype(pitch)&&>(pitch), static_cast<decltype(channel)&&>(channel)); }
-    SoundGuid EmitSoundToAll(const char* name, float volume, float pitch, const char* channel) override { return sounds::soundsManager.EmitSoundToAll(static_cast<decltype(name)&&>(name), static_cast<decltype(volume)&&>(volume), static_cast<decltype(pitch)&&>(pitch), static_cast<decltype(channel)&&>(channel)); }
-    SoundGuid EmitSoundFromEntity(CEntityInstance* entity, const char* name, float volume, float pitch, SoundRecipients recipients, const char* channel) override { return sounds::soundsManager.EmitSoundFromEntity(static_cast<decltype(entity)&&>(entity), static_cast<decltype(name)&&>(name), static_cast<decltype(volume)&&>(volume), static_cast<decltype(pitch)&&>(pitch), static_cast<decltype(recipients)&&>(recipients), static_cast<decltype(channel)&&>(channel)); }
-    void StopSound(SoundGuid guid) override { return sounds::soundsManager.StopSound(static_cast<decltype(guid)&&>(guid)); }
-    void StopSoundForPlayers(SoundGuid guid, SoundRecipients recipients) override { return sounds::soundsManager.StopSoundForPlayers(static_cast<decltype(guid)&&>(guid), static_cast<decltype(recipients)&&>(recipients)); }
-    void StopSoundByName(const char* name, int sourceEntityIndex, SoundRecipients recipients) override { return sounds::soundsManager.StopSoundByName(static_cast<decltype(name)&&>(name), static_cast<decltype(sourceEntityIndex)&&>(sourceEntityIndex), static_cast<decltype(recipients)&&>(recipients)); }
-    void SetSoundVolume(SoundGuid guid, float volume) override { return sounds::soundsManager.SetSoundVolume(static_cast<decltype(guid)&&>(guid), static_cast<decltype(volume)&&>(volume)); }
-    void UpdateSoundParams(SoundGuid guid, const ISource2ModSound* params, SoundRecipients recipients) override { return sounds::soundsManager.UpdateSoundParams(static_cast<decltype(guid)&&>(guid), static_cast<decltype(params)&&>(params), static_cast<decltype(recipients)&&>(recipients)); }
-    void SetPlayerVolume(CPlayerSlot slot, const char* channel, float volume) override { return sounds::soundsManager.SetPlayerVolume(static_cast<decltype(slot)&&>(slot), static_cast<decltype(channel)&&>(channel), static_cast<decltype(volume)&&>(volume)); }
-    float GetPlayerVolume(CPlayerSlot slot, const char* channel) override { return sounds::soundsManager.GetPlayerVolume(static_cast<decltype(slot)&&>(slot), static_cast<decltype(channel)&&>(channel)); }
+    ISource2ModSound* CreateSound(const char* pszName) override { return sounds::soundsManager.CreateSound(m_owner, static_cast<decltype(pszName)&&>(pszName)); }
+    void DestroySound(ISource2ModSound* pSound) override { return sounds::soundsManager.DestroySound(static_cast<decltype(pSound)&&>(pSound)); }
+    SoundGuid EmitSoundToPlayer(CPlayerSlot slot, const char* pszName, float flVolume, float flPitch, const char* pszChannel) override { return sounds::soundsManager.EmitSoundToPlayer(static_cast<decltype(slot)&&>(slot), static_cast<decltype(pszName)&&>(pszName), static_cast<decltype(flVolume)&&>(flVolume), static_cast<decltype(flPitch)&&>(flPitch), static_cast<decltype(pszChannel)&&>(pszChannel)); }
+    SoundGuid EmitSoundToPlayers(SoundRecipients nRecipients, const char* pszName, float flVolume, float flPitch, const char* pszChannel) override { return sounds::soundsManager.EmitSoundToPlayers(static_cast<decltype(nRecipients)&&>(nRecipients), static_cast<decltype(pszName)&&>(pszName), static_cast<decltype(flVolume)&&>(flVolume), static_cast<decltype(flPitch)&&>(flPitch), static_cast<decltype(pszChannel)&&>(pszChannel)); }
+    SoundGuid EmitSoundToAll(const char* pszName, float flVolume, float flPitch, const char* pszChannel) override { return sounds::soundsManager.EmitSoundToAll(static_cast<decltype(pszName)&&>(pszName), static_cast<decltype(flVolume)&&>(flVolume), static_cast<decltype(flPitch)&&>(flPitch), static_cast<decltype(pszChannel)&&>(pszChannel)); }
+    SoundGuid EmitSoundFromEntity(CEntityInstance* pEntity, const char* pszName, float flVolume, float flPitch, SoundRecipients nRecipients, const char* pszChannel) override { return sounds::soundsManager.EmitSoundFromEntity(static_cast<decltype(pEntity)&&>(pEntity), static_cast<decltype(pszName)&&>(pszName), static_cast<decltype(flVolume)&&>(flVolume), static_cast<decltype(flPitch)&&>(flPitch), static_cast<decltype(nRecipients)&&>(nRecipients), static_cast<decltype(pszChannel)&&>(pszChannel)); }
+    void StopSound(SoundGuid nGuid) override { return sounds::soundsManager.StopSound(static_cast<decltype(nGuid)&&>(nGuid)); }
+    void StopSoundForPlayers(SoundGuid nGuid, SoundRecipients nRecipients) override { return sounds::soundsManager.StopSoundForPlayers(static_cast<decltype(nGuid)&&>(nGuid), static_cast<decltype(nRecipients)&&>(nRecipients)); }
+    void StopSoundByName(const char* pszName, int nSourceEntityIndex, SoundRecipients nRecipients) override { return sounds::soundsManager.StopSoundByName(static_cast<decltype(pszName)&&>(pszName), static_cast<decltype(nSourceEntityIndex)&&>(nSourceEntityIndex), static_cast<decltype(nRecipients)&&>(nRecipients)); }
+    void SetSoundVolume(SoundGuid nGuid, float flVolume) override { return sounds::soundsManager.SetSoundVolume(static_cast<decltype(nGuid)&&>(nGuid), static_cast<decltype(flVolume)&&>(flVolume)); }
+    void UpdateSoundParams(SoundGuid nGuid, const ISource2ModSound* pParams, SoundRecipients nRecipients) override { return sounds::soundsManager.UpdateSoundParams(static_cast<decltype(nGuid)&&>(nGuid), static_cast<decltype(pParams)&&>(pParams), static_cast<decltype(nRecipients)&&>(nRecipients)); }
+    void SetPlayerVolume(CPlayerSlot slot, const char* pszChannel, float flVolume) override { return sounds::soundsManager.SetPlayerVolume(static_cast<decltype(slot)&&>(slot), static_cast<decltype(pszChannel)&&>(pszChannel), static_cast<decltype(flVolume)&&>(flVolume)); }
+    float GetPlayerVolume(CPlayerSlot slot, const char* pszChannel) override { return sounds::soundsManager.GetPlayerVolume(static_cast<decltype(slot)&&>(slot), static_cast<decltype(pszChannel)&&>(pszChannel)); }
     void ResetPlayerVolumes(CPlayerSlot slot) override { return sounds::soundsManager.ResetPlayerVolumes(static_cast<decltype(slot)&&>(slot)); }
-    uint32_t HashSoundName(const char* name) override { return sounds::soundsManager.HashSoundName(static_cast<decltype(name)&&>(name)); }
-    const char* LookupSoundName(uint32_t hash) override { return sounds::soundsManager.LookupSoundName(static_cast<decltype(hash)&&>(hash)); }
+    uint32_t HashSoundName(const char* pszName) override { return sounds::soundsManager.HashSoundName(static_cast<decltype(pszName)&&>(pszName)); }
+    const char* LookupSoundName(uint32_t nHash) override { return sounds::soundsManager.LookupSoundName(static_cast<decltype(nHash)&&>(nHash)); }
     Source2ModSoundHookId HookSound(SoundHook handler) override { return sounds::soundsManager.HookSound(m_owner, static_cast<decltype(handler)&&>(handler)); }
     bool UnhookSound(const SoundHook& handler) override { return sounds::soundsManager.UnhookSound(m_owner, static_cast<decltype(handler)&&>(handler)); }
-    bool UnhookSound(Source2ModSoundHookId id) override { return sounds::soundsManager.UnhookSound(static_cast<decltype(id)&&>(id)); }
+    bool UnhookSound(Source2ModSoundHookId nId) override { return sounds::soundsManager.UnhookSound(static_cast<decltype(nId)&&>(nId)); }
 
 private:
     PluginId m_owner;
@@ -558,12 +558,12 @@ public:
     explicit SpawnGroupsForPlugin(PluginId owner) : m_owner(owner) {}
 
     Source2ModSpawnGroup Load(const SpawnGroupLoadInfo& info, SpawnGroupCallback callback) override { return spawngroups::spawnGroupsManager.Load(m_owner, static_cast<decltype(info)&&>(info), static_cast<decltype(callback)&&>(callback)); }
-    bool Unload(Source2ModSpawnGroup group) override { return spawngroups::spawnGroupsManager.Unload(static_cast<decltype(group)&&>(group)); }
-    Source2ModSpawnGroup FindByName(const char* name) override { return spawngroups::spawnGroupsManager.FindByName(static_cast<decltype(name)&&>(name)); }
-    bool IsLoaded(Source2ModSpawnGroup group) override { return spawngroups::spawnGroupsManager.IsLoaded(static_cast<decltype(group)&&>(group)); }
-    bool IsLoading(Source2ModSpawnGroup group) override { return spawngroups::spawnGroupsManager.IsLoading(static_cast<decltype(group)&&>(group)); }
-    bool MakeActive(Source2ModSpawnGroup group) override { return spawngroups::spawnGroupsManager.MakeActive(static_cast<decltype(group)&&>(group)); }
-    Source2ModSpawnGroup GetEntitySpawnGroup(CEntityInstance* entity) override { return spawngroups::spawnGroupsManager.GetEntitySpawnGroup(static_cast<decltype(entity)&&>(entity)); }
+    bool Unload(Source2ModSpawnGroup nGroup) override { return spawngroups::spawnGroupsManager.Unload(static_cast<decltype(nGroup)&&>(nGroup)); }
+    Source2ModSpawnGroup FindByName(const char* pszName) override { return spawngroups::spawnGroupsManager.FindByName(static_cast<decltype(pszName)&&>(pszName)); }
+    bool IsLoaded(Source2ModSpawnGroup nGroup) override { return spawngroups::spawnGroupsManager.IsLoaded(static_cast<decltype(nGroup)&&>(nGroup)); }
+    bool IsLoading(Source2ModSpawnGroup nGroup) override { return spawngroups::spawnGroupsManager.IsLoading(static_cast<decltype(nGroup)&&>(nGroup)); }
+    bool MakeActive(Source2ModSpawnGroup nGroup) override { return spawngroups::spawnGroupsManager.MakeActive(static_cast<decltype(nGroup)&&>(nGroup)); }
+    Source2ModSpawnGroup GetEntitySpawnGroup(CEntityInstance* pEntity) override { return spawngroups::spawnGroupsManager.GetEntitySpawnGroup(static_cast<decltype(pEntity)&&>(pEntity)); }
 
 private:
     PluginId m_owner;
@@ -576,7 +576,7 @@ public:
 
     ISource2ModSQLConnection* CreateConnection(Source2ModSQLConnectionInfo info) override { return mysql::mysqlManager.CreateConnection(m_owner, static_cast<decltype(info)&&>(info)); }
     ISource2ModSQLServerless* CreateServerless(Source2ModSQLConnectionInfo info) override { return mysql::mysqlManager.CreateServerless(m_owner, static_cast<decltype(info)&&>(info)); }
-    bool GetNamedConnection(const char* name, Source2ModSQLConnectionInfo& info) override { return mysql::mysqlManager.GetNamedConnection(static_cast<decltype(name)&&>(name), static_cast<decltype(info)&&>(info)); }
+    bool GetNamedConnection(const char* pszName, Source2ModSQLConnectionInfo& info) override { return mysql::mysqlManager.GetNamedConnection(static_cast<decltype(pszName)&&>(pszName), static_cast<decltype(info)&&>(info)); }
 
 private:
     PluginId m_owner;
@@ -587,12 +587,12 @@ class TargetingForPlugin final : public ISource2ModTargeting
 public:
     explicit TargetingForPlugin(PluginId owner) : m_owner(owner) {}
 
-    int ProcessTargetString(const char* pattern, CPlayerSlot caller, int flags, std::vector<CPlayerSlot>& targets, Source2ModTargetName* name) override { return targeting::targetingManager.ProcessTargetString(static_cast<decltype(pattern)&&>(pattern), static_cast<decltype(caller)&&>(caller), static_cast<decltype(flags)&&>(flags), static_cast<decltype(targets)&&>(targets), static_cast<decltype(name)&&>(name)); }
-    int FindTarget(const char* pattern, CPlayerSlot caller, int flags, CPlayerSlot& target) override { return targeting::targetingManager.FindTarget(static_cast<decltype(pattern)&&>(pattern), static_cast<decltype(caller)&&>(caller), static_cast<decltype(flags)&&>(flags), static_cast<decltype(target)&&>(target)); }
-    const char* GetTargetErrorPhrase(int error) override { return targeting::targetingManager.GetTargetErrorPhrase(static_cast<decltype(error)&&>(error)); }
-    const char* GetTargetErrorText(int error) override { return targeting::targetingManager.GetTargetErrorText(static_cast<decltype(error)&&>(error)); }
-    Source2ModTargetFilterId AddTargetFilter(const char* name, Source2ModTargetFilter filter, const char* phrase, bool phraseIsTranslation) override { return targeting::targetingManager.AddTargetFilterFor(m_owner, static_cast<decltype(name)&&>(name), static_cast<decltype(filter)&&>(filter), static_cast<decltype(phrase)&&>(phrase), static_cast<decltype(phraseIsTranslation)&&>(phraseIsTranslation)); }
-    bool RemoveTargetFilter(Source2ModTargetFilterId id) override { return targeting::targetingManager.RemoveTargetFilter(static_cast<decltype(id)&&>(id)); }
+    int ProcessTargetString(const char* pszPattern, CPlayerSlot caller, int nFlags, std::vector<CPlayerSlot>& targets, Source2ModTargetName* pName) override { return targeting::targetingManager.ProcessTargetString(static_cast<decltype(pszPattern)&&>(pszPattern), static_cast<decltype(caller)&&>(caller), static_cast<decltype(nFlags)&&>(nFlags), static_cast<decltype(targets)&&>(targets), static_cast<decltype(pName)&&>(pName)); }
+    int FindTarget(const char* pszPattern, CPlayerSlot caller, int nFlags, CPlayerSlot& target) override { return targeting::targetingManager.FindTarget(static_cast<decltype(pszPattern)&&>(pszPattern), static_cast<decltype(caller)&&>(caller), static_cast<decltype(nFlags)&&>(nFlags), static_cast<decltype(target)&&>(target)); }
+    const char* GetTargetErrorPhrase(int nError) override { return targeting::targetingManager.GetTargetErrorPhrase(static_cast<decltype(nError)&&>(nError)); }
+    const char* GetTargetErrorText(int nError) override { return targeting::targetingManager.GetTargetErrorText(static_cast<decltype(nError)&&>(nError)); }
+    Source2ModTargetFilterId AddTargetFilter(const char* pszName, Source2ModTargetFilter filter, const char* pszPhrase, bool bPhraseIsTranslation) override { return targeting::targetingManager.AddTargetFilterFor(m_owner, static_cast<decltype(pszName)&&>(pszName), static_cast<decltype(filter)&&>(filter), static_cast<decltype(pszPhrase)&&>(pszPhrase), static_cast<decltype(bPhraseIsTranslation)&&>(bPhraseIsTranslation)); }
+    bool RemoveTargetFilter(Source2ModTargetFilterId nId) override { return targeting::targetingManager.RemoveTargetFilter(static_cast<decltype(nId)&&>(nId)); }
 
 private:
     PluginId m_owner;
@@ -604,22 +604,22 @@ public:
     explicit TranslationsForPlugin(PluginId owner) : m_owner(owner) {}
 
     int GetLanguageCount() override { return translations::translationsManager.GetLanguageCount(); }
-    bool GetLanguageInfo(int language, const char** code, const char** name) override { return translations::translationsManager.GetLanguageInfo(static_cast<decltype(language)&&>(language), static_cast<decltype(code)&&>(code), static_cast<decltype(name)&&>(name)); }
-    int FindLanguage(const char* codeOrName) override { return translations::translationsManager.FindLanguage(static_cast<decltype(codeOrName)&&>(codeOrName)); }
-    int AddLanguage(const char* code, const char* name) override { return translations::translationsManager.AddLanguage(static_cast<decltype(code)&&>(code), static_cast<decltype(name)&&>(name)); }
+    bool GetLanguageInfo(int nLanguage, const char** ppszCode, const char** ppszName) override { return translations::translationsManager.GetLanguageInfo(static_cast<decltype(nLanguage)&&>(nLanguage), static_cast<decltype(ppszCode)&&>(ppszCode), static_cast<decltype(ppszName)&&>(ppszName)); }
+    int FindLanguage(const char* pszCodeOrName) override { return translations::translationsManager.FindLanguage(static_cast<decltype(pszCodeOrName)&&>(pszCodeOrName)); }
+    int AddLanguage(const char* pszCode, const char* pszName) override { return translations::translationsManager.AddLanguage(static_cast<decltype(pszCode)&&>(pszCode), static_cast<decltype(pszName)&&>(pszName)); }
     int GetServerLanguage() override { return translations::translationsManager.GetServerLanguage(); }
     int GetPlayerLanguage(CPlayerSlot slot) override { return translations::translationsManager.GetPlayerLanguage(static_cast<decltype(slot)&&>(slot)); }
-    void SetPlayerLanguage(CPlayerSlot slot, int language) override { return translations::translationsManager.SetPlayerLanguage(static_cast<decltype(slot)&&>(slot), static_cast<decltype(language)&&>(language)); }
-    bool LoadPhraseFile(const char* file, char* error, size_t maxlen) override { return translations::translationsManager.LoadPhraseFile(m_owner, static_cast<decltype(file)&&>(file), static_cast<decltype(error)&&>(error), static_cast<decltype(maxlen)&&>(maxlen)); }
-    bool LoadPhrasesJson(const char* json, char* error, size_t maxlen) override { return translations::translationsManager.LoadPhrasesJson(m_owner, static_cast<decltype(json)&&>(json), static_cast<decltype(error)&&>(error), static_cast<decltype(maxlen)&&>(maxlen)); }
-    void AddPhrase(const char* phrase, const char* language, const char* text, const char* format) override { return translations::translationsManager.AddPhrase(m_owner, static_cast<decltype(phrase)&&>(phrase), static_cast<decltype(language)&&>(language), static_cast<decltype(text)&&>(text), static_cast<decltype(format)&&>(format)); }
-    bool RemovePhrase(const char* phrase, const char* language) override { return translations::translationsManager.RemovePhrase(m_owner, static_cast<decltype(phrase)&&>(phrase), static_cast<decltype(language)&&>(language)); }
+    void SetPlayerLanguage(CPlayerSlot slot, int nLanguage) override { return translations::translationsManager.SetPlayerLanguage(static_cast<decltype(slot)&&>(slot), static_cast<decltype(nLanguage)&&>(nLanguage)); }
+    bool LoadPhraseFile(const char* pszFile, char* pszError, size_t nMaxlen) override { return translations::translationsManager.LoadPhraseFile(m_owner, static_cast<decltype(pszFile)&&>(pszFile), static_cast<decltype(pszError)&&>(pszError), static_cast<decltype(nMaxlen)&&>(nMaxlen)); }
+    bool LoadPhrasesJson(const char* pszJson, char* pszError, size_t nMaxlen) override { return translations::translationsManager.LoadPhrasesJson(m_owner, static_cast<decltype(pszJson)&&>(pszJson), static_cast<decltype(pszError)&&>(pszError), static_cast<decltype(nMaxlen)&&>(nMaxlen)); }
+    void AddPhrase(const char* pszPhrase, const char* pszLanguage, const char* pszText, const char* pszFormat) override { return translations::translationsManager.AddPhrase(m_owner, static_cast<decltype(pszPhrase)&&>(pszPhrase), static_cast<decltype(pszLanguage)&&>(pszLanguage), static_cast<decltype(pszText)&&>(pszText), static_cast<decltype(pszFormat)&&>(pszFormat)); }
+    bool RemovePhrase(const char* pszPhrase, const char* pszLanguage) override { return translations::translationsManager.RemovePhrase(m_owner, static_cast<decltype(pszPhrase)&&>(pszPhrase), static_cast<decltype(pszLanguage)&&>(pszLanguage)); }
     void ClearPhrases() override { return translations::translationsManager.ClearPhrases(m_owner); }
-    bool PhraseExists(const char* phrase) override { return translations::translationsManager.PhraseExists(m_owner, static_cast<decltype(phrase)&&>(phrase)); }
-    bool IsTranslatedFor(const char* phrase, int language) override { return translations::translationsManager.IsTranslatedFor(m_owner, static_cast<decltype(phrase)&&>(phrase), static_cast<decltype(language)&&>(language)); }
-    size_t Translate(const char* phrase, CPlayerSlot target, char* buffer, size_t maxlen) override { return translations::translationsManager.Translate(m_owner, static_cast<decltype(phrase)&&>(phrase), static_cast<decltype(target)&&>(target), static_cast<decltype(buffer)&&>(buffer), static_cast<decltype(maxlen)&&>(maxlen)); }
-    size_t FormatPhrase(const char* phrase, CPlayerSlot target, const char* const* args, int numArgs, char* buffer, size_t maxlen) override { return translations::translationsManager.FormatPhrase(m_owner, static_cast<decltype(phrase)&&>(phrase), static_cast<decltype(target)&&>(target), static_cast<decltype(args)&&>(args), static_cast<decltype(numArgs)&&>(numArgs), static_cast<decltype(buffer)&&>(buffer), static_cast<decltype(maxlen)&&>(maxlen)); }
-    size_t TranslateLanguage(const char* phrase, int language, char* buffer, size_t maxlen) override { return translations::translationsManager.TranslateLanguage(m_owner, static_cast<decltype(phrase)&&>(phrase), static_cast<decltype(language)&&>(language), static_cast<decltype(buffer)&&>(buffer), static_cast<decltype(maxlen)&&>(maxlen)); }
+    bool PhraseExists(const char* pszPhrase) override { return translations::translationsManager.PhraseExists(m_owner, static_cast<decltype(pszPhrase)&&>(pszPhrase)); }
+    bool IsTranslatedFor(const char* pszPhrase, int nLanguage) override { return translations::translationsManager.IsTranslatedFor(m_owner, static_cast<decltype(pszPhrase)&&>(pszPhrase), static_cast<decltype(nLanguage)&&>(nLanguage)); }
+    size_t Translate(const char* pszPhrase, CPlayerSlot target, char* pszBuffer, size_t nMaxlen) override { return translations::translationsManager.Translate(m_owner, static_cast<decltype(pszPhrase)&&>(pszPhrase), static_cast<decltype(target)&&>(target), static_cast<decltype(pszBuffer)&&>(pszBuffer), static_cast<decltype(nMaxlen)&&>(nMaxlen)); }
+    size_t FormatPhrase(const char* pszPhrase, CPlayerSlot target, const char* const* ppszArgs, int nNumArgs, char* pszBuffer, size_t nMaxlen) override { return translations::translationsManager.FormatPhrase(m_owner, static_cast<decltype(pszPhrase)&&>(pszPhrase), static_cast<decltype(target)&&>(target), static_cast<decltype(ppszArgs)&&>(ppszArgs), static_cast<decltype(nNumArgs)&&>(nNumArgs), static_cast<decltype(pszBuffer)&&>(pszBuffer), static_cast<decltype(nMaxlen)&&>(nMaxlen)); }
+    size_t TranslateLanguage(const char* pszPhrase, int nLanguage, char* pszBuffer, size_t nMaxlen) override { return translations::translationsManager.TranslateLanguage(m_owner, static_cast<decltype(pszPhrase)&&>(pszPhrase), static_cast<decltype(nLanguage)&&>(nLanguage), static_cast<decltype(pszBuffer)&&>(pszBuffer), static_cast<decltype(nMaxlen)&&>(nMaxlen)); }
 
 private:
     PluginId m_owner;
@@ -630,21 +630,21 @@ class TransmitForPlugin final : public ISource2ModTransmit
 public:
     explicit TransmitForPlugin(PluginId owner) : m_owner(owner) {}
 
-    bool HookEntity(CEntityInstance* entity, bool defaultVisible) override { return transmit::transmitManager.HookEntity(m_owner, static_cast<decltype(entity)&&>(entity), static_cast<decltype(defaultVisible)&&>(defaultVisible)); }
-    void UnhookEntity(CEntityInstance* entity) override { return transmit::transmitManager.UnhookEntity(static_cast<decltype(entity)&&>(entity)); }
-    bool IsEntityHooked(CEntityInstance* entity) override { return transmit::transmitManager.IsEntityHooked(static_cast<decltype(entity)&&>(entity)); }
-    bool SetVisible(CEntityInstance* entity, CPlayerSlot viewer, bool visible, int channel) override { return transmit::transmitManager.SetVisible(static_cast<decltype(entity)&&>(entity), static_cast<decltype(viewer)&&>(viewer), static_cast<decltype(visible)&&>(visible), static_cast<decltype(channel)&&>(channel)); }
-    bool SetVisibleToAll(CEntityInstance* entity, bool visible, int channel) override { return transmit::transmitManager.SetVisibleToAll(static_cast<decltype(entity)&&>(entity), static_cast<decltype(visible)&&>(visible), static_cast<decltype(channel)&&>(channel)); }
-    bool IsVisible(CEntityInstance* entity, CPlayerSlot viewer) override { return transmit::transmitManager.IsVisible(static_cast<decltype(entity)&&>(entity), static_cast<decltype(viewer)&&>(viewer)); }
-    bool IsHiddenOnChannel(CEntityInstance* entity, CPlayerSlot viewer, int channel) override { return transmit::transmitManager.IsHiddenOnChannel(static_cast<decltype(entity)&&>(entity), static_cast<decltype(viewer)&&>(viewer), static_cast<decltype(channel)&&>(channel)); }
-    bool SetBlockAll(CEntityInstance* entity, bool block) override { return transmit::transmitManager.SetBlockAll(static_cast<decltype(entity)&&>(entity), static_cast<decltype(block)&&>(block)); }
-    bool GetBlockAll(CEntityInstance* entity) override { return transmit::transmitManager.GetBlockAll(static_cast<decltype(entity)&&>(entity)); }
-    bool SetOwner(CEntityInstance* entity, CEntityInstance* owner) override { return transmit::transmitManager.SetOwner(static_cast<decltype(entity)&&>(entity), static_cast<decltype(owner)&&>(owner)); }
-    CEntityInstance* GetOwner(CEntityInstance* entity) override { return transmit::transmitManager.GetOwner(static_cast<decltype(entity)&&>(entity)); }
+    bool HookEntity(CEntityInstance* pEntity, bool bDefaultVisible) override { return transmit::transmitManager.HookEntity(m_owner, static_cast<decltype(pEntity)&&>(pEntity), static_cast<decltype(bDefaultVisible)&&>(bDefaultVisible)); }
+    void UnhookEntity(CEntityInstance* pEntity) override { return transmit::transmitManager.UnhookEntity(static_cast<decltype(pEntity)&&>(pEntity)); }
+    bool IsEntityHooked(CEntityInstance* pEntity) override { return transmit::transmitManager.IsEntityHooked(static_cast<decltype(pEntity)&&>(pEntity)); }
+    bool SetVisible(CEntityInstance* pEntity, CPlayerSlot viewer, bool bVisible, int nChannel) override { return transmit::transmitManager.SetVisible(static_cast<decltype(pEntity)&&>(pEntity), static_cast<decltype(viewer)&&>(viewer), static_cast<decltype(bVisible)&&>(bVisible), static_cast<decltype(nChannel)&&>(nChannel)); }
+    bool SetVisibleToAll(CEntityInstance* pEntity, bool bVisible, int nChannel) override { return transmit::transmitManager.SetVisibleToAll(static_cast<decltype(pEntity)&&>(pEntity), static_cast<decltype(bVisible)&&>(bVisible), static_cast<decltype(nChannel)&&>(nChannel)); }
+    bool IsVisible(CEntityInstance* pEntity, CPlayerSlot viewer) override { return transmit::transmitManager.IsVisible(static_cast<decltype(pEntity)&&>(pEntity), static_cast<decltype(viewer)&&>(viewer)); }
+    bool IsHiddenOnChannel(CEntityInstance* pEntity, CPlayerSlot viewer, int nChannel) override { return transmit::transmitManager.IsHiddenOnChannel(static_cast<decltype(pEntity)&&>(pEntity), static_cast<decltype(viewer)&&>(viewer), static_cast<decltype(nChannel)&&>(nChannel)); }
+    bool SetBlockAll(CEntityInstance* pEntity, bool bBlock) override { return transmit::transmitManager.SetBlockAll(static_cast<decltype(pEntity)&&>(pEntity), static_cast<decltype(bBlock)&&>(bBlock)); }
+    bool GetBlockAll(CEntityInstance* pEntity) override { return transmit::transmitManager.GetBlockAll(static_cast<decltype(pEntity)&&>(pEntity)); }
+    bool SetOwner(CEntityInstance* pEntity, CEntityInstance* pOwner) override { return transmit::transmitManager.SetOwner(static_cast<decltype(pEntity)&&>(pEntity), static_cast<decltype(pOwner)&&>(pOwner)); }
+    CEntityInstance* GetOwner(CEntityInstance* pEntity) override { return transmit::transmitManager.GetOwner(static_cast<decltype(pEntity)&&>(pEntity)); }
     void ResetViewer(CPlayerSlot viewer) override { return transmit::transmitManager.ResetViewer(static_cast<decltype(viewer)&&>(viewer)); }
     Source2ModTransmitHookId HookCheckTransmit(CheckTransmitHook handler) override { return transmit::transmitManager.HookCheckTransmit(m_owner, static_cast<decltype(handler)&&>(handler)); }
     bool UnhookCheckTransmit(const CheckTransmitHook& handler) override { return transmit::transmitManager.UnhookCheckTransmit(m_owner, static_cast<decltype(handler)&&>(handler)); }
-    bool UnhookCheckTransmit(Source2ModTransmitHookId id) override { return transmit::transmitManager.UnhookCheckTransmit(static_cast<decltype(id)&&>(id)); }
+    bool UnhookCheckTransmit(Source2ModTransmitHookId nId) override { return transmit::transmitManager.UnhookCheckTransmit(static_cast<decltype(nId)&&>(nId)); }
 
 private:
     PluginId m_owner;
@@ -655,18 +655,18 @@ class UtilsForPlugin final : public ISource2ModUtils
 public:
     explicit UtilsForPlugin(PluginId owner) : m_owner(owner) {}
 
-    std::vector<std::string> Explode(const char* text, const char* separator, int maxParts) override { return utils::utilsManager.Explode(static_cast<decltype(text)&&>(text), static_cast<decltype(separator)&&>(separator), static_cast<decltype(maxParts)&&>(maxParts)); }
-    std::string Implode(const std::vector<std::string>& parts, const char* separator) override { return utils::utilsManager.Implode(static_cast<decltype(parts)&&>(parts), static_cast<decltype(separator)&&>(separator)); }
-    int Replace(std::string& text, const char* search, const char* replace, bool caseSensitive) override { return utils::utilsManager.Replace(static_cast<decltype(text)&&>(text), static_cast<decltype(search)&&>(search), static_cast<decltype(replace)&&>(replace), static_cast<decltype(caseSensitive)&&>(caseSensitive)); }
-    std::string Trim(const char* text) override { return utils::utilsManager.Trim(static_cast<decltype(text)&&>(text)); }
-    int Find(const char* text, const char* search, bool caseSensitive) override { return utils::utilsManager.Find(static_cast<decltype(text)&&>(text), static_cast<decltype(search)&&>(search), static_cast<decltype(caseSensitive)&&>(caseSensitive)); }
-    bool StrEqual(const char* a, const char* b, bool caseSensitive) override { return utils::utilsManager.StrEqual(static_cast<decltype(a)&&>(a), static_cast<decltype(b)&&>(b), static_cast<decltype(caseSensitive)&&>(caseSensitive)); }
+    std::vector<std::string> Explode(const char* pszText, const char* pszSeparator, int nMaxParts) override { return utils::utilsManager.Explode(static_cast<decltype(pszText)&&>(pszText), static_cast<decltype(pszSeparator)&&>(pszSeparator), static_cast<decltype(nMaxParts)&&>(nMaxParts)); }
+    std::string Implode(const std::vector<std::string>& parts, const char* pszSeparator) override { return utils::utilsManager.Implode(static_cast<decltype(parts)&&>(parts), static_cast<decltype(pszSeparator)&&>(pszSeparator)); }
+    int Replace(std::string& strText, const char* pszSearch, const char* pszReplace, bool bCaseSensitive) override { return utils::utilsManager.Replace(static_cast<decltype(strText)&&>(strText), static_cast<decltype(pszSearch)&&>(pszSearch), static_cast<decltype(pszReplace)&&>(pszReplace), static_cast<decltype(bCaseSensitive)&&>(bCaseSensitive)); }
+    std::string Trim(const char* pszText) override { return utils::utilsManager.Trim(static_cast<decltype(pszText)&&>(pszText)); }
+    int Find(const char* pszText, const char* pszSearch, bool bCaseSensitive) override { return utils::utilsManager.Find(static_cast<decltype(pszText)&&>(pszText), static_cast<decltype(pszSearch)&&>(pszSearch), static_cast<decltype(bCaseSensitive)&&>(bCaseSensitive)); }
+    bool StrEqual(const char* a, const char* b, bool bCaseSensitive) override { return utils::utilsManager.StrEqual(static_cast<decltype(a)&&>(a), static_cast<decltype(b)&&>(b), static_cast<decltype(bCaseSensitive)&&>(bCaseSensitive)); }
     int64_t GetTime() override { return utils::utilsManager.GetTime(); }
-    std::string FormatTime(const char* format, int64_t stamp) override { return utils::utilsManager.FormatTime(static_cast<decltype(format)&&>(format), static_cast<decltype(stamp)&&>(stamp)); }
-    int64_t ParseTime(const char* text, const char* format) override { return utils::utilsManager.ParseTime(static_cast<decltype(text)&&>(text), static_cast<decltype(format)&&>(format)); }
+    std::string FormatTime(const char* pszFormat, int64_t nStamp) override { return utils::utilsManager.FormatTime(static_cast<decltype(pszFormat)&&>(pszFormat), static_cast<decltype(nStamp)&&>(nStamp)); }
+    int64_t ParseTime(const char* pszText, const char* pszFormat) override { return utils::utilsManager.ParseTime(static_cast<decltype(pszText)&&>(pszText), static_cast<decltype(pszFormat)&&>(pszFormat)); }
     int64_t GetTickCount() override { return utils::utilsManager.GetTickCount(); }
-    ISource2ModRegex* CompileRegex(const char* pattern, int flags, std::string* error) override { return utils::utilsManager.CompileRegex(static_cast<decltype(pattern)&&>(pattern), static_cast<decltype(flags)&&>(flags), static_cast<decltype(error)&&>(error)); }
-    bool LogToFile(const char* path, const char* message) override { return utils::utilsManager.LogToFile(m_owner, static_cast<decltype(path)&&>(path), static_cast<decltype(message)&&>(message)); }
+    ISource2ModRegex* CompileRegex(const char* pszPattern, int nFlags, std::string* pError) override { return utils::utilsManager.CompileRegex(static_cast<decltype(pszPattern)&&>(pszPattern), static_cast<decltype(nFlags)&&>(nFlags), static_cast<decltype(pError)&&>(pError)); }
+    bool LogToFile(const char* pszPath, const char* pszMessage) override { return utils::utilsManager.LogToFile(m_owner, static_cast<decltype(pszPath)&&>(pszPath), static_cast<decltype(pszMessage)&&>(pszMessage)); }
 
 private:
     PluginId m_owner;
@@ -677,9 +677,9 @@ class VoiceForPlugin final : public ISource2ModVoice
 public:
     explicit VoiceForPlugin(PluginId owner) : m_owner(owner) {}
 
-    void SetVoiceFlags(CPlayerSlot slot, int flags) override { return voice::voiceManager.SetVoiceFlags(m_owner, static_cast<decltype(slot)&&>(slot), static_cast<decltype(flags)&&>(flags)); }
+    void SetVoiceFlags(CPlayerSlot slot, int nFlags) override { return voice::voiceManager.SetVoiceFlags(m_owner, static_cast<decltype(slot)&&>(slot), static_cast<decltype(nFlags)&&>(nFlags)); }
     int GetVoiceFlags(CPlayerSlot slot) override { return voice::voiceManager.GetVoiceFlags(static_cast<decltype(slot)&&>(slot)); }
-    void SetListenOverride(CPlayerSlot receiver, CPlayerSlot sender, Source2ModListen listen) override { return voice::voiceManager.SetListenOverride(m_owner, static_cast<decltype(receiver)&&>(receiver), static_cast<decltype(sender)&&>(sender), static_cast<decltype(listen)&&>(listen)); }
+    void SetListenOverride(CPlayerSlot receiver, CPlayerSlot sender, Source2ModListen eListen) override { return voice::voiceManager.SetListenOverride(m_owner, static_cast<decltype(receiver)&&>(receiver), static_cast<decltype(sender)&&>(sender), static_cast<decltype(eListen)&&>(eListen)); }
     Source2ModListen GetListenOverride(CPlayerSlot receiver, CPlayerSlot sender) override { return voice::voiceManager.GetListenOverride(static_cast<decltype(receiver)&&>(receiver), static_cast<decltype(sender)&&>(sender)); }
     bool IsSelfMuted(CPlayerSlot receiver, CPlayerSlot sender) override { return voice::voiceManager.IsSelfMuted(static_cast<decltype(receiver)&&>(receiver), static_cast<decltype(sender)&&>(sender)); }
 
@@ -692,7 +692,7 @@ class WebSocketsForPlugin final : public ISource2ModWebSockets
 public:
     explicit WebSocketsForPlugin(PluginId owner) : m_owner(owner) {}
 
-    ISource2ModWebSocket* Connect(const char* url, ISource2ModWebSocketListener* listener, const Source2ModWebSocketOptions& options) override { return websockets::webSocketsManager.Connect(m_owner, static_cast<decltype(url)&&>(url), static_cast<decltype(listener)&&>(listener), static_cast<decltype(options)&&>(options)); }
+    ISource2ModWebSocket* Connect(const char* pszUrl, ISource2ModWebSocketListener* pListener, const Source2ModWebSocketOptions& options) override { return websockets::webSocketsManager.Connect(m_owner, static_cast<decltype(pszUrl)&&>(pszUrl), static_cast<decltype(pListener)&&>(pListener), static_cast<decltype(options)&&>(options)); }
 
 private:
     PluginId m_owner;

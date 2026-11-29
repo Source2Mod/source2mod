@@ -62,65 +62,65 @@ namespace sourcepawn
     {
         constexpr float kPi = 3.14159265358979323846f;
 
-        float F(const cell_t* params, int i)
+        float F(const cell_t* pParams, int i)
         {
-            return sp_ctof(params[i]);
+            return sp_ctof(pParams[i]);
         }
 
         // ---- float.inc ---------------------------------------------------------------
 
-        cell_t N_Float(IPluginContext*, const cell_t* params) { return sp_ftoc(static_cast<float>(params[1])); }
-        cell_t N_FloatMul(IPluginContext*, const cell_t* params) { return sp_ftoc(F(params, 1) * F(params, 2)); }
-        cell_t N_FloatDiv(IPluginContext*, const cell_t* params) { return sp_ftoc(F(params, 1) / F(params, 2)); }
-        cell_t N_FloatAdd(IPluginContext*, const cell_t* params) { return sp_ftoc(F(params, 1) + F(params, 2)); }
-        cell_t N_FloatSub(IPluginContext*, const cell_t* params) { return sp_ftoc(F(params, 1) - F(params, 2)); }
-        cell_t N_FloatMod(IPluginContext*, const cell_t* params) { return sp_ftoc(std::fmod(F(params, 1), F(params, 2))); }
-        cell_t N_FloatAbs(IPluginContext*, const cell_t* params) { return sp_ftoc(std::fabs(F(params, 1))); }
+        cell_t N_Float(IPluginContext*, const cell_t* pParams) { return sp_ftoc(static_cast<float>(pParams[1])); }
+        cell_t N_FloatMul(IPluginContext*, const cell_t* pParams) { return sp_ftoc(F(pParams, 1) * F(pParams, 2)); }
+        cell_t N_FloatDiv(IPluginContext*, const cell_t* pParams) { return sp_ftoc(F(pParams, 1) / F(pParams, 2)); }
+        cell_t N_FloatAdd(IPluginContext*, const cell_t* pParams) { return sp_ftoc(F(pParams, 1) + F(pParams, 2)); }
+        cell_t N_FloatSub(IPluginContext*, const cell_t* pParams) { return sp_ftoc(F(pParams, 1) - F(pParams, 2)); }
+        cell_t N_FloatMod(IPluginContext*, const cell_t* pParams) { return sp_ftoc(std::fmod(F(pParams, 1), F(pParams, 2))); }
+        cell_t N_FloatAbs(IPluginContext*, const cell_t* pParams) { return sp_ftoc(std::fabs(F(pParams, 1))); }
 
-        cell_t N_FloatFraction(IPluginContext*, const cell_t* params)
+        cell_t N_FloatFraction(IPluginContext*, const cell_t* pParams)
         {
-            const float v = F(params, 1);
+            const float v = F(pParams, 1);
             return sp_ftoc(v - std::floor(v));
         }
 
-        cell_t N_RoundToZero(IPluginContext*, const cell_t* params) { return static_cast<cell_t>(std::trunc(F(params, 1))); }
-        cell_t N_RoundToCeil(IPluginContext*, const cell_t* params) { return static_cast<cell_t>(std::ceil(F(params, 1))); }
-        cell_t N_RoundToFloor(IPluginContext*, const cell_t* params) { return static_cast<cell_t>(std::floor(F(params, 1))); }
-        cell_t N_RoundToNearest(IPluginContext*, const cell_t* params) { return static_cast<cell_t>(std::round(F(params, 1))); }
+        cell_t N_RoundToZero(IPluginContext*, const cell_t* pParams) { return static_cast<cell_t>(std::trunc(F(pParams, 1))); }
+        cell_t N_RoundToCeil(IPluginContext*, const cell_t* pParams) { return static_cast<cell_t>(std::ceil(F(pParams, 1))); }
+        cell_t N_RoundToFloor(IPluginContext*, const cell_t* pParams) { return static_cast<cell_t>(std::floor(F(pParams, 1))); }
+        cell_t N_RoundToNearest(IPluginContext*, const cell_t* pParams) { return static_cast<cell_t>(std::round(F(pParams, 1))); }
 
 
-        cell_t N_SquareRoot(IPluginContext*, const cell_t* params) { return sp_ftoc(std::sqrt(F(params, 1))); }
-        cell_t N_Pow(IPluginContext*, const cell_t* params) { return sp_ftoc(std::pow(F(params, 1), F(params, 2))); }
-        cell_t N_Exponential(IPluginContext*, const cell_t* params) { return sp_ftoc(std::exp(F(params, 1))); }
+        cell_t N_SquareRoot(IPluginContext*, const cell_t* pParams) { return sp_ftoc(std::sqrt(F(pParams, 1))); }
+        cell_t N_Pow(IPluginContext*, const cell_t* pParams) { return sp_ftoc(std::pow(F(pParams, 1), F(pParams, 2))); }
+        cell_t N_Exponential(IPluginContext*, const cell_t* pParams) { return sp_ftoc(std::exp(F(pParams, 1))); }
 
-        cell_t N_Logarithm(IPluginContext* ctx, const cell_t* params)
+        cell_t N_Logarithm(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const float value = F(params, 1), base = F(params, 2);
+            const float value = F(pParams, 1), base = F(pParams, 2);
             if (value <= 0.0f || base <= 0.0f)
-                return ctx->ThrowNativeError("Cannot evaluate the logarithm of zero or a negative number (val:%f base:%f)", value, base);
+                return pCtx->ThrowNativeError("Cannot evaluate the logarithm of zero or a negative number (val:%f base:%f)", value, base);
             if (base == 10.0f)
                 return sp_ftoc(std::log10(value));
             return sp_ftoc(std::log(value) / std::log(base));
         }
 
-        cell_t N_Sine(IPluginContext*, const cell_t* params) { return sp_ftoc(std::sin(F(params, 1))); }
-        cell_t N_Cosine(IPluginContext*, const cell_t* params) { return sp_ftoc(std::cos(F(params, 1))); }
-        cell_t N_Tangent(IPluginContext*, const cell_t* params) { return sp_ftoc(std::tan(F(params, 1))); }
-        cell_t N_ArcTangent(IPluginContext*, const cell_t* params) { return sp_ftoc(std::atan(F(params, 1))); }
-        cell_t N_ArcCosine(IPluginContext*, const cell_t* params) { return sp_ftoc(std::acos(F(params, 1))); }
-        cell_t N_ArcSine(IPluginContext*, const cell_t* params) { return sp_ftoc(std::asin(F(params, 1))); }
-        cell_t N_ArcTangent2(IPluginContext*, const cell_t* params) { return sp_ftoc(std::atan2(F(params, 1), F(params, 2))); }
+        cell_t N_Sine(IPluginContext*, const cell_t* pParams) { return sp_ftoc(std::sin(F(pParams, 1))); }
+        cell_t N_Cosine(IPluginContext*, const cell_t* pParams) { return sp_ftoc(std::cos(F(pParams, 1))); }
+        cell_t N_Tangent(IPluginContext*, const cell_t* pParams) { return sp_ftoc(std::tan(F(pParams, 1))); }
+        cell_t N_ArcTangent(IPluginContext*, const cell_t* pParams) { return sp_ftoc(std::atan(F(pParams, 1))); }
+        cell_t N_ArcCosine(IPluginContext*, const cell_t* pParams) { return sp_ftoc(std::acos(F(pParams, 1))); }
+        cell_t N_ArcSine(IPluginContext*, const cell_t* pParams) { return sp_ftoc(std::asin(F(pParams, 1))); }
+        cell_t N_ArcTangent2(IPluginContext*, const cell_t* pParams) { return sp_ftoc(std::atan2(F(pParams, 1), F(pParams, 2))); }
 
-        cell_t N_FloatGt(IPluginContext*, const cell_t* params) { return F(params, 1) > F(params, 2); }
-        cell_t N_FloatGe(IPluginContext*, const cell_t* params) { return F(params, 1) >= F(params, 2); }
-        cell_t N_FloatLt(IPluginContext*, const cell_t* params) { return F(params, 1) < F(params, 2); }
-        cell_t N_FloatLe(IPluginContext*, const cell_t* params) { return F(params, 1) <= F(params, 2); }
-        cell_t N_FloatEq(IPluginContext*, const cell_t* params) { return F(params, 1) == F(params, 2); }
-        cell_t N_FloatNe(IPluginContext*, const cell_t* params) { return F(params, 1) != F(params, 2); }
+        cell_t N_FloatGt(IPluginContext*, const cell_t* pParams) { return F(pParams, 1) > F(pParams, 2); }
+        cell_t N_FloatGe(IPluginContext*, const cell_t* pParams) { return F(pParams, 1) >= F(pParams, 2); }
+        cell_t N_FloatLt(IPluginContext*, const cell_t* pParams) { return F(pParams, 1) < F(pParams, 2); }
+        cell_t N_FloatLe(IPluginContext*, const cell_t* pParams) { return F(pParams, 1) <= F(pParams, 2); }
+        cell_t N_FloatEq(IPluginContext*, const cell_t* pParams) { return F(pParams, 1) == F(pParams, 2); }
+        cell_t N_FloatNe(IPluginContext*, const cell_t* pParams) { return F(pParams, 1) != F(pParams, 2); }
 
-        cell_t N_FloatNot(IPluginContext*, const cell_t* params)
+        cell_t N_FloatNot(IPluginContext*, const cell_t* pParams)
         {
-            const float v = F(params, 1);
+            const float v = F(pParams, 1);
             return std::isnan(v) || v == 0.0f;
         }
 
@@ -134,22 +134,22 @@ namespace sourcepawn
 
 
 
-        cell_t N_SetURandomSeed(IPluginContext* ctx, const cell_t* params)
+        cell_t N_SetURandomSeed(IPluginContext* pCtx, const cell_t* pParams)
         {
             cell_t* seeds;
-            ctx->LocalToPhysAddr(params[1], &seeds);
-            if (params[2] < 1)
-                return ctx->ThrowNativeError("numSeeds must be more than 0 (%d)", params[2]);
-            std::vector<std::uint32_t> values(seeds, seeds + params[2]);
+            pCtx->LocalToPhysAddr(pParams[1], &seeds);
+            if (pParams[2] < 1)
+                return pCtx->ThrowNativeError("numSeeds must be more than 0 (%d)", pParams[2]);
+            std::vector<std::uint32_t> values(seeds, seeds + pParams[2]);
             std::seed_seq seq(values.begin(), values.end());
             Rng().seed(seq);
             return 0;
         }
 
         // GetRandomFloat(min = 0.0, max = 1.0): inclusive.
-        cell_t N_GetRandomFloat(IPluginContext*, const cell_t* params)
+        cell_t N_GetRandomFloat(IPluginContext*, const cell_t* pParams)
         {
-            float lo = F(params, 1), hi = F(params, 2);
+            float lo = F(pParams, 1), hi = F(pParams, 2);
             if (lo > hi)
                 std::swap(lo, hi);
             if (lo == hi)
@@ -159,9 +159,9 @@ namespace sourcepawn
         }
 
         // GetRandomInt(min, max): inclusive.
-        cell_t N_GetRandomInt(IPluginContext*, const cell_t* params)
+        cell_t N_GetRandomInt(IPluginContext*, const cell_t* pParams)
         {
-            cell_t lo = params[1], hi = params[2];
+            cell_t lo = pParams[1], hi = pParams[2];
             if (lo > hi)
                 std::swap(lo, hi);
             std::uniform_int_distribution<cell_t> dist(lo, hi);
@@ -175,19 +175,19 @@ namespace sourcepawn
             float x, y, z;
         };
 
-        Vec Read(IPluginContext* ctx, cell_t addr)
+        Vec Read(IPluginContext* pCtx, cell_t nAddr)
         {
             cell_t* v;
-            ctx->LocalToPhysAddr(addr, &v);
+            pCtx->LocalToPhysAddr(nAddr, &v);
             return { sp_ctof(v[0]), sp_ctof(v[1]), sp_ctof(v[2]) };
         }
 
         /// Writes an output vector; NULL_VECTOR is skipped.
-        void Write(IPluginContext* ctx, cell_t addr, const Vec& in)
+        void Write(IPluginContext* pCtx, cell_t nAddr, const Vec& in)
         {
             cell_t* out;
-            ctx->LocalToPhysAddr(addr, &out);
-            if (out == ctx->GetNullRef(SP_NULL_VECTOR))
+            pCtx->LocalToPhysAddr(nAddr, &out);
+            if (out == pCtx->GetNullRef(SP_NULL_VECTOR))
                 return;
             out[0] = sp_ftoc(in.x);
             out[1] = sp_ftoc(in.y);
@@ -212,60 +212,60 @@ namespace sourcepawn
         }
 
         // GetVectorLength(vec, squared)
-        cell_t N_GetVectorLength(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GetVectorLength(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const Vec v = Read(ctx, params[1]);
+            const Vec v = Read(pCtx, pParams[1]);
             const float sq = Dot(v, v);
-            return sp_ftoc(params[2] ? sq : std::sqrt(sq));
+            return sp_ftoc(pParams[2] ? sq : std::sqrt(sq));
         }
 
         // GetVectorDistance(vec1, vec2, squared)
-        cell_t N_GetVectorDistance(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GetVectorDistance(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const Vec a = Read(ctx, params[1]), b = Read(ctx, params[2]);
+            const Vec a = Read(pCtx, pParams[1]), b = Read(pCtx, pParams[2]);
             const Vec d{ a.x - b.x, a.y - b.y, a.z - b.z };
             const float sq = Dot(d, d);
-            return sp_ftoc(params[3] ? sq : std::sqrt(sq));
+            return sp_ftoc(pParams[3] ? sq : std::sqrt(sq));
         }
 
-        cell_t N_GetVectorDotProduct(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GetVectorDotProduct(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return sp_ftoc(Dot(Read(ctx, params[1]), Read(ctx, params[2])));
+            return sp_ftoc(Dot(Read(pCtx, pParams[1]), Read(pCtx, pParams[2])));
         }
 
-        cell_t N_GetVectorCrossProduct(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GetVectorCrossProduct(IPluginContext* pCtx, const cell_t* pParams)
         {
-            Write(ctx, params[3], Cross(Read(ctx, params[1]), Read(ctx, params[2])));
+            Write(pCtx, pParams[3], Cross(Read(pCtx, pParams[1]), Read(pCtx, pParams[2])));
             return 0;
         }
 
         // NormalizeVector(vec, result): the length before.
-        cell_t N_NormalizeVector(IPluginContext* ctx, const cell_t* params)
+        cell_t N_NormalizeVector(IPluginContext* pCtx, const cell_t* pParams)
         {
-            Vec v = Read(ctx, params[1]);
+            Vec v = Read(pCtx, pParams[1]);
             const float len = Normalize(v);
-            Write(ctx, params[2], v);
+            Write(pCtx, pParams[2], v);
             return sp_ftoc(len);
         }
 
         // GetAngleVectors(angle, fwd, right, up): Source's AngleVectors.
-        cell_t N_GetAngleVectors(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GetAngleVectors(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const Vec a = Read(ctx, params[1]);
+            const Vec a = Read(pCtx, pParams[1]);
             const float pitch = a.x * kPi / 180.0f, yaw = a.y * kPi / 180.0f, roll = a.z * kPi / 180.0f;
             const float sp = std::sin(pitch), cp = std::cos(pitch);
             const float sy = std::sin(yaw), cy = std::cos(yaw);
             const float sr = std::sin(roll), cr = std::cos(roll);
-            Write(ctx, params[2], { cp * cy, cp * sy, -sp });
-            Write(ctx, params[3], { -sr * sp * cy + cr * sy, -sr * sp * sy - cr * cy, -sr * cp });
-            Write(ctx, params[4], { cr * sp * cy + sr * sy, cr * sp * sy - sr * cy, cr * cp });
+            Write(pCtx, pParams[2], { cp * cy, cp * sy, -sp });
+            Write(pCtx, pParams[3], { -sr * sp * cy + cr * sy, -sr * sp * sy - cr * cy, -sr * cp });
+            Write(pCtx, pParams[4], { cr * sp * cy + sr * sy, cr * sp * sy - sr * cy, cr * cp });
             return 0;
         }
 
         // GetVectorAngles(vec, angle): Source's VectorAngles (no roll).
-        cell_t N_GetVectorAngles(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GetVectorAngles(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const Vec v = Read(ctx, params[1]);
+            const Vec v = Read(pCtx, pParams[1]);
             float pitch, yaw;
             if (v.x == 0.0f && v.y == 0.0f)
             {
@@ -281,14 +281,14 @@ namespace sourcepawn
                 if (pitch < 0.0f)
                     pitch += 360.0f;
             }
-            Write(ctx, params[2], { pitch, yaw, 0.0f });
+            Write(pCtx, pParams[2], { pitch, yaw, 0.0f });
             return 0;
         }
 
         // GetVectorVectors(vec, right, up): Source's VectorVectors.
-        cell_t N_GetVectorVectors(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GetVectorVectors(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const Vec fwd = Read(ctx, params[1]);
+            const Vec fwd = Read(pCtx, pParams[1]);
             Vec right, up;
             if (fwd.x == 0.0f && fwd.y == 0.0f)
             {
@@ -302,8 +302,8 @@ namespace sourcepawn
                 up = Cross(right, fwd);
                 Normalize(up);
             }
-            Write(ctx, params[2], right);
-            Write(ctx, params[3], up);
+            Write(pCtx, pParams[2], right);
+            Write(pCtx, pParams[3], up);
             return 0;
         }
 
@@ -378,7 +378,7 @@ namespace sourcepawn
         return g_mathNatives;
     }
 
-    bool IsEphemeralMathNative(const char* name)
+    bool IsEphemeralMathNative(const char* pszName)
     {
         static const char* const kNames[] = {
             "float",
@@ -387,7 +387,7 @@ namespace sourcepawn
             "__float_gt", "__float_ge", "__float_lt", "__float_le", "__float_eq", "__float_ne", "__float_not",
         };
         for (const char* n : kNames)
-            if (std::strcmp(n, name) == 0)
+            if (std::strcmp(n, pszName) == 0)
                 return true;
         return false;
     }

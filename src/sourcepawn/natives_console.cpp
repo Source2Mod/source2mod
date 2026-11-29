@@ -54,16 +54,16 @@ namespace sourcepawn
         size_t g_captureLimit = 0;
         thread_local bool g_inListener = false;
 
-        void Deliver(const char* channel, int severity, const char* message)
+        void Deliver(const char* pszChannel, int nSeverity, const char* pszMessage)
         {
             g_inListener = true;
             const std::vector<ConsoleListener> listeners = g_listeners;
             for (const ConsoleListener& l : listeners)
             {
                 sp::CallArgs args;
-                args.PushString(channel);
-                args.PushCell(severity);
-                args.PushString(message);
+                args.PushString(pszChannel);
+                args.PushCell(nSeverity);
+                args.PushString(pszMessage);
                 Invoke(l.fn, args);
             }
             g_inListener = false;
@@ -84,30 +84,30 @@ namespace sourcepawn
         class Listener final : public ILoggingListener
         {
         public:
-            void Log(const LoggingContext_t* context, const tchar* message) override
+            void Log(const LoggingContext_t* pContext, const tchar* pszMessage) override
             {
-                if (!message || g_inListener)
+                if (!pszMessage || g_inListener)
                     return;
 
                 const bool main = std::this_thread::get_id() == g_mainThread;
                 if (main && g_capture && g_capture->size() < g_captureLimit)
-                    g_capture->append(message, std::min(std::strlen(message), g_captureLimit - g_capture->size()));
+                    g_capture->append(pszMessage, std::min(std::strlen(pszMessage), g_captureLimit - g_capture->size()));
 
                 if (g_listeners.empty())
                     return;
 
-                const CLoggingSystem::LoggingChannel_t* info = LoggingSystem_GetChannel(context->m_ChannelID);
+                const CLoggingSystem::LoggingChannel_t* info = LoggingSystem_GetChannel(pContext->m_ChannelID);
                 const char* channel = info ? info->m_Name : nullptr;
                 if (main)
                 {
                     Flush();
-                    Deliver(channel ? channel : "", context->m_Severity, message);
+                    Deliver(channel ? channel : "", pContext->m_Severity, pszMessage);
                     return;
                 }
 
                 std::lock_guard<std::mutex> guard(g_queueLock);
                 if (g_queue.size() < 1024)
-                    g_queue.push_back({ channel ? channel : "", context->m_Severity, message });
+                    g_queue.push_back({ channel ? channel : "", pContext->m_Severity, pszMessage });
             }
         };
 
@@ -125,31 +125,31 @@ namespace sourcepawn
         }
 
         // AddConsoleListener(callback)
-        cell_t N_AddConsoleListener(IPluginContext* ctx, const cell_t* params)
+        cell_t N_AddConsoleListener(IPluginContext* pCtx, const cell_t* pParams)
         {
-            IPluginFunction* fn = ctx->GetFunctionById(static_cast<funcid_t>(params[1]));
+            IPluginFunction* fn = pCtx->GetFunctionById(static_cast<funcid_t>(pParams[1]));
             if (!fn)
-                return ctx->ThrowNativeError("Invalid function id (%X)", params[1]);
-            ScriptPlugin* plugin = ScriptPlugin::FromContext(ctx);
+                return pCtx->ThrowNativeError("Invalid function id (%X)", pParams[1]);
+            ScriptPlugin* plugin = ScriptPlugin::FromContext(pCtx);
             EnsureRegistered();
             const int id = g_nextId++;
             g_listeners.push_back({ id, plugin ? plugin->Id() : 0, fn });
             return id;
         }
 
-        cell_t N_RemoveConsoleListener(IPluginContext* ctx, const cell_t* params)
+        cell_t N_RemoveConsoleListener(IPluginContext* pCtx, const cell_t* pParams)
         {
-            ScriptPlugin* plugin = ScriptPlugin::FromContext(ctx);
+            ScriptPlugin* plugin = ScriptPlugin::FromContext(pCtx);
             const PluginId owner = plugin ? plugin->Id() : 0;
-            std::erase_if(g_listeners, [&](const ConsoleListener& l) { return l.id == params[1] && l.owner == owner; });
+            std::erase_if(g_listeners, [&](const ConsoleListener& l) { return l.id == pParams[1] && l.owner == owner; });
             return 0;
         }
 
         // ServerCommandEx(output, maxlen, format, ...): run now on the server's own console, unlike ServerCommand.
-        cell_t N_ServerCommandEx(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ServerCommandEx(IPluginContext* pCtx, const cell_t* pParams)
         {
             char line[1024];
-            if (!FormatParams(ctx, params, 3, line, sizeof(line)))
+            if (!FormatParams(pCtx, pParams, 3, line, sizeof(line)))
                 return 0;
 
             CCommand args;
@@ -157,13 +157,13 @@ namespace sourcepawn
             size_t written = 0;
             if (args.ArgC() < 1)
             {
-                ctx->StringToLocalUTF8(params[1], params[2], "", &written);
+                pCtx->StringToLocalUTF8(pParams[1], pParams[2], "", &written);
                 return 0;
             }
 
             const ConCommandRef command(args[0], true);
             if (!command.IsValidRef())
-                return ctx->ThrowNativeError("No such console command: \"%s\"", args[0]);
+                return pCtx->ThrowNativeError("No such console command: \"%s\"", args[0]);
 
             EnsureRegistered();
 
@@ -173,12 +173,12 @@ namespace sourcepawn
             std::string* outer = g_capture;
             const size_t outerLimit = g_captureLimit;
             g_capture = &output;
-            g_captureLimit = static_cast<size_t>(params[2] > 0 ? params[2] : 0);
+            g_captureLimit = static_cast<size_t>(pParams[2] > 0 ? pParams[2] : 0);
             g_pCVar->DispatchConCommand(command, context, args);
             g_capture = outer;
             g_captureLimit = outerLimit;
 
-            ctx->StringToLocalUTF8(params[1], params[2], output.c_str(), &written);
+            pCtx->StringToLocalUTF8(pParams[1], pParams[2], output.c_str(), &written);
             return static_cast<cell_t>(written);
         }
 
@@ -195,9 +195,9 @@ namespace sourcepawn
         return g_consoleNatives;
     }
 
-    void ForgetConsoleListeners(PluginId id)
+    void ForgetConsoleListeners(PluginId nId)
     {
-        std::erase_if(g_listeners, [id](const ConsoleListener& l) { return l.owner == id; });
+        std::erase_if(g_listeners, [nId](const ConsoleListener& l) { return l.owner == nId; });
     }
 
     void ShutdownConsoleListeners()

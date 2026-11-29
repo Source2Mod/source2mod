@@ -64,9 +64,9 @@ namespace sourcepawn
 {
     namespace
     {
-        PluginId CallerId(IPluginContext* ctx)
+        PluginId CallerId(IPluginContext* pCtx)
         {
-            ScriptPlugin* plugin = ScriptPlugin::FromContext(ctx);
+            ScriptPlugin* plugin = ScriptPlugin::FromContext(pCtx);
             return plugin ? plugin->Id() : 0;
         }
 
@@ -91,10 +91,10 @@ namespace sourcepawn
             cell_t context;
             cell_t args;
 
-            CommandCall(const Source2ModCommandContext& c, const Source2ModCommandArgs& a, PluginId owner)
+            CommandCall(const Source2ModCommandContext& c, const Source2ModCommandArgs& a, PluginId nOwner)
             {
-                context = Handles().Create(ContextType(), const_cast<Source2ModCommandContext*>(&c), owner);
-                args = Handles().Create(ArgsType(), const_cast<Source2ModCommandArgs*>(&a), owner);
+                context = Handles().Create(ContextType(), const_cast<Source2ModCommandContext*>(&c), nOwner);
+                args = Handles().Create(ArgsType(), const_cast<Source2ModCommandArgs*>(&a), nOwner);
             }
 
             ~CommandCall()
@@ -104,153 +104,153 @@ namespace sourcepawn
             }
         };
 
-        const Source2ModCommandContext* ContextOf(IPluginContext* ctx, cell_t handle)
+        const Source2ModCommandContext* ContextOf(IPluginContext* pCtx, cell_t nHandle)
         {
-            return static_cast<const Source2ModCommandContext*>(ReadHandle(ctx, handle, ContextType()));
+            return static_cast<const Source2ModCommandContext*>(ReadHandle(pCtx, nHandle, ContextType()));
         }
 
-        const Source2ModCommandArgs* ArgsOf(IPluginContext* ctx, cell_t handle)
+        const Source2ModCommandArgs* ArgsOf(IPluginContext* pCtx, cell_t nHandle)
         {
-            return static_cast<const Source2ModCommandArgs*>(ReadHandle(ctx, handle, ArgsType()));
+            return static_cast<const Source2ModCommandArgs*>(ReadHandle(pCtx, nHandle, ArgsType()));
         }
 
-        ChatHandler MakeChatHandler(IPluginFunction* fn, PluginId owner)
+        ChatHandler MakeChatHandler(IPluginFunction* pFn, PluginId nOwner)
         {
-            return ChatHandler([fn, owner](const Source2ModCommandContext& c, const Source2ModCommandArgs& a, bool post)
+            return ChatHandler([pFn, nOwner](const Source2ModCommandContext& c, const Source2ModCommandArgs& a, bool bPost)
             {
-                CommandCall call(c, a, owner);
+                CommandCall call(c, a, nOwner);
                 sp::CallArgs args;
                 args.PushCell(call.context);
                 args.PushCell(call.args);
-                args.PushCell(post ? 1 : 0);
-                Invoke(fn, args);
+                args.PushCell(bPost ? 1 : 0);
+                Invoke(pFn, args);
             });
         }
 
-        const char* Permission(IPluginContext* ctx, cell_t addr)
+        const char* Permission(IPluginContext* pCtx, cell_t nAddr)
         {
-            const char* p = LocalString(ctx, addr);
+            const char* p = LocalString(pCtx, nAddr);
             return *p ? p : nullptr;
         }
 
-        IPluginFunction* Function(IPluginContext* ctx, cell_t id)
+        IPluginFunction* Function(IPluginContext* pCtx, cell_t nId)
         {
-            IPluginFunction* fn = ctx->GetFunctionById(static_cast<funcid_t>(id));
+            IPluginFunction* fn = pCtx->GetFunctionById(static_cast<funcid_t>(nId));
             if (!fn)
-                ctx->ThrowNativeError("Invalid function id (%X)", id);
+                pCtx->ThrowNativeError("Invalid function id (%X)", nId);
             return fn;
         }
 
         // RegisterConCommand(name, Source2ModChatHandler handler, permission = "")
-        cell_t N_RegisterConCommand(IPluginContext* ctx, const cell_t* params)
+        cell_t N_RegisterConCommand(IPluginContext* pCtx, const cell_t* pParams)
         {
-            IPluginFunction* fn = Function(ctx, params[2]);
+            IPluginFunction* fn = Function(pCtx, pParams[2]);
             if (!fn)
                 return 0;
-            const PluginId owner = CallerId(ctx);
-            return static_cast<cell_t>(commands::commandsManager.RegisterConCommand(owner, LocalString(ctx, params[1]),
-                                                                                    MakeChatHandler(fn, owner), Permission(ctx, params[3])));
+            const PluginId owner = CallerId(pCtx);
+            return static_cast<cell_t>(commands::commandsManager.RegisterConCommand(owner, LocalString(pCtx, pParams[1]),
+                                                                                    MakeChatHandler(fn, owner), Permission(pCtx, pParams[3])));
         }
 
-        cell_t N_RegisterChatListener(IPluginContext* ctx, const cell_t* params)
+        cell_t N_RegisterChatListener(IPluginContext* pCtx, const cell_t* pParams)
         {
-            IPluginFunction* fn = Function(ctx, params[2]);
+            IPluginFunction* fn = Function(pCtx, pParams[2]);
             if (!fn)
                 return 0;
-            const PluginId owner = CallerId(ctx);
-            return static_cast<cell_t>(commands::commandsManager.RegisterChatListener(owner, LocalString(ctx, params[1]),
-                                                                                      MakeChatHandler(fn, owner), Permission(ctx, params[3])));
+            const PluginId owner = CallerId(pCtx);
+            return static_cast<cell_t>(commands::commandsManager.RegisterChatListener(owner, LocalString(pCtx, pParams[1]),
+                                                                                      MakeChatHandler(fn, owner), Permission(pCtx, pParams[3])));
         }
 
         // HookConCommand(name, Source2ModCommandHandler handler, bool post)
-        cell_t N_HookConCommand(IPluginContext* ctx, const cell_t* params)
+        cell_t N_HookConCommand(IPluginContext* pCtx, const cell_t* pParams)
         {
-            IPluginFunction* fn = Function(ctx, params[2]);
+            IPluginFunction* fn = Function(pCtx, pParams[2]);
             if (!fn)
                 return 0;
-            const PluginId owner = CallerId(ctx);
-            CommandHandler handler([fn, owner](const Source2ModCommandContext& c, const Source2ModCommandArgs& a, bool post) -> Action
+            const PluginId owner = CallerId(pCtx);
+            CommandHandler handler([fn, owner](const Source2ModCommandContext& c, const Source2ModCommandArgs& a, bool bPost) -> Action
             {
                 CommandCall call(c, a, owner);
                 sp::CallArgs args;
                 args.PushCell(call.context);
                 args.PushCell(call.args);
-                args.PushCell(post ? 1 : 0);
+                args.PushCell(bPost ? 1 : 0);
                 cell_t res = 0;
                 Invoke(fn, args, &res);
                 return static_cast<Action>(std::clamp<cell_t>(res, 0, 2));
             });
-            return static_cast<cell_t>(commands::commandsManager.HookConCommand(owner, LocalString(ctx, params[1]), std::move(handler), params[3] != 0));
+            return static_cast<cell_t>(commands::commandsManager.HookConCommand(owner, LocalString(pCtx, pParams[1]), std::move(handler), pParams[3] != 0));
         }
 
-        cell_t N_Unregister(IPluginContext*, const cell_t* params)
+        cell_t N_Unregister(IPluginContext*, const cell_t* pParams)
         {
-            return static_cast<ISource2ModCommands&>(commands::commandsManager).UnregisterConCommand(static_cast<Source2ModCommandId>(params[1]));
+            return static_cast<ISource2ModCommands&>(commands::commandsManager).UnregisterConCommand(static_cast<Source2ModCommandId>(pParams[1]));
         }
 
         // ReplyToCommand(context, format, ...)
-        cell_t N_ReplyToCommand(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ReplyToCommand(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const Source2ModCommandContext* c = ContextOf(ctx, params[1]);
+            const Source2ModCommandContext* c = ContextOf(pCtx, pParams[1]);
             char msg[1024];
-            if (c && FormatParams(ctx, params, 2, msg, sizeof(msg)))
+            if (c && FormatParams(pCtx, pParams, 2, msg, sizeof(msg)))
                 commands::commandsManager.ReplyToCommand(*c, msg);
             return 0;
         }
 
-        cell_t N_CtxGetPlayerSlot(IPluginContext* ctx, const cell_t* params)
+        cell_t N_CtxGetPlayerSlot(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const Source2ModCommandContext* c = ContextOf(ctx, params[1]);
+            const Source2ModCommandContext* c = ContextOf(pCtx, pParams[1]);
             return c ? c->GetPlayerSlot().Get() : -1;
         }
 
-        cell_t N_CtxGetCommandTarget(IPluginContext* ctx, const cell_t* params)
+        cell_t N_CtxGetCommandTarget(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const Source2ModCommandContext* c = ContextOf(ctx, params[1]);
+            const Source2ModCommandContext* c = ContextOf(pCtx, pParams[1]);
             return c ? c->GetCommandTarget() : 0;
         }
 
-        cell_t N_CtxGetSource(IPluginContext* ctx, const cell_t* params)
+        cell_t N_CtxGetSource(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const Source2ModCommandContext* c = ContextOf(ctx, params[1]);
+            const Source2ModCommandContext* c = ContextOf(pCtx, pParams[1]);
             return c ? static_cast<cell_t>(c->GetSource()) : 0;
         }
 
-        cell_t N_CtxIsFromChat(IPluginContext* ctx, const cell_t* params)
+        cell_t N_CtxIsFromChat(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const Source2ModCommandContext* c = ContextOf(ctx, params[1]);
+            const Source2ModCommandContext* c = ContextOf(pCtx, pParams[1]);
             return c && c->IsFromChat();
         }
 
-        cell_t N_ArgsArgC(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ArgsArgC(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const Source2ModCommandArgs* a = ArgsOf(ctx, params[1]);
+            const Source2ModCommandArgs* a = ArgsOf(pCtx, pParams[1]);
             return a ? a->ArgC() : 0;
         }
 
-        cell_t ToBuffer(IPluginContext* ctx, cell_t addr, cell_t maxlen, const char* value)
+        cell_t ToBuffer(IPluginContext* pCtx, cell_t nAddr, cell_t nMaxlen, const char* pszValue)
         {
             size_t written = 0;
-            ctx->StringToLocalUTF8(addr, maxlen, value ? value : "", &written);
+            pCtx->StringToLocalUTF8(nAddr, nMaxlen, pszValue ? pszValue : "", &written);
             return static_cast<cell_t>(written);
         }
 
-        cell_t N_ArgsArg(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ArgsArg(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const Source2ModCommandArgs* a = ArgsOf(ctx, params[1]);
-            return a ? ToBuffer(ctx, params[3], params[4], a->Arg(params[2])) : 0;
+            const Source2ModCommandArgs* a = ArgsOf(pCtx, pParams[1]);
+            return a ? ToBuffer(pCtx, pParams[3], pParams[4], a->Arg(pParams[2])) : 0;
         }
 
-        cell_t N_ArgsArgS(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ArgsArgS(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const Source2ModCommandArgs* a = ArgsOf(ctx, params[1]);
-            return a ? ToBuffer(ctx, params[2], params[3], a->ArgS()) : 0;
+            const Source2ModCommandArgs* a = ArgsOf(pCtx, pParams[1]);
+            return a ? ToBuffer(pCtx, pParams[2], pParams[3], a->ArgS()) : 0;
         }
 
-        cell_t N_ArgsGetCommandString(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ArgsGetCommandString(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const Source2ModCommandArgs* a = ArgsOf(ctx, params[1]);
-            return a ? ToBuffer(ctx, params[2], params[3], a->GetCommandString()) : 0;
+            const Source2ModCommandArgs* a = ArgsOf(pCtx, pParams[1]);
+            return a ? ToBuffer(pCtx, pParams[2], pParams[3], a->GetCommandString()) : 0;
         }
 
         // ---- Source2ModCommandLine: text through the engine's tokenizer -----------
@@ -264,44 +264,44 @@ namespace sourcepawn
             return t;
         }
 
-        const CCommand* CommandLineOf(IPluginContext* ctx, cell_t handle)
+        const CCommand* CommandLineOf(IPluginContext* pCtx, cell_t nHandle)
         {
-            return static_cast<const CCommand*>(ReadHandle(ctx, handle, CommandLineType()));
+            return static_cast<const CCommand*>(ReadHandle(pCtx, nHandle, CommandLineType()));
         }
 
         // Source2ModCommandLine(text)
-        cell_t N_LineCreate(IPluginContext* ctx, const cell_t* params)
+        cell_t N_LineCreate(IPluginContext* pCtx, const cell_t* pParams)
         {
             auto* command = new CCommand();
-            command->Tokenize(LocalString(ctx, params[1]));
-            const cell_t handle = Handles().Create(CommandLineType(), command, CallerId(ctx));
+            command->Tokenize(LocalString(pCtx, pParams[1]));
+            const cell_t handle = Handles().Create(CommandLineType(), command, CallerId(pCtx));
             if (!handle)
                 delete command;
             return handle;
         }
 
-        cell_t N_LineArgC(IPluginContext* ctx, const cell_t* params)
+        cell_t N_LineArgC(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const CCommand* c = CommandLineOf(ctx, params[1]);
+            const CCommand* c = CommandLineOf(pCtx, pParams[1]);
             return c ? c->ArgC() : 0;
         }
 
-        cell_t N_LineArg(IPluginContext* ctx, const cell_t* params)
+        cell_t N_LineArg(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const CCommand* c = CommandLineOf(ctx, params[1]);
-            return c ? ToBuffer(ctx, params[3], params[4], c->Arg(params[2])) : 0;
+            const CCommand* c = CommandLineOf(pCtx, pParams[1]);
+            return c ? ToBuffer(pCtx, pParams[3], pParams[4], c->Arg(pParams[2])) : 0;
         }
 
-        cell_t N_LineArgS(IPluginContext* ctx, const cell_t* params)
+        cell_t N_LineArgS(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const CCommand* c = CommandLineOf(ctx, params[1]);
-            return c ? ToBuffer(ctx, params[2], params[3], c->ArgS()) : 0;
+            const CCommand* c = CommandLineOf(pCtx, pParams[1]);
+            return c ? ToBuffer(pCtx, pParams[2], pParams[3], c->ArgS()) : 0;
         }
 
-        cell_t N_LineGetCommandString(IPluginContext* ctx, const cell_t* params)
+        cell_t N_LineGetCommandString(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const CCommand* c = CommandLineOf(ctx, params[1]);
-            return c ? ToBuffer(ctx, params[2], params[3], c->GetCommandString()) : 0;
+            const CCommand* c = CommandLineOf(pCtx, pParams[1]);
+            return c ? ToBuffer(pCtx, pParams[2], pParams[3], c->GetCommandString()) : 0;
         }
 
         // IsCommand(name): Arg(0) is `name`, case-insensitively, as the engine
@@ -315,10 +315,10 @@ namespace sourcepawn
         // ---- what the engine knows of ConCommands (ICvar) --------------------------
 
         // ListNames(prefix, hidden) -> ArrayList of strings; the script closes it.
-        cell_t N_ListNames(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ListNames(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const std::string prefix = LocalString(ctx, params[1]);
-            const bool hidden = params[0] >= 2 && params[2];
+            const std::string prefix = LocalString(pCtx, pParams[1]);
+            const bool hidden = pParams[0] >= 2 && pParams[2];
             std::vector<std::string> names;
             if (g_pCVar)
             {
@@ -331,31 +331,31 @@ namespace sourcepawn
                         names.emplace_back(data->GetName());
                 }
             }
-            return FillStringList(ctx, 0, names, false, 64, CallerId(ctx));
+            return FillStringList(pCtx, 0, names, false, 64, CallerId(pCtx));
         }
 
         // Exists(name, hidden)
-        cell_t N_Exists(IPluginContext* ctx, const cell_t* params)
+        cell_t N_Exists(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const bool hidden = params[0] >= 2 && params[2];
-            return g_pCVar && g_pCVar->FindConCommand(LocalString(ctx, params[1]), hidden).IsValidRef();
+            const bool hidden = pParams[0] >= 2 && pParams[2];
+            return g_pCVar && g_pCVar->FindConCommand(LocalString(pCtx, pParams[1]), hidden).IsValidRef();
         }
 
         // GetInfo(name, help, maxlen, int flags[2])
-        cell_t N_GetInfo(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GetInfo(IPluginContext* pCtx, const cell_t* pParams)
         {
             cell_t* flags = nullptr;
-            if (ctx->LocalToPhysAddr(params[4], &flags) != SP_ERROR_NONE)
+            if (pCtx->LocalToPhysAddr(pParams[4], &flags) != SP_ERROR_NONE)
                 return 0;
             flags[0] = flags[1] = 0;
-            ToBuffer(ctx, params[2], params[3], "");
+            ToBuffer(pCtx, pParams[2], pParams[3], "");
             if (!g_pCVar)
                 return 0;
-            const ConCommandRef ref = g_pCVar->FindConCommand(LocalString(ctx, params[1]), true);
+            const ConCommandRef ref = g_pCVar->FindConCommand(LocalString(pCtx, pParams[1]), true);
             const ConCommandData* data = ref.IsValidRef() ? g_pCVar->GetConCommandData(ref) : nullptr;
             if (!data)
                 return 0;
-            ToBuffer(ctx, params[2], params[3], data->GetHelpText());
+            ToBuffer(pCtx, pParams[2], pParams[3], data->GetHelpText());
             flags[0] = static_cast<cell_t>(data->GetFlags() & 0xFFFFFFFFu);
             flags[1] = static_cast<cell_t>(data->GetFlags() >> 32);
             return 1;
@@ -390,14 +390,14 @@ namespace sourcepawn
         };
     }
 
-    cell_t LendCommandArgs(const Source2ModCommandArgs* args, PluginId owner)
+    cell_t LendCommandArgs(const Source2ModCommandArgs* pArgs, PluginId nOwner)
     {
-        return Handles().Create(ArgsType(), const_cast<Source2ModCommandArgs*>(args), owner);
+        return Handles().Create(ArgsType(), const_cast<Source2ModCommandArgs*>(pArgs), nOwner);
     }
 
-    cell_t LendCommandContext(const Source2ModCommandContext* context, PluginId owner)
+    cell_t LendCommandContext(const Source2ModCommandContext* pContext, PluginId nOwner)
     {
-        return Handles().Create(ContextType(), const_cast<Source2ModCommandContext*>(context), owner);
+        return Handles().Create(ContextType(), const_cast<Source2ModCommandContext*>(pContext), nOwner);
     }
 
     const sp_nativeinfo_t* GetCommandNatives()

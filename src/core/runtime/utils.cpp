@@ -74,12 +74,12 @@ namespace utils
             return tm;
         }
 
-        size_t FindIn(const std::string& text, const std::string& search, size_t from, bool caseSensitive)
+        size_t FindIn(const std::string& strText, const std::string& strSearch, size_t nFrom, bool bCaseSensitive)
         {
-            if (caseSensitive)
-                return text.find(search, from);
-            for (size_t i = from; i + search.size() <= text.size(); i++)
-                if (strncasecmp(text.c_str() + i, search.c_str(), search.size()) == 0)
+            if (bCaseSensitive)
+                return strText.find(strSearch, nFrom);
+            for (size_t i = nFrom; i + strSearch.size() <= strText.size(); i++)
+                if (strncasecmp(strText.c_str() + i, strSearch.c_str(), strSearch.size()) == 0)
                     return i;
             return std::string::npos;
         }
@@ -105,17 +105,17 @@ namespace utils
         /// MULTILINE without std::regex::multiline: an unescaped $ outside a
         /// class becomes "before a line break or at the end" (a lookahead).
         /// ^ is handled by Regex::Search, which starts a search at each line.
-        std::string LineEnds(const std::string& pattern)
+        std::string LineEnds(const std::string& strPattern)
         {
             std::string out;
             bool inClass = false;
-            for (size_t i = 0; i < pattern.size(); i++)
+            for (size_t i = 0; i < strPattern.size(); i++)
             {
-                const char c = pattern[i];
-                if (c == '\\' && i + 1 < pattern.size())
+                const char c = strPattern[i];
+                if (c == '\\' && i + 1 < strPattern.size())
                 {
                     out += c;
-                    out += pattern[++i];
+                    out += strPattern[++i];
                     continue;
                 }
                 if (c == '[')
@@ -128,17 +128,17 @@ namespace utils
         }
 
         /// DOTALL: an unescaped . outside a class matches newlines too.
-        std::string DotAll(const std::string& pattern)
+        std::string DotAll(const std::string& strPattern)
         {
             std::string out;
             bool inClass = false;
-            for (size_t i = 0; i < pattern.size(); i++)
+            for (size_t i = 0; i < strPattern.size(); i++)
             {
-                const char c = pattern[i];
-                if (c == '\\' && i + 1 < pattern.size())
+                const char c = strPattern[i];
+                if (c == '\\' && i + 1 < strPattern.size())
                 {
                     out += c;
-                    out += pattern[++i];
+                    out += strPattern[++i];
                     continue;
                 }
                 if (c == '[')
@@ -249,34 +249,34 @@ namespace utils
 
     // ---- regex ----------------------------------------------------------------------
 
-    bool Regex::Search(const std::string& subject, size_t from, std::smatch& m, size_t& base) const
+    bool Regex::Search(const std::string& strSubject, size_t nFrom, std::smatch& m, size_t& nBase) const
     {
-        const auto flagsAt = [](size_t pos)
+        const auto flagsAt = [](size_t nPos)
         {
             // ^ and \b see the character before the range unless it is the start.
-            return pos > 0 ? std::regex_constants::match_prev_avail : std::regex_constants::match_default;
+            return nPos > 0 ? std::regex_constants::match_prev_avail : std::regex_constants::match_default;
         };
 
         if (!m_lineAnchors)
         {
-            base = from;
-            return std::regex_search(subject.begin() + from, subject.end(), m, m_re, flagsAt(from));
+            nBase = nFrom;
+            return std::regex_search(strSubject.begin() + nFrom, strSubject.end(), m, m_re, flagsAt(nFrom));
         }
 
         // A search started at a line's start lets ^ match there (no prev_avail),
         // and a match that begins on that line is the leftmost one there is.
         // One that begins on a later line is found again, correctly anchored,
         // by the search started at that line.
-        size_t pos = from;
+        size_t pos = nFrom;
         while (true)
         {
-            const bool lineStart = pos == 0 || subject[pos - 1] == '\n';
+            const bool lineStart = pos == 0 || strSubject[pos - 1] == '\n';
             const auto flags = lineStart ? std::regex_constants::match_default : std::regex_constants::match_prev_avail;
-            const bool found = std::regex_search(subject.begin() + pos, subject.end(), m, m_re, flags);
-            const size_t newline = subject.find('\n', pos);
+            const bool found = std::regex_search(strSubject.begin() + pos, strSubject.end(), m, m_re, flags);
+            const size_t newline = strSubject.find('\n', pos);
             if (found && (newline == std::string::npos || pos + m.position(0) <= newline))
             {
-                base = pos;
+                nBase = pos;
                 return true;
             }
             // Nothing that begins on this line: a ^ match may still begin on the next.
@@ -286,26 +286,26 @@ namespace utils
         }
     }
 
-    void Regex::Keep(const std::smatch& m, size_t base)
+    void Regex::Keep(const std::smatch& m, size_t nBase)
     {
         Found f;
         for (const auto& sub : m)
             f.groups.push_back(sub.str());
-        f.end = base + m.position(0) + m.length(0);
+        f.end = nBase + m.position(0) + m.length(0);
         m_matches.push_back(std::move(f));
     }
 
-    int Regex::Match(const char* text, size_t offset)
+    int Regex::Match(const char* pszText, size_t nOffset)
     {
         m_matches.clear();
-        const std::string subject = text ? text : "";
-        if (offset > subject.size())
+        const std::string subject = pszText ? pszText : "";
+        if (nOffset > subject.size())
             return 0;
         std::smatch m;
         size_t base = 0;
         try
         {
-            if (!Search(subject, offset, m, base))
+            if (!Search(subject, nOffset, m, base))
                 return 0;
         }
         catch (...)   // error_complexity / error_stack on a pathological text
@@ -316,10 +316,10 @@ namespace utils
         return static_cast<int>(m.size());
     }
 
-    int Regex::MatchAll(const char* text)
+    int Regex::MatchAll(const char* pszText)
     {
         m_matches.clear();
-        const std::string subject = text ? text : "";
+        const std::string subject = pszText ? pszText : "";
         try
         {
             size_t pos = 0;
@@ -341,31 +341,31 @@ namespace utils
         return static_cast<int>(m_matches.size());
     }
 
-    int Regex::CaptureCount(int match)
+    int Regex::CaptureCount(int nMatch)
     {
-        return match >= 0 && match < static_cast<int>(m_matches.size()) ? static_cast<int>(m_matches[match].groups.size()) : 0;
+        return nMatch >= 0 && nMatch < static_cast<int>(m_matches.size()) ? static_cast<int>(m_matches[nMatch].groups.size()) : 0;
     }
 
-    const char* Regex::GetSubString(int index, int match)
+    const char* Regex::GetSubString(int nIndex, int nMatch)
     {
-        if (match < 0 || match >= static_cast<int>(m_matches.size()))
+        if (nMatch < 0 || nMatch >= static_cast<int>(m_matches.size()))
             return nullptr;
-        const auto& g = m_matches[match].groups;
-        return index >= 0 && index < static_cast<int>(g.size()) ? g[index].c_str() : nullptr;
+        const auto& g = m_matches[nMatch].groups;
+        return nIndex >= 0 && nIndex < static_cast<int>(g.size()) ? g[nIndex].c_str() : nullptr;
     }
 
-    size_t Regex::MatchEnd(int match)
+    size_t Regex::MatchEnd(int nMatch)
     {
-        return match >= 0 && match < static_cast<int>(m_matches.size()) ? m_matches[match].end : 0;
+        return nMatch >= 0 && nMatch < static_cast<int>(m_matches.size()) ? m_matches[nMatch].end : 0;
     }
 
     // ---- text -----------------------------------------------------------------------
 
-    std::vector<std::string> UtilsManager::Explode(const char* text, const char* separator, int maxParts)
+    std::vector<std::string> UtilsManager::Explode(const char* pszText, const char* pszSeparator, int nMaxParts)
     {
         std::vector<std::string> parts;
-        const std::string s = text ? text : "";
-        const std::string sep = separator ? separator : "";
+        const std::string s = pszText ? pszText : "";
+        const std::string sep = pszSeparator ? pszSeparator : "";
         if (sep.empty())
         {
             parts.push_back(s);
@@ -374,7 +374,7 @@ namespace utils
         size_t from = 0;
         while (true)
         {
-            if (maxParts > 0 && static_cast<int>(parts.size()) == maxParts - 1)
+            if (nMaxParts > 0 && static_cast<int>(parts.size()) == nMaxParts - 1)
                 break;
             const size_t at = s.find(sep, from);
             if (at == std::string::npos)
@@ -386,38 +386,38 @@ namespace utils
         return parts;
     }
 
-    std::string UtilsManager::Implode(const std::vector<std::string>& parts, const char* separator)
+    std::string UtilsManager::Implode(const std::vector<std::string>& parts, const char* pszSeparator)
     {
         std::string out;
         for (size_t i = 0; i < parts.size(); i++)
         {
             if (i)
-                out += separator ? separator : "";
+                out += pszSeparator ? pszSeparator : "";
             out += parts[i];
         }
         return out;
     }
 
-    int UtilsManager::Replace(std::string& text, const char* search, const char* replace, bool caseSensitive)
+    int UtilsManager::Replace(std::string& strText, const char* pszSearch, const char* pszReplace, bool bCaseSensitive)
     {
-        const std::string what = search ? search : "";
-        const std::string with = replace ? replace : "";
+        const std::string what = pszSearch ? pszSearch : "";
+        const std::string with = pszReplace ? pszReplace : "";
         if (what.empty())
             return 0;
         int count = 0;
         size_t pos = 0;
-        while ((pos = FindIn(text, what, pos, caseSensitive)) != std::string::npos)
+        while ((pos = FindIn(strText, what, pos, bCaseSensitive)) != std::string::npos)
         {
-            text.replace(pos, what.size(), with);
+            strText.replace(pos, what.size(), with);
             pos += with.size();
             ++count;
         }
         return count;
     }
 
-    std::string UtilsManager::Trim(const char* text)
+    std::string UtilsManager::Trim(const char* pszText)
     {
-        std::string s = text ? text : "";
+        std::string s = pszText ? pszText : "";
         size_t start = 0, end = s.size();
         while (start < end && IsSpace(s[start]))
             ++start;
@@ -426,17 +426,17 @@ namespace utils
         return s.substr(start, end - start);
     }
 
-    int UtilsManager::Find(const char* text, const char* search, bool caseSensitive)
+    int UtilsManager::Find(const char* pszText, const char* pszSearch, bool bCaseSensitive)
     {
-        const size_t at = FindIn(text ? text : "", search ? search : "", 0, caseSensitive);
+        const size_t at = FindIn(pszText ? pszText : "", pszSearch ? pszSearch : "", 0, bCaseSensitive);
         return at == std::string::npos ? -1 : static_cast<int>(at);
     }
 
-    bool UtilsManager::StrEqual(const char* a, const char* b, bool caseSensitive)
+    bool UtilsManager::StrEqual(const char* a, const char* b, bool bCaseSensitive)
     {
         a = a ? a : "";
         b = b ? b : "";
-        return caseSensitive ? std::strcmp(a, b) == 0 : strcasecmp(a, b) == 0;
+        return bCaseSensitive ? std::strcmp(a, b) == 0 : strcasecmp(a, b) == 0;
     }
 
     // ---- time -----------------------------------------------------------------------
@@ -446,19 +446,19 @@ namespace utils
         return static_cast<int64_t>(std::time(nullptr));
     }
 
-    std::string UtilsManager::FormatTime(const char* format, int64_t stamp)
+    std::string UtilsManager::FormatTime(const char* pszFormat, int64_t nStamp)
     {
-        const std::tm tm = LocalTime(stamp < 0 ? std::time(nullptr) : static_cast<std::time_t>(stamp));
+        const std::tm tm = LocalTime(nStamp < 0 ? std::time(nullptr) : static_cast<std::time_t>(nStamp));
         char buf[512];
-        const size_t n = std::strftime(buf, sizeof(buf), format ? format : "", &tm);
+        const size_t n = std::strftime(buf, sizeof(buf), pszFormat ? pszFormat : "", &tm);
         return std::string(buf, n);
     }
 
-    int64_t UtilsManager::ParseTime(const char* text, const char* format)
+    int64_t UtilsManager::ParseTime(const char* pszText, const char* pszFormat)
     {
         std::tm tm{};
-        std::istringstream in(text ? text : "");
-        in >> std::get_time(&tm, format ? format : "");
+        std::istringstream in(pszText ? pszText : "");
+        in >> std::get_time(&tm, pszFormat ? pszFormat : "");
         if (in.fail() || in.peek() != EOF)
             return -1;
         tm.tm_isdst = -1;
@@ -472,22 +472,22 @@ namespace utils
 
     // ---- regex ----------------------------------------------------------------------
 
-    ISource2ModRegex* UtilsManager::CompileRegex(const char* pattern, int flags, std::string* error)
+    ISource2ModRegex* UtilsManager::CompileRegex(const char* pszPattern, int nFlags, std::string* pError)
     {
-        std::string p = pattern ? pattern : "";
+        std::string p = pszPattern ? pszPattern : "";
         auto syntax = std::regex::ECMAScript;
-        if (flags & SOURCE2MOD_REGEX_CASELESS)
+        if (nFlags & SOURCE2MOD_REGEX_CASELESS)
             syntax |= std::regex::icase;
-        if (flags & SOURCE2MOD_REGEX_MULTILINE)
+        if (nFlags & SOURCE2MOD_REGEX_MULTILINE)
             AddMultiline<std::regex>(syntax);
-        const bool lineAnchors = (flags & SOURCE2MOD_REGEX_MULTILINE) && !HasMultiline<std::regex>::value;
+        const bool lineAnchors = (nFlags & SOURCE2MOD_REGEX_MULTILINE) && !HasMultiline<std::regex>::value;
         if (const std::string problem = CheckPattern(p); !problem.empty())
         {
-            if (error)
-                *error = problem;
+            if (pError)
+                *pError = problem;
             return nullptr;
         }
-        if (flags & SOURCE2MOD_REGEX_DOTALL)
+        if (nFlags & SOURCE2MOD_REGEX_DOTALL)
             p = DotAll(p);
         if (lineAnchors)
             p = LineEnds(p);
@@ -497,30 +497,30 @@ namespace utils
         }
         catch (const std::regex_error& e)
         {
-            if (error)
-                *error = e.what();
+            if (pError)
+                *pError = e.what();
             return nullptr;
         }
         catch (...)   // see CheckPattern: the typed catch may not match in the game
         {
-            if (error)
-                *error = "Invalid regular expression";
+            if (pError)
+                *pError = "Invalid regular expression";
             return nullptr;
         }
     }
 
     // ---- logging --------------------------------------------------------------------
 
-    bool UtilsManager::LogToFile(PluginId owner, const char* path, const char* message)
+    bool UtilsManager::LogToFile(PluginId nOwner, const char* pszPath, const char* pszMessage)
     {
         std::string line = FormatTime("L %m/%d/%Y - %H:%M:%S") + ": ";
-        if (owner)
+        if (nOwner)
         {
-            if (const char* file = pluginManager.NameOf(owner))
+            if (const char* file = pluginManager.NameOf(nOwner))
                 line += std::string("[") + file + "] ";
         }
-        line += message ? message : "";
+        line += pszMessage ? pszMessage : "";
         line += "\n";
-        return files::filesManager.WriteFile(path, line.data(), line.size(), true);
+        return files::filesManager.WriteFile(pszPath, line.data(), line.size(), true);
     }
 }

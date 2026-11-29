@@ -59,24 +59,24 @@ namespace sourcepawn
 {
     namespace
     {
-        PluginId CallerId(IPluginContext* ctx)
+        PluginId CallerId(IPluginContext* pCtx)
         {
-            ScriptPlugin* plugin = ScriptPlugin::FromContext(ctx);
+            ScriptPlugin* plugin = ScriptPlugin::FromContext(pCtx);
             return plugin ? plugin->Id() : 0;
         }
 
-        IPluginFunction* Function(IPluginContext* ctx, cell_t id)
+        IPluginFunction* Function(IPluginContext* pCtx, cell_t nId)
         {
-            IPluginFunction* fn = ctx->GetFunctionById(static_cast<funcid_t>(id));
+            IPluginFunction* fn = pCtx->GetFunctionById(static_cast<funcid_t>(nId));
             if (!fn)
-                ctx->ThrowNativeError("Invalid function id (%X)", id);
+                pCtx->ThrowNativeError("Invalid function id (%X)", nId);
             return fn;
         }
 
         template <typename T>
-        T* TypedEntityArg(IPluginContext* ctx, cell_t entity)
+        T* TypedEntityArg(IPluginContext* pCtx, cell_t nEntity)
         {
-            return static_cast<T*>(EntityArg(ctx, entity));
+            return static_cast<T*>(EntityArg(pCtx, nEntity));
         }
 
         // ---- Source2ModCustomHud -------------------------------------------------------
@@ -89,19 +89,19 @@ namespace sourcepawn
         std::map<Source2ModHookId, HudHook> g_hudHooks;
 
         // HookCustomHudClick(layout, handler)
-        cell_t N_HudHookCustomHudClick(IPluginContext* ctx, const cell_t* params)
+        cell_t N_HudHookCustomHudClick(IPluginContext* pCtx, const cell_t* pParams)
         {
-            auto* layout = TypedEntityArg<CCSCustomHudLayout>(ctx, params[1]);
-            IPluginFunction* fn = layout ? Function(ctx, params[2]) : nullptr;
+            auto* layout = TypedEntityArg<CCSCustomHudLayout>(pCtx, pParams[1]);
+            IPluginFunction* fn = layout ? Function(pCtx, pParams[2]) : nullptr;
             if (!fn)
                 return 0;
-            const PluginId owner = CallerId(ctx);
-            CustomHudClickHandler handler([fn](CCSPlayerController* player, CCSCustomHudLayout* l, const char* buttonId)
+            const PluginId owner = CallerId(pCtx);
+            CustomHudClickHandler handler([fn](CCSPlayerController* pPlayer, CCSCustomHudLayout* l, const char* pszButtonId)
             {
                 sp::CallArgs args;
-                args.PushCell(EntityCell(player));
+                args.PushCell(EntityCell(pPlayer));
                 args.PushCell(EntityCell(l));
-                args.PushString(buttonId ? buttonId : "");
+                args.PushString(pszButtonId ? pszButtonId : "");
                 Invoke(fn, args);
             });
             const Source2ModCustomHudHookId id = customhud::customHudManager.HookCustomHudClick(owner, layout, std::move(handler));
@@ -110,21 +110,21 @@ namespace sourcepawn
             return static_cast<cell_t>(id);
         }
 
-        cell_t N_HudUnhookCustomHudClick(IPluginContext* ctx, const cell_t* params)
+        cell_t N_HudUnhookCustomHudClick(IPluginContext* pCtx, const cell_t* pParams)
         {
-            auto it = g_hudHooks.find(params[1]);
-            if (it == g_hudHooks.end() || it->second.owner != CallerId(ctx))
+            auto it = g_hudHooks.find(pParams[1]);
+            if (it == g_hudHooks.end() || it->second.owner != CallerId(pCtx))
                 return 0;
             g_hudHooks.erase(it);
-            return customhud::customHudManager.UnhookCustomHudClickId(params[1]);
+            return customhud::customHudManager.UnhookCustomHudClickId(pParams[1]);
         }
 
-        cell_t N_HudUnhookCustomHudClickLayout(IPluginContext* ctx, const cell_t* params)
+        cell_t N_HudUnhookCustomHudClickLayout(IPluginContext* pCtx, const cell_t* pParams)
         {
-            auto* layout = TypedEntityArg<CCSCustomHudLayout>(ctx, params[1]);
+            auto* layout = TypedEntityArg<CCSCustomHudLayout>(pCtx, pParams[1]);
             if (!layout)
                 return 0;
-            const PluginId owner = CallerId(ctx);
+            const PluginId owner = CallerId(pCtx);
             const CEntityHandle handle = layout->GetRefEHandle();
             for (auto it = g_hudHooks.begin(); it != g_hudHooks.end();)
             {
@@ -147,12 +147,12 @@ namespace sourcepawn
         };
     }
 
-    void ForgetCustomHudHooks(PluginId id)
+    void ForgetCustomHudHooks(PluginId nId)
     {
         // The core has taken these down already (it unhooks by owner); only the
         // bookkeeping is left.
         for (auto it = g_hudHooks.begin(); it != g_hudHooks.end();)
-            it = it->second.owner == id ? g_hudHooks.erase(it) : std::next(it);
+            it = it->second.owner == nId ? g_hudHooks.erase(it) : std::next(it);
     }
 
     const sp_nativeinfo_t* GetCustomHudNatives()

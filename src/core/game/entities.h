@@ -54,8 +54,8 @@ namespace entities {
 
         CCSGameRules* GetGameRules() override;
         CBaseEntity* FindPickerEntity(CBasePlayerController* pPlayer, CCSGameRules* pGameRules = nullptr) override;
-        CBaseEntity* FindEntityByClassname(CEntityInstance* pStart, const char* name) override;
-        CBaseEntity* FindEntityByName(CEntityInstance* pStartEntity, const char* szName, CEntityInstance* pSearchingEntity = nullptr, CEntityInstance* pActivator = nullptr, CEntityInstance* pCaller = nullptr, IEntityFindFilter* pFilter = nullptr) override;
+        CBaseEntity* FindEntityByClassname(CEntityInstance* pStart, const char* pszName) override;
+        CBaseEntity* FindEntityByName(CEntityInstance* pStartEntity, const char* pszName, CEntityInstance* pSearchingEntity = nullptr, CEntityInstance* pActivator = nullptr, CEntityInstance* pCaller = nullptr, IEntityFindFilter* pFilter = nullptr) override;
 
         std::vector<CBaseEntity*> FindAllEntitiesByDesignerName(const char* pszDesignerName) override;
 
@@ -70,17 +70,17 @@ namespace entities {
         {
             AddEntityListener(PluginId(0), pListener, pszDesignerName, pEntity);
         }
-        void AddEntityListener(PluginId owner, IEntityListener* pListener, const char* pszDesignerName, CEntityInstance* pEntity);
+        void AddEntityListener(PluginId nOwner, IEntityListener* pListener, const char* pszDesignerName, CEntityInstance* pEntity);
         void RemoveEntityListener(IEntityListener* pListener) override;
 
         void AddEntityOutputListener(IEntityOutputListener* pListener, const char* pszDesignerName = nullptr, const char* pszOutput = nullptr, CEntityInstance* pEntity = nullptr) override
         {
             AddEntityOutputListener(PluginId(0), pListener, pszDesignerName, pszOutput, pEntity);
         }
-        void AddEntityOutputListener(PluginId owner, IEntityOutputListener* pListener, const char* pszDesignerName, const char* pszOutput, CEntityInstance* pEntity);
+        void AddEntityOutputListener(PluginId nOwner, IEntityOutputListener* pListener, const char* pszDesignerName, const char* pszOutput, CEntityInstance* pEntity);
         void RemoveEntityOutputListener(IEntityOutputListener* pListener) override;
 
-        void RemoveAllForPlugin(PluginId id) override;
+        void RemoveAllForPlugin(PluginId nId) override;
 
         // From the core's own entity listener and FireOutputInternal.
         void NotifyCreated(CEntityInstance* pEntity);
@@ -88,7 +88,7 @@ namespace entities {
         void NotifyDeleted(CEntityInstance* pEntity);
         void NotifyParentChanged(CEntityInstance* pEntity, CEntityInstance* pNewParent);
         bool HasOutputListeners() const { return !m_OutputListeners.empty(); }
-        Action NotifyOutput(CEntityInstance* pCaller, const char* pszOutput, CEntityInstance* pActivator, float flDelay, bool post);
+        Action NotifyOutput(CEntityInstance* pCaller, const char* pszOutput, CEntityInstance* pActivator, float flDelay, bool bPost);
 
     private:
         struct EntityListenerEntry

@@ -39,7 +39,7 @@ namespace features
 {
     FeaturesManager featuresManager;
 
-    Source2ModFeatureStatus FeaturesManager::NativeStatus(const char* name)
+    Source2ModFeatureStatus FeaturesManager::NativeStatus(const char* pszName)
     {
         // The core's table never changes after it is built.
         static const std::unordered_set<std::string> s_core = []
@@ -50,10 +50,10 @@ namespace features
             return names;
         }();
 
-        if (s_core.count(name))
+        if (s_core.count(pszName))
             return SOURCE2MOD_FEATURE_AVAILABLE;
 
-        switch (sourcepawn::pluginsys::NativeStatus(name))
+        switch (sourcepawn::pluginsys::NativeStatus(pszName))
         {
         case 1:  return SOURCE2MOD_FEATURE_AVAILABLE;
         case 0:  return SOURCE2MOD_FEATURE_UNAVAILABLE;
@@ -61,16 +61,16 @@ namespace features
         }
     }
 
-    Source2ModFeatureStatus FeaturesManager::CapabilityStatus(const char* name)
+    Source2ModFeatureStatus FeaturesManager::CapabilityStatus(const char* pszName)
     {
         bool available;
-        if (!strcmp(name, SOURCE2MOD_CAPABILITY_SOURCEPAWN))
+        if (!strcmp(pszName, SOURCE2MOD_CAPABILITY_SOURCEPAWN))
             available = true;
-        else if (!strcmp(name, SOURCE2MOD_CAPABILITY_GEOIP))
+        else if (!strcmp(pszName, SOURCE2MOD_CAPABILITY_GEOIP))
             available = geoip::geoIpManager.IsLoaded();
-        else if (!strcmp(name, SOURCE2MOD_CAPABILITY_CLIENTPREFS))
+        else if (!strcmp(pszName, SOURCE2MOD_CAPABILITY_CLIENTPREFS))
             available = cookies::cookiesManager.IsConnected();
-        else if (!strcmp(name, SOURCE2MOD_CAPABILITY_GAMESYSTEMS))
+        else if (!strcmp(pszName, SOURCE2MOD_CAPABILITY_GAMESYSTEMS))
             available = gamesystems::gameSystemsManager.IsAvailable();
         else
             return SOURCE2MOD_FEATURE_UNKNOWN;
@@ -78,44 +78,44 @@ namespace features
         return available ? SOURCE2MOD_FEATURE_AVAILABLE : SOURCE2MOD_FEATURE_UNAVAILABLE;
     }
 
-    Source2ModFeatureStatus FeaturesManager::GetFeatureStatus(Source2ModFeatureType type, const char* name)
+    Source2ModFeatureStatus FeaturesManager::GetFeatureStatus(Source2ModFeatureType eType, const char* pszName)
     {
-        if (!name || !*name)
+        if (!pszName || !*pszName)
             return SOURCE2MOD_FEATURE_UNKNOWN;
 
-        switch (type)
+        switch (eType)
         {
         case SOURCE2MOD_FEATURE_NATIVE:
-            return NativeStatus(name);
+            return NativeStatus(pszName);
         case SOURCE2MOD_FEATURE_CAPABILITY:
-            return CapabilityStatus(name);
+            return CapabilityStatus(pszName);
         case SOURCE2MOD_FEATURE_INTERFACE:
             // A name the factory does not know is as unknown as one that
             // never existed; there is no telling the two apart from here.
-            return PluginApi::IsInterfaceServed(name) ? SOURCE2MOD_FEATURE_AVAILABLE : SOURCE2MOD_FEATURE_UNKNOWN;
+            return PluginApi::IsInterfaceServed(pszName) ? SOURCE2MOD_FEATURE_AVAILABLE : SOURCE2MOD_FEATURE_UNKNOWN;
         case SOURCE2MOD_FEATURE_LIBRARY:
-            return sourcepawn::pluginsys::LibraryAvailable(name) ? SOURCE2MOD_FEATURE_AVAILABLE : SOURCE2MOD_FEATURE_UNKNOWN;
+            return sourcepawn::pluginsys::LibraryAvailable(pszName) ? SOURCE2MOD_FEATURE_AVAILABLE : SOURCE2MOD_FEATURE_UNKNOWN;
         }
         return SOURCE2MOD_FEATURE_UNKNOWN;
     }
 
-    bool FeaturesManager::IsNativeAvailable(const char* name)
+    bool FeaturesManager::IsNativeAvailable(const char* pszName)
     {
-        return GetFeatureStatus(SOURCE2MOD_FEATURE_NATIVE, name) == SOURCE2MOD_FEATURE_AVAILABLE;
+        return GetFeatureStatus(SOURCE2MOD_FEATURE_NATIVE, pszName) == SOURCE2MOD_FEATURE_AVAILABLE;
     }
 
-    bool FeaturesManager::IsInterfaceAvailable(const char* iface)
+    bool FeaturesManager::IsInterfaceAvailable(const char* pszIface)
     {
-        return GetFeatureStatus(SOURCE2MOD_FEATURE_INTERFACE, iface) == SOURCE2MOD_FEATURE_AVAILABLE;
+        return GetFeatureStatus(SOURCE2MOD_FEATURE_INTERFACE, pszIface) == SOURCE2MOD_FEATURE_AVAILABLE;
     }
 
-    bool FeaturesManager::IsLibraryAvailable(const char* name)
+    bool FeaturesManager::IsLibraryAvailable(const char* pszName)
     {
-        return GetFeatureStatus(SOURCE2MOD_FEATURE_LIBRARY, name) == SOURCE2MOD_FEATURE_AVAILABLE;
+        return GetFeatureStatus(SOURCE2MOD_FEATURE_LIBRARY, pszName) == SOURCE2MOD_FEATURE_AVAILABLE;
     }
 
-    bool FeaturesManager::HasCapability(const char* name)
+    bool FeaturesManager::HasCapability(const char* pszName)
     {
-        return GetFeatureStatus(SOURCE2MOD_FEATURE_CAPABILITY, name) == SOURCE2MOD_FEATURE_AVAILABLE;
+        return GetFeatureStatus(SOURCE2MOD_FEATURE_CAPABILITY, pszName) == SOURCE2MOD_FEATURE_AVAILABLE;
     }
 }

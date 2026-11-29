@@ -58,14 +58,14 @@ namespace transmit
 
     namespace
     {
-        bool IsValidIndex(int index)
+        bool IsValidIndex(int nIndex)
         {
-            return index > 0 && index < MAX_EDICTS;
+            return nIndex > 0 && nIndex < MAX_EDICTS;
         }
 
-        bool IsValidSlot(int slot)
+        bool IsValidSlot(int nSlot)
         {
-            return slot >= 0 && slot < ABSOLUTE_PLAYER_LIMIT;
+            return nSlot >= 0 && nSlot < ABSOLUTE_PLAYER_LIMIT;
         }
 
         int MaxClients()
@@ -77,16 +77,16 @@ namespace transmit
             return globals->maxClients < ABSOLUTE_PLAYER_LIMIT ? globals->maxClients : ABSOLUTE_PLAYER_LIMIT;
         }
 
-        int IndexOf(CEntityInstance* entity)
+        int IndexOf(CEntityInstance* pEntity)
         {
-            return entity ? entity->GetEntityIndex().Get() : -1;
+            return pEntity ? pEntity->GetEntityIndex().Get() : -1;
         }
 
         /// The player pawns are what a hooked controller stands for; hooking
         /// one directly would only fight that.
-        bool IsPawn(CEntityInstance* entity)
+        bool IsPawn(CEntityInstance* pEntity)
         {
-            const char* classname = entity->GetClassname();
+            const char* classname = pEntity->GetClassname();
             return classname && (!V_strcmp(classname, "player") || !V_strcmp(classname, "observer"));
         }
 
@@ -94,10 +94,10 @@ namespace transmit
         /// entities the client keeps a record of. Just clearing the first one
         /// makes the client forget the entity, and it then crashes with
         /// "missing client entity" when the entity is sent again.
-        void Block(CCheckTransmitInfo* info, int index)
+        void Block(CCheckTransmitInfo* pInfo, int nIndex)
         {
-            info->m_pTransmitEntity->Clear(index);
-            info->m_pNonTransmitEntity->Set(index);
+            pInfo->m_pTransmitEntity->Clear(nIndex);
+            pInfo->m_pNonTransmitEntity->Set(nIndex);
         }
     }
 
@@ -105,53 +105,53 @@ namespace transmit
     TransmitInfoView
     ========================= */
 
-    bool TransmitInfoView::IsTransmitting(int entityIndex) const
+    bool TransmitInfoView::IsTransmitting(int nEntityIndex) const
     {
-        return IsValidIndex(entityIndex) && m_pInfo->m_pTransmitEntity->IsBitSet(entityIndex);
+        return IsValidIndex(nEntityIndex) && m_pInfo->m_pTransmitEntity->IsBitSet(nEntityIndex);
     }
 
-    void TransmitInfoView::BlockTransmit(int entityIndex)
+    void TransmitInfoView::BlockTransmit(int nEntityIndex)
     {
-        if (IsValidIndex(entityIndex))
-            Block(m_pInfo, entityIndex);
+        if (IsValidIndex(nEntityIndex))
+            Block(m_pInfo, nEntityIndex);
     }
 
-    void TransmitInfoView::BlockTransmit(CEntityInstance* entity)
+    void TransmitInfoView::BlockTransmit(CEntityInstance* pEntity)
     {
-        BlockTransmit(IndexOf(entity));
+        BlockTransmit(IndexOf(pEntity));
     }
 
-    void TransmitInfoView::AllowTransmit(int entityIndex)
+    void TransmitInfoView::AllowTransmit(int nEntityIndex)
     {
-        if (IsValidIndex(entityIndex))
-            m_pInfo->m_pTransmitEntity->Set(entityIndex);
+        if (IsValidIndex(nEntityIndex))
+            m_pInfo->m_pTransmitEntity->Set(nEntityIndex);
     }
 
-    void TransmitInfoView::AllowTransmit(CEntityInstance* entity)
+    void TransmitInfoView::AllowTransmit(CEntityInstance* pEntity)
     {
-        AllowTransmit(IndexOf(entity));
+        AllowTransmit(IndexOf(pEntity));
     }
 
     /* =========================
     EntityHook
     ========================= */
 
-    void EntityHook::SetVisible(int slot, bool visible, int channel)
+    void EntityHook::SetVisible(int nSlot, bool bVisible, int nChannel)
     {
         uint8_t mask;
-        if (channel == TRANSMIT_CHANNEL_ALL)
+        if (nChannel == TRANSMIT_CHANNEL_ALL)
             mask = uint8_t((1u << TRANSMIT_MAX_CHANNELS) - 1);
         else
-            mask = uint8_t(1u << std::clamp(channel, 0, TRANSMIT_MAX_CHANNELS - 1));
+            mask = uint8_t(1u << std::clamp(nChannel, 0, TRANSMIT_MAX_CHANNELS - 1));
 
-        if (visible)
+        if (bVisible)
         {
-            hidden[slot] &= uint8_t(~mask);
-            shown[slot] = true;
+            hidden[nSlot] &= uint8_t(~mask);
+            shown[nSlot] = true;
         }
         else
         {
-            hidden[slot] |= mask;
+            hidden[nSlot] |= mask;
         }
     }
 
@@ -159,34 +159,34 @@ namespace transmit
     Lookup
     ========================= */
 
-    EntityHook* TransmitManager::FindByIndex(int index)
+    EntityHook* TransmitManager::FindByIndex(int nIndex)
     {
-        if (!IsValidIndex(index))
+        if (!IsValidIndex(nIndex))
             return nullptr;
 
-        EntityHook* hook = m_hooks[index].get();
+        EntityHook* hook = m_hooks[nIndex].get();
         if (!hook)
             return nullptr;
 
         // The entity the hook was made for may be gone and its index handed
         // to another one. Compare the handle rather than trust the index.
         CGameEntitySystem* pEntitySystem = pluginApi.GetEntitySystem();
-        CEntityInstance* live = pEntitySystem ? pEntitySystem->GetEntityInstance(CEntityIndex(index)) : nullptr;
+        CEntityInstance* live = pEntitySystem ? pEntitySystem->GetEntityInstance(CEntityIndex(nIndex)) : nullptr;
         if (!live || live->GetRefEHandle() != hook->handle)
         {
-            m_hooks[index].reset();
+            m_hooks[nIndex].reset();
             return nullptr;
         }
 
         return hook;
     }
 
-    EntityHook* TransmitManager::Find(CEntityInstance* entity)
+    EntityHook* TransmitManager::Find(CEntityInstance* pEntity)
     {
-        if (!entity)
+        if (!pEntity)
             return nullptr;
 
-        const int index = IndexOf(entity);
+        const int index = IndexOf(pEntity);
         if (!IsValidIndex(index))
             return nullptr;
 
@@ -194,7 +194,7 @@ namespace transmit
         if (!hook)
             return nullptr;
 
-        if (hook->handle != entity->GetRefEHandle())
+        if (hook->handle != pEntity->GetRefEHandle())
         {
             m_hooks[index].reset();
             return nullptr;
@@ -207,7 +207,7 @@ namespace transmit
     Hooking entities
     ========================= */
 
-    bool TransmitManager::HookEntity(PluginId owner, CEntityInstance* entity, bool defaultVisible)
+    bool TransmitManager::HookEntity(PluginId nOwner, CEntityInstance* entity, bool bDefaultVisible)
     {
         if (!entity)
             return false;
@@ -232,101 +232,101 @@ namespace transmit
         }
 
         auto hook = std::make_unique<EntityHook>();
-        hook->owner = owner;
+        hook->owner = nOwner;
         hook->handle = entity->GetRefEHandle();
-        hook->defaultVisible = defaultVisible;
+        hook->defaultVisible = bDefaultVisible;
         m_hooks[index] = std::move(hook);
         return true;
     }
 
-    void TransmitManager::UnhookEntity(CEntityInstance* entity)
+    void TransmitManager::UnhookEntity(CEntityInstance* pEntity)
     {
-        if (Find(entity))
-            m_hooks[IndexOf(entity)].reset();
+        if (Find(pEntity))
+            m_hooks[IndexOf(pEntity)].reset();
     }
 
-    bool TransmitManager::IsEntityHooked(CEntityInstance* entity)
+    bool TransmitManager::IsEntityHooked(CEntityInstance* pEntity)
     {
-        return Find(entity) != nullptr;
+        return Find(pEntity) != nullptr;
     }
 
     /* =========================
     Visibility
     ========================= */
 
-    bool TransmitManager::SetVisible(CEntityInstance* entity, CPlayerSlot viewer, bool visible, int channel)
+    bool TransmitManager::SetVisible(CEntityInstance* pEntity, CPlayerSlot viewer, bool bVisible, int nChannel)
     {
-        EntityHook* hook = Find(entity);
+        EntityHook* hook = Find(pEntity);
         if (!hook || !IsValidSlot(viewer.Get()))
             return false;
 
-        hook->SetVisible(viewer.Get(), visible, channel);
+        hook->SetVisible(viewer.Get(), bVisible, nChannel);
         return true;
     }
 
-    bool TransmitManager::SetVisibleToAll(CEntityInstance* entity, bool visible, int channel)
+    bool TransmitManager::SetVisibleToAll(CEntityInstance* pEntity, bool bVisible, int nChannel)
     {
-        EntityHook* hook = Find(entity);
+        EntityHook* hook = Find(pEntity);
         if (!hook)
             return false;
 
         for (int slot = 0; slot < ABSOLUTE_PLAYER_LIMIT; slot++)
-            hook->SetVisible(slot, visible, channel);
+            hook->SetVisible(slot, bVisible, nChannel);
 
         return true;
     }
 
-    bool TransmitManager::IsVisible(CEntityInstance* entity, CPlayerSlot viewer)
+    bool TransmitManager::IsVisible(CEntityInstance* pEntity, CPlayerSlot viewer)
     {
-        EntityHook* hook = Find(entity);
+        EntityHook* hook = Find(pEntity);
         if (!hook)
             return true;
 
         return IsValidSlot(viewer.Get()) && hook->IsVisible(viewer.Get());
     }
 
-    bool TransmitManager::IsHiddenOnChannel(CEntityInstance* entity, CPlayerSlot viewer, int channel)
+    bool TransmitManager::IsHiddenOnChannel(CEntityInstance* pEntity, CPlayerSlot viewer, int nChannel)
     {
-        EntityHook* hook = Find(entity);
+        EntityHook* hook = Find(pEntity);
         if (!hook || !IsValidSlot(viewer.Get()))
             return false;
 
-        if (channel == TRANSMIT_CHANNEL_ALL)
+        if (nChannel == TRANSMIT_CHANNEL_ALL)
             return hook->hidden[viewer.Get()] != 0;
 
-        return (hook->hidden[viewer.Get()] >> std::clamp(channel, 0, TRANSMIT_MAX_CHANNELS - 1)) & 1;
+        return (hook->hidden[viewer.Get()] >> std::clamp(nChannel, 0, TRANSMIT_MAX_CHANNELS - 1)) & 1;
     }
 
-    bool TransmitManager::SetBlockAll(CEntityInstance* entity, bool block)
+    bool TransmitManager::SetBlockAll(CEntityInstance* pEntity, bool bBlock)
     {
-        EntityHook* hook = Find(entity);
+        EntityHook* hook = Find(pEntity);
         if (!hook)
             return false;
 
-        hook->blockAll = block;
+        hook->blockAll = bBlock;
         return true;
     }
 
-    bool TransmitManager::GetBlockAll(CEntityInstance* entity)
+    bool TransmitManager::GetBlockAll(CEntityInstance* pEntity)
     {
-        EntityHook* hook = Find(entity);
+        EntityHook* hook = Find(pEntity);
         return hook && hook->blockAll;
     }
 
-    bool TransmitManager::SetOwner(CEntityInstance* entity, CEntityInstance* owner)
+    bool TransmitManager::SetOwner(CEntityInstance* pEntity, CEntityInstance* pOwner)
     {
-        EntityHook* hook = Find(entity);
+        EntityHook* hook = Find(pEntity);
         if (!hook)
             return false;
 
-        const int ownerIndex = IndexOf(owner);
+        const int ownerIndex = IndexOf(pOwner);
         hook->ownerEntity = IsValidIndex(ownerIndex) ? ownerIndex : -1;
         return true;
     }
 
-    CEntityInstance* TransmitManager::GetOwner(CEntityInstance* entity)
+    CEntityInstance* TransmitManager::GetOwner(CEntityInstance* pEntity)
     {
-        EntityHook* hook = Find(entity);
+        EntityHook* hook = Find(pEntity);
         CGameEntitySystem* pEntitySystem = pluginApi.GetEntitySystem();
         if (!hook || hook->ownerEntity < 0 || !pEntitySystem)
             return nullptr;
@@ -350,35 +350,35 @@ namespace transmit
     Hooks
     ========================= */
 
-    Source2ModTransmitHookId TransmitManager::HookCheckTransmit(PluginId owner, CheckTransmitHook handler)
+    Source2ModTransmitHookId TransmitManager::HookCheckTransmit(PluginId nOwner, CheckTransmitHook handler)
     {
-        return m_checkHooks.Add(owner, std::move(handler));
+        return m_checkHooks.Add(nOwner, std::move(handler));
     }
 
-    bool TransmitManager::UnhookCheckTransmit(PluginId owner, const CheckTransmitHook& handler)
+    bool TransmitManager::UnhookCheckTransmit(PluginId nOwner, const CheckTransmitHook& handler)
     {
-        return m_checkHooks.RemoveHandler(owner, handler);
+        return m_checkHooks.RemoveHandler(nOwner, handler);
     }
 
-    bool TransmitManager::UnhookCheckTransmitId(Source2ModHookId id)
+    bool TransmitManager::UnhookCheckTransmitId(Source2ModHookId nId)
     {
-        return m_checkHooks.RemoveId(id);
+        return m_checkHooks.RemoveId(nId);
     }
 
     /* =========================
     CheckTransmit
     ========================= */
 
-    void TransmitManager::OnCheckTransmit(CCheckTransmitInfo** ppInfoList, int infoCount, const uint16_t* pEntityIndices, int nEntities)
+    void TransmitManager::OnCheckTransmit(CCheckTransmitInfo** ppInfoList, int nInfoCount, const uint16_t* pEntityIndices, int nEntities)
     {
-        if (infoCount <= 0)
+        if (nInfoCount <= 0)
             return;
 
         const int maxClients = MaxClients();
         CGameEntitySystem* pEntitySystem = pluginApi.GetEntitySystem();
         int viewCount = 0;
 
-        for (int i = 0; i < infoCount && viewCount < ABSOLUTE_PLAYER_LIMIT; i++)
+        for (int i = 0; i < nInfoCount && viewCount < ABSOLUTE_PLAYER_LIMIT; i++)
         {
             auto* info = reinterpret_cast<CCheckTransmitInfo*>(ppInfoList[i]);
             if (!info || !info->m_pTransmitEntity || !info->m_pNonTransmitEntity)
@@ -467,25 +467,25 @@ namespace transmit
         ResetViewer(slot);
     }
 
-    void TransmitManager::OnEntityDeleted(CEntityInstance* entity)
+    void TransmitManager::OnEntityDeleted(CEntityInstance* pEntity)
     {
-        const int index = IndexOf(entity);
+        const int index = IndexOf(pEntity);
         if (!IsValidIndex(index) || !m_hooks[index])
             return;
 
-        if (m_hooks[index]->handle == entity->GetRefEHandle())
+        if (m_hooks[index]->handle == pEntity->GetRefEHandle())
             m_hooks[index].reset();
     }
 
-    void TransmitManager::RemoveAllForPlugin(PluginId id)
+    void TransmitManager::RemoveAllForPlugin(PluginId nId)
     {
         for (auto& hook : m_hooks)
         {
-            if (hook && hook->owner == id)
+            if (hook && hook->owner == nId)
                 hook.reset();
         }
 
-        m_checkHooks.RemoveOwner(id);
+        m_checkHooks.RemoveOwner(nId);
     }
 
     void TransmitManager::Clear()

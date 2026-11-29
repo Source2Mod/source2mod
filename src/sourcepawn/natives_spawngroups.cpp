@@ -52,17 +52,17 @@ namespace sourcepawn
 {
     namespace
     {
-        PluginId CallerId(IPluginContext* ctx)
+        PluginId CallerId(IPluginContext* pCtx)
         {
-            ScriptPlugin* plugin = ScriptPlugin::FromContext(ctx);
+            ScriptPlugin* plugin = ScriptPlugin::FromContext(pCtx);
             return plugin ? plugin->Id() : 0;
         }
 
-        bool ReadVector(IPluginContext* ctx, cell_t addr, float out[3])
+        bool ReadVector(IPluginContext* pCtx, cell_t nAddr, float out[3])
         {
             cell_t* v;
-            ctx->LocalToPhysAddr(addr, &v);
-            if (v == ctx->GetNullRef(SP_NULL_VECTOR))
+            pCtx->LocalToPhysAddr(nAddr, &v);
+            if (v == pCtx->GetNullRef(SP_NULL_VECTOR))
                 return false;
             out[0] = sp_ctof(v[0]);
             out[1] = sp_ctof(v[1]);
@@ -71,78 +71,78 @@ namespace sourcepawn
         }
 
         // Load(worldName, origin, angles, flags, name, callback, data, localNameFixup)
-        cell_t N_Load(IPluginContext* ctx, const cell_t* params)
+        cell_t N_Load(IPluginContext* pCtx, const cell_t* pParams)
         {
             SpawnGroupLoadInfo info;
-            info.worldName = LocalString(ctx, params[1]);
+            info.worldName = LocalString(pCtx, pParams[1]);
             if (!info.worldName || !*info.worldName)
-                return ctx->ThrowNativeError("The world name is empty");
+                return pCtx->ThrowNativeError("The world name is empty");
 
             // A script built against the first version: Load(world, name, blockUntilLoaded).
-            if (params[0] == 3)
+            if (pParams[0] == 3)
             {
-                info.name = LocalString(ctx, params[2]);
-                info.flags = params[3] ? SPAWNGROUP_LOAD_BLOCK_UNTIL_LOADED : SPAWNGROUP_LOAD_NONE;
-                return static_cast<cell_t>(spawngroups::spawnGroupsManager.Load(CallerId(ctx), info));
+                info.name = LocalString(pCtx, pParams[2]);
+                info.flags = pParams[3] ? SPAWNGROUP_LOAD_BLOCK_UNTIL_LOADED : SPAWNGROUP_LOAD_NONE;
+                return static_cast<cell_t>(spawngroups::spawnGroupsManager.Load(CallerId(pCtx), info));
             }
 
             float v[3];
-            if (ReadVector(ctx, params[2], v))
+            if (ReadVector(pCtx, pParams[2], v))
                 info.origin = Vector(v[0], v[1], v[2]);
-            if (ReadVector(ctx, params[3], v))
+            if (ReadVector(pCtx, pParams[3], v))
                 info.angles = QAngle(v[0], v[1], v[2]);
-            info.flags = static_cast<uint32_t>(params[4]);
-            info.name = LocalString(ctx, params[5]);
-            info.localNameFixup = LocalString(ctx, params[8]);
+            info.flags = static_cast<uint32_t>(pParams[4]);
+            info.name = LocalString(pCtx, pParams[5]);
+            info.localNameFixup = LocalString(pCtx, pParams[8]);
 
             SpawnGroupCallback callback;
-            if (params[6] != -1)
+            if (pParams[6] != -1)
             {
-                IPluginFunction* fn = ctx->GetFunctionById(static_cast<funcid_t>(params[6]));
+                IPluginFunction* fn = pCtx->GetFunctionById(static_cast<funcid_t>(pParams[6]));
                 if (!fn)
-                    return ctx->ThrowNativeError("Invalid function id (%X)", params[6]);
-                const cell_t data = params[7];
-                callback = SpawnGroupCallback([fn, data](Source2ModSpawnGroup group, bool loaded)
+                    return pCtx->ThrowNativeError("Invalid function id (%X)", pParams[6]);
+                const cell_t data = pParams[7];
+                callback = SpawnGroupCallback([fn, data](Source2ModSpawnGroup nGroup, bool bLoaded)
                 {
                     sp::CallArgs args;
-                    args.PushCell(static_cast<cell_t>(group));
-                    args.PushCell(loaded);
+                    args.PushCell(static_cast<cell_t>(nGroup));
+                    args.PushCell(bLoaded);
                     args.PushCell(data);
                     Invoke(fn, args);
                 });
             }
 
-            return static_cast<cell_t>(spawngroups::spawnGroupsManager.Load(CallerId(ctx), info, std::move(callback)));
+            return static_cast<cell_t>(spawngroups::spawnGroupsManager.Load(CallerId(pCtx), info, std::move(callback)));
         }
 
-        cell_t N_Unload(IPluginContext*, const cell_t* params)
+        cell_t N_Unload(IPluginContext*, const cell_t* pParams)
         {
-            return spawngroups::spawnGroupsManager.Unload(static_cast<Source2ModSpawnGroup>(params[1]));
+            return spawngroups::spawnGroupsManager.Unload(static_cast<Source2ModSpawnGroup>(pParams[1]));
         }
 
-        cell_t N_FindByName(IPluginContext* ctx, const cell_t* params)
+        cell_t N_FindByName(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return static_cast<cell_t>(spawngroups::spawnGroupsManager.FindByName(LocalString(ctx, params[1])));
+            return static_cast<cell_t>(spawngroups::spawnGroupsManager.FindByName(LocalString(pCtx, pParams[1])));
         }
 
-        cell_t N_IsLoaded(IPluginContext*, const cell_t* params)
+        cell_t N_IsLoaded(IPluginContext*, const cell_t* pParams)
         {
-            return spawngroups::spawnGroupsManager.IsLoaded(static_cast<Source2ModSpawnGroup>(params[1]));
+            return spawngroups::spawnGroupsManager.IsLoaded(static_cast<Source2ModSpawnGroup>(pParams[1]));
         }
 
-        cell_t N_IsLoading(IPluginContext*, const cell_t* params)
+        cell_t N_IsLoading(IPluginContext*, const cell_t* pParams)
         {
-            return spawngroups::spawnGroupsManager.IsLoading(static_cast<Source2ModSpawnGroup>(params[1]));
+            return spawngroups::spawnGroupsManager.IsLoading(static_cast<Source2ModSpawnGroup>(pParams[1]));
         }
 
-        cell_t N_MakeActive(IPluginContext*, const cell_t* params)
+        cell_t N_MakeActive(IPluginContext*, const cell_t* pParams)
         {
-            return spawngroups::spawnGroupsManager.MakeActive(static_cast<Source2ModSpawnGroup>(params[1]));
+            return spawngroups::spawnGroupsManager.MakeActive(static_cast<Source2ModSpawnGroup>(pParams[1]));
         }
 
-        cell_t N_GetEntitySpawnGroup(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GetEntitySpawnGroup(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return static_cast<cell_t>(spawngroups::spawnGroupsManager.GetEntitySpawnGroup(EntityArg(ctx, params[1])));
+            return static_cast<cell_t>(spawngroups::spawnGroupsManager.GetEntitySpawnGroup(EntityArg(pCtx, pParams[1])));
         }
 
         const sp_nativeinfo_t g_spawnGroupNatives[] = {

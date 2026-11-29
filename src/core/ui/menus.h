@@ -53,21 +53,21 @@ namespace menus {
     class CenterHtmlMenuInstance : public IMenuInstance
     {
     public:
-        CenterHtmlMenuInstance(CCSPlayerController *player, CenterHtmlMenu *menu, uint64_t serial);
+        CenterHtmlMenuInstance(CCSPlayerController *pPlayer, CenterHtmlMenu *pMenu, uint64_t nSerial);
         ~CenterHtmlMenuInstance() override;
 
         void Display() override;
-        void OnKeyPress(CCSPlayerController* player, int key) override;
+        void OnKeyPress(CCSPlayerController* pPlayer, int nKey) override;
         void Close() override;
         void OnFrame() override;
-        void OnEnd(MenuEndReason reason) override;
+        void OnEnd(MenuEndReason eReason) override;
         /// Back to the root menu's first page.
         void Reset() override;
 
         /// The menu the player is looking at (the submenu they are in).
         IBaseMenu* Current() const { return path_.back().menu; }
         /// Whether @p menu is the root or on the submenu path.
-        bool Uses(const IMenu* menu) const;
+        bool Uses(const IMenu* pMenu) const;
         /// The keys the page last drawn does something with (bit = key):
         /// its numbered options, 7 Back, 8 Next, 9 Exit.
         uint32_t KeyMask() const override { return keyMask_; }
@@ -81,10 +81,10 @@ namespace menus {
 
         /// The options on the current page by index; text lines as -1 - index.
         /// False when a plugin callback closed the menu meanwhile.
-        bool PageItems(std::vector<int>& items, int& pages);
-        bool Enabled(const ChatMenuOption& option, bool& alive);
+        bool PageItems(std::vector<int>& items, int& nPages);
+        bool Enabled(const ChatMenuOption& option, bool& bAlive);
         /// Closes it (destroying this) with a reason for OnMenuEnd.
-        void End(MenuEndReason reason);
+        void End(MenuEndReason eReason);
 
         CenterHtmlMenu *chMenu_;
 
@@ -108,27 +108,27 @@ namespace menus {
         appsystem::SystemId GetSystemId() const override { return appsystem::SystemId::Menus; }
         void OnGameFrame(bool) override { Tick(); }
 
-        void OpenCenterHtmlMenu(CCSPlayerController *player, CenterHtmlMenu *menu) override { return OpenCenterHtmlMenu(PluginId(0), player, menu); }
-        void OpenCenterHtmlMenu(PluginId owner, CCSPlayerController *player, CenterHtmlMenu *menu);
-        IMenuInstance *GetActiveMenu(CCSPlayerController *player) override;
-        void CloseActiveMenu(CCSPlayerController *player) override;
-        void OnKeyPress(CCSPlayerController *player, int key) override;
-        void OpenMenu(CCSPlayerController* player, IMenuInstance* instance) override { return OpenMenu(PluginId(0), player, instance); }
-        void OpenMenuFor(ISource2ModPlugin* owner, CCSPlayerController* player, IMenuInstance* instance) override;
-        void OpenMenu(PluginId owner, CCSPlayerController* player, IMenuInstance* instance);
-        void CloseMenu(IMenu* menu) override;
-        bool IsMenuOpen(CCSPlayerController* player, IMenu* menu) override;
-        IMenu* GetOpenMenu(CCSPlayerController* player) override;
-        void SetKeyWeapons(CCSPlayerController* player, bool enabled) override;
-        bool GetKeyWeapons(CCSPlayerController* player) override;
+        void OpenCenterHtmlMenu(CCSPlayerController *pPlayer, CenterHtmlMenu *pMenu) override { return OpenCenterHtmlMenu(PluginId(0), pPlayer, pMenu); }
+        void OpenCenterHtmlMenu(PluginId nOwner, CCSPlayerController *pPlayer, CenterHtmlMenu *pMenu);
+        IMenuInstance *GetActiveMenu(CCSPlayerController *pPlayer) override;
+        void CloseActiveMenu(CCSPlayerController *pPlayer) override;
+        void OnKeyPress(CCSPlayerController *pPlayer, int nKey) override;
+        void OpenMenu(CCSPlayerController* pPlayer, IMenuInstance* pInstance) override { return OpenMenu(PluginId(0), pPlayer, pInstance); }
+        void OpenMenuFor(ISource2ModPlugin* pOwner, CCSPlayerController* pPlayer, IMenuInstance* pInstance) override;
+        void OpenMenu(PluginId nOwner, CCSPlayerController* pPlayer, IMenuInstance* pInstance);
+        void CloseMenu(IMenu* pMenu) override;
+        bool IsMenuOpen(CCSPlayerController* pPlayer, IMenu* pMenu) override;
+        IMenu* GetOpenMenu(CCSPlayerController* pPlayer) override;
+        void SetKeyWeapons(CCSPlayerController* pPlayer, bool bEnabled) override;
+        bool GetKeyWeapons(CCSPlayerController* pPlayer) override;
     public:
         /// The plugin whose menu the player has open, 0 for none.
-        PluginId OwnerOf(CCSPlayerController* player) const;
+        PluginId OwnerOf(CCSPlayerController* pPlayer) const;
 
         /// The keys the player's open menu does something with right now
         /// (bit = key, IMenuInstance::KeyMask), 0 for no menu or one that
         /// takes no keys.
-        uint32_t ActiveKeyMask(CCSPlayerController* player);
+        uint32_t ActiveKeyMask(CCSPlayerController* pPlayer);
 
         void Tick();
 
@@ -140,27 +140,27 @@ namespace menus {
         /// Closes whatever this plugin still has open. The menu object and the
         /// option handlers behind it live inside its library, so a menu left
         /// on someone's screen is a key press away from a closed library.
-        void RemoveAllForPlugin(PluginId id) override;
+        void RemoveAllForPlugin(PluginId nId) override;
 
         /// Whether the menu opened under this serial is still the one the
         /// player has open. An option handler can close its menu or open
         /// another one, which destroys the instance it was called from, and
         /// the next instance often gets the same address back from the
         /// allocator, so comparing pointers is not enough.
-        bool IsOpen(CCSPlayerController *player, uint64_t serial) const;
+        bool IsOpen(CCSPlayerController *pPlayer, uint64_t nSerial) const;
 
         /// Closes the player's menu: takes it out first, then tells it why
         /// (unless @p notify is false), then destroys it -- so whatever the
         /// plugin does in OnMenuEnd, opening another menu included, finds the
         /// bookkeeping already settled.
-        void CloseWith(int slot, MenuEndReason reason, bool notify = true);
+        void CloseWith(int nSlot, MenuEndReason eReason, bool bNotify = true);
 
     protected:
         /// An instance is freed through IMenuInstance::Destroy(), so one
         /// another library built (OpenMenu) is deleted where it was allocated.
         struct InstanceDeleter
         {
-            void operator()(IMenuInstance* instance) const { if (instance) instance->Destroy(); }
+            void operator()(IMenuInstance* pInstance) const { if (pInstance) pInstance->Destroy(); }
         };
 
         struct ActiveMenu
@@ -171,7 +171,7 @@ namespace menus {
         };
 
         /// Puts @p instance in as the player's menu, closing (Replaced) what was there.
-        void Install(PluginId owner, CCSPlayerController* player, IMenuInstance* instance, uint64_t serial);
+        void Install(PluginId nOwner, CCSPlayerController* pPlayer, IMenuInstance* pInstance, uint64_t nSerial);
 
         std::unordered_map<int, ActiveMenu> activeMenus;
         uint64_t nextSerial_ = 0;

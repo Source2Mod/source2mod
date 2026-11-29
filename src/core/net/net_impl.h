@@ -59,5 +59,5 @@ namespace net {
     /// against the system's CA store (the CA bundle on Linux, the ROOT store on
     /// Windows); without it any certificate is taken, for self-signed test
     /// servers. Built once each, on first use.
-    boost::asio::ssl::context& ClientTlsContext(bool verifyPeer);
+    boost::asio::ssl::context& ClientTlsContext(bool bVerifyPeer);
 }

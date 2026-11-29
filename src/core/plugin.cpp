@@ -85,14 +85,14 @@
 Source2ModCore g_Source2ModCore;
 PLUGIN_EXPOSE(PLUGIN_NAME, g_Source2ModCore);
 
-bool Source2ModCore::Load(PluginId id, ISmmAPI* ismm, char* error, size_t maxlen, bool late)
+bool Source2ModCore::Load(PluginId id, ISmmAPI* ismm, char* error, size_t maxlen, bool bLate)
 {
     PLUGIN_SAVEVARS();
     // PLUGIN_SAVEVARS() just fetched metamod's KHook; every source2mod plugin gets the
     // same engine through SOURCE2MOD_KHOOK_INTERFACE, so hooks placed anywhere on the
     // server can call through each other's originals.
 
-    if (late)
+    if (bLate)
     {
         g_SMAPI->Format(error, maxlen, "Late load is not supported");
         return false;
@@ -169,7 +169,7 @@ bool Source2ModCore::Load(PluginId id, ISmmAPI* ismm, char* error, size_t maxlen
     return true;
 }
 
-bool Source2ModCore::Unload(char* error, size_t maxlen)
+bool Source2ModCore::Unload(char* pszError, size_t nMaxlen)
 {
     pluginManager.StopFileWatcher();
 
@@ -199,25 +199,25 @@ void Source2ModCore::AllPluginsLoaded()
 // These two are IMetamodListener's, so the id is a Metamod plugin's -- they go
 // to Source2Mod's own OnMetamodPluginLoad/Unload, not to the callbacks that
 // report .smx plugins coming and going.
-void Source2ModCore::OnPluginLoad(PluginId id)
+void Source2ModCore::OnPluginLoad(PluginId nId)
 {
-    pluginManager.FireMetamodPluginLoaded(id);
+    pluginManager.FireMetamodPluginLoaded(nId);
 }
 
-void Source2ModCore::OnPluginUnload(PluginId id)
+void Source2ModCore::OnPluginUnload(PluginId nId)
 {
-    pluginManager.FireMetamodPluginUnloaded(id);
+    pluginManager.FireMetamodPluginUnloaded(nId);
 }
 
-void Source2ModCore::OnLevelInit(char const* pMapName, char const* pMapEntities, char const* pOldLevel,
-                              char const* pLandmarkName, bool loadGame, bool background)
+void Source2ModCore::OnLevelInit(char const* pszMapName, char const* pszMapEntities, char const* pszOldLevel,
+                              char const* pszLandmarkName, bool bLoadGame, bool bBackground)
 {
-    appsystem::LevelInit(pMapName);
+    appsystem::LevelInit(pszMapName);
 
-    pluginManager.OnLevelInit(pMapName, pMapEntities, pOldLevel, pLandmarkName, loadGame, background);
+    pluginManager.OnLevelInit(pszMapName, pszMapEntities, pszOldLevel, pszLandmarkName, bLoadGame, bBackground);
 }
 
-void* Source2ModCore::OnMetamodQuery(const char* iface, int* ret)
+void* Source2ModCore::OnMetamodQuery(const char* pszIface, int* pRet)
 {
     // Only what a source2mod plugin chose to expose through OnMetamodQuery, which
     // answers like OnSource2ModQuery unless the plugin says otherwise. The
@@ -227,15 +227,15 @@ void* Source2ModCore::OnMetamodQuery(const char* iface, int* ret)
     {
         for (auto* l : p->listeners)
         {
-            if (void* res = l->OnMetamodQuery(iface, ret))
+            if (void* res = l->OnMetamodQuery(pszIface, pRet))
             {
-                if (ret) *ret = META_IFACE_OK;
+                if (pRet) *pRet = META_IFACE_OK;
                 return res;
             }
         }
     }
 
-    if (ret) *ret = META_IFACE_FAILED;
+    if (pRet) *pRet = META_IFACE_FAILED;
     return nullptr;
 }
 

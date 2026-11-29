@@ -34,15 +34,15 @@ namespace features
     class FeaturesManager : public ISource2ModFeatures
     {
     public:
-        Source2ModFeatureStatus GetFeatureStatus(Source2ModFeatureType type, const char* name) override;
-        bool IsNativeAvailable(const char* name) override;
-        bool IsInterfaceAvailable(const char* iface) override;
-        bool IsLibraryAvailable(const char* name) override;
-        bool HasCapability(const char* name) override;
+        Source2ModFeatureStatus GetFeatureStatus(Source2ModFeatureType eType, const char* pszName) override;
+        bool IsNativeAvailable(const char* pszName) override;
+        bool IsInterfaceAvailable(const char* pszIface) override;
+        bool IsLibraryAvailable(const char* pszName) override;
+        bool HasCapability(const char* pszName) override;
 
     private:
-        Source2ModFeatureStatus NativeStatus(const char* name);
-        Source2ModFeatureStatus CapabilityStatus(const char* name);
+        Source2ModFeatureStatus NativeStatus(const char* pszName);
+        Source2ModFeatureStatus CapabilityStatus(const char* pszName);
     };
 
     extern FeaturesManager featuresManager;

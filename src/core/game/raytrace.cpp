@@ -158,7 +158,7 @@ namespace raytrace
         return TraceResult(&trace);
     }
 
-    uint64 RayTrace::PointContents(const Vector* const vTestPos, uint64 nContentsMask)
+    uint64 RayTrace::PointContents(const Vector* const pTestPos, uint64 nContentsMask)
     {
         if (!INavPhysicsInterface::Bind())
         {
@@ -166,10 +166,10 @@ namespace raytrace
             return 0;
         }
 
-        return INavPhysicsInterface::PointContents(vTestPos, nContentsMask);
+        return INavPhysicsInterface::PointContents(pTestPos, nContentsMask);
     }
 
-    bool RayTrace::CheckAreaOverlappingEntity(const CCSNavArea* const rArea, const CBaseEntity* const rEntity,
+    bool RayTrace::CheckAreaOverlappingEntity(const CCSNavArea* const pRArea, const CBaseEntity* const pREntity,
                                               bool bExtrudeHullHeight)
     {
         if (!INavPhysicsInterface::Bind())
@@ -179,10 +179,10 @@ namespace raytrace
         }
 
         // The engine vtable takes it untyped; the type is for the plugin side.
-        return INavPhysicsInterface::CheckAreaOverlappingEntity(rArea, rEntity, bExtrudeHullHeight);
+        return INavPhysicsInterface::CheckAreaOverlappingEntity(pRArea, pREntity, bExtrudeHullHeight);
     }
 
-    void RayTrace::GetEntityWorldSpaceAABB(const CBaseEntity* const rEntity, Vector* pMinsOut, Vector* pMaxsOut)
+    void RayTrace::GetEntityWorldSpaceAABB(const CBaseEntity* const pREntity, Vector* pMinsOut, Vector* pMaxsOut)
     {
         if (!INavPhysicsInterface::Bind())
         {
@@ -190,6 +190,6 @@ namespace raytrace
             return;
         }
 
-        INavPhysicsInterface::GetEntityWorldSpaceAABB(rEntity, pMinsOut, pMaxsOut);
+        INavPhysicsInterface::GetEntityWorldSpaceAABB(pREntity, pMinsOut, pMaxsOut);
     }
 }

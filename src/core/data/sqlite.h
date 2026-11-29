@@ -62,38 +62,38 @@ namespace mysql
 {
     /// The file an SQLite connection opens: absolute as given, else under
     /// addons/source2mod/data (made when missing).
-    std::string SqlitePath(const std::string& database);
+    std::string SqlitePath(const std::string& strDatabase);
 
     /// Opens the file; nullptr (and why) when it cannot be.
-    sqlite3* SqliteOpen(const OwnedConnectionInfo& info, std::string* error, unsigned int* errorCode);
+    sqlite3* SqliteOpen(const OwnedConnectionInfo& info, std::string* pError, unsigned int* pErrorCode);
 
     /// Runs every statement of @p sql, reading the rows of each into @p sets.
-    bool SqliteRun(sqlite3* db, const std::string& sql, std::vector<MySQLResultSet>* sets, unsigned int* insertId,
-                   unsigned int* affectedRows, std::string* error, unsigned int* errorCode);
+    bool SqliteRun(sqlite3* pDb, const std::string& strSql, std::vector<MySQLResultSet>* pSets, unsigned int* pInsertId,
+                   unsigned int* pAffectedRows, std::string* pError, unsigned int* pErrorCode);
 
     /// Serverless placeholders for SQLite: `?` a quoted value, `??` a quoted identifier.
-    bool SqliteFormatQuery(const std::string& query, const std::vector<std::string>& params, std::string* out, std::string* error);
+    bool SqliteFormatQuery(const std::string& strQuery, const std::vector<std::string>& params, std::string* pOut, std::string* pError);
 
     /// '' for every ' (what goes between single quotes).
-    std::string SqliteEscape(const char* text);
+    std::string SqliteEscape(const char* pszText);
 
     class SQLiteConnection : public ISource2ModSQLConnection
     {
     public:
-        SQLiteConnection(PluginId owner, const Source2ModSQLConnectionInfo& info);
+        SQLiteConnection(PluginId nOwner, const Source2ModSQLConnectionInfo& info);
         ~SQLiteConnection() override;
 
         PluginId Owner() const { return m_owner; }
 
         void Connect(Source2ModSQLConnectCallbackFunc callback) override;
-        void Query(char* query, Source2ModSQLQueryCallbackFunc callback) override;
-        void Query(const char* query, Source2ModSQLQueryCallbackFunc callback, ...) override;
+        void Query(char* pszQuery, Source2ModSQLQueryCallbackFunc callback) override;
+        void Query(const char* pszQuery, Source2ModSQLQueryCallbackFunc callback, ...) override;
         void ExecuteTransaction(Source2ModSQLTransaction txn, Source2ModSQLTransactionSuccessCallbackFunc success,
                                 Source2ModSQLTransactionFailureCallbackFunc failure) override;
         void Destroy() override;
         ESource2ModSQLDriver GetDriver() override { return SOURCE2MOD_SQL_DRIVER_SQLITE; }
-        std::string Escape(char* string) override { return SqliteEscape(string); }
-        std::string Escape(const char* string) override { return SqliteEscape(string); }
+        std::string Escape(char* pszString) override { return SqliteEscape(pszString); }
+        std::string Escape(const char* pszString) override { return SqliteEscape(pszString); }
 
         /// Callbacks of finished work, on the main thread.
         void RunFrame();

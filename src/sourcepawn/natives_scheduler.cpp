@@ -59,33 +59,33 @@ namespace sourcepawn
     {
         // ---- Source2ModTimer: the scheduler's Timer fields -------------------------
 
-        cell_t N_TimerInterval(IPluginContext* ctx, const cell_t* params)
+        cell_t N_TimerInterval(IPluginContext* pCtx, const cell_t* pParams)
         {
-            Timer* t = ScriptTimer(ctx, params[1]);
+            Timer* t = ScriptTimer(pCtx, pParams[1]);
             return sp_ftoc(t ? t->Interval : 0.0f);
         }
 
-        cell_t N_TimerExecTime(IPluginContext* ctx, const cell_t* params)
+        cell_t N_TimerExecTime(IPluginContext* pCtx, const cell_t* pParams)
         {
-            Timer* t = ScriptTimer(ctx, params[1]);
+            Timer* t = ScriptTimer(pCtx, pParams[1]);
             return sp_ftoc(t ? static_cast<float>(t->ExecTime) : 0.0f);
         }
 
-        cell_t N_TimerFlags(IPluginContext* ctx, const cell_t* params)
+        cell_t N_TimerFlags(IPluginContext* pCtx, const cell_t* pParams)
         {
-            Timer* t = ScriptTimer(ctx, params[1]);
+            Timer* t = ScriptTimer(pCtx, pParams[1]);
             return t ? t->Flags : 0;
         }
 
-        cell_t N_TimerInExec(IPluginContext* ctx, const cell_t* params)
+        cell_t N_TimerInExec(IPluginContext* pCtx, const cell_t* pParams)
         {
-            Timer* t = ScriptTimer(ctx, params[1]);
+            Timer* t = ScriptTimer(pCtx, pParams[1]);
             return t && t->InExec;
         }
 
-        cell_t N_TimerKillMe(IPluginContext* ctx, const cell_t* params)
+        cell_t N_TimerKillMe(IPluginContext* pCtx, const cell_t* pParams)
         {
-            Timer* t = ScriptTimer(ctx, params[1]);
+            Timer* t = ScriptTimer(pCtx, pParams[1]);
             return !t || t->KillMe;
         }
 

@@ -63,38 +63,38 @@ namespace sourcepawn
 {
     namespace
     {
-        PluginId CallerId(IPluginContext* ctx)
+        PluginId CallerId(IPluginContext* pCtx)
         {
-            ScriptPlugin* plugin = ScriptPlugin::FromContext(ctx);
+            ScriptPlugin* plugin = ScriptPlugin::FromContext(pCtx);
             return plugin ? plugin->Id() : 0;
         }
 
-        IPluginFunction* Function(IPluginContext* ctx, cell_t id)
+        IPluginFunction* Function(IPluginContext* pCtx, cell_t nId)
         {
-            IPluginFunction* fn = ctx->GetFunctionById(static_cast<funcid_t>(id));
+            IPluginFunction* fn = pCtx->GetFunctionById(static_cast<funcid_t>(nId));
             if (!fn)
-                ctx->ThrowNativeError("Invalid function id (%X)", id);
+                pCtx->ThrowNativeError("Invalid function id (%X)", nId);
             return fn;
         }
 
-        cell_t ToBuffer(IPluginContext* ctx, cell_t addr, cell_t maxlen, const char* value)
+        cell_t ToBuffer(IPluginContext* pCtx, cell_t nAddr, cell_t nMaxlen, const char* pszValue)
         {
             size_t written = 0;
-            ctx->StringToLocalUTF8(addr, maxlen, value ? value : "", &written);
+            pCtx->StringToLocalUTF8(nAddr, nMaxlen, pszValue ? pszValue : "", &written);
             return static_cast<cell_t>(written);
         }
 
-        void WriteInt64(IPluginContext* ctx, cell_t addr, int64_t value)
+        void WriteInt64(IPluginContext* pCtx, cell_t nAddr, int64_t nValue)
         {
             cell_t* out;
-            ctx->LocalToPhysAddr(addr, &out);
-            out[0] = static_cast<cell_t>(static_cast<uint32_t>(value));
-            out[1] = static_cast<cell_t>(static_cast<uint32_t>(static_cast<uint64_t>(value) >> 32));
+            pCtx->LocalToPhysAddr(nAddr, &out);
+            out[0] = static_cast<cell_t>(static_cast<uint32_t>(nValue));
+            out[1] = static_cast<cell_t>(static_cast<uint32_t>(static_cast<uint64_t>(nValue) >> 32));
         }
 
-        HandleType FrameType(const char* name)
+        HandleType FrameType(const char* pszName)
         {
-            return Handles().CreateType(name, nullptr, 0, false);
+            return Handles().CreateType(pszName, nullptr, 0, false);
         }
 
         // ---- MySQL --------------------------------------------------------------------
@@ -135,14 +135,14 @@ namespace sourcepawn
             }
         };
 
-        QueryFrame* QueryOf(IPluginContext* ctx, cell_t handle)
+        QueryFrame* QueryOf(IPluginContext* pCtx, cell_t nHandle)
         {
-            return static_cast<QueryFrame*>(ReadHandle(ctx, handle, QueryType()));
+            return static_cast<QueryFrame*>(ReadHandle(pCtx, nHandle, QueryType()));
         }
 
-        ISource2ModSQLResult* ResultOf(IPluginContext* ctx, cell_t handle)
+        ISource2ModSQLResult* ResultOf(IPluginContext* pCtx, cell_t nHandle)
         {
-            return static_cast<ISource2ModSQLResult*>(ReadHandle(ctx, handle, ResultType()));
+            return static_cast<ISource2ModSQLResult*>(ReadHandle(pCtx, nHandle, ResultType()));
         }
 
         struct Conn : HandleObject
@@ -201,149 +201,149 @@ namespace sourcepawn
             return t;
         }
 
-        Conn* ConnOf(IPluginContext* ctx, cell_t handle)
+        Conn* ConnOf(IPluginContext* pCtx, cell_t nHandle)
         {
-            return static_cast<Conn*>(ReadHandle(ctx, handle, ConnType()));
+            return static_cast<Conn*>(ReadHandle(pCtx, nHandle, ConnType()));
         }
 
-        Serverless* ServerlessOf(IPluginContext* ctx, cell_t handle)
+        Serverless* ServerlessOf(IPluginContext* pCtx, cell_t nHandle)
         {
-            return static_cast<Serverless*>(ReadHandle(ctx, handle, ServerlessType()));
+            return static_cast<Serverless*>(ReadHandle(pCtx, nHandle, ServerlessType()));
         }
 
-        Txn* TxnOf(IPluginContext* ctx, cell_t handle)
+        Txn* TxnOf(IPluginContext* pCtx, cell_t nHandle)
         {
-            return static_cast<Txn*>(ReadHandle(ctx, handle, TxnType()));
+            return static_cast<Txn*>(ReadHandle(pCtx, nHandle, TxnType()));
         }
 
         // Result set natives (lent, valid inside the query callback).
-        cell_t N_ResGetRowCount(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ResGetRowCount(IPluginContext* pCtx, const cell_t* pParams)
         {
-            ISource2ModSQLResult* r = ResultOf(ctx, params[1]);
+            ISource2ModSQLResult* r = ResultOf(pCtx, pParams[1]);
             return r ? r->GetRowCount() : 0;
         }
 
-        cell_t N_ResGetFieldCount(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ResGetFieldCount(IPluginContext* pCtx, const cell_t* pParams)
         {
-            ISource2ModSQLResult* r = ResultOf(ctx, params[1]);
+            ISource2ModSQLResult* r = ResultOf(pCtx, pParams[1]);
             return r ? r->GetFieldCount() : 0;
         }
 
-        cell_t N_ResFieldNameToNum(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ResFieldNameToNum(IPluginContext* pCtx, const cell_t* pParams)
         {
-            ISource2ModSQLResult* r = ResultOf(ctx, params[1]);
+            ISource2ModSQLResult* r = ResultOf(pCtx, pParams[1]);
             if (!r)
                 return 0;
             unsigned int column = 0;
-            if (!r->FieldNameToNum(LocalString(ctx, params[2]), &column))
+            if (!r->FieldNameToNum(LocalString(pCtx, pParams[2]), &column))
                 return 0;
             cell_t* out;
-            ctx->LocalToPhysAddr(params[3], &out);
+            pCtx->LocalToPhysAddr(pParams[3], &out);
             *out = static_cast<cell_t>(column);
             return 1;
         }
 
-        bool ColumnOk(IPluginContext* ctx, ISource2ModSQLResult* r, cell_t column)
+        bool ColumnOk(IPluginContext* pCtx, ISource2ModSQLResult* r, cell_t nColumn)
         {
-            if (column < 0 || column >= r->GetFieldCount())
+            if (nColumn < 0 || nColumn >= r->GetFieldCount())
             {
-                ctx->ThrowNativeError("Invalid column %d (count: %d)", column, r->GetFieldCount());
+                pCtx->ThrowNativeError("Invalid column %d (count: %d)", nColumn, r->GetFieldCount());
                 return false;
             }
             return true;
         }
 
-        cell_t N_ResFieldNumToName(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ResFieldNumToName(IPluginContext* pCtx, const cell_t* pParams)
         {
-            ISource2ModSQLResult* r = ResultOf(ctx, params[1]);
-            return r && ColumnOk(ctx, r, params[2]) ? ToBuffer(ctx, params[3], params[4], r->FieldNumToName(params[2])) : 0;
+            ISource2ModSQLResult* r = ResultOf(pCtx, pParams[1]);
+            return r && ColumnOk(pCtx, r, pParams[2]) ? ToBuffer(pCtx, pParams[3], pParams[4], r->FieldNumToName(pParams[2])) : 0;
         }
 
-        cell_t N_ResMoreRows(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ResMoreRows(IPluginContext* pCtx, const cell_t* pParams)
         {
-            ISource2ModSQLResult* r = ResultOf(ctx, params[1]);
+            ISource2ModSQLResult* r = ResultOf(pCtx, pParams[1]);
             return r && r->MoreRows();
         }
 
-        cell_t N_ResFetchRow(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ResFetchRow(IPluginContext* pCtx, const cell_t* pParams)
         {
-            ISource2ModSQLResult* r = ResultOf(ctx, params[1]);
+            ISource2ModSQLResult* r = ResultOf(pCtx, pParams[1]);
             return r && r->FetchRow() != nullptr;
         }
 
-        cell_t N_ResCurrentRow(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ResCurrentRow(IPluginContext* pCtx, const cell_t* pParams)
         {
-            ISource2ModSQLResult* r = ResultOf(ctx, params[1]);
+            ISource2ModSQLResult* r = ResultOf(pCtx, pParams[1]);
             return r && r->CurrentRow() != nullptr;
         }
 
-        cell_t N_ResRewind(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ResRewind(IPluginContext* pCtx, const cell_t* pParams)
         {
-            ISource2ModSQLResult* r = ResultOf(ctx, params[1]);
+            ISource2ModSQLResult* r = ResultOf(pCtx, pParams[1]);
             return r && r->Rewind();
         }
 
         /// A column of the current row; false (and a script error) when there is no row or no such column.
-        bool CellOk(IPluginContext* ctx, ISource2ModSQLResult* r, cell_t column)
+        bool CellOk(IPluginContext* pCtx, ISource2ModSQLResult* r, cell_t nColumn)
         {
-            if (!ColumnOk(ctx, r, column))
+            if (!ColumnOk(pCtx, r, nColumn))
                 return false;
             if (!r->CurrentRow())
             {
-                ctx->ThrowNativeError("No current row (call FetchRow first)");
+                pCtx->ThrowNativeError("No current row (call FetchRow first)");
                 return false;
             }
             return true;
         }
 
-        cell_t N_ResGetFieldType(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ResGetFieldType(IPluginContext* pCtx, const cell_t* pParams)
         {
-            ISource2ModSQLResult* r = ResultOf(ctx, params[1]);
-            return r && ColumnOk(ctx, r, params[2]) ? r->GetFieldType(params[2]) : 0;
+            ISource2ModSQLResult* r = ResultOf(pCtx, pParams[1]);
+            return r && ColumnOk(pCtx, r, pParams[2]) ? r->GetFieldType(pParams[2]) : 0;
         }
 
-        cell_t N_ResGetString(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ResGetString(IPluginContext* pCtx, const cell_t* pParams)
         {
-            ISource2ModSQLResult* r = ResultOf(ctx, params[1]);
-            return r && CellOk(ctx, r, params[2]) ? ToBuffer(ctx, params[3], params[4], r->GetString(params[2])) : 0;
+            ISource2ModSQLResult* r = ResultOf(pCtx, pParams[1]);
+            return r && CellOk(pCtx, r, pParams[2]) ? ToBuffer(pCtx, pParams[3], pParams[4], r->GetString(pParams[2])) : 0;
         }
 
-        cell_t N_ResGetDataSize(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ResGetDataSize(IPluginContext* pCtx, const cell_t* pParams)
         {
-            ISource2ModSQLResult* r = ResultOf(ctx, params[1]);
-            return r && CellOk(ctx, r, params[2]) ? static_cast<cell_t>(r->GetDataSize(params[2])) : 0;
+            ISource2ModSQLResult* r = ResultOf(pCtx, pParams[1]);
+            return r && CellOk(pCtx, r, pParams[2]) ? static_cast<cell_t>(r->GetDataSize(pParams[2])) : 0;
         }
 
-        cell_t N_ResGetFloat(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ResGetFloat(IPluginContext* pCtx, const cell_t* pParams)
         {
-            ISource2ModSQLResult* r = ResultOf(ctx, params[1]);
-            return r && CellOk(ctx, r, params[2]) ? sp_ftoc(r->GetFloat(params[2])) : 0;
+            ISource2ModSQLResult* r = ResultOf(pCtx, pParams[1]);
+            return r && CellOk(pCtx, r, pParams[2]) ? sp_ftoc(r->GetFloat(pParams[2])) : 0;
         }
 
-        cell_t N_ResGetInt(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ResGetInt(IPluginContext* pCtx, const cell_t* pParams)
         {
-            ISource2ModSQLResult* r = ResultOf(ctx, params[1]);
-            return r && CellOk(ctx, r, params[2]) ? r->GetInt(params[2]) : 0;
+            ISource2ModSQLResult* r = ResultOf(pCtx, pParams[1]);
+            return r && CellOk(pCtx, r, pParams[2]) ? r->GetInt(pParams[2]) : 0;
         }
 
-        cell_t N_ResGetInt64(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ResGetInt64(IPluginContext* pCtx, const cell_t* pParams)
         {
-            ISource2ModSQLResult* r = ResultOf(ctx, params[1]);
-            if (r && CellOk(ctx, r, params[2]))
-                WriteInt64(ctx, params[3], r->GetInt64(params[2]));
+            ISource2ModSQLResult* r = ResultOf(pCtx, pParams[1]);
+            if (r && CellOk(pCtx, r, pParams[2]))
+                WriteInt64(pCtx, pParams[3], r->GetInt64(pParams[2]));
             return 0;
         }
 
-        cell_t N_ResIsNull(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ResIsNull(IPluginContext* pCtx, const cell_t* pParams)
         {
-            ISource2ModSQLResult* r = ResultOf(ctx, params[1]);
-            return r && CellOk(ctx, r, params[2]) && r->IsNull(params[2]);
+            ISource2ModSQLResult* r = ResultOf(pCtx, pParams[1]);
+            return r && CellOk(pCtx, r, pParams[2]) && r->IsNull(pParams[2]);
         }
 
         // Query natives (lent).
-        cell_t N_QueryGetResultSet(IPluginContext* ctx, const cell_t* params)
+        cell_t N_QueryGetResultSet(IPluginContext* pCtx, const cell_t* pParams)
         {
-            QueryFrame* q = QueryOf(ctx, params[1]);
+            QueryFrame* q = QueryOf(pCtx, pParams[1]);
             if (!q)
                 return 0;
             ISource2ModSQLResult* r = q->query->GetResultSet();
@@ -357,153 +357,153 @@ namespace sourcepawn
             return q->resultHandle;
         }
 
-        cell_t N_QueryFetchMoreResults(IPluginContext* ctx, const cell_t* params)
+        cell_t N_QueryFetchMoreResults(IPluginContext* pCtx, const cell_t* pParams)
         {
-            QueryFrame* q = QueryOf(ctx, params[1]);
+            QueryFrame* q = QueryOf(pCtx, pParams[1]);
             return q && q->query->FetchMoreResults();
         }
 
-        cell_t N_QueryGetInsertId(IPluginContext* ctx, const cell_t* params)
+        cell_t N_QueryGetInsertId(IPluginContext* pCtx, const cell_t* pParams)
         {
-            QueryFrame* q = QueryOf(ctx, params[1]);
+            QueryFrame* q = QueryOf(pCtx, pParams[1]);
             return q ? static_cast<cell_t>(q->query->GetInsertId()) : 0;
         }
 
-        cell_t N_QueryGetAffectedRows(IPluginContext* ctx, const cell_t* params)
+        cell_t N_QueryGetAffectedRows(IPluginContext* pCtx, const cell_t* pParams)
         {
-            QueryFrame* q = QueryOf(ctx, params[1]);
+            QueryFrame* q = QueryOf(pCtx, pParams[1]);
             return q ? static_cast<cell_t>(q->query->GetAffectedRows()) : 0;
         }
 
         // Transactions.
-        cell_t N_TxnNew(IPluginContext* ctx, const cell_t*)
+        cell_t N_TxnNew(IPluginContext* pCtx, const cell_t*)
         {
             auto* t = new Txn();
-            const cell_t h = Handles().Create(TxnType(), t, CallerId(ctx));
+            const cell_t h = Handles().Create(TxnType(), t, CallerId(pCtx));
             if (!h)
                 delete t;
             return h;
         }
 
-        cell_t N_TxnAddQuery(IPluginContext* ctx, const cell_t* params)
+        cell_t N_TxnAddQuery(IPluginContext* pCtx, const cell_t* pParams)
         {
-            if (Txn* t = TxnOf(ctx, params[1]))
-                t->txn.queries.emplace_back(LocalString(ctx, params[2]));
+            if (Txn* t = TxnOf(pCtx, pParams[1]))
+                t->txn.queries.emplace_back(LocalString(pCtx, pParams[2]));
             return 0;
         }
 
-        cell_t N_TxnCount(IPluginContext* ctx, const cell_t* params)
+        cell_t N_TxnCount(IPluginContext* pCtx, const cell_t* pParams)
         {
-            Txn* t = TxnOf(ctx, params[1]);
+            Txn* t = TxnOf(pCtx, pParams[1]);
             return t ? static_cast<cell_t>(t->txn.queries.size()) : 0;
         }
 
-        Source2ModSQLConnectionInfo InfoArgs(IPluginContext* ctx, const cell_t* params)
+        Source2ModSQLConnectionInfo InfoArgs(IPluginContext* pCtx, const cell_t* pParams)
         {
             Source2ModSQLConnectionInfo info{};
-            info.host = LocalString(ctx, params[1]);
-            info.user = LocalString(ctx, params[2]);
-            info.pass = LocalString(ctx, params[3]);
-            info.database = LocalString(ctx, params[4]);
-            info.port = params[5];
-            info.timeout = params[6];
-            if (params[0] >= 7)
-                info.driver = params[7] == SOURCE2MOD_SQL_DRIVER_SQLITE ? SOURCE2MOD_SQL_DRIVER_SQLITE : SOURCE2MOD_SQL_DRIVER_MYSQL;
+            info.host = LocalString(pCtx, pParams[1]);
+            info.user = LocalString(pCtx, pParams[2]);
+            info.pass = LocalString(pCtx, pParams[3]);
+            info.database = LocalString(pCtx, pParams[4]);
+            info.port = pParams[5];
+            info.timeout = pParams[6];
+            if (pParams[0] >= 7)
+                info.driver = pParams[7] == SOURCE2MOD_SQL_DRIVER_SQLITE ? SOURCE2MOD_SQL_DRIVER_SQLITE : SOURCE2MOD_SQL_DRIVER_MYSQL;
             return info;
         }
 
-        cell_t NewConnection(IPluginContext* ctx, const Source2ModSQLConnectionInfo& info)
+        cell_t NewConnection(IPluginContext* pCtx, const Source2ModSQLConnectionInfo& info)
         {
             auto* c = new Conn();
             c->connection = mysql::mysqlManager.CreateConnection(0, info);
-            const cell_t h = Handles().Create(ConnType(), c, CallerId(ctx));
+            const cell_t h = Handles().Create(ConnType(), c, CallerId(pCtx));
             if (!h)
                 delete c;
             return h;
         }
 
-        cell_t NewServerless(IPluginContext* ctx, const Source2ModSQLConnectionInfo& info)
+        cell_t NewServerless(IPluginContext* pCtx, const Source2ModSQLConnectionInfo& info)
         {
             auto* s = new Serverless();
             s->serverless = mysql::mysqlManager.CreateServerless(0, info);
-            const cell_t h = Handles().Create(ServerlessType(), s, CallerId(ctx));
+            const cell_t h = Handles().Create(ServerlessType(), s, CallerId(pCtx));
             if (!h)
                 delete s;
             return h;
         }
 
         // CreateConnection(host, user, pass, database, port, timeout, driver)
-        cell_t N_MySQLCreateConnection(IPluginContext* ctx, const cell_t* params)
+        cell_t N_MySQLCreateConnection(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return NewConnection(ctx, InfoArgs(ctx, params));
+            return NewConnection(pCtx, InfoArgs(pCtx, pParams));
         }
 
-        cell_t N_MySQLCreateServerless(IPluginContext* ctx, const cell_t* params)
+        cell_t N_MySQLCreateServerless(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return NewServerless(ctx, InfoArgs(ctx, params));
+            return NewServerless(pCtx, InfoArgs(pCtx, pParams));
         }
 
         // CreateNamedConnection(name): configs/databases.json; 0 for a name not there.
-        cell_t N_SQLCreateNamedConnection(IPluginContext* ctx, const cell_t* params)
+        cell_t N_SQLCreateNamedConnection(IPluginContext* pCtx, const cell_t* pParams)
         {
             Source2ModSQLConnectionInfo info{};
-            if (!mysql::mysqlManager.GetNamedConnection(LocalString(ctx, params[1]), info))
+            if (!mysql::mysqlManager.GetNamedConnection(LocalString(pCtx, pParams[1]), info))
                 return 0;
-            return NewConnection(ctx, info);
+            return NewConnection(pCtx, info);
         }
 
         // GetNamedConnection(name, host, hostLen, user, userLen, pass, passLen,
         //                    database, databaseLen, &port, &timeout, &driver)
-        cell_t N_SQLGetNamedConnection(IPluginContext* ctx, const cell_t* params)
+        cell_t N_SQLGetNamedConnection(IPluginContext* pCtx, const cell_t* pParams)
         {
             Source2ModSQLConnectionInfo info{};
-            if (!mysql::mysqlManager.GetNamedConnection(LocalString(ctx, params[1]), info))
+            if (!mysql::mysqlManager.GetNamedConnection(LocalString(pCtx, pParams[1]), info))
                 return 0;
 
-            ToBuffer(ctx, params[2], params[3], info.host);
-            ToBuffer(ctx, params[4], params[5], info.user);
-            ToBuffer(ctx, params[6], params[7], info.pass);
-            ToBuffer(ctx, params[8], params[9], info.database);
+            ToBuffer(pCtx, pParams[2], pParams[3], info.host);
+            ToBuffer(pCtx, pParams[4], pParams[5], info.user);
+            ToBuffer(pCtx, pParams[6], pParams[7], info.pass);
+            ToBuffer(pCtx, pParams[8], pParams[9], info.database);
 
             const cell_t values[] = { info.port, info.timeout, static_cast<cell_t>(info.driver) };
             for (int i = 0; i < 3; i++)
             {
                 cell_t* out = nullptr;
-                if (ctx->LocalToPhysAddr(params[10 + i], &out) == SP_ERROR_NONE && out)
+                if (pCtx->LocalToPhysAddr(pParams[10 + i], &out) == SP_ERROR_NONE && out)
                     *out = values[i];
             }
             return 1;
         }
 
-        cell_t N_SQLCreateNamedServerless(IPluginContext* ctx, const cell_t* params)
+        cell_t N_SQLCreateNamedServerless(IPluginContext* pCtx, const cell_t* pParams)
         {
             Source2ModSQLConnectionInfo info{};
-            if (!mysql::mysqlManager.GetNamedConnection(LocalString(ctx, params[1]), info))
+            if (!mysql::mysqlManager.GetNamedConnection(LocalString(pCtx, pParams[1]), info))
                 return 0;
-            return NewServerless(ctx, info);
+            return NewServerless(pCtx, info);
         }
 
         // GetDriver()
-        cell_t N_ConnGetDriver(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ConnGetDriver(IPluginContext* pCtx, const cell_t* pParams)
         {
-            Conn* c = ConnOf(ctx, params[1]);
+            Conn* c = ConnOf(pCtx, pParams[1]);
             return c ? c->connection->GetDriver() : 0;
         }
 
         // Connect(callback, data)
-        cell_t N_ConnConnect(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ConnConnect(IPluginContext* pCtx, const cell_t* pParams)
         {
-            Conn* c = ConnOf(ctx, params[1]);
-            IPluginFunction* fn = c ? Function(ctx, params[2]) : nullptr;
+            Conn* c = ConnOf(pCtx, pParams[1]);
+            IPluginFunction* fn = c ? Function(pCtx, pParams[2]) : nullptr;
             if (!fn)
                 return 0;
-            const cell_t data = params[3];
-            c->connection->Connect([fn, data, alive = c->alive](bool success)
+            const cell_t data = pParams[3];
+            c->connection->Connect([fn, data, alive = c->alive](bool bSuccess)
             {
                 if (!*alive)
                     return;
                 sp::CallArgs args;
-                args.PushCell(success ? 1 : 0);
+                args.PushCell(bSuccess ? 1 : 0);
                 args.PushCell(data);
                 Invoke(fn, args);
             });
@@ -511,21 +511,21 @@ namespace sourcepawn
         }
 
         // Query(query, callback, data)
-        cell_t N_ConnQuery(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ConnQuery(IPluginContext* pCtx, const cell_t* pParams)
         {
-            Conn* c = ConnOf(ctx, params[1]);
-            IPluginFunction* fn = c ? Function(ctx, params[3]) : nullptr;
+            Conn* c = ConnOf(pCtx, pParams[1]);
+            IPluginFunction* fn = c ? Function(pCtx, pParams[3]) : nullptr;
             if (!fn)
                 return 0;
-            const cell_t data = params[4];
-            const PluginId owner = CallerId(ctx);
-            std::string query = LocalString(ctx, params[2]);
-            c->connection->Query(query.data(), [fn, data, owner, alive = c->alive](ISource2ModSQLQuery* result)
+            const cell_t data = pParams[4];
+            const PluginId owner = CallerId(pCtx);
+            std::string query = LocalString(pCtx, pParams[2]);
+            c->connection->Query(query.data(), [fn, data, owner, alive = c->alive](ISource2ModSQLQuery* pResult)
             {
                 if (!*alive)
                     return;
                 QueryFrame frame;
-                frame.query = result;
+                frame.query = pResult;
                 frame.owner = owner;
                 frame.Lend();
                 sp::CallArgs args;
@@ -538,16 +538,16 @@ namespace sourcepawn
         }
 
         // ExecuteTransaction(txn, success, failure, data)
-        cell_t N_ConnExecuteTransaction(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ConnExecuteTransaction(IPluginContext* pCtx, const cell_t* pParams)
         {
-            Conn* c = ConnOf(ctx, params[1]);
-            Txn* t = c ? TxnOf(ctx, params[2]) : nullptr;
-            IPluginFunction* success = t ? Function(ctx, params[3]) : nullptr;
-            IPluginFunction* failure = success ? Function(ctx, params[4]) : nullptr;
+            Conn* c = ConnOf(pCtx, pParams[1]);
+            Txn* t = c ? TxnOf(pCtx, pParams[2]) : nullptr;
+            IPluginFunction* success = t ? Function(pCtx, pParams[3]) : nullptr;
+            IPluginFunction* failure = success ? Function(pCtx, pParams[4]) : nullptr;
             if (!failure)
                 return 0;
-            const cell_t data = params[5];
-            const PluginId owner = CallerId(ctx);
+            const cell_t data = pParams[5];
+            const PluginId owner = CallerId(pCtx);
             c->connection->ExecuteTransaction(t->txn,
                 [success, data, owner, alive = c->alive](std::vector<ISource2ModSQLQuery*> queries)
                 {
@@ -571,13 +571,13 @@ namespace sourcepawn
                     for (QueryFrame& frame : frames)
                         frame.Return();
                 },
-                [failure, data, alive = c->alive](std::string error, int failIndex)
+                [failure, data, alive = c->alive](std::string strError, int nFailIndex)
                 {
                     if (!*alive)
                         return;
                     sp::CallArgs args;
-                    args.PushString(error.c_str());
-                    args.PushCell(failIndex);
+                    args.PushString(strError.c_str());
+                    args.PushCell(nFailIndex);
                     args.PushCell(data);
                     Invoke(failure, args);
                 });
@@ -585,70 +585,70 @@ namespace sourcepawn
         }
 
         // Escape(text, buffer, maxlen)
-        cell_t N_ConnEscape(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ConnEscape(IPluginContext* pCtx, const cell_t* pParams)
         {
-            Conn* c = ConnOf(ctx, params[1]);
+            Conn* c = ConnOf(pCtx, pParams[1]);
             if (!c)
                 return 0;
             // mysql_real_escape_string needs the connection's character set.
             if (c->connection->GetDriver() == SOURCE2MOD_SQL_DRIVER_MYSQL &&
                 !static_cast<mysql::MySQLConnection*>(c->connection)->GetDatabase())
-                return ctx->ThrowNativeError("Escape needs a connected connection");
-            const std::string escaped = c->connection->Escape(LocalString(ctx, params[2]));
-            return ToBuffer(ctx, params[3], params[4], escaped.c_str());
+                return pCtx->ThrowNativeError("Escape needs a connected connection");
+            const std::string escaped = c->connection->Escape(LocalString(pCtx, pParams[2]));
+            return ToBuffer(pCtx, pParams[3], pParams[4], escaped.c_str());
         }
 
-        Source2ModSQLServerlessCallbackFunc ServerlessCallback(IPluginFunction* fn, cell_t data, PluginId owner, std::shared_ptr<bool> alive)
+        Source2ModSQLServerlessCallbackFunc ServerlessCallback(IPluginFunction* pFn, cell_t nData, PluginId nOwner, std::shared_ptr<bool> alive)
         {
-            return [fn, data, owner, alive = std::move(alive)](const Source2ModSQLServerlessResult& result)
+            return [pFn, nData, nOwner, alive = std::move(alive)](const Source2ModSQLServerlessResult& result)
             {
                 if (!*alive)
                     return;
                 QueryFrame frame;
                 frame.query = result.m_pQuery;
-                frame.owner = owner;
+                frame.owner = nOwner;
                 frame.Lend();
                 sp::CallArgs args;
                 args.PushCell(result.m_bSuccess ? 1 : 0);
                 args.PushCell(static_cast<cell_t>(result.m_nErrorCode));
                 args.PushString(result.m_sError.c_str());
                 args.PushCell(frame.handle);
-                args.PushCell(data);
-                Invoke(fn, args);
+                args.PushCell(nData);
+                Invoke(pFn, args);
                 frame.Return();
             };
         }
 
         // Query(query, callback, data)
-        cell_t N_ServerlessQuery(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ServerlessQuery(IPluginContext* pCtx, const cell_t* pParams)
         {
-            Serverless* s = ServerlessOf(ctx, params[1]);
-            IPluginFunction* fn = s ? Function(ctx, params[3]) : nullptr;
+            Serverless* s = ServerlessOf(pCtx, pParams[1]);
+            IPluginFunction* fn = s ? Function(pCtx, pParams[3]) : nullptr;
             if (!fn)
                 return 0;
-            s->serverless->Query(LocalString(ctx, params[2]), ServerlessCallback(fn, params[4], CallerId(ctx), s->alive));
+            s->serverless->Query(LocalString(pCtx, pParams[2]), ServerlessCallback(fn, pParams[4], CallerId(pCtx), s->alive));
             return 0;
         }
 
         // QueryWithParams(query, const char[][] params, numParams, callback, data)
-        cell_t N_ServerlessQueryWithParams(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ServerlessQueryWithParams(IPluginContext* pCtx, const cell_t* pParams)
         {
-            Serverless* s = ServerlessOf(ctx, params[1]);
-            IPluginFunction* fn = s ? Function(ctx, params[5]) : nullptr;
+            Serverless* s = ServerlessOf(pCtx, pParams[1]);
+            IPluginFunction* fn = s ? Function(pCtx, pParams[5]) : nullptr;
             if (!fn)
                 return 0;
-            if (params[4] < 0)
-                return ctx->ThrowNativeError("Invalid parameter count %d", params[4]);
+            if (pParams[4] < 0)
+                return pCtx->ThrowNativeError("Invalid parameter count %d", pParams[4]);
             cell_t* iv;
-            ctx->LocalToPhysAddr(params[3], &iv);
-            const bool direct = ctx->GetRuntime()->UsesDirectArrays();
+            pCtx->LocalToPhysAddr(pParams[3], &iv);
+            const bool direct = pCtx->GetRuntime()->UsesDirectArrays();
             std::vector<std::string> values;
-            for (cell_t i = 0; i < params[4]; i++)
+            for (cell_t i = 0; i < pParams[4]; i++)
             {
-                const cell_t addr = direct ? iv[i] : params[3] + i * static_cast<cell_t>(sizeof(cell_t)) + iv[i];
-                values.emplace_back(LocalString(ctx, addr));
+                const cell_t addr = direct ? iv[i] : pParams[3] + i * static_cast<cell_t>(sizeof(cell_t)) + iv[i];
+                values.emplace_back(LocalString(pCtx, addr));
             }
-            s->serverless->Query(LocalString(ctx, params[2]), std::move(values), ServerlessCallback(fn, params[6], CallerId(ctx), s->alive));
+            s->serverless->Query(LocalString(pCtx, pParams[2]), std::move(values), ServerlessCallback(fn, pParams[6], CallerId(pCtx), s->alive));
             return 0;
         }
 

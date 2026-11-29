@@ -47,28 +47,28 @@ namespace websockets
     class Socket final : public ISource2ModWebSocket, public net::WebSocketHandler, public std::enable_shared_from_this<Socket>
     {
     public:
-        Socket(PluginId owner, std::string url, ISource2ModWebSocketListener* listener)
-            : m_owner(owner), m_url(std::move(url)), m_pListener(listener)
+        Socket(PluginId nOwner, std::string strUrl, ISource2ModWebSocketListener* pListener)
+            : m_owner(nOwner), m_url(std::move(strUrl)), m_pListener(pListener)
         {
         }
 
         // ISource2ModWebSocket
 
-        bool Send(const char* text) override
+        bool Send(const char* pszText) override
         {
-            return m_pSocket && text && m_pSocket->Send(text, false);
+            return m_pSocket && pszText && m_pSocket->Send(pszText, false);
         }
 
-        bool SendBinary(const void* data, size_t length) override
+        bool SendBinary(const void* pData, size_t nLength) override
         {
-            return m_pSocket && (data || !length) &&
-                   m_pSocket->Send(std::string(static_cast<const char*>(data), data ? length : 0), true);
+            return m_pSocket && (pData || !nLength) &&
+                   m_pSocket->Send(std::string(static_cast<const char*>(pData), pData ? nLength : 0), true);
         }
 
-        void Close(int code, const char* reason) override
+        void Close(int nCode, const char* pszReason) override
         {
             if (m_pSocket)
-                m_pSocket->Close(code, reason ? reason : "");
+                m_pSocket->Close(nCode, pszReason ? pszReason : "");
         }
 
         ESource2ModWebSocketState GetState() const override
@@ -90,19 +90,19 @@ namespace websockets
         // net::WebSocketHandler -- each call holds a reference, so a listener
         // that destroys the socket from inside one is fine.
 
-        void OnWsOpen(bool reconnected) override
+        void OnWsOpen(bool bReconnected) override
         {
-            Call("WebSocket open", [&](ISource2ModWebSocketListener* l) { l->OnWebSocketOpen(this, reconnected); });
+            Call("WebSocket open", [&](ISource2ModWebSocketListener* l) { l->OnWebSocketOpen(this, bReconnected); });
         }
 
-        void OnWsMessage(std::string data, bool binary) override
+        void OnWsMessage(std::string strData, bool bBinary) override
         {
-            Call("WebSocket message", [&](ISource2ModWebSocketListener* l) { l->OnWebSocketMessage(this, data.c_str(), data.size(), binary); });
+            Call("WebSocket message", [&](ISource2ModWebSocketListener* l) { l->OnWebSocketMessage(this, strData.c_str(), strData.size(), bBinary); });
         }
 
-        void OnWsClose(int code, std::string reason) override
+        void OnWsClose(int nCode, std::string strReason) override
         {
-            Call("WebSocket close", [&](ISource2ModWebSocketListener* l) { l->OnWebSocketClose(this, code, reason.c_str()); });
+            Call("WebSocket close", [&](ISource2ModWebSocketListener* l) { l->OnWebSocketClose(this, nCode, strReason.c_str()); });
         }
 
         void OnWsError(std::string error) override
@@ -122,12 +122,12 @@ namespace websockets
         }
 
         template <class F>
-        void Call(const char* what, F fn)
+        void Call(const char* pszWhat, F fn)
         {
             if (!m_pListener)
                 return;
             auto self = shared_from_this();
-            ::slow::Guard slowGuard(what, m_url.c_str(), m_owner);
+            ::slow::Guard slowGuard(pszWhat, m_url.c_str(), m_owner);
             fn(m_pListener);
         }
 
@@ -137,10 +137,10 @@ namespace websockets
         std::unique_ptr<net::WebSocket> m_pSocket;
     };
 
-    ISource2ModWebSocket* WebSocketsManager::Connect(PluginId owner, const char* url, ISource2ModWebSocketListener* listener,
+    ISource2ModWebSocket* WebSocketsManager::Connect(PluginId nOwner, const char* url, ISource2ModWebSocketListener* pListener,
                                                      const Source2ModWebSocketOptions& options)
     {
-        if (!url || !listener)
+        if (!url || !pListener)
             return nullptr;
 
         net::WebSocketConfig config;
@@ -152,7 +152,7 @@ namespace websockets
         config.verifyPeer = options.m_bVerifyPeer;
         config.maxMessageSize = options.m_nMaxMessageSize;
 
-        auto socket = std::make_shared<Socket>(owner, url, listener);
+        auto socket = std::make_shared<Socket>(nOwner, url, pListener);
         socket->m_pSocket = net::WebSocket::Connect(std::move(config), socket);
         if (!socket->m_pSocket)
         {
@@ -164,10 +164,10 @@ namespace websockets
         return socket.get();
     }
 
-    void WebSocketsManager::Destroy(const ISource2ModWebSocket* socket)
+    void WebSocketsManager::Destroy(const ISource2ModWebSocket* pSocket)
     {
         auto it = std::find_if(m_sockets.begin(), m_sockets.end(),
-                               [socket](const auto& s) { return static_cast<const ISource2ModWebSocket*>(s.get()) == socket; });
+                               [pSocket](const auto& s) { return static_cast<const ISource2ModWebSocket*>(s.get()) == pSocket; });
         if (it == m_sockets.end())
             return;
         // Moved out first: a listener call on the stack keeps its own reference.
@@ -176,12 +176,12 @@ namespace websockets
         going->Detach();
     }
 
-    void WebSocketsManager::RemoveAllForPlugin(PluginId id)
+    void WebSocketsManager::RemoveAllForPlugin(PluginId nId)
     {
         std::vector<std::shared_ptr<Socket>> going;
         for (auto it = m_sockets.begin(); it != m_sockets.end();)
         {
-            if ((*it)->m_owner == id)
+            if ((*it)->m_owner == nId)
             {
                 going.push_back(std::move(*it));
                 it = m_sockets.erase(it);

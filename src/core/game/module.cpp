@@ -46,12 +46,12 @@
 
 /// Every spelling of the server module: "server", "server.dll", "server.so",
 /// "libserver", "libserver.so", any case, with or without a directory.
-static bool IsServerModuleName(std::string_view name)
+static bool IsServerModuleName(std::string_view strName)
 {
-    if (auto slash = name.find_last_of("/\\"); slash != std::string_view::npos)
-        name.remove_prefix(slash + 1);
+    if (auto slash = strName.find_last_of("/\\"); slash != std::string_view::npos)
+        strName.remove_prefix(slash + 1);
 
-    std::string bare(name);
+    std::string bare(strName);
     std::transform(bare.begin(), bare.end(), bare.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
 
     if (bare.ends_with(".dll"))
@@ -64,93 +64,93 @@ static bool IsServerModuleName(std::string_view name)
     return bare == "server";
 }
 
-bool InitModuleFromName(DynLibUtils::CModule& module, std::string_view name, bool extension)
+bool InitModuleFromName(DynLibUtils::CModule& module, std::string_view strName, bool bExtension)
 {
-    if (IsServerModuleName(name))
+    if (IsServerModuleName(strName))
     {
         // Unsynthesized: the game's own factory, not metamod's.
         auto factory = g_SMAPI->GetServerFactory(false);
         return factory && module.InitFromMemory(DynLibUtils::CMemory(reinterpret_cast<void*>(factory)));
     }
 
-    return module.InitFromName(name, extension);
+    return module.InitFromName(strName, bExtension);
 }
 
-Source2ModModule::Source2ModModule(const char* name)
+Source2ModModule::Source2ModModule(const char* pszName)
 {
-    InitFromName(name);
+    InitFromName(pszName);
 }
 
-Source2ModModule::Source2ModModule(uintptr_t ptr)
+Source2ModModule::Source2ModModule(uintptr_t nPtr)
 {
-    InitFromMemory(ptr);
+    InitFromMemory(nPtr);
 }
 
-bool Source2ModModule::InitFromName(const char* name, bool extension)
-{
-    m_cachedName.clear();
-    return name && InitModuleFromName(m_module, name, extension);
-}
-
-bool Source2ModModule::InitFromMemory(uintptr_t ptr)
+bool Source2ModModule::InitFromName(const char* pszName, bool bExtension)
 {
     m_cachedName.clear();
-    return m_module.InitFromMemory(DynLibUtils::CMemory(ptr));
+    return pszName && InitModuleFromName(m_module, pszName, bExtension);
+}
+
+bool Source2ModModule::InitFromMemory(uintptr_t nPtr)
+{
+    m_cachedName.clear();
+    return m_module.InitFromMemory(DynLibUtils::CMemory(nPtr));
 }
 
 // A module that did not initialise (no such library loaded) answers nothing
 // rather than reaching into DynLibUtils: on Linux GetBase() reads through the
 // handle (a link_map*), which is null then.
 
-ISource2ModMemory Source2ModModule::FindPattern(const char* pattern, ISource2ModMemory startAddress) const
+ISource2ModMemory Source2ModModule::FindPattern(const char* pszPattern, ISource2ModMemory startAddress) const
 {
-    if (!m_module.IsValid() || !pattern)
+    if (!m_module.IsValid() || !pszPattern)
         return ISource2ModMemory();
-    return ISource2ModMemory(m_module.FindPattern(DynLibUtils::ParsePattern(pattern), DynLibUtils::CMemory(startAddress.GetAddr())).GetPtr());
+    return ISource2ModMemory(m_module.FindPattern(DynLibUtils::ParsePattern(pszPattern), DynLibUtils::CMemory(startAddress.GetAddr())).GetPtr());
 }
 
-ISource2ModMemory Source2ModModule::FindPatternInSection(const char* pattern, const char* section, ISource2ModMemory startAddress) const
+ISource2ModMemory Source2ModModule::FindPatternInSection(const char* pszPattern, const char* pszSection, ISource2ModMemory startAddress) const
 {
-    if (!m_module.IsValid() || !pattern || !section)
+    if (!m_module.IsValid() || !pszPattern || !pszSection)
         return ISource2ModMemory();
-    return ISource2ModMemory(m_module.FindPattern(DynLibUtils::ParsePattern(pattern), DynLibUtils::CMemory(startAddress.GetAddr()), m_module.GetSectionByName(section)).GetPtr());
+    return ISource2ModMemory(m_module.FindPattern(DynLibUtils::ParsePattern(pszPattern), DynLibUtils::CMemory(startAddress.GetAddr()), m_module.GetSectionByName(pszSection)).GetPtr());
 }
 
-ISource2ModMemory Source2ModModule::GetVirtualTableByName(const char* name, bool decorated) const
+ISource2ModMemory Source2ModModule::GetVirtualTableByName(const char* pszName, bool bDecorated) const
 {
-    if (!m_module.IsValid() || !name)
+    if (!m_module.IsValid() || !pszName)
         return ISource2ModMemory();
-    return ISource2ModMemory(m_module.GetVirtualTableByName(name, decorated).GetPtr());
+    return ISource2ModMemory(m_module.GetVirtualTableByName(pszName, bDecorated).GetPtr());
 }
 
-ISource2ModMemory Source2ModModule::GetVirtualTableByOffset(const char* name, std::ptrdiff_t offset, bool decorated) const
+ISource2ModMemory Source2ModModule::GetVirtualTableByOffset(const char* pszName, std::ptrdiff_t nOffset, bool bDecorated) const
 {
-    if (!m_module.IsValid() || !name)
+    if (!m_module.IsValid() || !pszName)
         return ISource2ModMemory();
 
-    return ISource2ModMemory(m_module.GetVirtualTableByOffset(name, offset, decorated).GetPtr());
+    return ISource2ModMemory(m_module.GetVirtualTableByOffset(pszName, nOffset, bDecorated).GetPtr());
 }
 
-ISource2ModMemory Source2ModModule::GetVirtualTableByBase(const char* name, const char* baseName, bool decorated) const
+ISource2ModMemory Source2ModModule::GetVirtualTableByBase(const char* pszName, const char* pszBaseName, bool bDecorated) const
 {
-    if (!m_module.IsValid() || !name || !baseName)
+    if (!m_module.IsValid() || !pszName || !pszBaseName)
         return ISource2ModMemory();
 
-    return ISource2ModMemory(m_module.GetVirtualTableByBase(name, baseName, decorated).GetPtr());
+    return ISource2ModMemory(m_module.GetVirtualTableByBase(pszName, pszBaseName, bDecorated).GetPtr());
 }
 
-ISource2ModMemory Source2ModModule::GetFunctionByName(const char* name) const
+ISource2ModMemory Source2ModModule::GetFunctionByName(const char* pszName) const
 {
-    if (!m_module.IsValid() || !name)
+    if (!m_module.IsValid() || !pszName)
         return ISource2ModMemory();
-    return ISource2ModMemory(m_module.GetFunctionByName(name).GetPtr());
+    return ISource2ModMemory(m_module.GetFunctionByName(pszName).GetPtr());
 }
 
-ISource2ModModule::SectionInfo Source2ModModule::GetSectionByName(const char* name) const
+ISource2ModModule::SectionInfo Source2ModModule::GetSectionByName(const char* pszName) const
 {
-    if (!m_module.IsValid() || !name)
+    if (!m_module.IsValid() || !pszName)
         return { 0, 0 };
-    const auto* sec = m_module.GetSectionByName(name);
+    const auto* sec = m_module.GetSectionByName(pszName);
     if (!sec) return { 0, 0 };
     return { reinterpret_cast<uintptr_t>(sec->GetPtr()), sec->m_nSectionSize };
 }
@@ -189,9 +189,9 @@ namespace modules
 
     namespace
     {
-        const char* NameOf(Source2ModModuleId id)
+        const char* NameOf(Source2ModModuleId eId)
         {
-            switch (id)
+            switch (eId)
             {
             case Source2ModModuleId::Server: return "server";
             case Source2ModModuleId::Engine: return "engine2";
@@ -232,20 +232,20 @@ namespace modules
         return m_modules.back().get();
     }
 
-    Source2ModModule* ModulesManager::Get(Source2ModModuleId id)
+    Source2ModModule* ModulesManager::Get(Source2ModModuleId eId)
     {
-        const char* name = NameOf(id);
+        const char* name = NameOf(eId);
         return name ? Get(name) : nullptr;
     }
 
-    Source2ModModule* ModulesManager::Get(const char* name)
+    Source2ModModule* ModulesManager::Get(const char* pszName)
     {
-        if (!name || !*name)
+        if (!pszName || !*pszName)
             return nullptr;
 
         // engine2 is the module's real name; "engine" is the spelling gamedata
         // files have always used for it.
-        const std::string key = !strcmp(name, "engine") ? "engine2" : name;
+        const std::string key = !strcmp(pszName, "engine") ? "engine2" : pszName;
 
         std::lock_guard lock(m_lock);
         if (const auto it = m_byName.find(key); it != m_byName.end())
@@ -258,16 +258,16 @@ namespace modules
         return module;
     }
 
-    Source2ModModule* ModulesManager::GetFromAddress(const void* address)
+    Source2ModModule* ModulesManager::GetFromAddress(const void* pAddress)
     {
-        if (!address)
+        if (!pAddress)
             return nullptr;
 
         std::lock_guard lock(m_lock);
-        return Keep(std::make_unique<Source2ModModule>(reinterpret_cast<uintptr_t>(address)));
+        return Keep(std::make_unique<Source2ModModule>(reinterpret_cast<uintptr_t>(pAddress)));
     }
 
-    void** ModulesManager::FindVirtualTable(const char* className, const char* baseName, ISource2ModModule** found)
+    void** ModulesManager::FindVirtualTable(const char* className, const char* pszBaseName, ISource2ModModule** ppFound)
     {
         void** first = nullptr;
         const char* firstName = nullptr;
@@ -277,7 +277,7 @@ namespace modules
             if (!module)
                 continue;
 
-            const auto table = (baseName && *baseName ? module->GetVirtualTableByBase(className, baseName)
+            const auto table = (pszBaseName && *pszBaseName ? module->GetVirtualTableByBase(className, pszBaseName)
                                                       : module->GetVirtualTableByName(className)).GetAddr();
             if (!table)
                 continue;
@@ -286,8 +286,8 @@ namespace modules
             {
                 first = reinterpret_cast<void**>(table);
                 firstName = module->GetModuleName();
-                if (found)
-                    *found = module;
+                if (ppFound)
+                    *ppFound = module;
             }
             else
             {

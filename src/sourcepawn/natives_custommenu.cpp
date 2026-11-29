@@ -64,7 +64,7 @@ namespace sourcepawn
         class ScriptInstance final : public IMenuInstance
         {
         public:
-            ScriptInstance(CCSPlayerController* player, std::shared_ptr<State> state) : IMenuInstance(player, nullptr), state_(std::move(state)), slot_(player->GetSlot()), openedAt_(Now())
+            ScriptInstance(CCSPlayerController* pPlayer, std::shared_ptr<State> state) : IMenuInstance(pPlayer, nullptr), state_(std::move(state)), slot_(pPlayer->GetSlot()), openedAt_(Now())
             {
                 state_->open[slot_] = this;
             }
@@ -88,14 +88,14 @@ namespace sourcepawn
                 Invoke(state_->onDisplay, args);
             }
 
-            void OnKeyPress(CCSPlayerController* player, int key) override
+            void OnKeyPress(CCSPlayerController* pPlayer, int nKey) override
             {
                 if (state_->dead || !state_->onKey)
                     return;
                 sp::CallArgs args;
                 args.PushCell(state_->handle);
-                args.PushCell(EntityCell(player));
-                args.PushCell(key);
+                args.PushCell(EntityCell(pPlayer));
+                args.PushCell(nKey);
                 args.PushCell(state_->data);
                 Invoke(state_->onKey, args);
             }
@@ -144,23 +144,23 @@ namespace sourcepawn
                 return state_->keyMask;
             }
 
-            void OnEnd(MenuEndReason reason) override
+            void OnEnd(MenuEndReason eReason) override
             {
                 if (state_->dead || !state_->onClose)
                     return;
                 sp::CallArgs args;
                 args.PushCell(state_->handle);
                 args.PushCell(EntityCell(player_));
-                args.PushCell(static_cast<cell_t>(reason));
+                args.PushCell(static_cast<cell_t>(eReason));
                 args.PushCell(state_->data);
                 Invoke(state_->onClose, args);
             }
 
-            void ShowHtml(const char* html)
+            void ShowHtml(const char* pszHtml)
             {
-                if (sentHtml_ == html)
+                if (sentHtml_ == pszHtml)
                     return;
-                sentHtml_ = html;
+                sentHtml_ = pszHtml;
                 Send();
             }
 
@@ -201,39 +201,39 @@ namespace sourcepawn
             return t;
         }
 
-        std::shared_ptr<State> Of(IPluginContext* ctx, cell_t handle)
+        std::shared_ptr<State> Of(IPluginContext* pCtx, cell_t nHandle)
         {
-            auto* h = static_cast<MenuHandle*>(ReadHandle(ctx, handle, Type()));
+            auto* h = static_cast<MenuHandle*>(ReadHandle(pCtx, nHandle, Type()));
             return h ? h->state : nullptr;
         }
 
-        CCSPlayerController* PlayerArg(IPluginContext* ctx, cell_t entity)
+        CCSPlayerController* PlayerArg(IPluginContext* pCtx, cell_t nEntity)
         {
-            return static_cast<CCSPlayerController*>(EntityArg(ctx, entity));
+            return static_cast<CCSPlayerController*>(EntityArg(pCtx, nEntity));
         }
 
-        bool IsUnset(cell_t id)
+        bool IsUnset(cell_t nId)
         {
-            return id == -1 || id == 0;
+            return nId == -1 || nId == 0;
         }
 
-        ScriptInstance* OpenFor(State& state, CCSPlayerController* player)
+        ScriptInstance* OpenFor(State& state, CCSPlayerController* pPlayer)
         {
-            auto it = player ? state.open.find(player->GetSlot()) : state.open.end();
+            auto it = pPlayer ? state.open.find(pPlayer->GetSlot()) : state.open.end();
             return it != state.open.end() ? it->second : nullptr;
         }
 
         // Source2ModMenuInstance(onDisplay, onKey, onClose, data)
-        cell_t N_New(IPluginContext* ctx, const cell_t* params)
+        cell_t N_New(IPluginContext* pCtx, const cell_t* pParams)
         {
             auto state = std::make_shared<State>();
-            state->onDisplay = ctx->GetFunctionById(static_cast<funcid_t>(params[1]));
-            state->onKey = ctx->GetFunctionById(static_cast<funcid_t>(params[2]));
+            state->onDisplay = pCtx->GetFunctionById(static_cast<funcid_t>(pParams[1]));
+            state->onKey = pCtx->GetFunctionById(static_cast<funcid_t>(pParams[2]));
             if (!state->onDisplay || !state->onKey)
-                return ctx->ThrowNativeError("A custom menu needs its display and key functions");
-            state->onClose = IsUnset(params[3]) ? nullptr : ctx->GetFunctionById(static_cast<funcid_t>(params[3]));
-            state->data = params[4];
-            ScriptPlugin* plugin = ScriptPlugin::FromContext(ctx);
+                return pCtx->ThrowNativeError("A custom menu needs its display and key functions");
+            state->onClose = IsUnset(pParams[3]) ? nullptr : pCtx->GetFunctionById(static_cast<funcid_t>(pParams[3]));
+            state->data = pParams[4];
+            ScriptPlugin* plugin = ScriptPlugin::FromContext(pCtx);
             state->owner = plugin ? plugin->Id() : 0;
             auto* h = new MenuHandle();
             h->state = state;
@@ -246,153 +246,153 @@ namespace sourcepawn
             return state->handle;
         }
 
-        cell_t N_Open(IPluginContext* ctx, const cell_t* params)
+        cell_t N_Open(IPluginContext* pCtx, const cell_t* pParams)
         {
-            auto state = Of(ctx, params[1]);
-            CCSPlayerController* player = state ? PlayerArg(ctx, params[2]) : nullptr;
+            auto state = Of(pCtx, pParams[1]);
+            CCSPlayerController* player = state ? PlayerArg(pCtx, pParams[2]) : nullptr;
             if (player)
                 menus::menuManager.OpenMenu(state->owner, player, new ScriptInstance(player, state));
             return 0;
         }
 
-        cell_t N_Redraw(IPluginContext* ctx, const cell_t* params)
+        cell_t N_Redraw(IPluginContext* pCtx, const cell_t* pParams)
         {
-            auto state = Of(ctx, params[1]);
-            if (ScriptInstance* instance = state ? OpenFor(*state, PlayerArg(ctx, params[2])) : nullptr)
+            auto state = Of(pCtx, pParams[1]);
+            if (ScriptInstance* instance = state ? OpenFor(*state, PlayerArg(pCtx, pParams[2])) : nullptr)
                 instance->Display();
             return 0;
         }
 
         // Reset(player, redraw)
-        cell_t N_Reset(IPluginContext* ctx, const cell_t* params)
+        cell_t N_Reset(IPluginContext* pCtx, const cell_t* pParams)
         {
-            auto state = Of(ctx, params[1]);
-            if (ScriptInstance* instance = state ? OpenFor(*state, PlayerArg(ctx, params[2])) : nullptr)
+            auto state = Of(pCtx, pParams[1]);
+            if (ScriptInstance* instance = state ? OpenFor(*state, PlayerArg(pCtx, pParams[2])) : nullptr)
             {
                 instance->Reset();
-                if (params[3])
+                if (pParams[3])
                     instance->Display();
             }
             return 0;
         }
 
         // Close(player): NULL_ENTITY for everyone.
-        cell_t N_Close(IPluginContext* ctx, const cell_t* params)
+        cell_t N_Close(IPluginContext* pCtx, const cell_t* pParams)
         {
-            auto state = Of(ctx, params[1]);
+            auto state = Of(pCtx, pParams[1]);
             if (!state)
                 return 0;
-            if (params[2] == -1)
+            if (pParams[2] == -1)
             {
                 CloseAll(state);
                 return 0;
             }
-            CCSPlayerController* player = PlayerArg(ctx, params[2]);
+            CCSPlayerController* player = PlayerArg(pCtx, pParams[2]);
             if (player && OpenFor(*state, player))
                 menus::menuManager.CloseWith(player->GetSlot(), MenuEndReason::Closed);
             return 0;
         }
 
-        cell_t N_IsOpenFor(IPluginContext* ctx, const cell_t* params)
+        cell_t N_IsOpenFor(IPluginContext* pCtx, const cell_t* pParams)
         {
-            auto state = Of(ctx, params[1]);
-            return state && OpenFor(*state, PlayerArg(ctx, params[2]));
+            auto state = Of(pCtx, pParams[1]);
+            return state && OpenFor(*state, PlayerArg(pCtx, pParams[2]));
         }
 
         // ShowHtml(player, html)
-        cell_t N_ShowHtml(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ShowHtml(IPluginContext* pCtx, const cell_t* pParams)
         {
-            auto state = Of(ctx, params[1]);
-            if (ScriptInstance* instance = state ? OpenFor(*state, PlayerArg(ctx, params[2])) : nullptr)
-                instance->ShowHtml(LocalString(ctx, params[3]));
+            auto state = Of(pCtx, pParams[1]);
+            if (ScriptInstance* instance = state ? OpenFor(*state, PlayerArg(pCtx, pParams[2])) : nullptr)
+                instance->ShowHtml(LocalString(pCtx, pParams[3]));
             return 0;
         }
 
-        cell_t N_OnReset(IPluginContext* ctx, const cell_t* params)
+        cell_t N_OnReset(IPluginContext* pCtx, const cell_t* pParams)
         {
-            if (auto state = Of(ctx, params[1]))
-                state->onReset = IsUnset(params[2]) ? nullptr : ctx->GetFunctionById(static_cast<funcid_t>(params[2]));
+            if (auto state = Of(pCtx, pParams[1]))
+                state->onReset = IsUnset(pParams[2]) ? nullptr : pCtx->GetFunctionById(static_cast<funcid_t>(pParams[2]));
             return 0;
         }
 
-        cell_t N_KeyMaskGet(IPluginContext* ctx, const cell_t* params)
+        cell_t N_KeyMaskGet(IPluginContext* pCtx, const cell_t* pParams)
         {
-            auto state = Of(ctx, params[1]);
+            auto state = Of(pCtx, pParams[1]);
             return state ? static_cast<cell_t>(state->keyMask) : 0;
         }
 
-        cell_t N_KeyMaskSet(IPluginContext* ctx, const cell_t* params)
+        cell_t N_KeyMaskSet(IPluginContext* pCtx, const cell_t* pParams)
         {
-            if (auto state = Of(ctx, params[1]))
-                state->keyMask = static_cast<uint32_t>(params[2]);
+            if (auto state = Of(pCtx, pParams[1]))
+                state->keyMask = static_cast<uint32_t>(pParams[2]);
             return 0;
         }
 
-        cell_t N_AcceptsKeysGet(IPluginContext* ctx, const cell_t* params)
+        cell_t N_AcceptsKeysGet(IPluginContext* pCtx, const cell_t* pParams)
         {
-            auto state = Of(ctx, params[1]);
+            auto state = Of(pCtx, pParams[1]);
             return state && state->acceptsKeys;
         }
 
-        cell_t N_AcceptsKeysSet(IPluginContext* ctx, const cell_t* params)
+        cell_t N_AcceptsKeysSet(IPluginContext* pCtx, const cell_t* pParams)
         {
-            if (auto state = Of(ctx, params[1]))
-                state->acceptsKeys = params[2] != 0;
+            if (auto state = Of(pCtx, pParams[1]))
+                state->acceptsKeys = pParams[2] != 0;
             return 0;
         }
 
-        cell_t N_RefreshGet(IPluginContext* ctx, const cell_t* params)
+        cell_t N_RefreshGet(IPluginContext* pCtx, const cell_t* pParams)
         {
-            auto state = Of(ctx, params[1]);
+            auto state = Of(pCtx, pParams[1]);
             return sp_ftoc(state ? state->refreshInterval : 0.0f);
         }
 
-        cell_t N_RefreshSet(IPluginContext* ctx, const cell_t* params)
+        cell_t N_RefreshSet(IPluginContext* pCtx, const cell_t* pParams)
         {
-            if (auto state = Of(ctx, params[1]))
-                state->refreshInterval = sp_ctof(params[2]);
+            if (auto state = Of(pCtx, pParams[1]))
+                state->refreshInterval = sp_ctof(pParams[2]);
             return 0;
         }
 
-        cell_t N_TimeoutGet(IPluginContext* ctx, const cell_t* params)
+        cell_t N_TimeoutGet(IPluginContext* pCtx, const cell_t* pParams)
         {
-            auto state = Of(ctx, params[1]);
+            auto state = Of(pCtx, pParams[1]);
             return state ? state->timeout : 0;
         }
 
-        cell_t N_TimeoutSet(IPluginContext* ctx, const cell_t* params)
+        cell_t N_TimeoutSet(IPluginContext* pCtx, const cell_t* pParams)
         {
-            if (auto state = Of(ctx, params[1]))
-                state->timeout = params[2];
+            if (auto state = Of(pCtx, pParams[1]))
+                state->timeout = pParams[2];
             return 0;
         }
 
         // Source2ModMenus.GetActiveMenuOwner(player): 0 for the core or no menu.
-        cell_t N_GetActiveMenuOwner(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GetActiveMenuOwner(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return static_cast<cell_t>(menus::menuManager.OwnerOf(PlayerArg(ctx, params[1])));
+            return static_cast<cell_t>(menus::menuManager.OwnerOf(PlayerArg(pCtx, pParams[1])));
         }
 
         // Source2ModMenus.SetKeyWeapons(player, enabled)
-        cell_t N_SetKeyWeapons(IPluginContext* ctx, const cell_t* params)
+        cell_t N_SetKeyWeapons(IPluginContext* pCtx, const cell_t* pParams)
         {
-            menus::menuManager.SetKeyWeapons(PlayerArg(ctx, params[1]), params[2] != 0);
+            menus::menuManager.SetKeyWeapons(PlayerArg(pCtx, pParams[1]), pParams[2] != 0);
             return 0;
         }
 
         // Source2ModMenus.GetKeyWeapons(player)
-        cell_t N_GetKeyWeapons(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GetKeyWeapons(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return menus::menuManager.GetKeyWeapons(PlayerArg(ctx, params[1])) ? 1 : 0;
+            return menus::menuManager.GetKeyWeapons(PlayerArg(pCtx, pParams[1])) ? 1 : 0;
         }
 
         // Source2ModMenus.GetActiveMenuTitle(player, buffer, maxlen)
-        cell_t N_GetActiveMenuTitle(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GetActiveMenuTitle(IPluginContext* pCtx, const cell_t* pParams)
         {
-            CCSPlayerController* player = PlayerArg(ctx, params[1]);
+            CCSPlayerController* player = PlayerArg(pCtx, pParams[1]);
             IMenu* menu = player ? menus::menuManager.GetOpenMenu(player) : nullptr;
             size_t written = 0;
-            ctx->StringToLocalUTF8(params[2], params[3], menu ? menu->Title().c_str() : "", &written);
+            pCtx->StringToLocalUTF8(pParams[2], pParams[3], menu ? menu->Title().c_str() : "", &written);
             return static_cast<cell_t>(written);
         }
 

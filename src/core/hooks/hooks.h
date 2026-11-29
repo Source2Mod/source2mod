@@ -90,16 +90,16 @@ namespace hooks
     Source2ModHookId NextId();
 
     /// Whether @p object is @p className or derives from it (RTTI; cached per vtable).
-    bool IsA(const void* object, const std::string& className);
+    bool IsA(const void* pObject, const std::string& strClassName);
 
     bool Matches(const StoredTarget& target, const StoredFilter& filter, const Subject& subject);
 
     // "s2m hookdebug": part of the point names whose calls are logged, "all", or off.
     // "slotinput" logs who removes a menu-key fake, with the stack (slotinput.cpp).
-    void SetHookDebug(const char* name);
+    void SetHookDebug(const char* pszName);
     const char* GetHookDebug();
-    bool DebugOn(const char* pointName);
-    std::string OwnerName(PluginId owner);
+    bool DebugOn(const char* pszPointName);
+    std::string OwnerName(PluginId nOwner);
     const char* ActionName(Action a);
 
     template <typename CONTEXT>
@@ -117,10 +117,10 @@ namespace hooks
     {
     public:
         virtual ~IPointList() = default;
-        virtual bool Remove(Source2ModHookId id) = 0;
-        virtual void RemoveOwner(PluginId owner) = 0;
+        virtual bool Remove(Source2ModHookId nId) = 0;
+        virtual void RemoveOwner(PluginId nOwner) = 0;
         /// Drops the hooks on HookTarget::Instance(instance).
-        virtual void RemoveInstance(const void* instance) = 0;
+        virtual void RemoveInstance(const void* pInstance) = 0;
         virtual bool Empty() const = 0;
     };
 
@@ -130,43 +130,43 @@ namespace hooks
     class PointList final : public IPointList
     {
     public:
-        Source2ModHookId Add(PluginId owner, HookHandler<CONTEXT> handler, bool post, const HookTarget& target, const HookFilter& filter)
+        Source2ModHookId Add(PluginId nOwner, HookHandler<CONTEXT> handler, bool bPost, const HookTarget& target, const HookFilter& filter)
         {
             const Source2ModHookId id = NextId();
-            (post ? m_post : m_pre).push_back({ id, owner, std::move(handler), StoredTarget::From(target), StoredFilter::From(filter) });
+            (bPost ? m_post : m_pre).push_back({ id, nOwner, std::move(handler), StoredTarget::From(target), StoredFilter::From(filter) });
             return id;
         }
 
-        bool Remove(Source2ModHookId id) override
+        bool Remove(Source2ModHookId nId) override
         {
-            const auto match = [id](const Entry<CONTEXT>& e) { return e.id == id; };
+            const auto match = [nId](const Entry<CONTEXT>& e) { return e.id == nId; };
             return std::erase_if(m_pre, match) + std::erase_if(m_post, match) > 0;
         }
 
-        void RemoveOwner(PluginId owner) override
+        void RemoveOwner(PluginId nOwner) override
         {
-            const auto match = [owner](const Entry<CONTEXT>& e) { return e.owner == owner; };
+            const auto match = [nOwner](const Entry<CONTEXT>& e) { return e.owner == nOwner; };
             std::erase_if(m_pre, match);
             std::erase_if(m_post, match);
         }
 
-        void RemoveInstance(const void* instance) override
+        void RemoveInstance(const void* pInstance) override
         {
-            const auto match = [instance](const Entry<CONTEXT>& e)
+            const auto match = [pInstance](const Entry<CONTEXT>& e)
             {
-                return e.target.kind == HookTarget::Kind::Instance && e.target.instance == instance;
+                return e.target.kind == HookTarget::Kind::Instance && e.target.instance == pInstance;
             };
             std::erase_if(m_pre, match);
             std::erase_if(m_post, match);
         }
 
         bool Empty() const override { return m_pre.empty() && m_post.empty(); }
-        bool Has(bool post) const { return !(post ? m_post : m_pre).empty(); }
+        bool Has(bool bPost) const { return !(bPost ? m_post : m_pre).empty(); }
 
         /// APPLY(ctx, value) takes a value a handler returned with its
         /// action into ctx.result, before the next handler runs.
         template <typename APPLY>
-        Action Dispatch(CONTEXT& ctx, bool post, const Subject& subject, const char* pointName, APPLY&& apply) const
+        Action Dispatch(CONTEXT& ctx, bool bPost, const Subject& subject, const char* pszPointName, APPLY&& apply) const
         {
             // The menus' fakes are not for plugins: nothing about one reaches a
             // handler (its creation, spawn, parenting, removal, or a call on it),
@@ -179,7 +179,7 @@ namespace hooks
             slotinput::HiddenFromPlugins hidden;
 
             // A copy: a handler may unhook from inside itself.
-            const auto list = post ? m_post : m_pre;
+            const auto list = bPost ? m_post : m_pre;
             Action result = Action::Ignore;
 
             for (const auto& e : list)
@@ -189,8 +189,8 @@ namespace hooks
 
                 Action a;
                 {
-                    ::slow::Guard slowGuard("hook handler", pointName, e.owner);
-                    const auto answer = e.handler(ctx, post);
+                    ::slow::Guard slowGuard("hook handler", pszPointName, e.owner);
+                    const auto answer = e.handler(ctx, bPost);
                     a = answer.action;
                     if constexpr (!std::is_void_v<typename CONTEXT::Return>)
                     {
@@ -199,8 +199,8 @@ namespace hooks
                     }
                 }
 
-                if (DebugOn(pointName))
-                    LogAnswer(pointName, post, e.owner, a);
+                if (DebugOn(pszPointName))
+                    LogAnswer(pszPointName, bPost, e.owner, a);
 
                 if (a == Action::Supersede)
                     return a;
@@ -212,9 +212,9 @@ namespace hooks
 
         /// A point without a return value, or one whose result field the
         /// handler sets itself.
-        Action Dispatch(CONTEXT& ctx, bool post, const Subject& subject, const char* pointName) const
+        Action Dispatch(CONTEXT& ctx, bool bPost, const Subject& subject, const char* pszPointName) const
         {
-            return Dispatch(ctx, post, subject, pointName, [](CONTEXT& c, const auto& value)
+            return Dispatch(ctx, bPost, subject, pszPointName, [](CONTEXT& c, const auto& value)
             {
                 if constexpr (!std::is_void_v<typename CONTEXT::Return>)
                     c.result = value;
@@ -222,7 +222,7 @@ namespace hooks
         }
 
     private:
-        static void LogAnswer(const char* pointName, bool post, PluginId owner, Action a);
+        static void LogAnswer(const char* pszPointName, bool bPost, PluginId nOwner, Action a);
 
         std::vector<Entry<CONTEXT>> m_pre;
         std::vector<Entry<CONTEXT>> m_post;
@@ -231,9 +231,9 @@ namespace hooks
     void LogHookAnswer(const char* pointName, bool post, PluginId owner, Action a);
 
     template <typename CONTEXT>
-    void PointList<CONTEXT>::LogAnswer(const char* pointName, bool post, PluginId owner, Action a)
+    void PointList<CONTEXT>::LogAnswer(const char* pszPointName, bool bPost, PluginId nOwner, Action a)
     {
-        LogHookAnswer(pointName, post, owner, a);
+        LogHookAnswer(pszPointName, bPost, nOwner, a);
     }
 
     class HooksManager final : public ISource2ModHooks, public appsystem::ISource2ModAppSystem
@@ -243,37 +243,37 @@ namespace hooks
 
         HooksManager();
 
-        Source2ModHookId AddHook(HookPointId point, ISource2ModFunction* function, const HookTarget& target,
-                                 const HookFilter& filter, const void* handler, bool post) override;
-        bool Unhook(Source2ModHookId id) override;
-        bool IsAvailable(HookPointId point) override;
+        Source2ModHookId AddHook(HookPointId ePoint, ISource2ModFunction* pFunction, const HookTarget& target,
+                                 const HookFilter& filter, const void* pHandler, bool bPost) override;
+        bool Unhook(Source2ModHookId nId) override;
+        bool IsAvailable(HookPointId ePoint) override;
 
         /// Hook() with the owner given: the SourcePawn natives, whose
         /// handlers are the core's code.
-        Source2ModHookId AddHookFor(PluginId owner, HookPointId point, ISource2ModFunction* function, const HookTarget& target,
-                                    const HookFilter& filter, const void* handler, bool post);
+        Source2ModHookId AddHookFor(PluginId nOwner, HookPointId point, ISource2ModFunction* pFunction, const HookTarget& target,
+                                    const HookFilter& filter, const void* pHandler, bool bPost);
 
-        void RemoveAllForPlugin(PluginId id) override;
-        void RemoveInstance(const void* instance);
+        void RemoveAllForPlugin(PluginId nId) override;
+        void RemoveInstance(const void* pInstance);
 
         /// The list of an engine or entity point.
         template <typename CONTEXT>
-        PointList<CONTEXT>& List(HookPointId point)
+        PointList<CONTEXT>& List(HookPointId ePoint)
         {
-            return *static_cast<PointList<CONTEXT>*>(m_lists.at(point).get());
+            return *static_cast<PointList<CONTEXT>*>(m_lists.at(ePoint).get());
         }
 
         /// Runs an engine or entity point's handlers; Ignore when it has none.
         template <typename CONTEXT>
-        Action Dispatch(HookPointId point, CONTEXT& ctx, bool post, const Subject& subject = {})
+        Action Dispatch(HookPointId ePoint, CONTEXT& ctx, bool bPost, const Subject& subject = {})
         {
-            auto& list = List<CONTEXT>(point);
-            if (!list.Has(post))
+            auto& list = List<CONTEXT>(ePoint);
+            if (!list.Has(bPost))
                 return Action::Ignore;
-            return list.Dispatch(ctx, post, subject, PointName(point));
+            return list.Dispatch(ctx, bPost, subject, PointName(ePoint));
         }
 
-        static const char* PointName(HookPointId point);
+        static const char* PointName(HookPointId ePoint);
 
     private:
         std::unordered_map<HookPointId, std::unique_ptr<IPointList>> m_lists;
@@ -283,5 +283,5 @@ namespace hooks
 
     /// An object is going away (an entity deleted): every hook on
     /// HookTarget::Instance(it) goes with it.
-    void ForgetInstance(const void* instance);
+    void ForgetInstance(const void* pInstance);
 }

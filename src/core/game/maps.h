@@ -42,26 +42,26 @@ namespace maps
         appsystem::SystemId GetSystemId() const override { return appsystem::SystemId::Maps; }
 
         const char* GetCurrentMap() override;
-        bool IsMapValid(const char* map) override;
-        Source2ModFindMapResult FindMap(const char* map, std::string& found) override;
-        bool SetNextMap(const char* map) override;
+        bool IsMapValid(const char* pszMap) override;
+        Source2ModFindMapResult FindMap(const char* pszMap, std::string& strFound) override;
+        bool SetNextMap(const char* pszMap) override;
         const char* GetNextMap() override;
-        bool ChangeLevel(const char* map, const char* reason) override;
+        bool ChangeLevel(const char* map, const char* pszReason) override;
         int GetMapHistorySize() override;
-        bool GetMapHistory(int index, Source2ModMapHistoryEntry& entry) override;
-        bool ReadMapList(const char* name, std::vector<std::string>& maps, int flags) override;
+        bool GetMapHistory(int nIndex, Source2ModMapHistoryEntry& entry) override;
+        bool ReadMapList(const char* pszName, std::vector<std::string>& maps, int nFlags) override;
 
         /// Takes the match end hook back out.
         void Shutdown() override;
 
         /// The core's OnLevelInit, before the plugins hear of it.
-        void OnLevelInit(const char* mapName) override;
+        void OnLevelInit(const char* pszMapName) override;
 
         /// "workshop/123", "workshop/123/name" or "123": true and the ID.
-        static bool WorkshopId(const char* map, std::string& id);
+        static bool WorkshopId(const char* pszMap, std::string& strId);
 
     private:
-        bool ReadNamedList(const std::string& name, std::vector<std::string>& maps, int depth);
+        bool ReadNamedList(const std::string& name, std::vector<std::string>& maps, int nDepth);
         void HookMatchEnd();
         void OnMatchEnd();
 

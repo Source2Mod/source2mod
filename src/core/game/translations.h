@@ -64,50 +64,50 @@ namespace translations
         appsystem::SystemId GetSystemId() const override { return appsystem::SystemId::Translations; }
 
         int GetLanguageCount() override;
-        bool GetLanguageInfo(int language, const char** code, const char** name) override;
-        int FindLanguage(const char* codeOrName) override;
-        int AddLanguage(const char* code, const char* name) override;
+        bool GetLanguageInfo(int nLanguage, const char** ppszCode, const char** ppszName) override;
+        int FindLanguage(const char* pszCodeOrName) override;
+        int AddLanguage(const char* pszCode, const char* pszName) override;
         int GetServerLanguage() override;
         int GetPlayerLanguage(CPlayerSlot slot) override;
-        void SetPlayerLanguage(CPlayerSlot slot, int language) override;
+        void SetPlayerLanguage(CPlayerSlot slot, int nLanguage) override;
 
-        bool LoadPhraseFile(const char* file, char* error, size_t maxlen) override { return LoadPhraseFile(PluginId(0), file, error, maxlen); }
-        bool LoadPhraseFile(PluginId owner, const char* file, char* error, size_t maxlen);
-        bool LoadPhrasesJson(const char* json, char* error, size_t maxlen) override { return LoadPhrasesJson(PluginId(0), json, error, maxlen); }
-        bool LoadPhrasesJson(PluginId owner, const char* json, char* error, size_t maxlen);
-        void AddPhrase(const char* phrase, const char* language, const char* text, const char* format = nullptr) override { return AddPhrase(PluginId(0), phrase, language, text, format); }
-        void AddPhrase(PluginId owner, const char* phrase, const char* language, const char* text, const char* format = nullptr);
-        bool RemovePhrase(const char* phrase, const char* language = nullptr) override { return RemovePhrase(PluginId(0), phrase, language); }
-        bool RemovePhrase(PluginId owner, const char* phrase, const char* language = nullptr);
+        bool LoadPhraseFile(const char* pszFile, char* pszError, size_t nMaxlen) override { return LoadPhraseFile(PluginId(0), pszFile, pszError, nMaxlen); }
+        bool LoadPhraseFile(PluginId nOwner, const char* pszFile, char* pszError, size_t nMaxlen);
+        bool LoadPhrasesJson(const char* pszJson, char* pszError, size_t nMaxlen) override { return LoadPhrasesJson(PluginId(0), pszJson, pszError, nMaxlen); }
+        bool LoadPhrasesJson(PluginId nOwner, const char* pszJson, char* pszError, size_t nMaxlen);
+        void AddPhrase(const char* pszPhrase, const char* pszLanguage, const char* pszText, const char* pszFormat = nullptr) override { return AddPhrase(PluginId(0), pszPhrase, pszLanguage, pszText, pszFormat); }
+        void AddPhrase(PluginId nOwner, const char* pszPhrase, const char* pszLanguage, const char* pszText, const char* pszFormat = nullptr);
+        bool RemovePhrase(const char* pszPhrase, const char* pszLanguage = nullptr) override { return RemovePhrase(PluginId(0), pszPhrase, pszLanguage); }
+        bool RemovePhrase(PluginId nOwner, const char* pszPhrase, const char* pszLanguage = nullptr);
         void ClearPhrases() override { return ClearPhrases(PluginId(0)); }
-        void ClearPhrases(PluginId owner);
-        bool PhraseExists(const char* phrase) override { return PhraseExists(PluginId(0), phrase); }
-        bool PhraseExists(PluginId owner, const char* phrase);
-        bool IsTranslatedFor(const char* phrase, int language) override { return IsTranslatedFor(PluginId(0), phrase, language); }
-        bool IsTranslatedFor(PluginId owner, const char* phrase, int language);
+        void ClearPhrases(PluginId nOwner);
+        bool PhraseExists(const char* pszPhrase) override { return PhraseExists(PluginId(0), pszPhrase); }
+        bool PhraseExists(PluginId nOwner, const char* pszPhrase);
+        bool IsTranslatedFor(const char* pszPhrase, int nLanguage) override { return IsTranslatedFor(PluginId(0), pszPhrase, nLanguage); }
+        bool IsTranslatedFor(PluginId nOwner, const char* pszPhrase, int nLanguage);
 
-        size_t Translate(const char* phrase, CPlayerSlot target, char* buffer, size_t maxlen) override { return Translate(PluginId(0), phrase, target, buffer, maxlen); }
-        size_t Translate(PluginId owner, const char* phrase, CPlayerSlot target, char* buffer, size_t maxlen);
-        size_t FormatPhrase(const char* phrase, CPlayerSlot target, const char* const* args, int numArgs, char* buffer, size_t maxlen) override { return FormatPhrase(PluginId(0), phrase, target, args, numArgs, buffer, maxlen); }
-        size_t FormatPhrase(PluginId owner, const char* phrase, CPlayerSlot target,
-                            const char* const* args, int numArgs, char* buffer, size_t maxlen);
-        size_t TranslateLanguage(const char* phrase, int language, char* buffer, size_t maxlen) override { return TranslateLanguage(PluginId(0), phrase, language, buffer, maxlen); }
-        size_t TranslateLanguage(PluginId owner, const char* phrase, int language, char* buffer, size_t maxlen);
+        size_t Translate(const char* pszPhrase, CPlayerSlot target, char* pszBuffer, size_t nMaxlen) override { return Translate(PluginId(0), pszPhrase, target, pszBuffer, nMaxlen); }
+        size_t Translate(PluginId nOwner, const char* pszPhrase, CPlayerSlot target, char* pszBuffer, size_t nMaxlen);
+        size_t FormatPhrase(const char* pszPhrase, CPlayerSlot target, const char* const* ppszArgs, int nNumArgs, char* pszBuffer, size_t nMaxlen) override { return FormatPhrase(PluginId(0), pszPhrase, target, ppszArgs, nNumArgs, pszBuffer, nMaxlen); }
+        size_t FormatPhrase(PluginId nOwner, const char* pszPhrase, CPlayerSlot target,
+                            const char* const* ppszArgs, int nNumArgs, char* pszBuffer, size_t nMaxlen);
+        size_t TranslateLanguage(const char* pszPhrase, int nLanguage, char* pszBuffer, size_t nMaxlen) override { return TranslateLanguage(PluginId(0), pszPhrase, nLanguage, pszBuffer, nMaxlen); }
+        size_t TranslateLanguage(PluginId nOwner, const char* pszPhrase, int nLanguage, char* pszBuffer, size_t nMaxlen);
 
         // ---- core side ----
 
         /// A plugin's phrase; nullptr when it has none by that name.
-        const Phrase* Find(PluginId owner, const char* phrase);
+        const Phrase* Find(PluginId nOwner, const char* pszPhrase);
 
         /// The text for a target: its language, the server's, English; nullptr when none.
         const std::string* TextFor(const Phrase& phrase, CPlayerSlot target);
         /// The same for a language index (-1 = the server's).
-        const std::string* TextForLanguage(const Phrase& phrase, int language);
+        const std::string* TextForLanguage(const Phrase& phrase, int nLanguage);
 
         /// Parses "{1:s},{2:d}" into a phrase's format.
-        static void ParseFormat(Phrase& phrase, const char* format);
+        static void ParseFormat(Phrase& phrase, const char* pszFormat);
 
-        void RemoveAllForPlugin(PluginId owner) override;
+        void RemoveAllForPlugin(PluginId nOwner) override;
 
     private:
         struct Language
@@ -123,8 +123,8 @@ namespace translations
         };
 
         void EnsureLanguages();
-        int LanguageByCode(const char* code) const;
-        Phrase& Slot(PluginId owner, const char* phrase);
+        int LanguageByCode(const char* pszCode) const;
+        Phrase& Slot(PluginId nOwner, const char* pszPhrase);
 
         std::vector<Language> m_languages;
         bool m_languagesLoaded = false;

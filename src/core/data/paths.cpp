@@ -68,12 +68,12 @@ namespace paths
     {
         // Built on first use: the game directory is not known until the engine
         // is up, so none of these can be initialised statically.
-        const char* Cached(std::string& slot, std::string (*build)())
+        const char* Cached(std::string& strSlot, std::string (*pfnBuild)())
         {
-            if (slot.empty())
-                slot = build();
+            if (strSlot.empty())
+                strSlot = pfnBuild();
 
-            return slot.c_str();
+            return strSlot.c_str();
         }
     }
 
@@ -85,14 +85,14 @@ namespace paths
     const char* PathsManager::PluginsDirectory()  { return Cached(m_sPlugins,  &paths::GetPluginsDirectory); }
     const char* PathsManager::SharedDirectory()   { return Cached(m_sShared,   &paths::GetSharedDirectory); }
 
-    const char* PathsManager::PluginConfigDirectory(PluginId owner)
+    const char* PathsManager::PluginConfigDirectory(PluginId nOwner)
     {
-        if (auto it = m_PluginConfigs.find(owner); it != m_PluginConfigs.end())
+        if (auto it = m_PluginConfigs.find(nOwner); it != m_PluginConfigs.end())
             return it->second.c_str();
 
         for (auto& plugin : pluginManager.m_plugins)
         {
-            if (!plugin || plugin->id != owner || !plugin->api)
+            if (!plugin || plugin->id != nOwner || !plugin->api)
                 continue;
 
             namespace fs = std::filesystem;
@@ -129,7 +129,7 @@ namespace paths
                 }
             }
 
-            auto [iter, _] = m_PluginConfigs.emplace(owner, std::move(directory));
+            auto [iter, _] = m_PluginConfigs.emplace(nOwner, std::move(directory));
             return iter->second.c_str();
         }
 

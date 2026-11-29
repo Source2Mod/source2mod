@@ -80,47 +80,47 @@ namespace scripts
         constexpr int COMPONENT_SCAN_BEFORE = 0x300;
         constexpr int COMPONENT_SCAN_AFTER = 0xF0;
 
-        bool ReadFile(const std::string& path, std::string& out)
+        bool ReadFile(const std::string& strPath, std::string& strOut)
         {
-            std::ifstream file(path, std::ios::binary);
+            std::ifstream file(strPath, std::ios::binary);
             if (!file)
                 return false;
 
             std::ostringstream ss;
             ss << file.rdbuf();
-            out = ss.str();
+            strOut = ss.str();
             return true;
         }
 
-        std::string ResolvePath(const std::string& path)
+        std::string ResolvePath(const std::string& strPath)
         {
-            std::filesystem::path p(path);
+            std::filesystem::path p(strPath);
             if (p.is_relative())
                 p = std::filesystem::path(paths::pathsManager.GameDirectory()) / p;
 
             return p.string();
         }
 
-        bool EndsWith(const std::string& s, const char* suffix)
+        bool EndsWith(const std::string& s, const char* pszSuffix)
         {
-            const size_t n = strlen(suffix);
-            return s.size() >= n && s.compare(s.size() - n, n, suffix) == 0;
+            const size_t n = strlen(pszSuffix);
+            return s.size() >= n && s.compare(s.size() - n, n, pszSuffix) == 0;
         }
 
         /// RunScript appends "_c" to the path and names the module ".js" only
         /// when that gives ".vjs_c"; hand it "<name>.vjs" whatever was written.
-        std::string ModulePath(std::string path)
+        std::string ModulePath(std::string strPath)
         {
             for (const char* ext : { ".vjs_c", ".vjs", ".js" })
             {
-                if (EndsWith(path, ext))
+                if (EndsWith(strPath, ext))
                 {
-                    path.resize(path.size() - strlen(ext));
+                    strPath.resize(strPath.size() - strlen(ext));
                     break;
                 }
             }
 
-            return path + ".vjs";
+            return strPath + ".vjs";
         }
 
         /// ArgS() without its first argument (the channel, maybe quoted).
@@ -149,16 +149,16 @@ namespace scripts
             return s;
         }
 
-        void* At(CBaseEntity* pEntity, int offset)
+        void* At(CBaseEntity* pEntity, int nOffset)
         {
-            return *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(pEntity) + offset);
+            return *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(pEntity) + nOffset);
         }
     }
 
     // Scripts send this with Instance.ServerCommand, which goes through the
     // server's command buffer -- slot -1. Anything a client sends (the console,
     // or the "!source2mod_script" chat alias) is not a script and is dropped.
-    static void HandleScriptCommand(const Source2ModCommandContext& ctx, const Source2ModCommandArgs& args, bool post)
+    static void HandleScriptCommand(const Source2ModCommandContext& ctx, const Source2ModCommandArgs& args, bool bPost)
     {
         if (ctx.GetPlayerSlot().Get() != -1)
             return;
@@ -375,7 +375,7 @@ namespace scripts
         return script.handle;
     }
 
-    CEntityHandle ScriptsManager::Add(PluginId owner, const char* pszName, Script script)
+    CEntityHandle ScriptsManager::Add(PluginId nOwner, const char* pszName, Script script)
     {
         if (!pszName || !*pszName)
             return {};
@@ -384,7 +384,7 @@ namespace scripts
 
         Remove(name.c_str());
 
-        script.owner = owner;
+        script.owner = nOwner;
         Script& stored = m_scripts[name] = std::move(script);
 
         CEntityHandle handle = Spawn(name, stored);
@@ -396,7 +396,7 @@ namespace scripts
         return handle;
     }
 
-    CEntityHandle ScriptsManager::LoadAsset(PluginId owner, const char* pszName, const char* pszAsset, bool bPersistent)
+    CEntityHandle ScriptsManager::LoadAsset(PluginId nOwner, const char* pszName, const char* pszAsset, bool bPersistent)
     {
         if (!pszAsset || !*pszAsset)
             return {};
@@ -405,10 +405,10 @@ namespace scripts
         script.kind = ScriptKind::Asset;
         script.path = pszAsset;
         script.persistent = bPersistent;
-        return Add(owner, pszName, std::move(script));
+        return Add(nOwner, pszName, std::move(script));
     }
 
-    CEntityHandle ScriptsManager::RunSource(PluginId owner, const char* pszName, const char* pszVirtualPath, const char* pszSource, bool bPersistent)
+    CEntityHandle ScriptsManager::RunSource(PluginId nOwner, const char* pszName, const char* pszVirtualPath, const char* pszSource, bool bPersistent)
     {
         if (!pszSource)
             return {};
@@ -418,10 +418,10 @@ namespace scripts
         script.path = pszVirtualPath && *pszVirtualPath ? pszVirtualPath : (std::string("scripts/") + (pszName ? pszName : ""));
         script.source = pszSource;
         script.persistent = bPersistent;
-        return Add(owner, pszName, std::move(script));
+        return Add(nOwner, pszName, std::move(script));
     }
 
-    CEntityHandle ScriptsManager::RunFile(PluginId owner, const char* pszName, const char* pszFilePath, bool bPersistent)
+    CEntityHandle ScriptsManager::RunFile(PluginId nOwner, const char* pszName, const char* pszFilePath, bool bPersistent)
     {
         if (!pszFilePath || !*pszFilePath)
             return {};
@@ -430,7 +430,7 @@ namespace scripts
         script.kind = ScriptKind::File;
         script.path = pszFilePath;
         script.persistent = bPersistent;
-        return Add(owner, pszName, std::move(script));
+        return Add(nOwner, pszName, std::move(script));
     }
 
     CEntityHandle ScriptsManager::Reload(const char* pszName)
@@ -496,30 +496,30 @@ namespace scripts
     Messages
     ========================= */
 
-    Source2ModScriptMessageHookId ScriptsManager::HookScriptMessage(PluginId owner, const char* pszChannel, ScriptMessageHandler handler)
+    Source2ModScriptMessageHookId ScriptsManager::HookScriptMessage(PluginId nOwner, const char* pszChannel, ScriptMessageHandler handler)
     {
         if (!pszChannel || !*pszChannel || !handler)
             return 0;
 
         const Source2ModHookId id = hookid::Next();
-        m_handlers.push_back(MessageHandler{ owner, pszChannel, std::move(handler), id });
+        m_handlers.push_back(MessageHandler{ nOwner, pszChannel, std::move(handler), id });
         return id;
     }
 
-    bool ScriptsManager::UnhookScriptMessage(PluginId owner, const char* pszChannel, const ScriptMessageHandler& handler)
+    bool ScriptsManager::UnhookScriptMessage(PluginId nOwner, const char* pszChannel, const ScriptMessageHandler& handler)
     {
         if (!pszChannel || !handler.HasIdentity())
             return false;
 
         return std::erase_if(m_handlers, [&](const MessageHandler& e)
         {
-            return e.owner == owner && e.channel == pszChannel && handler.SameAs(e.handler);
+            return e.owner == nOwner && e.channel == pszChannel && handler.SameAs(e.handler);
         }) > 0;
     }
 
-    bool ScriptsManager::UnhookScriptMessageId(Source2ModHookId id)
+    bool ScriptsManager::UnhookScriptMessageId(Source2ModHookId nId)
     {
-        return std::erase_if(m_handlers, [id](const MessageHandler& e) { return e.id == id; }) > 0;
+        return std::erase_if(m_handlers, [nId](const MessageHandler& e) { return e.id == nId; }) > 0;
     }
 
     void ScriptsManager::DispatchMessage(const char* pszChannel, const char* pszPayload)
@@ -571,9 +571,9 @@ namespace scripts
         }
     }
 
-    void ScriptsManager::OnGameFrame(bool simulating)
+    void ScriptsManager::OnGameFrame(bool bSimulating)
     {
-        if (!simulating || m_bLevelShutdown || m_scripts.empty() || !pluginApi.GetEntitySystem())
+        if (!bSimulating || m_bLevelShutdown || m_scripts.empty() || !pluginApi.GetEntitySystem())
             return;
 
         for (auto& [name, script] : m_scripts)
@@ -615,18 +615,18 @@ namespace scripts
         }
     }
 
-    void ScriptsManager::RemoveAllForPlugin(PluginId id)
+    void ScriptsManager::RemoveAllForPlugin(PluginId nId)
     {
         std::vector<std::string> owned;
         for (const auto& [name, script] : m_scripts)
         {
-            if (script.owner == id)
+            if (script.owner == nId)
                 owned.push_back(name);
         }
 
         for (const auto& name : owned)
             Remove(name.c_str());
 
-        std::erase_if(m_handlers, [id](const MessageHandler& e) { return e.owner == id; });
+        std::erase_if(m_handlers, [nId](const MessageHandler& e) { return e.owner == nId; });
     }
 }

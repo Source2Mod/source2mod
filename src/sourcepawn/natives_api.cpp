@@ -60,20 +60,20 @@ namespace sourcepawn
 {
     namespace
     {
-        cell_t ToBuffer(IPluginContext* ctx, cell_t addr, cell_t maxlen, const char* value)
+        cell_t ToBuffer(IPluginContext* pCtx, cell_t nAddr, cell_t nMaxlen, const char* pszValue)
         {
             size_t written = 0;
-            ctx->StringToLocalUTF8(addr, maxlen, value ? value : "", &written);
+            pCtx->StringToLocalUTF8(nAddr, nMaxlen, pszValue ? pszValue : "", &written);
             return static_cast<cell_t>(written);
         }
 
         // ---- CGlobalVars (ISource2ModAPI::GetGlobalVars) ------------------------------
 
-        CGlobalVars* Globals(IPluginContext* ctx)
+        CGlobalVars* Globals(IPluginContext* pCtx)
         {
             CGlobalVars* globals = pluginApi.GetGlobalVars();
             if (!globals)
-                ctx->ThrowNativeError("The global variables are not available yet");
+                pCtx->ThrowNativeError("The global variables are not available yet");
             return globals;
         }
 
@@ -105,10 +105,10 @@ namespace sourcepawn
 #undef S2M_GLOBAL
 
         template <string_t CGlobalVars::*FIELD>
-        cell_t N_GlobalsString(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GlobalsString(IPluginContext* pCtx, const cell_t* pParams)
         {
-            CGlobalVars* g = Globals(ctx);
-            return ToBuffer(ctx, params[2], params[3], g ? (g->*FIELD).ToCStr() : "");
+            CGlobalVars* g = Globals(pCtx);
+            return ToBuffer(pCtx, pParams[2], pParams[3], g ? (g->*FIELD).ToCStr() : "");
         }
 
         const sp_nativeinfo_t g_apiNatives[] = {

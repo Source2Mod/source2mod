@@ -57,16 +57,16 @@ namespace sourcepawn
 {
     namespace
     {
-        PluginId CallerId(IPluginContext* ctx)
+        PluginId CallerId(IPluginContext* pCtx)
         {
-            ScriptPlugin* plugin = ScriptPlugin::FromContext(ctx);
+            ScriptPlugin* plugin = ScriptPlugin::FromContext(pCtx);
             return plugin ? plugin->Id() : 0;
         }
 
-        cell_t ToBuffer(IPluginContext* ctx, cell_t addr, cell_t maxlen, const char* value)
+        cell_t ToBuffer(IPluginContext* pCtx, cell_t nAddr, cell_t nMaxlen, const char* pszValue)
         {
             size_t written = 0;
-            ctx->StringToLocalUTF8(addr, maxlen, value ? value : "", &written);
+            pCtx->StringToLocalUTF8(nAddr, nMaxlen, pszValue ? pszValue : "", &written);
             return static_cast<cell_t>(written);
         }
 
@@ -86,9 +86,9 @@ namespace sourcepawn
         S2M_PATH_NATIVE(SharedDirectory)
 #undef S2M_PATH_NATIVE
 
-        cell_t N_PathsPluginConfigDirectory(IPluginContext* ctx, const cell_t* params)
+        cell_t N_PathsPluginConfigDirectory(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return ToBuffer(ctx, params[1], params[2], paths::pathsManager.PluginConfigDirectory(CallerId(ctx)));
+            return ToBuffer(pCtx, pParams[1], pParams[2], paths::pathsManager.PluginConfigDirectory(CallerId(pCtx)));
         }
 
         const sp_nativeinfo_t g_pathNatives[] = {

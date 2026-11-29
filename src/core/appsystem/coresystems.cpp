@@ -46,6 +46,7 @@
 #include "sourcepawn/scriptplugin.h"
 #include "utils/log.h"
 #include "core/hooks/virtualhooks.h"
+#include "utils/format.h"
 
 #include <cstdio>
 
@@ -57,11 +58,11 @@ namespace appsystem
         class AddressesSystem final : public ISource2ModAppSystem
         {
             SystemId GetSystemId() const override { return SystemId::Addresses; }
-            bool Init(char* error, size_t maxlen) override
+            bool Init(char* pszError, size_t nMaxlen) override
             {
                 if (addresses::Initialize())
                     return true;
-                std::snprintf(error, maxlen, "Could not initialize addresses.");
+                utils::Format(pszError, nMaxlen, "Could not initialize addresses.");
                 return false;
             }
         } s_addresses;
@@ -69,11 +70,11 @@ namespace appsystem
         class PatchesSystem final : public ISource2ModAppSystem
         {
             SystemId GetSystemId() const override { return SystemId::Patches; }
-            bool Init(char* error, size_t maxlen) override
+            bool Init(char* pszError, size_t nMaxlen) override
             {
                 if (patches::Initialize())
                     return true;
-                std::snprintf(error, maxlen, "Could not initialize patches.");
+                utils::Format(pszError, nMaxlen, "Could not initialize patches.");
                 return false;
             }
         } s_patches;
@@ -169,7 +170,7 @@ namespace appsystem
         {
             SystemId GetSystemId() const override { return SystemId::SourcePawn; }
             void Shutdown() override { sourcepawn::Shutdown(); }
-            void RemoveAllForPlugin(PluginId id) override { sourcepawn::RemoveAllForPlugin(id); }
+            void RemoveAllForPlugin(PluginId nId) override { sourcepawn::RemoveAllForPlugin(nId); }
         } s_sourcePawn;
     }
 }

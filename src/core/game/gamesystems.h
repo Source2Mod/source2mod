@@ -86,19 +86,19 @@ namespace gamesystems {
         ~GameSystemsManager();
 
         bool IsAvailable() const override;
-        IGameSystem* FindByName(const char* name) override;
-        Source2ModGameSystemId Create(const char* name) override { return Create(PluginId(0), name); }
-        Source2ModGameSystemId Create(PluginId owner, const char* name);
-        Source2ModHookId Hook(Source2ModGameSystemId system, GameSystemEvent event, GameSystemHandler handler) override;
-        bool Unhook(Source2ModHookId hook) override;
-        bool Register(Source2ModGameSystemId system) override;
-        bool Unregister(Source2ModGameSystemId system) override;
-        bool IsRegistered(Source2ModGameSystemId system) override;
-        bool Destroy(Source2ModGameSystemId system) override;
+        IGameSystem* FindByName(const char* pszName) override;
+        Source2ModGameSystemId Create(const char* pszName) override { return Create(PluginId(0), pszName); }
+        Source2ModGameSystemId Create(PluginId nOwner, const char* pszName);
+        Source2ModHookId Hook(Source2ModGameSystemId nSystem, GameSystemEvent eEvent, GameSystemHandler handler) override;
+        bool Unhook(Source2ModHookId nHook) override;
+        bool Register(Source2ModGameSystemId nSystem) override;
+        bool Unregister(Source2ModGameSystemId nSystem) override;
+        bool IsRegistered(Source2ModGameSystemId nSystem) override;
+        bool Destroy(Source2ModGameSystemId nSystem) override;
 
     public:
         /// Hook() for a handler the core makes for someone else (SourcePawn).
-        Source2ModHookId Hook(PluginId owner, Source2ModGameSystemId system, GameSystemEvent event, GameSystemHandler handler);
+        Source2ModHookId Hook(PluginId nOwner, Source2ModGameSystemId nSystem, GameSystemEvent eEvent, GameSystemHandler handler);
 
         /// Resolves the engine's lists and puts the host in. Called once, after
         /// the game config is loaded.
@@ -108,10 +108,10 @@ namespace gamesystems {
         void Shutdown() override;
 
         /// The systems and handlers of a plugin that unloads.
-        void RemoveAllForPlugin(PluginId owner) override;
+        void RemoveAllForPlugin(PluginId nOwner) override;
 
         /// From the host: one event, to the registered systems' handlers.
-        void Fire(GameSystemEvent event, const void* msg);
+        void Fire(GameSystemEvent eEvent, const void* pMsg);
 
     private:
         struct HandlerEntry
@@ -130,8 +130,8 @@ namespace gamesystems {
             bool registered = false;
         };
 
-        System* Find(Source2ModGameSystemId id);
-        bool IsHooked(int slot) const;
+        System* Find(Source2ModGameSystemId nId);
+        bool IsHooked(int nSlot) const;
         void UpdateHost();
         bool AttachHost();
         void* FindStandIn();

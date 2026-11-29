@@ -51,16 +51,16 @@ namespace gameconfig
     {
     public:
         appsystem::SystemId GetSystemId() const override { return appsystem::SystemId::GameConfig; }
-        bool Init(char* error, size_t maxlen) override;
+        bool Init(char* pszError, size_t nMaxlen) override;
 
         using json = nlohmann::json;
-        bool LoadSingle(const std::string& path, char* conf_error, int conf_error_size);
-        bool InitAll(const std::string& folder, char* conf_error, int conf_error_size);
+        bool LoadSingle(const std::string& strPath, char* pszConf_error, int nConf_error_size);
+        bool InitAll(const std::string& folder, char* pszConf_error, int nConf_error_size);
         const std::string GetPath();
-        const char* GetLibrary(const char* pchName) override;
-        const char* GetSignature(const char* pchName) override;
+        const char* GetLibrary(const char* pszName) override;
+        const char* GetSignature(const char* pszName) override;
         const char* GetSymbol(const char* pchName) override;
-        const char* GetPatch(const char* pchName) override;
+        const char* GetPatch(const char* pszName) override;
 
     public:
         /// Whether the gamedata entry is a symbol (an "@"-prefixed name) rather
@@ -77,15 +77,15 @@ namespace gameconfig
 
         /// Keeps an address found by a scan of its own (addresses::FindSignature),
         /// so a later ResolveSignature of the name does not scan again.
-        void RememberAddress(const char* pchName, void* pAddress);
+        void RememberAddress(const char* pszName, void* pAddress);
 
-        int GetOffset(const char* pchName) override;
+        int GetOffset(const char* pszName) override;
 
         /// The entry's "function" object (ISource2ModFunctions.h), or null.
-        const json* GetFunction(const char* pchName) const;
+        const json* GetFunction(const char* pszName) const;
 
         /// Whether the entry has a pattern or symbol (as opposed to an offset).
-        bool HasSignature(const char* pchName) const;
+        bool HasSignature(const char* pszName) const;
 
     private:
         std::string m_sPath;

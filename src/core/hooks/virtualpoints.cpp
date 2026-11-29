@@ -73,10 +73,10 @@ namespace virtualpoints
             { HookPointId::GetItemInLoadout, "GetItemInLoadout", "CCSPlayerInventory::GetItemInLoadout", "CCSPlayerInventory" },
         };
 
-        const Def* DefOf(HookPointId point)
+        const Def* DefOf(HookPointId ePoint)
         {
             for (const Def& d : kDefs)
-                if (d.point == point)
+                if (d.point == ePoint)
                     return &d;
             return nullptr;
         }
@@ -115,22 +115,22 @@ namespace virtualpoints
         // CCSPlayerController_InventoryServices, right after the schema field
         // m_nPersonaDataXpTrailLevel (an int32; the inventory starts with a
         // vtable, so 8-aligned). SwiftlyS2 finds the owner the same way.
-        std::ptrdiff_t InventoryOffset(CCSPlayerController_InventoryServices* services)
+        std::ptrdiff_t InventoryOffset(CCSPlayerController_InventoryServices* pServices)
         {
             static std::ptrdiff_t offset = -1;
-            if (offset < 0 && services)
+            if (offset < 0 && pServices)
             {
-                const auto field = reinterpret_cast<std::uintptr_t>(&services->m_nPersonaDataXpTrailLevel.Get());
-                const auto base = reinterpret_cast<std::uintptr_t>(services);
+                const auto field = reinterpret_cast<std::uintptr_t>(&pServices->m_nPersonaDataXpTrailLevel.Get());
+                const auto base = reinterpret_cast<std::uintptr_t>(pServices);
                 if (field > base && field - base < 0x10000)
                     offset = static_cast<std::ptrdiff_t>((field - base + sizeof(std::int32_t) + 7) & ~std::uintptr_t(7));
             }
             return offset;
         }
 
-        CCSPlayerController* InventoryOwner(const CCSPlayerInventory* inventory)
+        CCSPlayerController* InventoryOwner(const CCSPlayerInventory* pInventory)
         {
-            if (!inventory)
+            if (!pInventory)
                 return nullptr;
             for (int slot = 0, n = shared::MaxClients(); slot < n; slot++)
             {
@@ -138,7 +138,7 @@ namespace virtualpoints
                 CCSPlayerController_InventoryServices* services = controller ? controller->m_pInventoryServices() : nullptr;
                 const std::ptrdiff_t offset = InventoryOffset(services);
                 if (services && offset > 0
-                    && reinterpret_cast<const std::uint8_t*>(services) + offset == reinterpret_cast<const std::uint8_t*>(inventory))
+                    && reinterpret_cast<const std::uint8_t*>(services) + offset == reinterpret_cast<const std::uint8_t*>(pInventory))
                     return controller;
             }
             return nullptr;
@@ -151,18 +151,18 @@ namespace virtualpoints
         }
 
         template <typename R>
-        R CallOriginalOf(const void* data)
+        R CallOriginalOf(const void* pData)
         {
-            return static_cast<FunctionContext*>(const_cast<void*>(data))->CallOriginal<R>();
+            return static_cast<FunctionContext*>(const_cast<void*>(pData))->CallOriginal<R>();
         }
 
         // The typed handler as a Function-point handler: the context from the
         // call, the answer's value (or ctx.result) as the return value.
         template <typename CONTEXT>
-        HookHandler<FunctionContext> Adapt(const void* handler)
+        HookHandler<FunctionContext> Adapt(const void* pHandler)
         {
-            HookHandler<CONTEXT> typed = *static_cast<const HookHandler<CONTEXT>*>(handler);
-            return HookHandler<FunctionContext>([typed](FunctionContext& f, bool post) -> HookReturn<void>
+            HookHandler<CONTEXT> typed = *static_cast<const HookHandler<CONTEXT>*>(pHandler);
+            return HookHandler<FunctionContext>([typed](FunctionContext& f, bool bPost) -> HookReturn<void>
             {
                 using R = typename CONTEXT::Return;
                 CONTEXT ctx = Make(f, static_cast<CONTEXT*>(nullptr));
@@ -170,11 +170,11 @@ namespace virtualpoints
                 ctx.callOriginalData_ = &f;
                 if constexpr (!std::is_void_v<R>)
                 {
-                    if (post)
+                    if (bPost)
                         ctx.result = f.GetReturn<R>();
                 }
 
-                const HookReturn<R> answer = typed(ctx, post);
+                const HookReturn<R> answer = typed(ctx, bPost);
                 if constexpr (!std::is_void_v<R>)
                 {
                     if (answer.action != Action::Ignore)
@@ -187,9 +187,9 @@ namespace virtualpoints
 
         // Calls visit(Context*) with the point's context type.
         template <typename VISIT>
-        auto WithContext(HookPointId point, VISIT&& visit)
+        auto WithContext(HookPointId ePoint, VISIT&& visit)
         {
-            switch (point)
+            switch (ePoint)
             {
             case HookPointId::Spawn: return visit(static_cast<SpawnContext*>(nullptr));
             case HookPointId::Use: return visit(static_cast<UseContext*>(nullptr));
@@ -211,29 +211,29 @@ namespace virtualpoints
         }
     }
 
-    bool Is(HookPointId point)
+    bool Is(HookPointId ePoint)
     {
-        return DefOf(point) != nullptr;
+        return DefOf(ePoint) != nullptr;
     }
 
-    bool IsAvailable(HookPointId point)
+    bool IsAvailable(HookPointId ePoint)
     {
-        const Def* def = DefOf(point);
+        const Def* def = DefOf(ePoint);
         return def && FunctionOf(*def);
     }
 
-    const char* Name(HookPointId point)
+    const char* Name(HookPointId ePoint)
     {
-        const Def* def = DefOf(point);
+        const Def* def = DefOf(ePoint);
         return def ? def->name : "?";
     }
 
 
-    Source2ModHookId Add(HookPointId point, PluginId owner, const void* handler, bool post, const HookTarget& target,
+    Source2ModHookId Add(HookPointId ePoint, PluginId nOwner, const void* pHandler, bool bPost, const HookTarget& target,
                          const HookFilter& filter)
     {
-        const Def* def = DefOf(point);
-        if (!def || !handler)
+        const Def* def = DefOf(ePoint);
+        if (!def || !pHandler)
             return 0;
 
         ISource2ModFunction* function = FunctionOf(*def);
@@ -256,7 +256,7 @@ namespace virtualpoints
         }
 
         HookHandler<FunctionContext> adapted =
-            WithContext(point, [handler](auto* tag) { return Adapt<std::remove_pointer_t<decltype(tag)>>(handler); });
-        return dynamichooks::dynamicHooksManager.Add(function, owner, std::move(adapted), post, where, filter);
+            WithContext(ePoint, [pHandler](auto* pTag) { return Adapt<std::remove_pointer_t<decltype(pTag)>>(pHandler); });
+        return dynamichooks::dynamicHooksManager.Add(function, nOwner, std::move(adapted), bPost, where, filter);
     }
 }

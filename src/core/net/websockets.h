@@ -54,25 +54,25 @@ namespace websockets {
     public:
         appsystem::SystemId GetSystemId() const override { return appsystem::SystemId::WebSockets; }
 
-        ISource2ModWebSocket* Connect(const char* url, ISource2ModWebSocketListener* listener,
+        ISource2ModWebSocket* Connect(const char* pszUrl, ISource2ModWebSocketListener* pListener,
                                       const Source2ModWebSocketOptions& options) override
         {
             const PluginId owner = PluginId(0);
-            return Connect(owner, url, listener, options);
+            return Connect(owner, pszUrl, pListener, options);
         }
 
         /// The same with the owner spelled out: what the call above resolves
         /// to, and what the script natives call.
-        ISource2ModWebSocket* Connect(PluginId owner, const char* url, ISource2ModWebSocketListener* listener,
+        ISource2ModWebSocket* Connect(PluginId nOwner, const char* url, ISource2ModWebSocketListener* pListener,
                                       const Source2ModWebSocketOptions& options);
 
         /// ISource2ModWebSocket::Destroy. Only compares the pointer: a socket
         /// RemoveAllForPlugin already took is simply not found.
-        void Destroy(const ISource2ModWebSocket* socket);
+        void Destroy(const ISource2ModWebSocket* pSocket);
 
         /// Destroys this plugin's sockets while its library is still mapped:
         /// a listener call into an unloaded plugin would land in nothing.
-        void RemoveAllForPlugin(PluginId id) override;
+        void RemoveAllForPlugin(PluginId nId) override;
 
         /// Destroys every socket. On unload, before net::Shutdown().
         void Shutdown() override;

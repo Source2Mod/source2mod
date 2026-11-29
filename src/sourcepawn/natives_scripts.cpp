@@ -59,24 +59,24 @@ namespace sourcepawn
 {
     namespace
     {
-        PluginId CallerId(IPluginContext* ctx)
+        PluginId CallerId(IPluginContext* pCtx)
         {
-            ScriptPlugin* plugin = ScriptPlugin::FromContext(ctx);
+            ScriptPlugin* plugin = ScriptPlugin::FromContext(pCtx);
             return plugin ? plugin->Id() : 0;
         }
 
-        IPluginFunction* Function(IPluginContext* ctx, cell_t id)
+        IPluginFunction* Function(IPluginContext* pCtx, cell_t nId)
         {
-            IPluginFunction* fn = ctx->GetFunctionById(static_cast<funcid_t>(id));
+            IPluginFunction* fn = pCtx->GetFunctionById(static_cast<funcid_t>(nId));
             if (!fn)
-                ctx->ThrowNativeError("Invalid function id (%X)", id);
+                pCtx->ThrowNativeError("Invalid function id (%X)", nId);
             return fn;
         }
 
         template <typename T>
-        T* TypedEntityArg(IPluginContext* ctx, cell_t entity)
+        T* TypedEntityArg(IPluginContext* pCtx, cell_t nEntity)
         {
-            return static_cast<T*>(EntityArg(ctx, entity));
+            return static_cast<T*>(EntityArg(pCtx, nEntity));
         }
 
         // ---- Source2ModScripts ---------------------------------------------------------
@@ -89,72 +89,72 @@ namespace sourcepawn
         }
 
         // LoadAsset(name, asset, persistent)
-        cell_t N_ScriptsLoadAsset(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ScriptsLoadAsset(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return EntityCell(scripts::scriptsManager.LoadAsset(CallerId(ctx), LocalString(ctx, params[1]), LocalString(ctx, params[2]), params[3] != 0));
+            return EntityCell(scripts::scriptsManager.LoadAsset(CallerId(pCtx), LocalString(pCtx, pParams[1]), LocalString(pCtx, pParams[2]), pParams[3] != 0));
         }
 
         // RunSource(name, virtualPath, source, persistent)
-        cell_t N_ScriptsRunSource(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ScriptsRunSource(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return EntityCell(scripts::scriptsManager.RunSource(CallerId(ctx), LocalString(ctx, params[1]), LocalString(ctx, params[2]),
-                                                             LocalString(ctx, params[3]), params[4] != 0));
+            return EntityCell(scripts::scriptsManager.RunSource(CallerId(pCtx), LocalString(pCtx, pParams[1]), LocalString(pCtx, pParams[2]),
+                                                             LocalString(pCtx, pParams[3]), pParams[4] != 0));
         }
 
         // RunFile(name, filePath, persistent)
-        cell_t N_ScriptsRunFile(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ScriptsRunFile(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return EntityCell(scripts::scriptsManager.RunFile(CallerId(ctx), LocalString(ctx, params[1]), LocalString(ctx, params[2]), params[3] != 0));
+            return EntityCell(scripts::scriptsManager.RunFile(CallerId(pCtx), LocalString(pCtx, pParams[1]), LocalString(pCtx, pParams[2]), pParams[3] != 0));
         }
 
-        cell_t N_ScriptsReload(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ScriptsReload(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return EntityCell(scripts::scriptsManager.Reload(LocalString(ctx, params[1])));
+            return EntityCell(scripts::scriptsManager.Reload(LocalString(pCtx, pParams[1])));
         }
 
-        cell_t N_ScriptsRemove(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ScriptsRemove(IPluginContext* pCtx, const cell_t* pParams)
         {
-            scripts::scriptsManager.Remove(LocalString(ctx, params[1]));
+            scripts::scriptsManager.Remove(LocalString(pCtx, pParams[1]));
             return 0;
         }
 
-        cell_t N_ScriptsFind(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ScriptsFind(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return EntityCell(scripts::scriptsManager.Find(LocalString(ctx, params[1])));
+            return EntityCell(scripts::scriptsManager.Find(LocalString(pCtx, pParams[1])));
         }
 
-        cell_t N_ScriptsFireInput(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ScriptsFireInput(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return scripts::scriptsManager.FireInput(LocalString(ctx, params[1]), LocalString(ctx, params[2]));
+            return scripts::scriptsManager.FireInput(LocalString(pCtx, pParams[1]), LocalString(pCtx, pParams[2]));
         }
 
         // HookScriptMessage(channel, handler)
-        cell_t N_ScriptsHookScriptMessage(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ScriptsHookScriptMessage(IPluginContext* pCtx, const cell_t* pParams)
         {
-            IPluginFunction* fn = Function(ctx, params[2]);
+            IPluginFunction* fn = Function(pCtx, pParams[2]);
             if (!fn)
                 return 0;
-            const PluginId owner = CallerId(ctx);
-            ScriptMessageHandler handler([fn](const char* channel, const char* payload)
+            const PluginId owner = CallerId(pCtx);
+            ScriptMessageHandler handler([fn](const char* pszChannel, const char* pszPayload)
             {
                 sp::CallArgs args;
-                args.PushString(channel ? channel : "");
-                args.PushString(payload ? payload : "");
+                args.PushString(pszChannel ? pszChannel : "");
+                args.PushString(pszPayload ? pszPayload : "");
                 Invoke(fn, args);
             });
-            const Source2ModScriptMessageHookId id = scripts::scriptsManager.HookScriptMessage(owner, LocalString(ctx, params[1]), std::move(handler));
+            const Source2ModScriptMessageHookId id = scripts::scriptsManager.HookScriptMessage(owner, LocalString(pCtx, pParams[1]), std::move(handler));
             if (id)
                 g_scriptHooks[id] = owner;
             return static_cast<cell_t>(id);
         }
 
-        cell_t N_ScriptsUnhookScriptMessage(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ScriptsUnhookScriptMessage(IPluginContext* pCtx, const cell_t* pParams)
         {
-            auto it = g_scriptHooks.find(params[1]);
-            if (it == g_scriptHooks.end() || it->second != CallerId(ctx))
+            auto it = g_scriptHooks.find(pParams[1]);
+            if (it == g_scriptHooks.end() || it->second != CallerId(pCtx))
                 return 0;
             g_scriptHooks.erase(it);
-            return scripts::scriptsManager.UnhookScriptMessageId(params[1]);
+            return scripts::scriptsManager.UnhookScriptMessageId(pParams[1]);
         }
 
         const sp_nativeinfo_t g_scriptNatives[] = {
@@ -172,12 +172,12 @@ namespace sourcepawn
         };
     }
 
-    void ForgetScriptHooks(PluginId id)
+    void ForgetScriptHooks(PluginId nId)
     {
         // The core has taken these down already (it unhooks by owner); only the
         // bookkeeping is left.
         for (auto it = g_scriptHooks.begin(); it != g_scriptHooks.end();)
-            it = it->second == id ? g_scriptHooks.erase(it) : std::next(it);
+            it = it->second == nId ? g_scriptHooks.erase(it) : std::next(it);
     }
 
     const sp_nativeinfo_t* GetScriptNatives()

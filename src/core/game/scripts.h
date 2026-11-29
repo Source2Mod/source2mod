@@ -84,11 +84,11 @@ namespace scripts
         bool CanRunSource() override;
 
         CEntityHandle LoadAsset(const char* pszName, const char* pszAsset, bool bPersistent) override { return LoadAsset(PluginId(0), pszName, pszAsset, bPersistent); }
-        CEntityHandle LoadAsset(PluginId owner, const char* pszName, const char* pszAsset, bool bPersistent);
+        CEntityHandle LoadAsset(PluginId nOwner, const char* pszName, const char* pszAsset, bool bPersistent);
         CEntityHandle RunSource(const char* pszName, const char* pszVirtualPath, const char* pszSource, bool bPersistent) override { return RunSource(PluginId(0), pszName, pszVirtualPath, pszSource, bPersistent); }
-        CEntityHandle RunSource(PluginId owner, const char* pszName, const char* pszVirtualPath, const char* pszSource, bool bPersistent);
+        CEntityHandle RunSource(PluginId nOwner, const char* pszName, const char* pszVirtualPath, const char* pszSource, bool bPersistent);
         CEntityHandle RunFile(const char* pszName, const char* pszFilePath, bool bPersistent) override { return RunFile(PluginId(0), pszName, pszFilePath, bPersistent); }
-        CEntityHandle RunFile(PluginId owner, const char* pszName, const char* pszFilePath, bool bPersistent);
+        CEntityHandle RunFile(PluginId nOwner, const char* pszName, const char* pszFilePath, bool bPersistent);
         CEntityHandle Reload(const char* pszName) override;
         void Remove(const char* pszName) override;
         CEntityHandle Find(const char* pszName) override;
@@ -97,32 +97,32 @@ namespace scripts
 
         Source2ModScriptMessageHookId HookScriptMessage(const char* pszChannel, ScriptMessageHandler handler) override { const PluginId owner = PluginId(0); return HookScriptMessage(owner, pszChannel, std::move(handler)); }
         bool UnhookScriptMessage(const char* pszChannel, const ScriptMessageHandler& handler) override { return UnhookScriptMessage(PluginId(0), pszChannel, handler); }
-        bool UnhookScriptMessage(Source2ModScriptMessageHookId id) override { return UnhookScriptMessageId(id); }
+        bool UnhookScriptMessage(Source2ModScriptMessageHookId nId) override { return UnhookScriptMessageId(nId); }
 
         // The same with the owner spelled out: what the calls above resolve
         // to, and what the core itself calls.
-        Source2ModScriptMessageHookId HookScriptMessage(PluginId owner, const char* pszChannel, ScriptMessageHandler handler);
-        bool UnhookScriptMessage(PluginId owner, const char* pszChannel, const ScriptMessageHandler& handler);
-        bool UnhookScriptMessageId(Source2ModHookId id);
+        Source2ModScriptMessageHookId HookScriptMessage(PluginId nOwner, const char* pszChannel, ScriptMessageHandler handler);
+        bool UnhookScriptMessage(PluginId nOwner, const char* pszChannel, const ScriptMessageHandler& handler);
+        bool UnhookScriptMessageId(Source2ModHookId nId);
 
     public:
         /// Resolves the loader and registers `source2mod_script`. Not fatal: without
         /// the loader only LoadAsset() works.
-        bool Init(char* error, size_t maxlen) override;
+        bool Init(char* pszError, size_t nMaxlen) override;
         void Shutdown() override;
 
         void OnLevelInit();
         void OnLevelShutdown() override;
-        void OnGameFrame(bool simulating) override;
+        void OnGameFrame(bool bSimulating) override;
         void OnEntityDeleted(CEntityInstance* pEntity) override;
 
-        void RemoveAllForPlugin(PluginId id) override;
+        void RemoveAllForPlugin(PluginId nId) override;
 
         /// `source2mod_script <channel> <payload>`, from the server only.
         void DispatchMessage(const char* pszChannel, const char* pszPayload);
 
     private:
-        CEntityHandle Add(PluginId owner, const char* pszName, Script script);
+        CEntityHandle Add(PluginId nOwner, const char* pszName, Script script);
         CEntityHandle Spawn(const std::string& name, Script& script);
         CBaseEntity* GetEntity(const Script& script);
         void* GetScriptComponent(CBaseEntity* pEntity);

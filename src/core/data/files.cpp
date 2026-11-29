@@ -41,6 +41,7 @@
 
 #include "core/data/paths.h"
 #include "core/data/smc.h"
+#include "utils/format.h"
 
 #include <cinttypes>
 #include <cstdio>
@@ -64,17 +65,17 @@ namespace files
 
     namespace
     {
-        fs::path Resolve(const char* path)
+        fs::path Resolve(const char* pszPath)
         {
-            fs::path p(path ? path : "");
+            fs::path p(pszPath ? pszPath : "");
             if (p.is_absolute())
                 return p;
             return fs::path(paths::pathsManager.GameDirectory()) / p;
         }
 
-        std::string Quote(const std::string& s, bool escapes)
+        std::string Quote(const std::string& s, bool bEscapes)
         {
-            if (!escapes)
+            if (!bEscapes)
                 return "\"" + s + "\"";
             std::string out = "\"";
             for (char c : s)
@@ -95,26 +96,26 @@ namespace files
         class TreeReader : public smc::Listener
         {
         public:
-            explicit TreeReader(KeyValues* target) : m_target(target) {}
+            explicit TreeReader(KeyValues* pTarget) : m_target(pTarget) {}
 
-            smc::Result EnterSection(const char* name, bool) override
+            smc::Result EnterSection(const char* pszName, bool) override
             {
                 if (m_stack.empty())
                 {
                     if (m_done)
                         return smc::Result::Continue;
-                    m_target->SetName(name);
+                    m_target->SetName(pszName);
                     m_stack.push_back(m_target);
                     return smc::Result::Continue;
                 }
-                m_stack.push_back(m_stack.back()->AddChild(name));
+                m_stack.push_back(m_stack.back()->AddChild(pszName));
                 return smc::Result::Continue;
             }
 
-            smc::Result KeyValue(const char* key, const char* value, bool, bool) override
+            smc::Result KeyValue(const char* pszKey, const char* pszValue, bool, bool) override
             {
                 if (!m_stack.empty())
-                    m_stack.back()->AddChild(key)->SetString(nullptr, value);
+                    m_stack.back()->AddChild(pszKey)->SetString(nullptr, pszValue);
                 return smc::Result::Continue;
             }
 
@@ -143,11 +144,11 @@ namespace files
         public:
             explicit ListenerBridge(ISource2ModKvListener* l) : m_l(l) {}
             void Start() override { m_l->OnStart(); }
-            smc::Result EnterSection(const char* name, bool quoted) override { return R(m_l->OnEnterSection(name, quoted)); }
-            smc::Result KeyValue(const char* k, const char* v, bool kq, bool vq) override { return R(m_l->OnKeyValue(k, v, kq, vq)); }
+            smc::Result EnterSection(const char* pszName, bool bQuoted) override { return R(m_l->OnEnterSection(pszName, bQuoted)); }
+            smc::Result KeyValue(const char* k, const char* v, bool bKq, bool bVq) override { return R(m_l->OnKeyValue(k, v, bKq, bVq)); }
             smc::Result LeaveSection() override { return R(m_l->OnLeaveSection()); }
-            smc::Result RawLine(const char* line, int n) override { return R(m_l->OnRawLine(line, n)); }
-            void End(bool halted, bool failed) override { m_l->OnEnd(halted, failed); }
+            smc::Result RawLine(const char* pszLine, int n) override { return R(m_l->OnRawLine(pszLine, n)); }
+            void End(bool bHalted, bool bFailed) override { m_l->OnEnd(bHalted, bFailed); }
 
         private:
             static smc::Result R(ESource2ModKvParseResult r) { return static_cast<smc::Result>(r); }
@@ -157,30 +158,30 @@ namespace files
 
     // ---- KeyValues ------------------------------------------------------------------
 
-    KeyValues* KeyValues::Child(const std::string& name) const
+    KeyValues* KeyValues::Child(const std::string& strName) const
     {
         for (const auto& c : m_children)
-            if (strcasecmp(c->m_name.c_str(), name.c_str()) == 0)
+            if (strcasecmp(c->m_name.c_str(), strName.c_str()) == 0)
                 return c.get();
         return nullptr;
     }
 
-    KeyValues* KeyValues::AddChild(const std::string& name)
+    KeyValues* KeyValues::AddChild(const std::string& strName)
     {
         // A value that gets a subkey becomes a section.
         m_type = SOURCE2MOD_KV_NONE;
         m_children.push_back(std::make_unique<KeyValues>());
         KeyValues* c = m_children.back().get();
-        c->m_name = name;
+        c->m_name = strName;
         c->m_parent = this;
         return c;
     }
 
-    bool KeyValues::RemoveChild(KeyValues* child)
+    bool KeyValues::RemoveChild(KeyValues* pChild)
     {
         for (auto it = m_children.begin(); it != m_children.end(); ++it)
         {
-            if (it->get() == child)
+            if (it->get() == pChild)
             {
                 m_children.erase(it);
                 return true;
@@ -189,12 +190,12 @@ namespace files
         return false;
     }
 
-    ISource2ModKeyValues* KeyValues::FindKey(const char* key, bool create)
+    ISource2ModKeyValues* KeyValues::FindKey(const char* pszKey, bool bCreate)
     {
-        if (!key || !*key)
+        if (!pszKey || !*pszKey)
             return this;
         KeyValues* node = this;
-        const char* p = key;
+        const char* p = pszKey;
         while (true)
         {
             const char* slash = std::strchr(p, '/');
@@ -202,7 +203,7 @@ namespace files
             KeyValues* next = node->Child(part);
             if (!next)
             {
-                if (!create)
+                if (!bCreate)
                     return nullptr;
                 next = node->AddChild(part);
             }
@@ -213,15 +214,15 @@ namespace files
         }
     }
 
-    KeyValues* KeyValues::First(bool sections, bool values) const
+    KeyValues* KeyValues::First(bool bSections, bool bValues) const
     {
         for (const auto& c : m_children)
-            if ((sections && c->IsSection()) || (values && !c->IsSection()))
+            if ((bSections && c->IsSection()) || (bValues && !c->IsSection()))
                 return c.get();
         return nullptr;
     }
 
-    KeyValues* KeyValues::Next(bool sections, bool values) const
+    KeyValues* KeyValues::Next(bool bSections, bool bValues) const
     {
         if (!m_parent)
             return nullptr;
@@ -233,7 +234,7 @@ namespace files
                 passed = c.get() == this;
                 continue;
             }
-            if ((sections && c->IsSection()) || (values && !c->IsSection()))
+            if ((bSections && c->IsSection()) || (bValues && !c->IsSection()))
                 return c.get();
         }
         return nullptr;
@@ -246,39 +247,39 @@ namespace files
     ISource2ModKeyValues* KeyValues::GetFirstValue() { return First(false, true); }
     ISource2ModKeyValues* KeyValues::GetNextValue() { return Next(false, true); }
 
-    ESource2ModKvType KeyValues::GetDataType(const char* key)
+    ESource2ModKvType KeyValues::GetDataType(const char* pszKey)
     {
-        auto* n = static_cast<KeyValues*>(FindKey(key));
+        auto* n = static_cast<KeyValues*>(FindKey(pszKey));
         return n ? n->m_type : SOURCE2MOD_KV_NONE;
     }
 
-    const char* KeyValues::GetString(const char* key, const char* def)
+    const char* KeyValues::GetString(const char* pszKey, const char* pszDef)
     {
-        auto* n = static_cast<KeyValues*>(FindKey(key));
+        auto* n = static_cast<KeyValues*>(FindKey(pszKey));
         if (!n || n->IsSection())
-            return def;
+            return pszDef;
         char buf[64];
         switch (n->m_type)
         {
         case SOURCE2MOD_KV_STRING: return n->m_string.c_str();
-        case SOURCE2MOD_KV_INT: snprintf(buf, sizeof(buf), "%d", static_cast<int>(n->m_int)); break;
-        case SOURCE2MOD_KV_FLOAT: snprintf(buf, sizeof(buf), "%f", n->m_float); break;
-        case SOURCE2MOD_KV_UINT64: snprintf(buf, sizeof(buf), "%" PRIu64, static_cast<uint64_t>(n->m_int)); break;
+        case SOURCE2MOD_KV_INT: utils::Format(buf, sizeof(buf), "%d", static_cast<int>(n->m_int)); break;
+        case SOURCE2MOD_KV_FLOAT: utils::Format(buf, sizeof(buf), "%f", n->m_float); break;
+        case SOURCE2MOD_KV_UINT64: utils::Format(buf, sizeof(buf), "%" PRIu64, static_cast<uint64_t>(n->m_int)); break;
         case SOURCE2MOD_KV_COLOR:
-            snprintf(buf, sizeof(buf), "%d %d %d %d", static_cast<int>(n->m_int & 0xFF), static_cast<int>((n->m_int >> 8) & 0xFF),
+            utils::Format(buf, sizeof(buf), "%d %d %d %d", static_cast<int>(n->m_int & 0xFF), static_cast<int>((n->m_int >> 8) & 0xFF),
                      static_cast<int>((n->m_int >> 16) & 0xFF), static_cast<int>((n->m_int >> 24) & 0xFF));
             break;
-        default: return def;
+        default: return pszDef;
         }
         n->m_text = buf;
         return n->m_text.c_str();
     }
 
-    int KeyValues::GetInt(const char* key, int def)
+    int KeyValues::GetInt(const char* pszKey, int nDef)
     {
-        auto* n = static_cast<KeyValues*>(FindKey(key));
+        auto* n = static_cast<KeyValues*>(FindKey(pszKey));
         if (!n || n->IsSection())
-            return def;
+            return nDef;
         switch (n->m_type)
         {
         case SOURCE2MOD_KV_STRING: return std::atoi(n->m_string.c_str());
@@ -287,11 +288,11 @@ namespace files
         }
     }
 
-    float KeyValues::GetFloat(const char* key, float def)
+    float KeyValues::GetFloat(const char* pszKey, float flDef)
     {
-        auto* n = static_cast<KeyValues*>(FindKey(key));
+        auto* n = static_cast<KeyValues*>(FindKey(pszKey));
         if (!n || n->IsSection())
-            return def;
+            return flDef;
         switch (n->m_type)
         {
         case SOURCE2MOD_KV_STRING: return static_cast<float>(std::atof(n->m_string.c_str()));
@@ -300,11 +301,11 @@ namespace files
         }
     }
 
-    uint64_t KeyValues::GetUint64(const char* key, uint64_t def)
+    uint64_t KeyValues::GetUint64(const char* pszKey, uint64_t nDef)
     {
-        auto* n = static_cast<KeyValues*>(FindKey(key));
+        auto* n = static_cast<KeyValues*>(FindKey(pszKey));
         if (!n || n->IsSection())
-            return def;
+            return nDef;
         switch (n->m_type)
         {
         case SOURCE2MOD_KV_STRING: return std::strtoull(n->m_string.c_str(), nullptr, 10);
@@ -313,65 +314,65 @@ namespace files
         }
     }
 
-    uint32_t KeyValues::GetColor(const char* key, uint32_t def)
+    uint32_t KeyValues::GetColor(const char* pszKey, uint32_t nDef)
     {
-        auto* n = static_cast<KeyValues*>(FindKey(key));
+        auto* n = static_cast<KeyValues*>(FindKey(pszKey));
         if (!n || n->IsSection())
-            return def;
+            return nDef;
         if (n->m_type == SOURCE2MOD_KV_STRING)
         {
             int r = 0, g = 0, b = 0, a = 0;
             if (std::sscanf(n->m_string.c_str(), "%d %d %d %d", &r, &g, &b, &a) < 3)
-                return def;
+                return nDef;
             return (r & 0xFF) | ((g & 0xFF) << 8) | ((b & 0xFF) << 16) | (static_cast<uint32_t>(a & 0xFF) << 24);
         }
         return static_cast<uint32_t>(n->m_int);
     }
 
-    void KeyValues::SetValue(ESource2ModKvType type)
+    void KeyValues::SetValue(ESource2ModKvType eType)
     {
         m_children.clear();
-        m_type = type;
+        m_type = eType;
     }
 
-    void KeyValues::SetString(const char* key, const char* value)
+    void KeyValues::SetString(const char* pszKey, const char* pszValue)
     {
-        auto* n = static_cast<KeyValues*>(FindKey(key, true));
+        auto* n = static_cast<KeyValues*>(FindKey(pszKey, true));
         n->SetValue(SOURCE2MOD_KV_STRING);
-        n->m_string = value ? value : "";
+        n->m_string = pszValue ? pszValue : "";
     }
 
-    void KeyValues::SetInt(const char* key, int value)
+    void KeyValues::SetInt(const char* pszKey, int nValue)
     {
-        auto* n = static_cast<KeyValues*>(FindKey(key, true));
+        auto* n = static_cast<KeyValues*>(FindKey(pszKey, true));
         n->SetValue(SOURCE2MOD_KV_INT);
-        n->m_int = value;
+        n->m_int = nValue;
     }
 
-    void KeyValues::SetFloat(const char* key, float value)
+    void KeyValues::SetFloat(const char* pszKey, float flValue)
     {
-        auto* n = static_cast<KeyValues*>(FindKey(key, true));
+        auto* n = static_cast<KeyValues*>(FindKey(pszKey, true));
         n->SetValue(SOURCE2MOD_KV_FLOAT);
-        n->m_float = value;
+        n->m_float = flValue;
     }
 
-    void KeyValues::SetUint64(const char* key, uint64_t value)
+    void KeyValues::SetUint64(const char* pszKey, uint64_t nValue)
     {
-        auto* n = static_cast<KeyValues*>(FindKey(key, true));
+        auto* n = static_cast<KeyValues*>(FindKey(pszKey, true));
         n->SetValue(SOURCE2MOD_KV_UINT64);
-        n->m_int = static_cast<int64_t>(value);
+        n->m_int = static_cast<int64_t>(nValue);
     }
 
-    void KeyValues::SetColor(const char* key, uint32_t rgba)
+    void KeyValues::SetColor(const char* pszKey, uint32_t nRgba)
     {
-        auto* n = static_cast<KeyValues*>(FindKey(key, true));
+        auto* n = static_cast<KeyValues*>(FindKey(pszKey, true));
         n->SetValue(SOURCE2MOD_KV_COLOR);
-        n->m_int = rgba;
+        n->m_int = nRgba;
     }
 
-    bool KeyValues::RemoveKey(const char* key)
+    bool KeyValues::RemoveKey(const char* pszKey)
     {
-        auto* n = static_cast<KeyValues*>(FindKey(key));
+        auto* n = static_cast<KeyValues*>(FindKey(pszKey));
         return n && n != this && n->m_parent && n->m_parent->RemoveChild(n);
     }
 
@@ -392,18 +393,18 @@ namespace files
         }
     }
 
-    void KeyValues::CopySubkeys(ISource2ModKeyValues* from)
+    void KeyValues::CopySubkeys(ISource2ModKeyValues* pFrom)
     {
-        auto* src = static_cast<KeyValues*>(from);
+        auto* src = static_cast<KeyValues*>(pFrom);
         if (!src || src == this)
             return;
         for (const auto& c : src->m_children)
             AddChild(c->m_name)->CopyFrom(*c);
     }
 
-    void KeyValues::Merge(ISource2ModKeyValues* from)
+    void KeyValues::Merge(ISource2ModKeyValues* pFrom)
     {
-        auto* src = static_cast<KeyValues*>(from);
+        auto* src = static_cast<KeyValues*>(pFrom);
         if (!src || src == this)
             return;
         for (const auto& c : src->m_children)
@@ -423,63 +424,63 @@ namespace files
         return copy;
     }
 
-    bool KeyValues::LoadFromFile(const char* path, bool escapes)
+    bool KeyValues::LoadFromFile(const char* pszPath, bool bEscapes)
     {
         KeyValues loaded;
         TreeReader reader(&loaded);
-        if (smc::ParseFile(Resolve(path).string().c_str(), reader, nullptr, escapes) != smc::Error::Okay || !reader.Found())
+        if (smc::ParseFile(Resolve(pszPath).string().c_str(), reader, nullptr, bEscapes) != smc::Error::Okay || !reader.Found())
             return false;
         m_name = loaded.m_name;
         CopyFrom(loaded);
         return true;
     }
 
-    bool KeyValues::LoadFromString(const char* text, bool escapes)
+    bool KeyValues::LoadFromString(const char* pszText, bool bEscapes)
     {
         KeyValues loaded;
         TreeReader reader(&loaded);
-        if (smc::ParseString(text ? text : "", reader, nullptr, escapes) != smc::Error::Okay || !reader.Found())
+        if (smc::ParseString(pszText ? pszText : "", reader, nullptr, bEscapes) != smc::Error::Okay || !reader.Found())
             return false;
         m_name = loaded.m_name;
         CopyFrom(loaded);
         return true;
     }
 
-    void KeyValues::Write(std::string& out, int depth, bool escapes) const
+    void KeyValues::Write(std::string& strOut, int nDepth, bool bEscapes) const
     {
-        const std::string tabs(depth, '\t');
+        const std::string tabs(nDepth, '\t');
         if (IsSection())
         {
-            out += tabs + Quote(m_name, escapes) + "\n" + tabs + "{\n";
+            strOut += tabs + Quote(m_name, bEscapes) + "\n" + tabs + "{\n";
             for (const auto& c : m_children)
-                c->Write(out, depth + 1, escapes);
-            out += tabs + "}\n";
+                c->Write(strOut, nDepth + 1, bEscapes);
+            strOut += tabs + "}\n";
         }
         else
-            out += tabs + Quote(m_name, escapes) + "\t\t" + Quote(const_cast<KeyValues*>(this)->GetString(), escapes) + "\n";
+            strOut += tabs + Quote(m_name, bEscapes) + "\t\t" + Quote(const_cast<KeyValues*>(this)->GetString(), bEscapes) + "\n";
     }
 
-    std::string KeyValues::ToText(bool escapes) const
+    std::string KeyValues::ToText(bool bEscapes) const
     {
         std::string out;
-        Write(out, 0, escapes);
+        Write(out, 0, bEscapes);
         return out;
     }
 
-    bool KeyValues::SaveToFile(const char* path, bool escapes)
+    bool KeyValues::SaveToFile(const char* pszPath, bool bEscapes)
     {
-        const std::string text = ToText(escapes);
-        return filesManager.WriteFile(path, text.data(), text.size());
+        const std::string text = ToText(bEscapes);
+        return filesManager.WriteFile(pszPath, text.data(), text.size());
     }
 
-    size_t KeyValues::SaveToString(char* buffer, size_t maxlen, bool escapes)
+    size_t KeyValues::SaveToString(char* pszBuffer, size_t nMaxlen, bool bEscapes)
     {
-        const std::string text = ToText(escapes);
-        if (buffer && maxlen)
+        const std::string text = ToText(bEscapes);
+        if (pszBuffer && nMaxlen)
         {
-            const size_t n = std::min(text.size(), maxlen - 1);
-            std::memcpy(buffer, text.data(), n);
-            buffer[n] = '\0';
+            const size_t n = std::min(text.size(), nMaxlen - 1);
+            std::memcpy(pszBuffer, text.data(), n);
+            pszBuffer[n] = '\0';
         }
         return text.size();
     }
@@ -492,34 +493,34 @@ namespace files
 
     // ---- files ----------------------------------------------------------------------
 
-    std::string FilesManager::ResolvePath(const char* path)
+    std::string FilesManager::ResolvePath(const char* pszPath)
     {
-        return Resolve(path).string();
+        return Resolve(pszPath).string();
     }
 
-    bool FilesManager::FileExists(const char* path)
+    bool FilesManager::FileExists(const char* pszPath)
     {
         std::error_code ec;
-        return fs::is_regular_file(Resolve(path), ec);
+        return fs::is_regular_file(Resolve(pszPath), ec);
     }
 
-    bool FilesManager::DirExists(const char* path)
+    bool FilesManager::DirExists(const char* pszPath)
     {
         std::error_code ec;
-        return fs::is_directory(Resolve(path), ec);
+        return fs::is_directory(Resolve(pszPath), ec);
     }
 
-    int64_t FilesManager::FileSize(const char* path)
+    int64_t FilesManager::FileSize(const char* pszPath)
     {
         std::error_code ec;
-        const auto size = fs::file_size(Resolve(path), ec);
+        const auto size = fs::file_size(Resolve(pszPath), ec);
         return ec ? -1 : static_cast<int64_t>(size);
     }
 
-    int64_t FilesManager::FileTime(const char* path)
+    int64_t FilesManager::FileTime(const char* pszPath)
     {
         std::error_code ec;
-        const auto t = fs::last_write_time(Resolve(path), ec);
+        const auto t = fs::last_write_time(Resolve(pszPath), ec);
         if (ec)
             return -1;
         // file_clock -> system_clock (C++20 clock_cast is not everywhere yet).
@@ -528,63 +529,63 @@ namespace files
         return std::chrono::duration_cast<std::chrono::seconds>(sys.time_since_epoch()).count();
     }
 
-    bool FilesManager::ReadFile(const char* path, std::string& contents)
+    bool FilesManager::ReadFile(const char* pszPath, std::string& strContents)
     {
-        std::ifstream in(Resolve(path), std::ios::binary);
+        std::ifstream in(Resolve(pszPath), std::ios::binary);
         if (!in)
             return false;
         std::ostringstream ss;
         ss << in.rdbuf();
-        contents = ss.str();
+        strContents = ss.str();
         return true;
     }
 
-    bool FilesManager::WriteFile(const char* path, const void* data, size_t size, bool append)
+    bool FilesManager::WriteFile(const char* pszPath, const void* pData, size_t nSize, bool bAppend)
     {
-        const fs::path p = Resolve(path);
+        const fs::path p = Resolve(pszPath);
         std::error_code ec;
         if (p.has_parent_path())
             fs::create_directories(p.parent_path(), ec);
-        std::ofstream out(p, std::ios::binary | (append ? std::ios::app : std::ios::trunc));
+        std::ofstream out(p, std::ios::binary | (bAppend ? std::ios::app : std::ios::trunc));
         if (!out)
             return false;
-        out.write(static_cast<const char*>(data), static_cast<std::streamsize>(size));
+        out.write(static_cast<const char*>(pData), static_cast<std::streamsize>(nSize));
         return out.good();
     }
 
-    bool FilesManager::DeleteFile(const char* path)
+    bool FilesManager::DeleteFile(const char* pszPath)
     {
         std::error_code ec;
-        const fs::path p = Resolve(path);
+        const fs::path p = Resolve(pszPath);
         return fs::is_regular_file(p, ec) && fs::remove(p, ec);
     }
 
-    bool FilesManager::RenameFile(const char* from, const char* to)
+    bool FilesManager::RenameFile(const char* pszFrom, const char* pszTo)
     {
         std::error_code ec;
-        fs::rename(Resolve(from), Resolve(to), ec);
+        fs::rename(Resolve(pszFrom), Resolve(pszTo), ec);
         return !ec;
     }
 
-    bool FilesManager::CreateDirectory(const char* path)
+    bool FilesManager::CreateDirectory(const char* pszPath)
     {
         std::error_code ec;
-        const fs::path p = Resolve(path);
+        const fs::path p = Resolve(pszPath);
         fs::create_directories(p, ec);
         return fs::is_directory(p, ec);
     }
 
-    bool FilesManager::RemoveDirectory(const char* path)
+    bool FilesManager::RemoveDirectory(const char* pszPath)
     {
         std::error_code ec;
-        const fs::path p = Resolve(path);
+        const fs::path p = Resolve(pszPath);
         return fs::is_directory(p, ec) && fs::remove(p, ec);
     }
 
-    bool FilesManager::ListDirectory(const char* path, Source2ModDirCallback callback)
+    bool FilesManager::ListDirectory(const char* pszPath, Source2ModDirCallback callback)
     {
         std::error_code ec;
-        fs::directory_iterator it(Resolve(path), ec);
+        fs::directory_iterator it(Resolve(pszPath), ec);
         if (ec)
             return false;
         for (const auto& entry : it)
@@ -596,44 +597,44 @@ namespace files
         return true;
     }
 
-    ISource2ModKeyValues* FilesManager::CreateKeyValues(const char* name)
+    ISource2ModKeyValues* FilesManager::CreateKeyValues(const char* pszName)
     {
         auto* kv = new KeyValues();
-        kv->SetName(name);
+        kv->SetName(pszName);
         return kv;
     }
 
-    ESource2ModKvError FilesManager::ParseKeyValues(const char* text, ISource2ModKvListener* listener, int* line, int* col, bool escapes)
+    ESource2ModKvError FilesManager::ParseKeyValues(const char* pszText, ISource2ModKvListener* pListener, int* pLine, int* pCol, bool bEscapes)
     {
-        if (!listener)
+        if (!pListener)
             return SOURCE2MOD_KVERROR_CUSTOM;
-        ListenerBridge bridge(listener);
+        ListenerBridge bridge(pListener);
         smc::States states;
-        const smc::Error err = smc::ParseString(text ? text : "", bridge, &states, escapes);
-        if (line)
-            *line = states.line;
-        if (col)
-            *col = states.col;
+        const smc::Error err = smc::ParseString(pszText ? pszText : "", bridge, &states, bEscapes);
+        if (pLine)
+            *pLine = states.line;
+        if (pCol)
+            *pCol = states.col;
         return static_cast<ESource2ModKvError>(err);
     }
 
-    ESource2ModKvError FilesManager::ParseKeyValuesFile(const char* path, ISource2ModKvListener* listener, int* line, int* col, bool escapes)
+    ESource2ModKvError FilesManager::ParseKeyValuesFile(const char* pszPath, ISource2ModKvListener* pListener, int* pLine, int* pCol, bool bEscapes)
     {
-        if (!listener)
+        if (!pListener)
             return SOURCE2MOD_KVERROR_CUSTOM;
-        ListenerBridge bridge(listener);
+        ListenerBridge bridge(pListener);
         smc::States states;
-        const smc::Error err = smc::ParseFile(Resolve(path).string().c_str(), bridge, &states, escapes);
-        if (line)
-            *line = states.line;
-        if (col)
-            *col = states.col;
+        const smc::Error err = smc::ParseFile(Resolve(pszPath).string().c_str(), bridge, &states, bEscapes);
+        if (pLine)
+            *pLine = states.line;
+        if (pCol)
+            *pCol = states.col;
         return static_cast<ESource2ModKvError>(err);
     }
 
-    const char* FilesManager::KvErrorString(ESource2ModKvError error)
+    const char* FilesManager::KvErrorString(ESource2ModKvError eError)
     {
-        const char* text = smc::ErrorString(static_cast<smc::Error>(error));
+        const char* text = smc::ErrorString(static_cast<smc::Error>(eError));
         return text ? text : "Unknown error";
     }
 }

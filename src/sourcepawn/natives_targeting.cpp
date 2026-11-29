@@ -56,9 +56,9 @@ namespace sourcepawn
 {
     namespace
     {
-        PluginId CallerId(IPluginContext* ctx)
+        PluginId CallerId(IPluginContext* pCtx)
         {
-            ScriptPlugin* plugin = ScriptPlugin::FromContext(ctx);
+            ScriptPlugin* plugin = ScriptPlugin::FromContext(pCtx);
             return plugin ? plugin->Id() : 0;
         }
 
@@ -67,63 +67,63 @@ namespace sourcepawn
             return targeting::targetingManager;
         }
 
-        cell_t ToBuffer(IPluginContext* ctx, cell_t addr, cell_t maxlen, const char* value)
+        cell_t ToBuffer(IPluginContext* pCtx, cell_t nAddr, cell_t nMaxlen, const char* pszValue)
         {
             size_t written = 0;
-            ctx->StringToLocalUTF8(addr, maxlen, value ? value : "", &written);
+            pCtx->StringToLocalUTF8(nAddr, nMaxlen, pszValue ? pszValue : "", &written);
             return static_cast<cell_t>(written);
         }
 
         // ProcessTargetString(pattern, caller, flags, targets, maxTargets, name, nameLen, &nameIsPhrase)
-        cell_t N_ProcessTargetString(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ProcessTargetString(IPluginContext* pCtx, const cell_t* pParams)
         {
             std::vector<CPlayerSlot> targets;
             Source2ModTargetName name;
-            const int result = Targeting().ProcessTargetString(LocalString(ctx, params[1]), CPlayerSlot(params[2]), params[3], targets, &name);
+            const int result = Targeting().ProcessTargetString(LocalString(pCtx, pParams[1]), CPlayerSlot(pParams[2]), pParams[3], targets, &name);
 
             cell_t* out;
-            ctx->LocalToPhysAddr(params[4], &out);
-            const cell_t max = params[5];
+            pCtx->LocalToPhysAddr(pParams[4], &out);
+            const cell_t max = pParams[5];
             const cell_t count = std::min<cell_t>(static_cast<cell_t>(targets.size()), std::max<cell_t>(max, 0));
             for (cell_t i = 0; i < count; i++)
                 out[i] = targets[i].Get();
 
-            if (params[0] >= 7)
-                ToBuffer(ctx, params[6], params[7], name.text.c_str());
+            if (pParams[0] >= 7)
+                ToBuffer(pCtx, pParams[6], pParams[7], name.text.c_str());
             cell_t* isPhrase;
-            if (params[0] >= 8 && ctx->LocalToPhysAddr(params[8], &isPhrase) == SP_ERROR_NONE)
+            if (pParams[0] >= 8 && pCtx->LocalToPhysAddr(pParams[8], &isPhrase) == SP_ERROR_NONE)
                 *isPhrase = name.isPhrase;
             return result > 0 ? count : result;
         }
 
         // FindTarget(pattern, caller, flags, &target)
-        cell_t N_FindTarget(IPluginContext* ctx, const cell_t* params)
+        cell_t N_FindTarget(IPluginContext* pCtx, const cell_t* pParams)
         {
             CPlayerSlot target(-1);
-            const int result = Targeting().FindTarget(LocalString(ctx, params[1]), CPlayerSlot(params[2]), params[3], target);
+            const int result = Targeting().FindTarget(LocalString(pCtx, pParams[1]), CPlayerSlot(pParams[2]), pParams[3], target);
             cell_t* out;
-            ctx->LocalToPhysAddr(params[4], &out);
+            pCtx->LocalToPhysAddr(pParams[4], &out);
             *out = target.Get();
             return result;
         }
 
-        cell_t N_GetTargetErrorPhrase(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GetTargetErrorPhrase(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return ToBuffer(ctx, params[2], params[3], Targeting().GetTargetErrorPhrase(params[1]));
+            return ToBuffer(pCtx, pParams[2], pParams[3], Targeting().GetTargetErrorPhrase(pParams[1]));
         }
 
-        cell_t N_GetTargetErrorText(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GetTargetErrorText(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return ToBuffer(ctx, params[2], params[3], Targeting().GetTargetErrorText(params[1]));
+            return ToBuffer(pCtx, pParams[2], pParams[3], Targeting().GetTargetErrorText(pParams[1]));
         }
 
         // AddTargetFilter(name, filter, phrase, phraseIsTranslation)
-        cell_t N_AddTargetFilter(IPluginContext* ctx, const cell_t* params)
+        cell_t N_AddTargetFilter(IPluginContext* pCtx, const cell_t* pParams)
         {
-            IPluginFunction* fn = ctx->GetFunctionById(static_cast<funcid_t>(params[2]));
+            IPluginFunction* fn = pCtx->GetFunctionById(static_cast<funcid_t>(pParams[2]));
             if (!fn)
-                return ctx->ThrowNativeError("Invalid function id (%X)", params[2]);
-            const PluginId owner = CallerId(ctx);
+                return pCtx->ThrowNativeError("Invalid function id (%X)", pParams[2]);
+            const PluginId owner = CallerId(pCtx);
 
             // The script fills an ArrayList of slots; it lives for the call only.
             Source2ModTargetFilter filter = [fn, owner](CPlayerSlot caller, std::vector<CPlayerSlot>& targets) -> bool
@@ -147,13 +147,13 @@ namespace sourcepawn
                 }
                 return ok;
             };
-            const bool translated = params[0] >= 4 && params[4];
-            return Targeting().AddTargetFilterFor(owner, LocalString(ctx, params[1]), std::move(filter), LocalString(ctx, params[3]), translated);
+            const bool translated = pParams[0] >= 4 && pParams[4];
+            return Targeting().AddTargetFilterFor(owner, LocalString(pCtx, pParams[1]), std::move(filter), LocalString(pCtx, pParams[3]), translated);
         }
 
-        cell_t N_RemoveTargetFilter(IPluginContext*, const cell_t* params)
+        cell_t N_RemoveTargetFilter(IPluginContext*, const cell_t* pParams)
         {
-            return Targeting().RemoveTargetFilter(params[1]);
+            return Targeting().RemoveTargetFilter(pParams[1]);
         }
 
         const sp_nativeinfo_t g_targetingNatives[] = {

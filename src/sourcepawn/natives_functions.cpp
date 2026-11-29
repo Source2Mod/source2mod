@@ -105,28 +105,28 @@ namespace sourcepawn
             T_FloatRef,
         };
 
-        PluginId CallerId(IPluginContext* ctx)
+        PluginId CallerId(IPluginContext* pCtx)
         {
-            ScriptPlugin* plugin = ScriptPlugin::FromContext(ctx);
+            ScriptPlugin* plugin = ScriptPlugin::FromContext(pCtx);
             return plugin ? plugin->Id() : 0;
         }
 
         // An optional string argument at params[n]: "" when the script was
         // compiled against an include without it.
-        const char* OptionalString(IPluginContext* ctx, const cell_t* params, int n)
+        const char* OptionalString(IPluginContext* pCtx, const cell_t* pParams, int n)
         {
-            return params[0] >= n ? LocalString(ctx, params[n]) : "";
+            return pParams[0] >= n ? LocalString(pCtx, pParams[n]) : "";
         }
 
         // A signature in a module, optionally only in one section (".text").
-        uintptr_t FindSignature(const char* moduleName, const char* signature, const char* section)
+        uintptr_t FindSignature(const char* pszModuleName, const char* pszSignature, const char* pszSection)
         {
-            Source2ModModule module(moduleName);
-            if (!section || !*section)
-                return module.FindPattern(signature).GetAddr();
-            if (!module.GetSectionByName(section).IsValid())
+            Source2ModModule module(pszModuleName);
+            if (!pszSection || !*pszSection)
+                return module.FindPattern(pszSignature).GetAddr();
+            if (!module.GetSectionByName(pszSection).IsValid())
                 return 0;
-            return module.FindPatternInSection(signature, section).GetAddr();
+            return module.FindPatternInSection(pszSignature, pszSection).GetAddr();
         }
 
         // ---- Source2ModFunction -----------------------------------------------------
@@ -170,44 +170,44 @@ namespace sourcepawn
             return t > T_Void && t <= T_FloatRef;
         }
 
-        Function* FnOf(IPluginContext* ctx, cell_t handle);
+        Function* FnOf(IPluginContext* pCtx, cell_t nHandle);
 
-        cell_t NewFunction(IPluginContext* ctx, void* address, void** vtable, int vtableIndex, cell_t returnType)
+        cell_t NewFunction(IPluginContext* pCtx, void* pAddress, void** ppVtable, int nVtableIndex, cell_t nReturnType)
         {
-            if (returnType < T_Void || returnType > T_Pointer)
-                return ctx->ThrowNativeError("Unsupported return type %d", returnType);
+            if (nReturnType < T_Void || nReturnType > T_Pointer)
+                return pCtx->ThrowNativeError("Unsupported return type %d", nReturnType);
             auto* fn = new Function();
-            fn->address = address;
-            fn->vtable = vtable;
-            fn->vtableIndex = vtableIndex;
-            fn->returnType = static_cast<Type>(returnType);
-            fn->described = functions::functionsManager.Create(CallerId(ctx), address, vtable, vtableIndex, vtableIndex >= 0,
-                                                               static_cast<Source2ModType>(returnType), nullptr, 0);
+            fn->address = pAddress;
+            fn->vtable = ppVtable;
+            fn->vtableIndex = nVtableIndex;
+            fn->returnType = static_cast<Type>(nReturnType);
+            fn->described = functions::functionsManager.Create(CallerId(pCtx), pAddress, ppVtable, nVtableIndex, nVtableIndex >= 0,
+                                                               static_cast<Source2ModType>(nReturnType), nullptr, 0);
             fn->owned = fn->described != nullptr;
-            const cell_t h = Handles().Create(FunctionType(), fn, CallerId(ctx));
+            const cell_t h = Handles().Create(FunctionType(), fn, CallerId(pCtx));
             if (!h)
                 delete fn;
             return h;
         }
 
         // FromGameConfig(const char[] name, Source2ModType returnType)
-        cell_t N_FnFromGameConfig(IPluginContext* ctx, const cell_t* params)
+        cell_t N_FnFromGameConfig(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const uintptr_t addr = gameconfig::gameConfig.ResolveSignature(LocalString(ctx, params[1])).GetAddr();
-            return addr ? NewFunction(ctx, reinterpret_cast<void*>(addr), nullptr, -1, params[2]) : 0;
+            const uintptr_t addr = gameconfig::gameConfig.ResolveSignature(LocalString(pCtx, pParams[1])).GetAddr();
+            return addr ? NewFunction(pCtx, reinterpret_cast<void*>(addr), nullptr, -1, pParams[2]) : 0;
         }
 
         // Find(const char[] name): a function described in gamedata (ISource2ModFunctions,
         // shared with C++), its parameters and return type from the "function" object.
         // Source2ModType_* and Source2ModType have the same values.
-        cell_t N_FnFind(IPluginContext* ctx, const cell_t* params)
+        cell_t N_FnFind(IPluginContext* pCtx, const cell_t* pParams)
         {
-            ISource2ModFunction* described = functions::functionsManager.Find(LocalString(ctx, params[1]));
+            ISource2ModFunction* described = functions::functionsManager.Find(LocalString(pCtx, pParams[1]));
             if (!described)
                 return 0;
             auto* src = static_cast<functions::CFunction*>(described);
-            const cell_t h = NewFunction(ctx, src->address, src->vtable, src->vtableIndex, static_cast<cell_t>(src->returnType));
-            if (Function* fn = h ? FnOf(ctx, h) : nullptr)
+            const cell_t h = NewFunction(pCtx, src->address, src->vtable, src->vtableIndex, static_cast<cell_t>(src->returnType));
+            if (Function* fn = h ? FnOf(pCtx, h) : nullptr)
             {
                 for (Source2ModType t : src->params)
                     fn->params.push_back(static_cast<Type>(t));
@@ -220,124 +220,124 @@ namespace sourcepawn
         }
 
         // FromSignature(const char[] module, const char[] signature, Source2ModType returnType, const char[] section = "")
-        cell_t N_FnFromSignature(IPluginContext* ctx, const cell_t* params)
+        cell_t N_FnFromSignature(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const uintptr_t addr = FindSignature(LocalString(ctx, params[1]), LocalString(ctx, params[2]), OptionalString(ctx, params, 4));
-            return addr ? NewFunction(ctx, reinterpret_cast<void*>(addr), nullptr, -1, params[3]) : 0;
+            const uintptr_t addr = FindSignature(LocalString(pCtx, pParams[1]), LocalString(pCtx, pParams[2]), OptionalString(pCtx, pParams, 4));
+            return addr ? NewFunction(pCtx, reinterpret_cast<void*>(addr), nullptr, -1, pParams[3]) : 0;
         }
 
         // FromSignatureRelative(module, signature, returnType, int offset = 1, int nextInstructionOffset = 5, const char[] section = "")
         // The signature matches a call/jmp/lea; the function is its rel32 target
         // (ISource2ModMemory::ResolveRelativeAddress / FollowNearCall).
-        cell_t N_FnFromSignatureRelative(IPluginContext* ctx, const cell_t* params)
+        cell_t N_FnFromSignatureRelative(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const uintptr_t match = FindSignature(LocalString(ctx, params[1]), LocalString(ctx, params[2]), OptionalString(ctx, params, 6));
+            const uintptr_t match = FindSignature(LocalString(pCtx, pParams[1]), LocalString(pCtx, pParams[2]), OptionalString(pCtx, pParams, 6));
             if (!match)
                 return 0;
-            const uintptr_t addr = ISource2ModMemory(match).ResolveRelativeAddress(params[4], params[5]).GetAddr();
-            return addr ? NewFunction(ctx, reinterpret_cast<void*>(addr), nullptr, -1, params[3]) : 0;
+            const uintptr_t addr = ISource2ModMemory(match).ResolveRelativeAddress(pParams[4], pParams[5]).GetAddr();
+            return addr ? NewFunction(pCtx, reinterpret_cast<void*>(addr), nullptr, -1, pParams[3]) : 0;
         }
 
         // FromSymbol(const char[] module, const char[] symbol, Source2ModType returnType)
-        cell_t N_FnFromSymbol(IPluginContext* ctx, const cell_t* params)
+        cell_t N_FnFromSymbol(IPluginContext* pCtx, const cell_t* pParams)
         {
-            Source2ModModule module(LocalString(ctx, params[1]));
-            const uintptr_t addr = module.GetFunctionByName(LocalString(ctx, params[2])).GetAddr();
-            return addr ? NewFunction(ctx, reinterpret_cast<void*>(addr), nullptr, -1, params[3]) : 0;
+            Source2ModModule module(LocalString(pCtx, pParams[1]));
+            const uintptr_t addr = module.GetFunctionByName(LocalString(pCtx, pParams[2])).GetAddr();
+            return addr ? NewFunction(pCtx, reinterpret_cast<void*>(addr), nullptr, -1, pParams[3]) : 0;
         }
 
         // FromDatamap(const char[] className, const char[] functionName, Source2ModType returnType)
-        cell_t N_FnFromDatamap(IPluginContext* ctx, const cell_t* params)
+        cell_t N_FnFromDatamap(IPluginContext* pCtx, const cell_t* pParams)
         {
-            void* addr = functions::FunctionsManager::FindDatamapFunction(LocalString(ctx, params[1]), LocalString(ctx, params[2]));
-            return addr ? NewFunction(ctx, addr, nullptr, -1, params[3]) : 0;
+            void* addr = functions::FunctionsManager::FindDatamapFunction(LocalString(pCtx, pParams[1]), LocalString(pCtx, pParams[2]));
+            return addr ? NewFunction(pCtx, addr, nullptr, -1, pParams[3]) : 0;
         }
 
         // FromVirtual(int vtableIndex, Source2ModType returnType)
-        cell_t N_FnFromVirtual(IPluginContext* ctx, const cell_t* params)
+        cell_t N_FnFromVirtual(IPluginContext* pCtx, const cell_t* pParams)
         {
-            if (params[1] < 0)
-                return ctx->ThrowNativeError("Invalid vtable index %d", params[1]);
-            return NewFunction(ctx, nullptr, nullptr, params[1], params[2]);
+            if (pParams[1] < 0)
+                return pCtx->ThrowNativeError("Invalid vtable index %d", pParams[1]);
+            return NewFunction(pCtx, nullptr, nullptr, pParams[1], pParams[2]);
         }
 
         // FromVirtualTable(const char[] module, const char[] vtableName, int vtableIndex, Source2ModType returnType, const char[] baseName = "")
-        cell_t N_FnFromVirtualTable(IPluginContext* ctx, const cell_t* params)
+        cell_t N_FnFromVirtualTable(IPluginContext* pCtx, const cell_t* pParams)
         {
-            if (params[3] < 0)
-                return ctx->ThrowNativeError("Invalid vtable index %d", params[3]);
-            Source2ModModule module(LocalString(ctx, params[1]));
-            const char* base = OptionalString(ctx, params, 5);
-            const char* name = LocalString(ctx, params[2]);
+            if (pParams[3] < 0)
+                return pCtx->ThrowNativeError("Invalid vtable index %d", pParams[3]);
+            Source2ModModule module(LocalString(pCtx, pParams[1]));
+            const char* base = OptionalString(pCtx, pParams, 5);
+            const char* name = LocalString(pCtx, pParams[2]);
             auto** vtable = reinterpret_cast<void**>((*base ? module.GetVirtualTableByBase(name, base) : module.GetVirtualTableByName(name)).GetAddr());
-            return vtable ? NewFunction(ctx, nullptr, vtable, params[3], params[4]) : 0;
+            return vtable ? NewFunction(pCtx, nullptr, vtable, pParams[3], pParams[4]) : 0;
         }
 
         // FromPointer(address, returnType)
-        cell_t N_FnFromPointer(IPluginContext* ctx, const cell_t* params)
+        cell_t N_FnFromPointer(IPluginContext* pCtx, const cell_t* pParams)
         {
-            void* addr = SchemaObjectPointer(ctx, params[1]);
-            return addr ? NewFunction(ctx, addr, nullptr, -1, params[2]) : 0;
+            void* addr = SchemaObjectPointer(pCtx, pParams[1]);
+            return addr ? NewFunction(pCtx, addr, nullptr, -1, pParams[2]) : 0;
         }
 
-        Function* FnOf(IPluginContext* ctx, cell_t handle)
+        Function* FnOf(IPluginContext* pCtx, cell_t nHandle)
         {
-            return static_cast<Function*>(ReadHandle(ctx, handle, FunctionType()));
+            return static_cast<Function*>(ReadHandle(pCtx, nHandle, FunctionType()));
         }
 
         // A virtual has none of its own: null.
-        cell_t N_FnAddress(IPluginContext* ctx, const cell_t* params)
+        cell_t N_FnAddress(IPluginContext* pCtx, const cell_t* pParams)
         {
-            Function* fn = FnOf(ctx, params[1]);
+            Function* fn = FnOf(pCtx, pParams[1]);
             return fn ? SchemaObjectForPointer(fn->address) : 0;
         }
 
-        cell_t N_FnAddParam(IPluginContext* ctx, const cell_t* params)
+        cell_t N_FnAddParam(IPluginContext* pCtx, const cell_t* pParams)
         {
-            Function* fn = FnOf(ctx, params[1]);
+            Function* fn = FnOf(pCtx, pParams[1]);
             if (!fn)
                 return 0;
-            if (!ValidParam(params[2]))
-                return ctx->ThrowNativeError("Invalid parameter type %d", params[2]);
+            if (!ValidParam(pParams[2]))
+                return pCtx->ThrowNativeError("Invalid parameter type %d", pParams[2]);
             if (!fn->owned)
-                return ctx->ThrowNativeError("The function's parameters come from its gamedata entry");
-            fn->params.push_back(static_cast<Type>(params[2]));
+                return pCtx->ThrowNativeError("The function's parameters come from its gamedata entry");
+            fn->params.push_back(static_cast<Type>(pParams[2]));
             if (auto* cf = static_cast<functions::CFunction*>(fn->described))
-                cf->params.push_back(static_cast<Source2ModType>(params[2]));
+                cf->params.push_back(static_cast<Source2ModType>(pParams[2]));
             return 0;
         }
 
         // The first word of a declaration ("int32 receiver" -> "int32"), trimmed.
-        std::string TypeWord(const std::string& text)
+        std::string TypeWord(const std::string& strText)
         {
-            const size_t begin = text.find_first_not_of(" \t");
+            const size_t begin = strText.find_first_not_of(" \t");
             if (begin == std::string::npos)
                 return {};
-            const size_t end = text.find_first_of(" \t", begin);
-            return text.substr(begin, end == std::string::npos ? std::string::npos : end - begin);
+            const size_t end = strText.find_first_of(" \t", begin);
+            return strText.substr(begin, end == std::string::npos ? std::string::npos : end - begin);
         }
 
         // SetTypes(const char[] signature): "bool (pointer this, int32, int32, bool)" --
         // the return type and every parameter (`this` first for a member) in the
         // gamedata's type names, replacing what the function had.
-        cell_t N_FnSetTypes(IPluginContext* ctx, const cell_t* params)
+        cell_t N_FnSetTypes(IPluginContext* pCtx, const cell_t* pParams)
         {
-            Function* fn = FnOf(ctx, params[1]);
+            Function* fn = FnOf(pCtx, pParams[1]);
             if (!fn)
                 return 0;
             if (!fn->owned)
-                return ctx->ThrowNativeError("The function's types come from its gamedata entry");
+                return pCtx->ThrowNativeError("The function's types come from its gamedata entry");
 
-            const std::string text = LocalString(ctx, params[2]);
+            const std::string text = LocalString(pCtx, pParams[2]);
             const size_t open = text.find('(');
             const size_t close = text.rfind(')');
             if (open == std::string::npos || close == std::string::npos || close < open)
-                return ctx->ThrowNativeError("\"%s\": expected \"return (param, ...)\"", text.c_str());
+                return pCtx->ThrowNativeError("\"%s\": expected \"return (param, ...)\"", text.c_str());
 
             Source2ModType ret;
             const std::string retName = TypeWord(text.substr(0, open));
             if (!functions::FunctionsManager::ParseType(retName, ret) || static_cast<cell_t>(ret) > T_Pointer)
-                return ctx->ThrowNativeError("\"%s\": unsupported return type \"%s\"", text.c_str(), retName.c_str());
+                return pCtx->ThrowNativeError("\"%s\": unsupported return type \"%s\"", text.c_str(), retName.c_str());
 
             std::vector<Source2ModType> types;
             const std::string list = text.substr(open + 1, close - open - 1);
@@ -350,7 +350,7 @@ namespace sourcepawn
                     const std::string name = TypeWord(list.substr(pos, comma == std::string::npos ? std::string::npos : comma - pos));
                     Source2ModType t;
                     if (!functions::FunctionsManager::ParseType(name, t) || !ValidParam(static_cast<cell_t>(t)))
-                        return ctx->ThrowNativeError("\"%s\": unsupported parameter type \"%s\"", text.c_str(), name.c_str());
+                        return pCtx->ThrowNativeError("\"%s\": unsupported parameter type \"%s\"", text.c_str(), name.c_str());
                     types.push_back(t);
                     if (comma == std::string::npos)
                         break;
@@ -374,45 +374,45 @@ namespace sourcepawn
         // The core's description when there is one (it is what Find hands out,
         // with the gamedata's own types); the script's shape otherwise.
 
-        cell_t N_FnGetReturnType(IPluginContext* ctx, const cell_t* params)
+        cell_t N_FnGetReturnType(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const Function* fn = FnOf(ctx, params[1]);
+            const Function* fn = FnOf(pCtx, pParams[1]);
             if (!fn)
                 return 0;
             return fn->described ? static_cast<cell_t>(fn->described->GetReturnType()) : static_cast<cell_t>(fn->returnType);
         }
 
-        cell_t N_FnGetParamCount(IPluginContext* ctx, const cell_t* params)
+        cell_t N_FnGetParamCount(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const Function* fn = FnOf(ctx, params[1]);
+            const Function* fn = FnOf(pCtx, pParams[1]);
             if (!fn)
                 return 0;
             return fn->described ? fn->described->GetParamCount() : static_cast<cell_t>(fn->params.size());
         }
 
         // GetParamType(index)
-        cell_t N_FnGetParamType(IPluginContext* ctx, const cell_t* params)
+        cell_t N_FnGetParamType(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const Function* fn = FnOf(ctx, params[1]);
+            const Function* fn = FnOf(pCtx, pParams[1]);
             if (!fn)
                 return 0;
             const int count = fn->described ? fn->described->GetParamCount() : static_cast<int>(fn->params.size());
-            if (params[2] < 0 || params[2] >= count)
-                return ctx->ThrowNativeError("Parameter %d out of range (%d parameters)", params[2], count);
-            return fn->described ? static_cast<cell_t>(fn->described->GetParamType(params[2])) : static_cast<cell_t>(fn->params[params[2]]);
+            if (pParams[2] < 0 || pParams[2] >= count)
+                return pCtx->ThrowNativeError("Parameter %d out of range (%d parameters)", pParams[2], count);
+            return fn->described ? static_cast<cell_t>(fn->described->GetParamType(pParams[2])) : static_cast<cell_t>(fn->params[pParams[2]]);
         }
 
-        cell_t N_FnIsVirtual(IPluginContext* ctx, const cell_t* params)
+        cell_t N_FnIsVirtual(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const Function* fn = FnOf(ctx, params[1]);
+            const Function* fn = FnOf(pCtx, pParams[1]);
             if (!fn)
                 return 0;
             return fn->described ? fn->described->IsVirtual() : fn->vtableIndex >= 0;
         }
 
-        cell_t N_FnIsMember(IPluginContext* ctx, const cell_t* params)
+        cell_t N_FnIsMember(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const Function* fn = FnOf(ctx, params[1]);
+            const Function* fn = FnOf(pCtx, pParams[1]);
             if (!fn)
                 return 0;
             return fn->described ? fn->described->IsMember() : fn->vtableIndex >= 0;
@@ -422,21 +422,21 @@ namespace sourcepawn
         // call of this shape matches. The core's description reports a mismatch
         // on the console (once per function and shape); a function the script
         // built is compared with its own types, quietly.
-        cell_t N_FnCheckCall(IPluginContext* ctx, const cell_t* params)
+        cell_t N_FnCheckCall(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const Function* fn = FnOf(ctx, params[1]);
+            const Function* fn = FnOf(pCtx, pParams[1]);
             if (!fn)
                 return 0;
-            const cell_t count = params[4];
+            const cell_t count = pParams[4];
             if (count < 0 || count > 32)
-                return ctx->ThrowNativeError("Invalid parameter count %d", count);
+                return pCtx->ThrowNativeError("Invalid parameter count %d", count);
             cell_t* list = nullptr;
-            ctx->LocalToPhysAddr(params[3], &list);
+            pCtx->LocalToPhysAddr(pParams[3], &list);
 
             std::vector<Source2ModType> types(static_cast<size_t>(count));
             for (cell_t i = 0; i < count; ++i)
                 types[i] = static_cast<Source2ModType>(list[i]);
-            const auto ret = static_cast<Source2ModType>(params[2]);
+            const auto ret = static_cast<Source2ModType>(pParams[2]);
 
             if (fn->described)
                 return fn->described->CheckCall(ret, types.data(), static_cast<int>(count));
@@ -450,25 +450,25 @@ namespace sourcepawn
         }
 
         // GetName(buffer, maxlen): the gamedata name, "" for one the script built.
-        cell_t N_FnGetName(IPluginContext* ctx, const cell_t* params)
+        cell_t N_FnGetName(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const Function* fn = FnOf(ctx, params[1]);
+            const Function* fn = FnOf(pCtx, pParams[1]);
             const char* name = fn && fn->described ? fn->described->GetName() : "";
             size_t written = 0;
-            ctx->StringToLocalUTF8(params[2], params[3], name ? name : "", &written);
+            pCtx->StringToLocalUTF8(pParams[2], pParams[3], name ? name : "", &written);
             return static_cast<cell_t>(written);
         }
 
-        cell_t N_FnGetBypassHooks(IPluginContext* ctx, const cell_t* params)
+        cell_t N_FnGetBypassHooks(IPluginContext* pCtx, const cell_t* pParams)
         {
-            Function* fn = FnOf(ctx, params[1]);
+            Function* fn = FnOf(pCtx, pParams[1]);
             return fn && fn->bypass;
         }
 
-        cell_t N_FnSetBypassHooks(IPluginContext* ctx, const cell_t* params)
+        cell_t N_FnSetBypassHooks(IPluginContext* pCtx, const cell_t* pParams)
         {
-            if (Function* fn = FnOf(ctx, params[1]))
-                fn->bypass = params[2] != 0;
+            if (Function* fn = FnOf(pCtx, pParams[1]))
+                fn->bypass = pParams[2] != 0;
             return 0;
         }
 
@@ -509,9 +509,9 @@ namespace sourcepawn
             return f;
         }
 
-        void* EntityPointer(IPluginContext* ctx, cell_t entity, bool* ok)
+        void* EntityPointer(IPluginContext* pCtx, cell_t nEntity, bool* pOk)
         {
-            return OptionalEntityArg(ctx, entity, ok);
+            return OptionalEntityArg(pCtx, nEntity, pOk);
         }
 
         // XMM0 and XMM1 as a SysV function returning a two-eightbyte SSE struct
@@ -576,17 +576,17 @@ namespace sourcepawn
         constexpr size_t kStackSlots = 8;
 
         template <typename R>
-        R Dispatch(void* fn, const std::vector<Arg>& args, const char** error)
+        R Dispatch(void* pFn, const std::vector<Arg>& args, const char** ppszError)
         {
             uint64_t i[6]{};
             double f[8]{};
             uint64_t s[kStackSlots]{};
             size_t ni = 0, nf = 0, ns = 0;
-            auto toStack = [&](uint64_t bits)
+            auto toStack = [&](uint64_t nBits)
             {
                 if (ns == kStackSlots)
                     return false;
-                s[ns++] = bits;
+                s[ns++] = nBits;
                 return true;
             };
             for (size_t k = 0; k < args.size(); k++)
@@ -620,13 +620,13 @@ namespace sourcepawn
                 }
                 if (!ok)
                 {
-                    *error = "too many parameters (6 integer and 8 floating-point in registers, then 8 on the stack)";
+                    *ppszError = "too many parameters (6 integer and 8 floating-point in registers, then 8 on the stack)";
                     return R{};
                 }
             }
             using Fn = R (*)(uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, double, double, double, double, double, double, double, double,
                              uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t);
-            return reinterpret_cast<Fn>(fn)(i[0], i[1], i[2], i[3], i[4], i[5], f[0], f[1], f[2], f[3], f[4], f[5], f[6], f[7],
+            return reinterpret_cast<Fn>(pFn)(i[0], i[1], i[2], i[3], i[4], i[5], f[0], f[1], f[2], f[3], f[4], f[5], f[6], f[7],
                                             s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7]);
         }
 #endif
@@ -641,12 +641,12 @@ namespace sourcepawn
 
         // A call of `fn` with the script's arguments from params[first] on.
         // false: a script error was thrown.
-        bool DoCall(IPluginContext* ctx, const cell_t* params, int first, Function* fn, bool bypass, Result* out)
+        bool DoCall(IPluginContext* pCtx, const cell_t* pParams, int nFirst, Function* fn, bool bBypass, Result* out)
         {
-            const size_t given = params[0] >= first - 1 ? static_cast<size_t>(params[0] - (first - 1)) : 0;
+            const size_t given = pParams[0] >= nFirst - 1 ? static_cast<size_t>(pParams[0] - (nFirst - 1)) : 0;
             if (given != fn->params.size())
             {
-                ctx->ThrowNativeError("Expected %d arguments, got %d", static_cast<int>(fn->params.size()), static_cast<int>(given));
+                pCtx->ThrowNativeError("Expected %d arguments, got %d", static_cast<int>(fn->params.size()), static_cast<int>(given));
                 return false;
             }
 
@@ -664,7 +664,7 @@ namespace sourcepawn
             for (size_t p = 0; p < n; p++)
             {
                 cell_t* addr;
-                if (ctx->LocalToPhysAddr(params[first + p], &addr) != SP_ERROR_NONE)
+                if (pCtx->LocalToPhysAddr(pParams[nFirst + p], &addr) != SP_ERROR_NONE)
                     return false;
                 const cell_t v = *addr;
                 Arg a;
@@ -679,7 +679,7 @@ namespace sourcepawn
                     a.bits = static_cast<uint64_t>(static_cast<int64_t>(v));
                     break;
                 case T_Int64:
-                    a.bits = static_cast<uint64_t>(strtoll(LocalString(ctx, params[first + p]), nullptr, 10));
+                    a.bits = static_cast<uint64_t>(strtoll(LocalString(pCtx, pParams[nFirst + p]), nullptr, 10));
                     break;
                 case T_Float:
                     a.sse = true;
@@ -692,7 +692,7 @@ namespace sourcepawn
                 case T_Entity:
                 {
                     bool ok;
-                    a.bits = reinterpret_cast<uintptr_t>(EntityPointer(ctx, v, &ok));
+                    a.bits = reinterpret_cast<uintptr_t>(EntityPointer(pCtx, v, &ok));
                     if (!ok)
                         return false;
                     break;
@@ -700,42 +700,42 @@ namespace sourcepawn
                 case T_Object:
                 case T_Pointer:
                 {
-                    void* ptr = v == 0 ? nullptr : SchemaObjectPointer(ctx, v);
+                    void* ptr = v == 0 ? nullptr : SchemaObjectPointer(pCtx, v);
                     if (v != 0 && !ptr)
                         return false;
                     a.bits = reinterpret_cast<uintptr_t>(ptr);
                     break;
                 }
                 case T_String:
-                    strings.emplace_back(LocalString(ctx, params[first + p]));
+                    strings.emplace_back(LocalString(pCtx, pParams[nFirst + p]));
                     a.bits = reinterpret_cast<uintptr_t>(strings.back().c_str());
                     break;
                 case T_Command:
-                    ctx->ThrowNativeError("Parameter %d is a Command: a function with one can be hooked, not called", static_cast<int>(p));
+                    pCtx->ThrowNativeError("Parameter %d is a Command: a function with one can be hooked, not called", static_cast<int>(p));
                     return false;
                 case T_BufferString:
-                    buffers.push_back(std::make_unique<CBufferString>(LocalString(ctx, params[first + p])));
+                    buffers.push_back(std::make_unique<CBufferString>(LocalString(pCtx, pParams[nFirst + p])));
                     a.bits = reinterpret_cast<uintptr_t>(buffers.back().get());
                     break;
                 case T_Vector:
                     vectors[p] = Vector(sp_ctof(addr[0]), sp_ctof(addr[1]), sp_ctof(addr[2]));
                     a.bits = reinterpret_cast<uintptr_t>(&vectors[p]);
-                    copyback.emplace_back(p, params[first + p]);
+                    copyback.emplace_back(p, pParams[nFirst + p]);
                     break;
                 case T_IntRef:
                     ints[p] = v;
                     a.bits = reinterpret_cast<uintptr_t>(&ints[p]);
-                    copyback.emplace_back(p, params[first + p]);
+                    copyback.emplace_back(p, pParams[nFirst + p]);
                     break;
                 case T_BoolRef:
                     bools[p] = v != 0;
                     a.bits = reinterpret_cast<uintptr_t>(&bools[p]);
-                    copyback.emplace_back(p, params[first + p]);
+                    copyback.emplace_back(p, pParams[nFirst + p]);
                     break;
                 case T_FloatRef:
                     floats[p] = sp_ctof(v);
                     a.bits = reinterpret_cast<uintptr_t>(&floats[p]);
-                    copyback.emplace_back(p, params[first + p]);
+                    copyback.emplace_back(p, pParams[nFirst + p]);
                     break;
                 case T_VectorValue:
                 {
@@ -769,18 +769,18 @@ namespace sourcepawn
                 {
                     if (fn->params.empty() || !args[0].bits || args[0].sse)
                     {
-                        ctx->ThrowNativeError("A virtual function needs its object as the first argument");
+                        pCtx->ThrowNativeError("A virtual function needs its object as the first argument");
                         return false;
                     }
                     vtable = *reinterpret_cast<void***>(args[0].bits);
                 }
-                target = bypass ? KHook::FindOriginal(KHook::FindOriginalVirtual(vtable, fn->vtableIndex)) : vtable[fn->vtableIndex];
+                target = bBypass ? KHook::FindOriginal(KHook::FindOriginalVirtual(vtable, fn->vtableIndex)) : vtable[fn->vtableIndex];
             }
-            else if (bypass && target)
+            else if (bBypass && target)
                 target = KHook::FindOriginal(target);
             if (!target)
             {
-                ctx->ThrowNativeError("The function has no address");
+                pCtx->ThrowNativeError("The function has no address");
                 return false;
             }
 
@@ -814,14 +814,14 @@ namespace sourcepawn
             }
             if (error)
             {
-                ctx->ThrowNativeError("Source2ModFunction.Call: %s", error);
+                pCtx->ThrowNativeError("Source2ModFunction.Call: %s", error);
                 return false;
             }
 
             for (const auto& [p, addrParam] : copyback)
             {
                 cell_t* dst;
-                if (ctx->LocalToPhysAddr(addrParam, &dst) != SP_ERROR_NONE)
+                if (pCtx->LocalToPhysAddr(addrParam, &dst) != SP_ERROR_NONE)
                     continue;
                 switch (fn->params[p])
                 {
@@ -876,80 +876,80 @@ namespace sourcepawn
             }
         }
 
-        cell_t CallScalar(IPluginContext* ctx, const cell_t* params, bool bypass)
+        cell_t CallScalar(IPluginContext* pCtx, const cell_t* pParams, bool bBypass)
         {
-            Function* fn = FnOf(ctx, params[1]);
+            Function* fn = FnOf(pCtx, pParams[1]);
             if (!fn)
                 return 0;
             if (fn->returnType == T_String)
-                return ctx->ThrowNativeError("The function returns a string: use CallString");
+                return pCtx->ThrowNativeError("The function returns a string: use CallString");
             if (fn->returnType == T_Vector || fn->returnType == T_VectorValue)
-                return ctx->ThrowNativeError("The function returns a vector: use CallVector");
+                return pCtx->ThrowNativeError("The function returns a vector: use CallVector");
             Result r;
-            if (!DoCall(ctx, params, 2, fn, bypass || fn->bypass, &r))
+            if (!DoCall(pCtx, pParams, 2, fn, bBypass || fn->bypass, &r))
                 return 0;
             return ScalarResult(fn->returnType, r);
         }
 
         // Call(any ...): the arguments come by reference, one per parameter.
-        cell_t N_FnCall(IPluginContext* ctx, const cell_t* params)
+        cell_t N_FnCall(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return CallScalar(ctx, params, false);
+            return CallScalar(pCtx, pParams, false);
         }
 
         // CallOriginal(any ...): the same past every hook on the function.
-        cell_t N_FnCallOriginal(IPluginContext* ctx, const cell_t* params)
+        cell_t N_FnCallOriginal(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return CallScalar(ctx, params, true);
+            return CallScalar(pCtx, pParams, true);
         }
 
         // CallInt64(char[] buffer, int maxlen, any ...): the integer return value as decimal text.
-        cell_t N_FnCallInt64(IPluginContext* ctx, const cell_t* params)
+        cell_t N_FnCallInt64(IPluginContext* pCtx, const cell_t* pParams)
         {
-            Function* fn = FnOf(ctx, params[1]);
+            Function* fn = FnOf(pCtx, pParams[1]);
             if (!fn)
                 return 0;
             if (fn->returnType < T_Bool || fn->returnType > T_Int64)
-                return ctx->ThrowNativeError("The function does not return an integer");
+                return pCtx->ThrowNativeError("The function does not return an integer");
             Result r;
-            if (!DoCall(ctx, params, 4, fn, fn->bypass, &r))
+            if (!DoCall(pCtx, pParams, 4, fn, fn->bypass, &r))
                 return 0;
             const int64_t value = fn->returnType == T_Int64 ? static_cast<int64_t>(r.bits) : ScalarResult(fn->returnType, r);
             size_t written = 0;
-            ctx->StringToLocalUTF8(params[2], params[3], std::to_string(value).c_str(), &written);
+            pCtx->StringToLocalUTF8(pParams[2], pParams[3], std::to_string(value).c_str(), &written);
             return static_cast<cell_t>(written);
         }
 
         // CallString(char[] buffer, int maxlen, any ...): a const char* return value; "" for null.
-        cell_t N_FnCallString(IPluginContext* ctx, const cell_t* params)
+        cell_t N_FnCallString(IPluginContext* pCtx, const cell_t* pParams)
         {
-            Function* fn = FnOf(ctx, params[1]);
+            Function* fn = FnOf(pCtx, pParams[1]);
             if (!fn)
                 return 0;
             if (fn->returnType != T_String)
-                return ctx->ThrowNativeError("The function does not return a String");
+                return pCtx->ThrowNativeError("The function does not return a String");
             Result r;
-            if (!DoCall(ctx, params, 4, fn, fn->bypass, &r))
+            if (!DoCall(pCtx, pParams, 4, fn, fn->bypass, &r))
                 return 0;
             const char* s = reinterpret_cast<const char*>(r.bits);
             size_t written = 0;
-            ctx->StringToLocalUTF8(params[2], params[3], s ? s : "", &written);
+            pCtx->StringToLocalUTF8(pParams[2], pParams[3], s ? s : "", &written);
             return static_cast<cell_t>(written);
         }
 
         // CallVector(float vec[3], any ...): a Vector / Vector* return value; 0,0,0 for null.
-        cell_t N_FnCallVector(IPluginContext* ctx, const cell_t* params)
+        cell_t N_FnCallVector(IPluginContext* pCtx, const cell_t* pParams)
         {
-            Function* fn = FnOf(ctx, params[1]);
+            Function* fn = FnOf(pCtx, pParams[1]);
             if (!fn)
                 return 0;
             if (fn->returnType != T_Vector && fn->returnType != T_VectorValue)
-                return ctx->ThrowNativeError("The function does not return a Vector");
+                return pCtx->ThrowNativeError("The function does not return a Vector");
             Result r;
-            if (!DoCall(ctx, params, 3, fn, fn->bypass, &r))
+            if (!DoCall(pCtx, pParams, 3, fn, fn->bypass, &r))
                 return 0;
             cell_t* out;
-            if (ctx->LocalToPhysAddr(params[2], &out) == SP_ERROR_NONE)
+            if (pCtx->LocalToPhysAddr(pParams[2], &out) == SP_ERROR_NONE)
             {
                 out[0] = sp_ftoc(r.vec.x);
                 out[1] = sp_ftoc(r.vec.y);
@@ -989,9 +989,9 @@ namespace sourcepawn
         };
     }
 
-    ISource2ModFunction* DescribedFunction(IPluginContext* ctx, cell_t handle)
+    ISource2ModFunction* DescribedFunction(IPluginContext* pCtx, cell_t nHandle)
     {
-        Function* fn = FnOf(ctx, handle);
+        Function* fn = FnOf(pCtx, nHandle);
         return fn ? fn->described : nullptr;
     }
 

@@ -144,21 +144,21 @@ namespace hooks
         };
 
         // "13CCSPlayerPawn" -> "CCSPlayerPawn"; a nested name stays as it is.
-        std::string Plain(const char* mangled)
+        std::string Plain(const char* pszMangled)
         {
-            const char* p = mangled;
+            const char* p = pszMangled;
             if (*p == '*')
                 p++;
             size_t len = 0;
             while (*p >= '0' && *p <= '9')
                 len = len * 10 + static_cast<size_t>(*p++ - '0');
-            return len ? std::string(p, len) : std::string(mangled);
+            return len ? std::string(p, len) : std::string(pszMangled);
         }
 
         // Which record a type_info is, from the name of its own type_info's type.
-        int KindOf(const ItaniumTypeInfo* type)
+        int KindOf(const ItaniumTypeInfo* pType)
         {
-            const auto* meta = static_cast<const ItaniumTypeInfo* const*>(type->vtable)[-1];
+            const auto* meta = static_cast<const ItaniumTypeInfo* const*>(pType->vtable)[-1];
             const char* name = meta ? meta->name : "";
             if (std::strcmp(name, "N10__cxxabiv120__si_class_type_infoE") == 0)
                 return 1;
@@ -167,21 +167,21 @@ namespace hooks
             return 0;
         }
 
-        void Walk(const ItaniumTypeInfo* type, std::vector<std::string>& names, int depth)
+        void Walk(const ItaniumTypeInfo* pType, std::vector<std::string>& names, int nDepth)
         {
-            if (!type || depth > 64)
+            if (!pType || nDepth > 64)
                 return;
-            names.push_back(Plain(type->name));
-            switch (KindOf(type))
+            names.push_back(Plain(pType->name));
+            switch (KindOf(pType))
             {
             case 1:
-                Walk(static_cast<const ItaniumSiTypeInfo*>(type)->base, names, depth + 1);
+                Walk(static_cast<const ItaniumSiTypeInfo*>(pType)->base, names, nDepth + 1);
                 break;
             case 2:
             {
-                const auto* vmi = static_cast<const ItaniumVmiTypeInfo*>(type);
+                const auto* vmi = static_cast<const ItaniumVmiTypeInfo*>(pType);
                 for (uint32_t i = 0; i < vmi->baseCount; i++)
-                    Walk(vmi->bases[i].type, names, depth + 1);
+                    Walk(vmi->bases[i].type, names, nDepth + 1);
                 break;
             }
             default:
@@ -189,10 +189,10 @@ namespace hooks
             }
         }
 
-        std::vector<std::string> ClassNames(const void* vtable)
+        std::vector<std::string> ClassNames(const void* pVtable)
         {
             std::vector<std::string> names;
-            Walk(static_cast<const ItaniumTypeInfo* const*>(vtable)[-1], names, 0);
+            Walk(static_cast<const ItaniumTypeInfo* const*>(pVtable)[-1], names, 0);
             return names;
         }
 #endif
@@ -226,18 +226,18 @@ namespace hooks
         return hookid::Next();
     }
 
-    bool IsA(const void* object, const std::string& className)
+    bool IsA(const void* pObject, const std::string& strClassName)
     {
-        if (!object)
+        if (!pObject)
             return false;
-        const void* vtable = *static_cast<const void* const*>(object);
+        const void* vtable = *static_cast<const void* const*>(pObject);
         if (!vtable)
             return false;
         auto it = s_classNames.find(vtable);
         if (it == s_classNames.end())
             it = s_classNames.emplace(vtable, ClassNames(vtable)).first;
         for (const auto& name : it->second)
-            if (name == className)
+            if (name == strClassName)
                 return true;
         return false;
     }
@@ -269,9 +269,9 @@ namespace hooks
         return true;
     }
 
-    void SetHookDebug(const char* name)
+    void SetHookDebug(const char* pszName)
     {
-        s_hookDebug = (!name || !strcmp(name, "off")) ? "" : name;
+        s_hookDebug = (!pszName || !strcmp(pszName, "off")) ? "" : pszName;
     }
 
     const char* GetHookDebug()
@@ -279,22 +279,22 @@ namespace hooks
         return s_hookDebug.empty() ? "off" : s_hookDebug.c_str();
     }
 
-    bool DebugOn(const char* pointName)
+    bool DebugOn(const char* pszPointName)
     {
-        return !s_hookDebug.empty() && pointName && (s_hookDebug == "all" || strstr(pointName, s_hookDebug.c_str()));
+        return !s_hookDebug.empty() && pszPointName && (s_hookDebug == "all" || strstr(pszPointName, s_hookDebug.c_str()));
     }
 
-    std::string OwnerName(PluginId owner)
+    std::string OwnerName(PluginId nOwner)
     {
         for (const auto& p : pluginManager.m_plugins)
         {
-            if (p && p->id == owner)
+            if (p && p->id == nOwner)
             {
                 const size_t slash = p->path.find_last_of("/\\");
                 return slash == std::string::npos ? p->path : p->path.substr(slash + 1);
             }
         }
-        return owner == 0 ? std::string("core") : "plugin " + std::to_string(owner);
+        return nOwner == 0 ? std::string("core") : "plugin " + std::to_string(nOwner);
     }
 
     const char* ActionName(Action a)
@@ -317,7 +317,7 @@ namespace hooks
 
     HooksManager::HooksManager()
     {
-        auto add = [this](HookPointId id, IPointList* list) { m_lists[id].reset(list); };
+        auto add = [this](HookPointId eId, IPointList* pList) { m_lists[eId].reset(pList); };
         add(HookPointId::GameFrame, new PointList<GameFrameContext>());
         add(HookPointId::StartupServer, new PointList<StartupServerContext>());
         add(HookPointId::ClientConnect, new PointList<ClientConnectContext>());
@@ -333,9 +333,9 @@ namespace hooks
         add(HookPointId::ServerHibernationUpdate, new PointList<ServerHibernationContext>());
     }
 
-    const char* HooksManager::PointName(HookPointId point)
+    const char* HooksManager::PointName(HookPointId ePoint)
     {
-        switch (point)
+        switch (ePoint)
         {
         case HookPointId::GameFrame: return "GameFrame";
         case HookPointId::StartupServer: return "StartupServer";
@@ -350,7 +350,7 @@ namespace hooks
         case HookPointId::LoadEventsFromFile: return "LoadEventsFromFile";
         case HookPointId::ClientFullyConnect: return "ClientFullyConnect";
         case HookPointId::ServerHibernationUpdate: return "ServerHibernationUpdate";
-        default: return virtualpoints::Is(point) ? virtualpoints::Name(point) : "?";
+        default: return virtualpoints::Is(ePoint) ? virtualpoints::Name(ePoint) : "?";
         }
     }
 
@@ -372,38 +372,38 @@ namespace hooks
 
 
         template <typename CONTEXT>
-        Source2ModHookId AddTo(IPointList* list, PluginId owner, const void* handler, bool post, const HookTarget& target, const HookFilter& filter)
+        Source2ModHookId AddTo(IPointList* pList, PluginId nOwner, const void* pHandler, bool bPost, const HookTarget& target, const HookFilter& filter)
         {
-            return static_cast<PointList<CONTEXT>*>(list)->Add(owner, *static_cast<const HookHandler<CONTEXT>*>(handler), post, target, filter);
+            return static_cast<PointList<CONTEXT>*>(pList)->Add(nOwner, *static_cast<const HookHandler<CONTEXT>*>(pHandler), bPost, target, filter);
         }
     }
 
-    Source2ModHookId HooksManager::AddHook(HookPointId point, ISource2ModFunction* function, const HookTarget& target,
-                                           const HookFilter& filter, const void* handler, bool post)
+    Source2ModHookId HooksManager::AddHook(HookPointId ePoint, ISource2ModFunction* pFunction, const HookTarget& target,
+                                           const HookFilter& filter, const void* pHandler, bool bPost)
     {
-        if (!handler)
+        if (!pHandler)
             return 0;
 
-        return AddHookFor(PluginId(0), point, function, target, filter, handler, post);
+        return AddHookFor(PluginId(0), ePoint, pFunction, target, filter, pHandler, bPost);
     }
 
-    Source2ModHookId HooksManager::AddHookFor(PluginId owner, HookPointId point, ISource2ModFunction* function, const HookTarget& target,
-                                              const HookFilter& filter, const void* handler, bool post)
+    Source2ModHookId HooksManager::AddHookFor(PluginId nOwner, HookPointId point, ISource2ModFunction* pFunction, const HookTarget& target,
+                                              const HookFilter& filter, const void* pHandler, bool bPost)
     {
-        if (!handler)
+        if (!pHandler)
             return 0;
 
         if (IsGameFunction(point))
-            return gamehooks::gameHooksManager.Add(point, owner, handler, post, target, filter);
+            return gamehooks::gameHooksManager.Add(point, nOwner, pHandler, bPost, target, filter);
 
         if (virtualpoints::Is(point))
-            return virtualpoints::Add(point, owner, handler, post, target, filter);
+            return virtualpoints::Add(point, nOwner, pHandler, bPost, target, filter);
 
         if (point == HookPointId::Function)
         {
-            if (!function)
+            if (!pFunction)
                 return 0;
-            return dynamichooks::dynamicHooksManager.Add(function, owner, *static_cast<const HookHandler<FunctionContext>*>(handler), post, target, filter);
+            return dynamichooks::dynamicHooksManager.Add(pFunction, nOwner, *static_cast<const HookHandler<FunctionContext>*>(pHandler), bPost, target, filter);
         }
 
         auto it = m_lists.find(point);
@@ -420,60 +420,60 @@ namespace hooks
         IPointList* list = it->second.get();
         switch (point)
         {
-        case HookPointId::GameFrame: return AddTo<GameFrameContext>(list, owner, handler, post, target, filter);
-        case HookPointId::StartupServer: return AddTo<StartupServerContext>(list, owner, handler, post, target, filter);
-        case HookPointId::ClientConnect: return AddTo<ClientConnectContext>(list, owner, handler, post, target, filter);
-        case HookPointId::ClientConnected: return AddTo<ClientConnectedContext>(list, owner, handler, post, target, filter);
-        case HookPointId::ClientPutInServer: return AddTo<ClientPutInServerContext>(list, owner, handler, post, target, filter);
-        case HookPointId::ClientDisconnect: return AddTo<ClientDisconnectContext>(list, owner, handler, post, target, filter);
+        case HookPointId::GameFrame: return AddTo<GameFrameContext>(list, nOwner, pHandler, bPost, target, filter);
+        case HookPointId::StartupServer: return AddTo<StartupServerContext>(list, nOwner, pHandler, bPost, target, filter);
+        case HookPointId::ClientConnect: return AddTo<ClientConnectContext>(list, nOwner, pHandler, bPost, target, filter);
+        case HookPointId::ClientConnected: return AddTo<ClientConnectedContext>(list, nOwner, pHandler, bPost, target, filter);
+        case HookPointId::ClientPutInServer: return AddTo<ClientPutInServerContext>(list, nOwner, pHandler, bPost, target, filter);
+        case HookPointId::ClientDisconnect: return AddTo<ClientDisconnectContext>(list, nOwner, pHandler, bPost, target, filter);
         case HookPointId::ClientVoice:
         case HookPointId::ClientSettingsChanged:
-        case HookPointId::ClientFullyConnect: return AddTo<ClientSlotContext>(list, owner, handler, post, target, filter);
+        case HookPointId::ClientFullyConnect: return AddTo<ClientSlotContext>(list, nOwner, pHandler, bPost, target, filter);
         case HookPointId::GameServerSteamAPIActivated:
-        case HookPointId::GameServerSteamAPIDeactivated: return AddTo<EmptyContext>(list, owner, handler, post, target, filter);
-        case HookPointId::LoadEventsFromFile: return AddTo<LoadEventsFromFileContext>(list, owner, handler, post, target, filter);
-        case HookPointId::ServerHibernationUpdate: return AddTo<ServerHibernationContext>(list, owner, handler, post, target, filter);
+        case HookPointId::GameServerSteamAPIDeactivated: return AddTo<EmptyContext>(list, nOwner, pHandler, bPost, target, filter);
+        case HookPointId::LoadEventsFromFile: return AddTo<LoadEventsFromFileContext>(list, nOwner, pHandler, bPost, target, filter);
+        case HookPointId::ServerHibernationUpdate: return AddTo<ServerHibernationContext>(list, nOwner, pHandler, bPost, target, filter);
         default: return 0;
         }
     }
 
-    bool HooksManager::Unhook(Source2ModHookId id)
+    bool HooksManager::Unhook(Source2ModHookId nId)
     {
-        if (id <= 0)
+        if (nId <= 0)
             return false;
         for (auto& [point, list] : m_lists)
-            if (list->Remove(id))
+            if (list->Remove(nId))
                 return true;
-        return gamehooks::gameHooksManager.Remove(id) || dynamichooks::dynamicHooksManager.Remove(id);
+        return gamehooks::gameHooksManager.Remove(nId) || dynamichooks::dynamicHooksManager.Remove(nId);
     }
 
-    bool HooksManager::IsAvailable(HookPointId point)
+    bool HooksManager::IsAvailable(HookPointId ePoint)
     {
-        if (IsGameFunction(point))
-            return gamehooks::gameHooksManager.IsAvailable(point);
-        if (virtualpoints::Is(point))
-            return virtualpoints::IsAvailable(point);
-        return point == HookPointId::Function || m_lists.count(point) > 0;
+        if (IsGameFunction(ePoint))
+            return gamehooks::gameHooksManager.IsAvailable(ePoint);
+        if (virtualpoints::Is(ePoint))
+            return virtualpoints::IsAvailable(ePoint);
+        return ePoint == HookPointId::Function || m_lists.count(ePoint) > 0;
     }
 
-    void ForgetInstance(const void* instance)
+    void ForgetInstance(const void* pInstance)
     {
-        hooksManager.RemoveInstance(instance);
+        hooksManager.RemoveInstance(pInstance);
     }
 
-    void HooksManager::RemoveInstance(const void* instance)
-    {
-        for (auto& [point, list] : m_lists)
-            list->RemoveInstance(instance);
-        gamehooks::gameHooksManager.RemoveInstance(instance);
-        dynamichooks::dynamicHooksManager.RemoveInstance(instance);
-    }
-
-    void HooksManager::RemoveAllForPlugin(PluginId id)
+    void HooksManager::RemoveInstance(const void* pInstance)
     {
         for (auto& [point, list] : m_lists)
-            list->RemoveOwner(id);
-        gamehooks::gameHooksManager.RemoveAllForPlugin(id);
-        dynamichooks::dynamicHooksManager.RemoveAllForPlugin(id);
+            list->RemoveInstance(pInstance);
+        gamehooks::gameHooksManager.RemoveInstance(pInstance);
+        dynamichooks::dynamicHooksManager.RemoveInstance(pInstance);
+    }
+
+    void HooksManager::RemoveAllForPlugin(PluginId nId)
+    {
+        for (auto& [point, list] : m_lists)
+            list->RemoveOwner(nId);
+        gamehooks::gameHooksManager.RemoveAllForPlugin(nId);
+        dynamichooks::dynamicHooksManager.RemoveAllForPlugin(nId);
     }
 }

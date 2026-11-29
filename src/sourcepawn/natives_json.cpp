@@ -59,34 +59,34 @@ namespace sourcepawn
 {
     namespace
     {
-        PluginId CallerId(IPluginContext* ctx)
+        PluginId CallerId(IPluginContext* pCtx)
         {
-            ScriptPlugin* plugin = ScriptPlugin::FromContext(ctx);
+            ScriptPlugin* plugin = ScriptPlugin::FromContext(pCtx);
             return plugin ? plugin->Id() : 0;
         }
 
-        cell_t ToBuffer(IPluginContext* ctx, cell_t addr, cell_t maxlen, const char* value)
+        cell_t ToBuffer(IPluginContext* pCtx, cell_t nAddr, cell_t nMaxlen, const char* pszValue)
         {
             size_t written = 0;
-            ctx->StringToLocalUTF8(addr, maxlen, value ? value : "", &written);
+            pCtx->StringToLocalUTF8(nAddr, nMaxlen, pszValue ? pszValue : "", &written);
             return static_cast<cell_t>(written);
         }
 
-        void WriteInt64(IPluginContext* ctx, cell_t addr, int64_t value)
+        void WriteInt64(IPluginContext* pCtx, cell_t nAddr, int64_t nValue)
         {
             cell_t* out;
-            ctx->LocalToPhysAddr(addr, &out);
-            out[0] = static_cast<cell_t>(static_cast<uint32_t>(value));
-            out[1] = static_cast<cell_t>(static_cast<uint32_t>(static_cast<uint64_t>(value) >> 32));
+            pCtx->LocalToPhysAddr(nAddr, &out);
+            out[0] = static_cast<cell_t>(static_cast<uint32_t>(nValue));
+            out[1] = static_cast<cell_t>(static_cast<uint32_t>(static_cast<uint64_t>(nValue) >> 32));
         }
 
         // An optional int[2] argument (scripts built before it existed pass none): 0 when absent.
-        int64_t ReadInt64Arg(IPluginContext* ctx, const cell_t* params, int index)
+        int64_t ReadInt64Arg(IPluginContext* pCtx, const cell_t* pParams, int nIndex)
         {
-            if (params[0] < index)
+            if (pParams[0] < nIndex)
                 return 0;
             cell_t* in;
-            ctx->LocalToPhysAddr(params[index], &in);
+            pCtx->LocalToPhysAddr(pParams[nIndex], &in);
             return static_cast<int64_t>(static_cast<uint64_t>(static_cast<uint32_t>(in[0])) | (static_cast<uint64_t>(static_cast<uint32_t>(in[1])) << 32));
         }
 
@@ -123,14 +123,14 @@ namespace sourcepawn
             return t;
         }
 
-        JsonVal* ValOf(IPluginContext* ctx, cell_t handle)
+        JsonVal* ValOf(IPluginContext* pCtx, cell_t nHandle)
         {
-            return static_cast<JsonVal*>(ReadHandle(ctx, handle, ValueType()));
+            return static_cast<JsonVal*>(ReadHandle(pCtx, nHandle, ValueType()));
         }
 
-        JsonDoc* DocOf(IPluginContext* ctx, cell_t handle)
+        JsonDoc* DocOf(IPluginContext* pCtx, cell_t nHandle)
         {
-            return static_cast<JsonDoc*>(ReadHandle(ctx, handle, DocType()));
+            return static_cast<JsonDoc*>(ReadHandle(pCtx, nHandle, DocType()));
         }
 
 #define S2M_JSON_TEST(name)                                                        \
@@ -147,146 +147,146 @@ namespace sourcepawn
         S2M_JSON_TEST(IsBool)
 #undef S2M_JSON_TEST
 
-        cell_t N_JsonHas(IPluginContext* ctx, const cell_t* params)
+        cell_t N_JsonHas(IPluginContext* pCtx, const cell_t* pParams)
         {
-            JsonVal* v = ValOf(ctx, params[1]);
-            return v && v->value->Has(LocalString(ctx, params[2]));
+            JsonVal* v = ValOf(pCtx, pParams[1]);
+            return v && v->value->Has(LocalString(pCtx, pParams[2]));
         }
 
-        cell_t N_JsonGet(IPluginContext* ctx, const cell_t* params)
+        cell_t N_JsonGet(IPluginContext* pCtx, const cell_t* pParams)
         {
-            JsonVal* v = ValOf(ctx, params[1]);
-            return v ? v->root->For(v->value->Get(LocalString(ctx, params[2]))) : 0;
+            JsonVal* v = ValOf(pCtx, pParams[1]);
+            return v ? v->root->For(v->value->Get(LocalString(pCtx, pParams[2]))) : 0;
         }
 
-        cell_t N_JsonCount(IPluginContext* ctx, const cell_t* params)
+        cell_t N_JsonCount(IPluginContext* pCtx, const cell_t* pParams)
         {
-            JsonVal* v = ValOf(ctx, params[1]);
+            JsonVal* v = ValOf(pCtx, pParams[1]);
             return v ? v->value->Count() : 0;
         }
 
-        cell_t N_JsonAt(IPluginContext* ctx, const cell_t* params)
+        cell_t N_JsonAt(IPluginContext* pCtx, const cell_t* pParams)
         {
-            JsonVal* v = ValOf(ctx, params[1]);
-            return v ? v->root->For(v->value->At(params[2])) : 0;
+            JsonVal* v = ValOf(pCtx, pParams[1]);
+            return v ? v->root->For(v->value->At(pParams[2])) : 0;
         }
 
-        cell_t N_JsonKeyAt(IPluginContext* ctx, const cell_t* params)
+        cell_t N_JsonKeyAt(IPluginContext* pCtx, const cell_t* pParams)
         {
-            JsonVal* v = ValOf(ctx, params[1]);
-            return v ? ToBuffer(ctx, params[3], params[4], v->value->KeyAt(params[2])) : 0;
+            JsonVal* v = ValOf(pCtx, pParams[1]);
+            return v ? ToBuffer(pCtx, pParams[3], pParams[4], v->value->KeyAt(pParams[2])) : 0;
         }
 
         // AsString(buffer, maxlen, def)
-        cell_t N_JsonAsString(IPluginContext* ctx, const cell_t* params)
+        cell_t N_JsonAsString(IPluginContext* pCtx, const cell_t* pParams)
         {
-            JsonVal* v = ValOf(ctx, params[1]);
-            return v ? ToBuffer(ctx, params[2], params[3], v->value->AsString(LocalString(ctx, params[4]))) : 0;
+            JsonVal* v = ValOf(pCtx, pParams[1]);
+            return v ? ToBuffer(pCtx, pParams[2], pParams[3], v->value->AsString(LocalString(pCtx, pParams[4]))) : 0;
         }
 
-        cell_t N_JsonAsInt64(IPluginContext* ctx, const cell_t* params)
+        cell_t N_JsonAsInt64(IPluginContext* pCtx, const cell_t* pParams)
         {
-            if (JsonVal* v = ValOf(ctx, params[1]))
-                WriteInt64(ctx, params[2], v->value->AsInt64(ReadInt64Arg(ctx, params, 3)));
+            if (JsonVal* v = ValOf(pCtx, pParams[1]))
+                WriteInt64(pCtx, pParams[2], v->value->AsInt64(ReadInt64Arg(pCtx, pParams, 3)));
             return 0;
         }
 
-        cell_t N_JsonAsInt(IPluginContext* ctx, const cell_t* params)
+        cell_t N_JsonAsInt(IPluginContext* pCtx, const cell_t* pParams)
         {
-            JsonVal* v = ValOf(ctx, params[1]);
-            return v ? v->value->AsInt(params[2]) : 0;
+            JsonVal* v = ValOf(pCtx, pParams[1]);
+            return v ? v->value->AsInt(pParams[2]) : 0;
         }
 
-        cell_t N_JsonAsDouble(IPluginContext* ctx, const cell_t* params)
+        cell_t N_JsonAsDouble(IPluginContext* pCtx, const cell_t* pParams)
         {
-            JsonVal* v = ValOf(ctx, params[1]);
-            return v ? sp_ftoc(static_cast<float>(v->value->AsDouble(sp_ctof(params[2])))) : 0;
+            JsonVal* v = ValOf(pCtx, pParams[1]);
+            return v ? sp_ftoc(static_cast<float>(v->value->AsDouble(sp_ctof(pParams[2])))) : 0;
         }
 
-        cell_t N_JsonAsFloat(IPluginContext* ctx, const cell_t* params)
+        cell_t N_JsonAsFloat(IPluginContext* pCtx, const cell_t* pParams)
         {
-            JsonVal* v = ValOf(ctx, params[1]);
-            return v ? sp_ftoc(v->value->AsFloat(sp_ctof(params[2]))) : 0;
+            JsonVal* v = ValOf(pCtx, pParams[1]);
+            return v ? sp_ftoc(v->value->AsFloat(sp_ctof(pParams[2]))) : 0;
         }
 
-        cell_t N_JsonAsBool(IPluginContext* ctx, const cell_t* params)
+        cell_t N_JsonAsBool(IPluginContext* pCtx, const cell_t* pParams)
         {
-            JsonVal* v = ValOf(ctx, params[1]);
-            return v && v->value->AsBool(params[2] != 0);
+            JsonVal* v = ValOf(pCtx, pParams[1]);
+            return v && v->value->AsBool(pParams[2] != 0);
         }
 
         // GetString(key, buffer, maxlen, def)
-        cell_t N_JsonGetString(IPluginContext* ctx, const cell_t* params)
+        cell_t N_JsonGetString(IPluginContext* pCtx, const cell_t* pParams)
         {
-            JsonVal* v = ValOf(ctx, params[1]);
-            return v ? ToBuffer(ctx, params[3], params[4], v->value->GetString(LocalString(ctx, params[2]), LocalString(ctx, params[5]))) : 0;
+            JsonVal* v = ValOf(pCtx, pParams[1]);
+            return v ? ToBuffer(pCtx, pParams[3], pParams[4], v->value->GetString(LocalString(pCtx, pParams[2]), LocalString(pCtx, pParams[5]))) : 0;
         }
 
-        cell_t N_JsonGetInt64(IPluginContext* ctx, const cell_t* params)
+        cell_t N_JsonGetInt64(IPluginContext* pCtx, const cell_t* pParams)
         {
-            if (JsonVal* v = ValOf(ctx, params[1]))
-                WriteInt64(ctx, params[3], v->value->GetInt64(LocalString(ctx, params[2]), ReadInt64Arg(ctx, params, 4)));
+            if (JsonVal* v = ValOf(pCtx, pParams[1]))
+                WriteInt64(pCtx, pParams[3], v->value->GetInt64(LocalString(pCtx, pParams[2]), ReadInt64Arg(pCtx, pParams, 4)));
             return 0;
         }
 
-        cell_t N_JsonGetInt(IPluginContext* ctx, const cell_t* params)
+        cell_t N_JsonGetInt(IPluginContext* pCtx, const cell_t* pParams)
         {
-            JsonVal* v = ValOf(ctx, params[1]);
-            return v ? v->value->GetInt(LocalString(ctx, params[2]), params[3]) : 0;
+            JsonVal* v = ValOf(pCtx, pParams[1]);
+            return v ? v->value->GetInt(LocalString(pCtx, pParams[2]), pParams[3]) : 0;
         }
 
-        cell_t N_JsonGetDouble(IPluginContext* ctx, const cell_t* params)
+        cell_t N_JsonGetDouble(IPluginContext* pCtx, const cell_t* pParams)
         {
-            JsonVal* v = ValOf(ctx, params[1]);
-            return v ? sp_ftoc(static_cast<float>(v->value->GetDouble(LocalString(ctx, params[2]), sp_ctof(params[3])))) : 0;
+            JsonVal* v = ValOf(pCtx, pParams[1]);
+            return v ? sp_ftoc(static_cast<float>(v->value->GetDouble(LocalString(pCtx, pParams[2]), sp_ctof(pParams[3])))) : 0;
         }
 
-        cell_t N_JsonGetFloat(IPluginContext* ctx, const cell_t* params)
+        cell_t N_JsonGetFloat(IPluginContext* pCtx, const cell_t* pParams)
         {
-            JsonVal* v = ValOf(ctx, params[1]);
-            return v ? sp_ftoc(v->value->GetFloat(LocalString(ctx, params[2]), sp_ctof(params[3]))) : 0;
+            JsonVal* v = ValOf(pCtx, pParams[1]);
+            return v ? sp_ftoc(v->value->GetFloat(LocalString(pCtx, pParams[2]), sp_ctof(pParams[3]))) : 0;
         }
 
-        cell_t N_JsonGetBool(IPluginContext* ctx, const cell_t* params)
+        cell_t N_JsonGetBool(IPluginContext* pCtx, const cell_t* pParams)
         {
-            JsonVal* v = ValOf(ctx, params[1]);
-            return v && v->value->GetBool(LocalString(ctx, params[2]), params[3] != 0);
+            JsonVal* v = ValOf(pCtx, pParams[1]);
+            return v && v->value->GetBool(LocalString(pCtx, pParams[2]), pParams[3] != 0);
         }
 
         // Dump(buffer, maxlen, indent)
-        cell_t N_JsonDump(IPluginContext* ctx, const cell_t* params)
+        cell_t N_JsonDump(IPluginContext* pCtx, const cell_t* pParams)
         {
-            JsonVal* v = ValOf(ctx, params[1]);
-            return v ? ToBuffer(ctx, params[2], params[3], v->value->Dump(params[4])) : 0;
+            JsonVal* v = ValOf(pCtx, pParams[1]);
+            return v ? ToBuffer(pCtx, pParams[2], pParams[3], v->value->Dump(pParams[4])) : 0;
         }
 
-        cell_t N_DocIsValid(IPluginContext* ctx, const cell_t* params)
+        cell_t N_DocIsValid(IPluginContext* pCtx, const cell_t* pParams)
         {
-            JsonDoc* d = DocOf(ctx, params[1]);
+            JsonDoc* d = DocOf(pCtx, pParams[1]);
             return d && d->doc->IsValid();
         }
 
-        cell_t N_DocGetError(IPluginContext* ctx, const cell_t* params)
+        cell_t N_DocGetError(IPluginContext* pCtx, const cell_t* pParams)
         {
-            JsonDoc* d = DocOf(ctx, params[1]);
-            return d ? ToBuffer(ctx, params[2], params[3], d->doc->GetError()) : 0;
+            JsonDoc* d = DocOf(pCtx, pParams[1]);
+            return d ? ToBuffer(pCtx, pParams[2], pParams[3], d->doc->GetError()) : 0;
         }
 
-        cell_t N_DocRoot(IPluginContext* ctx, const cell_t* params)
+        cell_t N_DocRoot(IPluginContext* pCtx, const cell_t* pParams)
         {
-            JsonDoc* d = DocOf(ctx, params[1]);
+            JsonDoc* d = DocOf(pCtx, pParams[1]);
             return d && d->doc->IsValid() ? d->values.For(d->doc->Root()) : 0;
         }
 
         // Parse(text, length)
-        cell_t N_JsonParse(IPluginContext* ctx, const cell_t* params)
+        cell_t N_JsonParse(IPluginContext* pCtx, const cell_t* pParams)
         {
-            ISource2ModJSONDocument* parsed = json::jsonManager.Parse(LocalString(ctx, params[1]), params[2]);
+            ISource2ModJSONDocument* parsed = json::jsonManager.Parse(LocalString(pCtx, pParams[1]), pParams[2]);
             if (!parsed)
                 return 0;
             auto* d = new JsonDoc();
             d->doc = parsed;
-            d->values.owner = CallerId(ctx);
+            d->values.owner = CallerId(pCtx);
             const cell_t h = Handles().Create(DocType(), d, d->values.owner);
             if (!h)
                 delete d;
@@ -326,16 +326,16 @@ namespace sourcepawn
         };
     }
 
-    cell_t JsonValues::For(const ISource2ModJSONValue* value)
+    cell_t JsonValues::For(const ISource2ModJSONValue* pValue)
     {
-        if (!value)
+        if (!pValue)
             return 0;
-        const void* key = static_cast<const json::CJSONValue*>(value)->Node();
+        const void* key = static_cast<const json::CJSONValue*>(pValue)->Node();
         auto it = handles.find(key);
         if (it != handles.end())
             return it->second;
         auto* obj = new JsonVal();
-        obj->value = value;
+        obj->value = pValue;
         obj->root = this;
         const cell_t h = Handles().Create(ValueType(), obj, owner);
         if (!h)

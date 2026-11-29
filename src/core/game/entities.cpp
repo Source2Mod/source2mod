@@ -72,23 +72,23 @@ namespace entities
         return CALL_VIRTUAL(CBaseEntity*, offset, gr, pPlayer ? pPlayer : nullptr, nullptr);
     }
 
-    CBaseEntity* EntitiesManager::FindEntityByClassname(CEntityInstance* pStart, const char* name)
+    CBaseEntity* EntitiesManager::FindEntityByClassname(CEntityInstance* pStart, const char* pszName)
     {
         // Nothing to search before the first StartupServer.
         CGameEntitySystem* pEntitySystem = pluginApi.GetEntitySystem();
         if (!pEntitySystem)
             return nullptr;
 
-        return addresses::source2modAddresses.CGameEntitySystem_FindEntityByClassName()(pEntitySystem, pStart, name);
+        return addresses::source2modAddresses.CGameEntitySystem_FindEntityByClassName()(pEntitySystem, pStart, pszName);
     }
 
-    CBaseEntity* EntitiesManager::FindEntityByName(CEntityInstance* pStartEntity, const char* szName, CEntityInstance* pSearchingEntity, CEntityInstance* pActivator, CEntityInstance* pCaller, IEntityFindFilter* pFilter)
+    CBaseEntity* EntitiesManager::FindEntityByName(CEntityInstance* pStartEntity, const char* pszName, CEntityInstance* pSearchingEntity, CEntityInstance* pActivator, CEntityInstance* pCaller, IEntityFindFilter* pFilter)
     {
         CGameEntitySystem* pEntitySystem = pluginApi.GetEntitySystem();
         if (!pEntitySystem)
             return nullptr;
 
-        return addresses::source2modAddresses.CGameEntitySystem_FindEntityByName()(pEntitySystem, pStartEntity, szName, pSearchingEntity, pActivator, pCaller, pFilter);
+        return addresses::source2modAddresses.CGameEntitySystem_FindEntityByName()(pEntitySystem, pStartEntity, pszName, pSearchingEntity, pActivator, pCaller, pFilter);
     }
 
     CBaseEntity* EntitiesManager::CreateEntityByName(const char* pszClassName)
@@ -143,20 +143,20 @@ namespace entities
 
     namespace
     {
-        bool DesignerMatches(const std::string& wanted, CEntityInstance* pEntity)
+        bool DesignerMatches(const std::string& strWanted, CEntityInstance* pEntity)
         {
-            if (wanted.empty())
+            if (strWanted.empty())
                 return true;
             const char* designer = pEntity ? pEntity->GetClassname() : nullptr;
-            return designer && wanted == designer;
+            return designer && strWanted == designer;
         }
     }
 
-    void EntitiesManager::AddEntityListener(PluginId owner, IEntityListener* pListener, const char* pszDesignerName, CEntityInstance* pEntity)
+    void EntitiesManager::AddEntityListener(PluginId nOwner, IEntityListener* pListener, const char* pszDesignerName, CEntityInstance* pEntity)
     {
         if (!pListener)
             return;
-        m_EntityListeners.push_back(EntityListenerEntry{ owner, pListener, pszDesignerName ? pszDesignerName : "", pEntity });
+        m_EntityListeners.push_back(EntityListenerEntry{ nOwner, pListener, pszDesignerName ? pszDesignerName : "", pEntity });
     }
 
     void EntitiesManager::RemoveEntityListener(IEntityListener* pListener)
@@ -167,11 +167,11 @@ namespace entities
         Compact();
     }
 
-    void EntitiesManager::AddEntityOutputListener(PluginId owner, IEntityOutputListener* pListener, const char* pszDesignerName, const char* pszOutput, CEntityInstance* pEntity)
+    void EntitiesManager::AddEntityOutputListener(PluginId nOwner, IEntityOutputListener* pListener, const char* pszDesignerName, const char* pszOutput, CEntityInstance* pEntity)
     {
         if (!pListener)
             return;
-        m_OutputListeners.push_back(OutputListenerEntry{ owner, pListener, pszDesignerName ? pszDesignerName : "", pszOutput ? pszOutput : "", pEntity });
+        m_OutputListeners.push_back(OutputListenerEntry{ nOwner, pListener, pszDesignerName ? pszDesignerName : "", pszOutput ? pszOutput : "", pEntity });
     }
 
     void EntitiesManager::RemoveEntityOutputListener(IEntityOutputListener* pListener)
@@ -182,13 +182,13 @@ namespace entities
         Compact();
     }
 
-    void EntitiesManager::RemoveAllForPlugin(PluginId id)
+    void EntitiesManager::RemoveAllForPlugin(PluginId nId)
     {
         for (auto& e : m_EntityListeners)
-            if (e.owner == id)
+            if (e.owner == nId)
                 e.removed = true;
         for (auto& e : m_OutputListeners)
-            if (e.owner == id)
+            if (e.owner == nId)
                 e.removed = true;
         Compact();
     }
@@ -257,7 +257,7 @@ namespace entities
         ForEachEntityListener(pEntity, [pEntity, pNewParent](IEntityListener* l) { l->OnEntityParentChanged(pEntity, pNewParent); });
     }
 
-    Action EntitiesManager::NotifyOutput(CEntityInstance* pCaller, const char* pszOutput, CEntityInstance* pActivator, float flDelay, bool post)
+    Action EntitiesManager::NotifyOutput(CEntityInstance* pCaller, const char* pszOutput, CEntityInstance* pActivator, float flDelay, bool bPost)
     {
         Action strongest = Action::Ignore;
         if (m_OutputListeners.empty())
@@ -273,7 +273,7 @@ namespace entities
             if (!e.output.empty() && (!pszOutput || e.output != pszOutput))
                 continue;
 
-            const Action action = e.listener->OnEntityOutput(pCaller, pszOutput, pActivator, flDelay, post);
+            const Action action = e.listener->OnEntityOutput(pCaller, pszOutput, pActivator, flDelay, bPost);
             if (static_cast<int>(action) > static_cast<int>(strongest))
                 strongest = action;
         }

@@ -56,13 +56,13 @@ namespace sourcepawn
             return true;
         }
 
-        void Disable(Patch* patch)
+        void Disable(Patch* pPatch)
         {
-            if (!patch->enabled)
+            if (!pPatch->enabled)
                 return;
-            WriteCode(patch->address, patch->saved.data(), patch->saved.size());
-            patch->enabled = false;
-            std::erase(g_enabled, patch);
+            WriteCode(pPatch->address, pPatch->saved.data(), pPatch->saved.size());
+            pPatch->enabled = false;
+            std::erase(g_enabled, pPatch);
         }
 
         HandleType Type()
@@ -76,55 +76,55 @@ namespace sourcepawn
             return t;
         }
 
-        Patch* Of(IPluginContext* ctx, cell_t handle)
+        Patch* Of(IPluginContext* pCtx, cell_t nHandle)
         {
-            return static_cast<Patch*>(ReadHandle(ctx, handle, Type()));
+            return static_cast<Patch*>(ReadHandle(pCtx, nHandle, Type()));
         }
 
         // "90 90 E9": what Source2ModGameConfig.GetPatch gives.
-        bool ParseBytes(const char* text, std::vector<uint8_t>& out)
+        bool ParseBytes(const char* pszText, std::vector<uint8_t>& out)
         {
-            while (*text)
+            while (*pszText)
             {
-                if (*text == ' ' || *text == '\\' || *text == 'x')
+                if (*pszText == ' ' || *pszText == '\\' || *pszText == 'x')
                 {
-                    text++;
+                    pszText++;
                     continue;
                 }
                 char* end = nullptr;
-                const char pair[3] = { text[0], text[1], '\0' };
+                const char pair[3] = { pszText[0], pszText[1], '\0' };
                 const unsigned long value = std::strtoul(pair, &end, 16);
                 if (end != pair + 2)
                     return false;
                 out.push_back(static_cast<uint8_t>(value));
-                text += 2;
+                pszText += 2;
             }
             return !out.empty();
         }
 
         // Source2ModPatch(address, bytes)
-        cell_t N_New(IPluginContext* ctx, const cell_t* params)
+        cell_t N_New(IPluginContext* pCtx, const cell_t* pParams)
         {
-            auto* address = static_cast<uint8_t*>(SchemaObjectPointer(ctx, params[1]));
+            auto* address = static_cast<uint8_t*>(SchemaObjectPointer(pCtx, pParams[1]));
             if (!address)
                 return 0;
             auto* patch = new Patch();
             patch->address = address;
-            if (!ParseBytes(LocalString(ctx, params[2]), patch->bytes))
+            if (!ParseBytes(LocalString(pCtx, pParams[2]), patch->bytes))
             {
                 delete patch;
-                return ctx->ThrowNativeError("Not hex bytes: \"%s\"", LocalString(ctx, params[2]));
+                return pCtx->ThrowNativeError("Not hex bytes: \"%s\"", LocalString(pCtx, pParams[2]));
             }
-            ScriptPlugin* plugin = ScriptPlugin::FromContext(ctx);
+            ScriptPlugin* plugin = ScriptPlugin::FromContext(pCtx);
             const cell_t handle = Handles().Create(Type(), patch, plugin ? plugin->Id() : 0);
             if (!handle)
                 delete patch;
             return handle;
         }
 
-        cell_t N_Enable(IPluginContext* ctx, const cell_t* params)
+        cell_t N_Enable(IPluginContext* pCtx, const cell_t* pParams)
         {
-            Patch* patch = Of(ctx, params[1]);
+            Patch* patch = Of(pCtx, pParams[1]);
             if (!patch)
                 return 0;
             if (patch->enabled)
@@ -142,16 +142,16 @@ namespace sourcepawn
             return 1;
         }
 
-        cell_t N_Disable(IPluginContext* ctx, const cell_t* params)
+        cell_t N_Disable(IPluginContext* pCtx, const cell_t* pParams)
         {
-            if (Patch* patch = Of(ctx, params[1]))
+            if (Patch* patch = Of(pCtx, pParams[1]))
                 Disable(patch);
             return 0;
         }
 
-        cell_t N_Enabled(IPluginContext* ctx, const cell_t* params)
+        cell_t N_Enabled(IPluginContext* pCtx, const cell_t* pParams)
         {
-            Patch* patch = Of(ctx, params[1]);
+            Patch* patch = Of(pCtx, pParams[1]);
             return patch && patch->enabled;
         }
 

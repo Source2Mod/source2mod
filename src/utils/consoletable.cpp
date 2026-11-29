@@ -48,32 +48,32 @@ namespace consoletable {
             int width;          // columns
         };
 
-        int CodePointWidth(uint32_t cp)
+        int CodePointWidth(uint32_t nCp)
         {
-            if (cp == 0)
+            if (nCp == 0)
                 return 0;
-            if (cp < 0x20 || (cp >= 0x7F && cp < 0xA0))
+            if (nCp < 0x20 || (nCp >= 0x7F && nCp < 0xA0))
                 return 0;
 
             // Combining marks, zero-width spaces/joiners, variation selectors.
-            if ((cp >= 0x0300 && cp <= 0x036F) || (cp >= 0x0483 && cp <= 0x0489) ||
-                (cp >= 0x0591 && cp <= 0x05BD) || (cp >= 0x0610 && cp <= 0x061A) ||
-                (cp >= 0x064B && cp <= 0x065F) || (cp >= 0x1AB0 && cp <= 0x1AFF) ||
-                (cp >= 0x1DC0 && cp <= 0x1DFF) || (cp >= 0x200B && cp <= 0x200F) ||
-                (cp >= 0x2028 && cp <= 0x202E) || (cp >= 0x2060 && cp <= 0x2064) ||
-                (cp >= 0x20D0 && cp <= 0x20FF) || (cp >= 0xFE00 && cp <= 0xFE0F) ||
-                (cp >= 0xFE20 && cp <= 0xFE2F) || cp == 0xFEFF ||
-                (cp >= 0xE0100 && cp <= 0xE01EF))
+            if ((nCp >= 0x0300 && nCp <= 0x036F) || (nCp >= 0x0483 && nCp <= 0x0489) ||
+                (nCp >= 0x0591 && nCp <= 0x05BD) || (nCp >= 0x0610 && nCp <= 0x061A) ||
+                (nCp >= 0x064B && nCp <= 0x065F) || (nCp >= 0x1AB0 && nCp <= 0x1AFF) ||
+                (nCp >= 0x1DC0 && nCp <= 0x1DFF) || (nCp >= 0x200B && nCp <= 0x200F) ||
+                (nCp >= 0x2028 && nCp <= 0x202E) || (nCp >= 0x2060 && nCp <= 0x2064) ||
+                (nCp >= 0x20D0 && nCp <= 0x20FF) || (nCp >= 0xFE00 && nCp <= 0xFE0F) ||
+                (nCp >= 0xFE20 && nCp <= 0xFE2F) || nCp == 0xFEFF ||
+                (nCp >= 0xE0100 && nCp <= 0xE01EF))
                 return 0;
 
             // East Asian wide and fullwidth, and the emoji blocks.
-            if ((cp >= 0x1100 && cp <= 0x115F) || cp == 0x2329 || cp == 0x232A ||
-                (cp >= 0x2E80 && cp <= 0xA4CF && cp != 0x303F) ||
-                (cp >= 0xAC00 && cp <= 0xD7A3) || (cp >= 0xF900 && cp <= 0xFAFF) ||
-                (cp >= 0xFE10 && cp <= 0xFE19) || (cp >= 0xFE30 && cp <= 0xFE6F) ||
-                (cp >= 0xFF00 && cp <= 0xFF60) || (cp >= 0xFFE0 && cp <= 0xFFE6) ||
-                (cp >= 0x1F300 && cp <= 0x1F64F) || (cp >= 0x1F900 && cp <= 0x1F9FF) ||
-                (cp >= 0x20000 && cp <= 0x3FFFD))
+            if ((nCp >= 0x1100 && nCp <= 0x115F) || nCp == 0x2329 || nCp == 0x232A ||
+                (nCp >= 0x2E80 && nCp <= 0xA4CF && nCp != 0x303F) ||
+                (nCp >= 0xAC00 && nCp <= 0xD7A3) || (nCp >= 0xF900 && nCp <= 0xFAFF) ||
+                (nCp >= 0xFE10 && nCp <= 0xFE19) || (nCp >= 0xFE30 && nCp <= 0xFE6F) ||
+                (nCp >= 0xFF00 && nCp <= 0xFF60) || (nCp >= 0xFFE0 && nCp <= 0xFFE6) ||
+                (nCp >= 0x1F300 && nCp <= 0x1F64F) || (nCp >= 0x1F900 && nCp <= 0x1F9FF) ||
+                (nCp >= 0x20000 && nCp <= 0x3FFFD))
                 return 2;
 
             return 1;
@@ -122,58 +122,58 @@ namespace consoletable {
         }
     }
 
-    size_t DisplayWidth(std::string_view text)
+    size_t DisplayWidth(std::string_view strText)
     {
         size_t width = 0;
-        for (size_t i = 0; i < text.size();)
+        for (size_t i = 0; i < strText.size();)
         {
-            const Piece p = Next(text, i);
+            const Piece p = Next(strText, i);
             width += p.width;
             i += p.length;
         }
         return width;
     }
 
-    std::string Fit(std::string_view text, size_t width, Align align)
+    std::string Fit(std::string_view strText, size_t nWidth, Align eAlign)
     {
         std::string body;
-        size_t used = DisplayWidth(text);
+        size_t used = DisplayWidth(strText);
 
-        if (used <= width)
+        if (used <= nWidth)
         {
-            body.assign(text);
+            body.assign(strText);
         }
         else
         {
             // Keep whole pieces up to width - 3, then "...". Escapes after the
             // cut are kept so a colour that was opened gets closed again.
-            const size_t keep = width >= 3 ? width - 3 : 0;
+            const size_t keep = nWidth >= 3 ? nWidth - 3 : 0;
             size_t w = 0;
             bool cut = false;
-            for (size_t i = 0; i < text.size();)
+            for (size_t i = 0; i < strText.size();)
             {
-                const Piece p = Next(text, i);
-                if (p.width == 0 && p.length > 0 && text[i] == '\x1B')
-                    body.append(text.substr(i, p.length));
+                const Piece p = Next(strText, i);
+                if (p.width == 0 && p.length > 0 && strText[i] == '\x1B')
+                    body.append(strText.substr(i, p.length));
                 else if (!cut && w + p.width <= keep)
                 {
-                    body.append(text.substr(i, p.length));
+                    body.append(strText.substr(i, p.length));
                     w += p.width;
                 }
                 else
                     cut = true;
                 i += p.length;
             }
-            const size_t dots = std::min<size_t>(3, width);
+            const size_t dots = std::min<size_t>(3, nWidth);
             body.append(dots, '.');
             used = w + dots;
         }
 
-        const size_t pad = width > used ? width - used : 0;
+        const size_t pad = nWidth > used ? nWidth - used : 0;
         size_t left = 0;
-        if (align == Align::Right)
+        if (eAlign == Align::Right)
             left = pad;
-        else if (align == Align::Center)
+        else if (eAlign == Align::Center)
             left = pad / 2;
 
         return std::string(left, ' ') + body + std::string(pad - left, ' ');
@@ -192,7 +192,7 @@ namespace consoletable {
         m_rows.emplace_back();
     }
 
-    std::vector<std::string> Table::Render(const char* border, const char* reset) const
+    std::vector<std::string> Table::Render(const char* pszBorder, const char* pszReset) const
     {
         const size_t n = m_columns.size();
         std::vector<size_t> widths(n, 0);
@@ -221,24 +221,24 @@ namespace consoletable {
         if (n && inner() < want)
             widths[n - 1] += want - inner();
 
-        const std::string bar = std::string(border) + "|" + reset;
+        const std::string bar = std::string(pszBorder) + "|" + pszReset;
 
-        auto rule = [&](bool joints) {
-            std::string line = std::string(border) + "+";
+        auto rule = [&](bool bJoints) {
+            std::string line = std::string(pszBorder) + "+";
             for (size_t c = 0; c < n; c++)
             {
                 line.append(widths[c] + 2, '-');
-                line += (c + 1 < n && joints) ? '+' : (c + 1 < n ? '-' : '+');
+                line += (c + 1 < n && bJoints) ? '+' : (c + 1 < n ? '-' : '+');
             }
-            return line + reset;
+            return line + pszReset;
         };
 
-        auto cells = [&](const std::vector<std::string>& row, bool header) {
+        auto cells = [&](const std::vector<std::string>& row, bool bHeader) {
             std::string line = bar;
             for (size_t c = 0; c < n; c++)
             {
-                const Align a = header ? Align::Center : m_columns[c].align;
-                line += " " + Fit(row[c], widths[c], a) + reset + " " + bar;
+                const Align a = bHeader ? Align::Center : m_columns[c].align;
+                line += " " + Fit(row[c], widths[c], a) + pszReset + " " + bar;
             }
             return line;
         };
@@ -248,7 +248,7 @@ namespace consoletable {
         if (!m_title.empty())
         {
             out.push_back(rule(false));
-            out.push_back(bar + " " + Fit(m_title, inner() - 2, Align::Center) + reset + " " + bar);
+            out.push_back(bar + " " + Fit(m_title, inner() - 2, Align::Center) + pszReset + " " + bar);
         }
 
         out.push_back(rule(true));
@@ -270,10 +270,10 @@ namespace consoletable {
         return out;
     }
 
-    Table KeyValue(std::string title)
+    Table KeyValue(std::string strTitle)
     {
         Table t({ { "", Align::Right, 40 }, { "", Align::Left, 90 } });
-        t.SetTitle(std::move(title));
+        t.SetTitle(std::move(strTitle));
         return t;
     }
 }

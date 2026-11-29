@@ -120,17 +120,17 @@ namespace networkmessages
 {
     NetworkMessagesManager networkMessagesManager;
 
-    static bool FieldHasType(const google::protobuf::FieldDescriptor* field, google::protobuf::FieldDescriptor::CppType type, const char* messageType)
+    static bool FieldHasType(const google::protobuf::FieldDescriptor* pField, google::protobuf::FieldDescriptor::CppType eType, const char* pszMessageType)
     {
-        const bool enumAsInt = type == google::protobuf::FieldDescriptor::CPPTYPE_INT32 && field->cpp_type() == google::protobuf::FieldDescriptor::CPPTYPE_ENUM;
-        if ((field->cpp_type() == type || enumAsInt)
-            && (!messageType || field->message_type()->name() == messageType))
+        const bool enumAsInt = eType == google::protobuf::FieldDescriptor::CPPTYPE_INT32 && pField->cpp_type() == google::protobuf::FieldDescriptor::CPPTYPE_ENUM;
+        if ((pField->cpp_type() == eType || enumAsInt)
+            && (!pszMessageType || pField->message_type()->name() == pszMessageType))
             return true;
 
         static std::unordered_set<const google::protobuf::FieldDescriptor*> s_reported;
-        if (s_reported.insert(field).second)
-            Warning("[Source2Mod] Protobuf field %s is a %s, the accessor used on it wants %s\n", std::string(field->full_name()).c_str(),
-                    field->cpp_type_name(), messageType ? messageType : google::protobuf::FieldDescriptor::CppTypeName(type));
+        if (s_reported.insert(pField).second)
+            Warning("[Source2Mod] Protobuf field %s is a %s, the accessor used on it wants %s\n", std::string(pField->full_name()).c_str(),
+                    pField->cpp_type_name(), pszMessageType ? pszMessageType : google::protobuf::FieldDescriptor::CppTypeName(eType));
         return false;
     }
 
@@ -144,54 +144,54 @@ namespace networkmessages
     // which has the protobuf as its *second* base, so the two addresses differ
     // and the conversion has to go through the type in both directions; a cast
     // through void* lands 48 bytes short of the message.
-    static void* ToHandle(CNetMessage* msg)
+    static void* ToHandle(CNetMessage* pMsg)
     {
-        if (!msg)
+        if (!pMsg)
             return nullptr;
 
-        google::protobuf::Message* pb = msg->ToPB<google::protobuf::Message>();
+        google::protobuf::Message* pb = pMsg->ToPB<google::protobuf::Message>();
         return pb;
     }
 
-    static CNetMessagePB<google::protobuf::Message>* FromHandle(void* handle)
+    static CNetMessagePB<google::protobuf::Message>* FromHandle(void* pHandle)
     {
-        return handle ? static_cast<CNetMessagePB<google::protobuf::Message>*>(static_cast<google::protobuf::Message*>(handle)) : nullptr;
+        return pHandle ? static_cast<CNetMessagePB<google::protobuf::Message>*>(static_cast<google::protobuf::Message*>(pHandle)) : nullptr;
     }
 
     /* =========================
     Allocation
     ========================= */
 
-    void* NetworkMessagesManager::AllocateNetMessageByID(int msgid)
+    void* NetworkMessagesManager::AllocateNetMessageByID(int nMsgid)
     {
-        auto* netmsg = g_pNetworkMessages->FindNetworkMessageById(msgid);
+        auto* netmsg = g_pNetworkMessages->FindNetworkMessageById(nMsgid);
         if (!netmsg)
             return nullptr;
         return ToHandle(netmsg->AllocateMessage());
     }
 
-    void* NetworkMessagesManager::AllocateNetMessageByPartialName(const char* name)
+    void* NetworkMessagesManager::AllocateNetMessageByPartialName(const char* pszName)
     {
-        auto* netmsg = g_pNetworkMessages->FindNetworkMessagePartial(name);
+        auto* netmsg = g_pNetworkMessages->FindNetworkMessagePartial(pszName);
         if (!netmsg)
             return nullptr;
         return ToHandle(netmsg->AllocateMessage());
     }
 
-    void NetworkMessagesManager::DeallocateNetMessage(void* pmsg)
+    void NetworkMessagesManager::DeallocateNetMessage(void* pMsg)
     {
-        if (!pmsg)
+        if (!pMsg)
             return;
-        delete FromHandle(pmsg);
+        delete FromHandle(pMsg);
     }
 
     /* =========================
     Field presence
     ========================= */
 
-    bool NetworkMessagesManager::HasField(void* pmsg, const char* fieldName)
+    bool NetworkMessagesManager::HasField(void* pMsg, const char* fieldName)
     {
-        google::protobuf::Message* msg = (google::protobuf::Message*)pmsg;
+        google::protobuf::Message* msg = (google::protobuf::Message*)pMsg;
         GETCHECK_FIELD(false);
         CHECK_FIELD_NOT_REPEATED(false);
         return msg->GetReflection()->HasField(*msg, field);
@@ -201,9 +201,9 @@ namespace networkmessages
     int32
     ========================= */
 
-    int NetworkMessagesManager::GetInt32(void* pmsg, const char* fieldName)
+    int NetworkMessagesManager::GetInt32(void* pMsg, const char* fieldName)
     {
-        google::protobuf::Message* msg = (google::protobuf::Message*)pmsg;
+        google::protobuf::Message* msg = (google::protobuf::Message*)pMsg;
         GETCHECK_FIELD(0);
         CHECK_FIELD_NOT_REPEATED(0);
         CHECK_FIELD_TYPE(CPPTYPE_INT32, 0);
@@ -214,9 +214,9 @@ namespace networkmessages
         return msg->GetReflection()->GetInt32(*msg, field);
     }
 
-    int NetworkMessagesManager::GetRepeatedInt32(void* pmsg, const char* fieldName, int index)
+    int NetworkMessagesManager::GetRepeatedInt32(void* pMsg, const char* fieldName, int index)
     {
-        google::protobuf::Message* msg = (google::protobuf::Message*)pmsg;
+        google::protobuf::Message* msg = (google::protobuf::Message*)pMsg;
         GETCHECK_FIELD(0);
         CHECK_FIELD_REPEATED(0);
         CHECK_REPEATED_ELEMENT(index, 0);
@@ -228,29 +228,29 @@ namespace networkmessages
         return msg->GetReflection()->GetRepeatedInt32(*msg, field, index);
     }
 
-    void NetworkMessagesManager::SetInt32(void* pmsg, const char* fieldName, int value)
+    void NetworkMessagesManager::SetInt32(void* pMsg, const char* fieldName, int nValue)
     {
-        google::protobuf::Message* msg = (google::protobuf::Message*)pmsg;
+        google::protobuf::Message* msg = (google::protobuf::Message*)pMsg;
         GETCHECK_FIELD_VOID();
         CHECK_FIELD_NOT_REPEATED_VOID();
         CHECK_FIELD_TYPE_VOID(CPPTYPE_INT32);
 
         if (field->cpp_type() == google::protobuf::FieldDescriptor::CPPTYPE_ENUM)
         {
-            const google::protobuf::EnumValueDescriptor* pEnumValue = field->enum_type()->FindValueByNumber(value);
+            const google::protobuf::EnumValueDescriptor* pEnumValue = field->enum_type()->FindValueByNumber(nValue);
             if (!pEnumValue)
                 return;
             msg->GetReflection()->SetEnum(msg, field, pEnumValue);
         }
         else
         {
-            msg->GetReflection()->SetInt32(msg, field, value);
+            msg->GetReflection()->SetInt32(msg, field, nValue);
         }
     }
 
-    void NetworkMessagesManager::SetRepeatedInt32(void* pmsg, const char* fieldName, int index, int value)
+    void NetworkMessagesManager::SetRepeatedInt32(void* pMsg, const char* fieldName, int index, int nValue)
     {
-        google::protobuf::Message* msg = (google::protobuf::Message*)pmsg;
+        google::protobuf::Message* msg = (google::protobuf::Message*)pMsg;
         GETCHECK_FIELD_VOID();
         CHECK_FIELD_REPEATED_VOID();
         CHECK_REPEATED_ELEMENT_VOID(index);
@@ -258,34 +258,34 @@ namespace networkmessages
 
         if (field->cpp_type() == google::protobuf::FieldDescriptor::CPPTYPE_ENUM)
         {
-            const google::protobuf::EnumValueDescriptor* pEnumValue = field->enum_type()->FindValueByNumber(value);
+            const google::protobuf::EnumValueDescriptor* pEnumValue = field->enum_type()->FindValueByNumber(nValue);
             if (!pEnumValue)
                 return;
             msg->GetReflection()->SetRepeatedEnum(msg, field, index, pEnumValue);
         }
         else
         {
-            msg->GetReflection()->SetRepeatedInt32(msg, field, index, value);
+            msg->GetReflection()->SetRepeatedInt32(msg, field, index, nValue);
         }
     }
 
-    void NetworkMessagesManager::AddInt32(void* pmsg, const char* fieldName, int value)
+    void NetworkMessagesManager::AddInt32(void* pMsg, const char* fieldName, int nValue)
     {
-        google::protobuf::Message* msg = (google::protobuf::Message*)pmsg;
+        google::protobuf::Message* msg = (google::protobuf::Message*)pMsg;
         GETCHECK_FIELD_VOID();
         CHECK_FIELD_REPEATED_VOID();
         CHECK_FIELD_TYPE_VOID(CPPTYPE_INT32);
 
         if (field->cpp_type() == google::protobuf::FieldDescriptor::CPPTYPE_ENUM)
         {
-            const google::protobuf::EnumValueDescriptor* pEnumValue = field->enum_type()->FindValueByNumber(value);
+            const google::protobuf::EnumValueDescriptor* pEnumValue = field->enum_type()->FindValueByNumber(nValue);
             if (!pEnumValue)
                 return;
             msg->GetReflection()->AddEnum(msg, field, pEnumValue);
         }
         else
         {
-            msg->GetReflection()->AddInt32(msg, field, value);
+            msg->GetReflection()->AddInt32(msg, field, nValue);
         }
     }
 
@@ -293,18 +293,18 @@ namespace networkmessages
     int64
     ========================= */
 
-    int64_t NetworkMessagesManager::GetInt64(void* pmsg, const char* fieldName)
+    int64_t NetworkMessagesManager::GetInt64(void* pMsg, const char* fieldName)
     {
-        google::protobuf::Message* msg = (google::protobuf::Message*)pmsg;
+        google::protobuf::Message* msg = (google::protobuf::Message*)pMsg;
         GETCHECK_FIELD(0);
         CHECK_FIELD_NOT_REPEATED(0);
         CHECK_FIELD_TYPE(CPPTYPE_INT64, 0);
         return msg->GetReflection()->GetInt64(*msg, field);
     }
 
-    int64_t NetworkMessagesManager::GetRepeatedInt64(void* pmsg, const char* fieldName, int index)
+    int64_t NetworkMessagesManager::GetRepeatedInt64(void* pMsg, const char* fieldName, int index)
     {
-        google::protobuf::Message* msg = (google::protobuf::Message*)pmsg;
+        google::protobuf::Message* msg = (google::protobuf::Message*)pMsg;
         GETCHECK_FIELD(0);
         CHECK_FIELD_REPEATED(0);
         CHECK_REPEATED_ELEMENT(index, 0);
@@ -312,50 +312,50 @@ namespace networkmessages
         return msg->GetReflection()->GetRepeatedInt64(*msg, field, index);
     }
 
-    void NetworkMessagesManager::SetInt64(void* pmsg, const char* fieldName, int64_t value)
+    void NetworkMessagesManager::SetInt64(void* pMsg, const char* fieldName, int64_t nValue)
     {
-        google::protobuf::Message* msg = (google::protobuf::Message*)pmsg;
+        google::protobuf::Message* msg = (google::protobuf::Message*)pMsg;
         GETCHECK_FIELD_VOID();
         CHECK_FIELD_NOT_REPEATED_VOID();
         CHECK_FIELD_TYPE_VOID(CPPTYPE_INT64);
-        msg->GetReflection()->SetInt64(msg, field, value);
+        msg->GetReflection()->SetInt64(msg, field, nValue);
     }
 
-    void NetworkMessagesManager::SetRepeatedInt64(void* pmsg, const char* fieldName, int index, int64_t value)
+    void NetworkMessagesManager::SetRepeatedInt64(void* pMsg, const char* fieldName, int index, int64_t nValue)
     {
-        google::protobuf::Message* msg = (google::protobuf::Message*)pmsg;
+        google::protobuf::Message* msg = (google::protobuf::Message*)pMsg;
         GETCHECK_FIELD_VOID();
         CHECK_FIELD_REPEATED_VOID();
         CHECK_REPEATED_ELEMENT_VOID(index);
         CHECK_FIELD_TYPE_VOID(CPPTYPE_INT64);
-        msg->GetReflection()->SetRepeatedInt64(msg, field, index, value);
+        msg->GetReflection()->SetRepeatedInt64(msg, field, index, nValue);
     }
 
-    void NetworkMessagesManager::AddInt64(void* pmsg, const char* fieldName, int64_t value)
+    void NetworkMessagesManager::AddInt64(void* pMsg, const char* fieldName, int64_t nValue)
     {
-        google::protobuf::Message* msg = (google::protobuf::Message*)pmsg;
+        google::protobuf::Message* msg = (google::protobuf::Message*)pMsg;
         GETCHECK_FIELD_VOID();
         CHECK_FIELD_REPEATED_VOID();
         CHECK_FIELD_TYPE_VOID(CPPTYPE_INT64);
-        msg->GetReflection()->AddInt64(msg, field, value);
+        msg->GetReflection()->AddInt64(msg, field, nValue);
     }
 
     /* =========================
     uint32
     ========================= */
 
-    uint32_t NetworkMessagesManager::GetUInt32(void* pmsg, const char* fieldName)
+    uint32_t NetworkMessagesManager::GetUInt32(void* pMsg, const char* fieldName)
     {
-        google::protobuf::Message* msg = (google::protobuf::Message*)pmsg;
+        google::protobuf::Message* msg = (google::protobuf::Message*)pMsg;
         GETCHECK_FIELD(0);
         CHECK_FIELD_NOT_REPEATED(0);
         CHECK_FIELD_TYPE(CPPTYPE_UINT32, 0);
         return msg->GetReflection()->GetUInt32(*msg, field);
     }
 
-    uint32_t NetworkMessagesManager::GetRepeatedUInt32(void* pmsg, const char* fieldName, int index)
+    uint32_t NetworkMessagesManager::GetRepeatedUInt32(void* pMsg, const char* fieldName, int index)
     {
-        google::protobuf::Message* msg = (google::protobuf::Message*)pmsg;
+        google::protobuf::Message* msg = (google::protobuf::Message*)pMsg;
         GETCHECK_FIELD(0);
         CHECK_FIELD_REPEATED(0);
         CHECK_REPEATED_ELEMENT(index, 0);
@@ -363,50 +363,50 @@ namespace networkmessages
         return msg->GetReflection()->GetRepeatedUInt32(*msg, field, index);
     }
 
-    void NetworkMessagesManager::SetUInt32(void* pmsg, const char* fieldName, uint32_t value)
+    void NetworkMessagesManager::SetUInt32(void* pMsg, const char* fieldName, uint32_t nValue)
     {
-        google::protobuf::Message* msg = (google::protobuf::Message*)pmsg;
+        google::protobuf::Message* msg = (google::protobuf::Message*)pMsg;
         GETCHECK_FIELD_VOID();
         CHECK_FIELD_NOT_REPEATED_VOID();
         CHECK_FIELD_TYPE_VOID(CPPTYPE_UINT32);
-        msg->GetReflection()->SetUInt32(msg, field, value);
+        msg->GetReflection()->SetUInt32(msg, field, nValue);
     }
 
-    void NetworkMessagesManager::SetRepeatedUInt32(void* pmsg, const char* fieldName, int index, uint32_t value)
+    void NetworkMessagesManager::SetRepeatedUInt32(void* pMsg, const char* fieldName, int index, uint32_t nValue)
     {
-        google::protobuf::Message* msg = (google::protobuf::Message*)pmsg;
+        google::protobuf::Message* msg = (google::protobuf::Message*)pMsg;
         GETCHECK_FIELD_VOID();
         CHECK_FIELD_REPEATED_VOID();
         CHECK_REPEATED_ELEMENT_VOID(index);
         CHECK_FIELD_TYPE_VOID(CPPTYPE_UINT32);
-        msg->GetReflection()->SetRepeatedUInt32(msg, field, index, value);
+        msg->GetReflection()->SetRepeatedUInt32(msg, field, index, nValue);
     }
 
-    void NetworkMessagesManager::AddUInt32(void* pmsg, const char* fieldName, uint32_t value)
+    void NetworkMessagesManager::AddUInt32(void* pMsg, const char* fieldName, uint32_t nValue)
     {
-        google::protobuf::Message* msg = (google::protobuf::Message*)pmsg;
+        google::protobuf::Message* msg = (google::protobuf::Message*)pMsg;
         GETCHECK_FIELD_VOID();
         CHECK_FIELD_REPEATED_VOID();
         CHECK_FIELD_TYPE_VOID(CPPTYPE_UINT32);
-        msg->GetReflection()->AddUInt32(msg, field, value);
+        msg->GetReflection()->AddUInt32(msg, field, nValue);
     }
 
     /* =========================
     uint64
     ========================= */
 
-    uint64_t NetworkMessagesManager::GetUInt64(void* pmsg, const char* fieldName)
+    uint64_t NetworkMessagesManager::GetUInt64(void* pMsg, const char* fieldName)
     {
-        google::protobuf::Message* msg = (google::protobuf::Message*)pmsg;
+        google::protobuf::Message* msg = (google::protobuf::Message*)pMsg;
         GETCHECK_FIELD(0);
         CHECK_FIELD_NOT_REPEATED(0);
         CHECK_FIELD_TYPE(CPPTYPE_UINT64, 0);
         return msg->GetReflection()->GetUInt64(*msg, field);
     }
 
-    uint64_t NetworkMessagesManager::GetRepeatedUInt64(void* pmsg, const char* fieldName, int index)
+    uint64_t NetworkMessagesManager::GetRepeatedUInt64(void* pMsg, const char* fieldName, int index)
     {
-        google::protobuf::Message* msg = (google::protobuf::Message*)pmsg;
+        google::protobuf::Message* msg = (google::protobuf::Message*)pMsg;
         GETCHECK_FIELD(0);
         CHECK_FIELD_REPEATED(0);
         CHECK_REPEATED_ELEMENT(index, 0);
@@ -414,50 +414,50 @@ namespace networkmessages
         return msg->GetReflection()->GetRepeatedUInt64(*msg, field, index);
     }
 
-    void NetworkMessagesManager::SetUInt64(void* pmsg, const char* fieldName, uint64_t value)
+    void NetworkMessagesManager::SetUInt64(void* pMsg, const char* fieldName, uint64_t nValue)
     {
-        google::protobuf::Message* msg = (google::protobuf::Message*)pmsg;
+        google::protobuf::Message* msg = (google::protobuf::Message*)pMsg;
         GETCHECK_FIELD_VOID();
         CHECK_FIELD_NOT_REPEATED_VOID();
         CHECK_FIELD_TYPE_VOID(CPPTYPE_UINT64);
-        msg->GetReflection()->SetUInt64(msg, field, value);
+        msg->GetReflection()->SetUInt64(msg, field, nValue);
     }
 
-    void NetworkMessagesManager::SetRepeatedUInt64(void* pmsg, const char* fieldName, int index, uint64_t value)
+    void NetworkMessagesManager::SetRepeatedUInt64(void* pMsg, const char* fieldName, int index, uint64_t nValue)
     {
-        google::protobuf::Message* msg = (google::protobuf::Message*)pmsg;
+        google::protobuf::Message* msg = (google::protobuf::Message*)pMsg;
         GETCHECK_FIELD_VOID();
         CHECK_FIELD_REPEATED_VOID();
         CHECK_REPEATED_ELEMENT_VOID(index);
         CHECK_FIELD_TYPE_VOID(CPPTYPE_UINT64);
-        msg->GetReflection()->SetRepeatedUInt64(msg, field, index, value);
+        msg->GetReflection()->SetRepeatedUInt64(msg, field, index, nValue);
     }
 
-    void NetworkMessagesManager::AddUInt64(void* pmsg, const char* fieldName, uint64_t value)
+    void NetworkMessagesManager::AddUInt64(void* pMsg, const char* fieldName, uint64_t nValue)
     {
-        google::protobuf::Message* msg = (google::protobuf::Message*)pmsg;
+        google::protobuf::Message* msg = (google::protobuf::Message*)pMsg;
         GETCHECK_FIELD_VOID();
         CHECK_FIELD_REPEATED_VOID();
         CHECK_FIELD_TYPE_VOID(CPPTYPE_UINT64);
-        msg->GetReflection()->AddUInt64(msg, field, value);
+        msg->GetReflection()->AddUInt64(msg, field, nValue);
     }
 
     /* =========================
     bool
     ========================= */
 
-    bool NetworkMessagesManager::GetBool(void* pmsg, const char* fieldName)
+    bool NetworkMessagesManager::GetBool(void* pMsg, const char* fieldName)
     {
-        google::protobuf::Message* msg = (google::protobuf::Message*)pmsg;
+        google::protobuf::Message* msg = (google::protobuf::Message*)pMsg;
         GETCHECK_FIELD(false);
         CHECK_FIELD_NOT_REPEATED(false);
         CHECK_FIELD_TYPE(CPPTYPE_BOOL, false);
         return msg->GetReflection()->GetBool(*msg, field);
     }
 
-    bool NetworkMessagesManager::GetRepeatedBool(void* pmsg, const char* fieldName, int index)
+    bool NetworkMessagesManager::GetRepeatedBool(void* pMsg, const char* fieldName, int index)
     {
-        google::protobuf::Message* msg = (google::protobuf::Message*)pmsg;
+        google::protobuf::Message* msg = (google::protobuf::Message*)pMsg;
         GETCHECK_FIELD(false);
         CHECK_FIELD_REPEATED(false);
         CHECK_REPEATED_ELEMENT(index, false);
@@ -465,50 +465,50 @@ namespace networkmessages
         return msg->GetReflection()->GetRepeatedBool(*msg, field, index);
     }
 
-    void NetworkMessagesManager::SetBool(void* pmsg, const char* fieldName, bool value)
+    void NetworkMessagesManager::SetBool(void* pMsg, const char* fieldName, bool bValue)
     {
-        google::protobuf::Message* msg = (google::protobuf::Message*)pmsg;
+        google::protobuf::Message* msg = (google::protobuf::Message*)pMsg;
         GETCHECK_FIELD_VOID();
         CHECK_FIELD_NOT_REPEATED_VOID();
         CHECK_FIELD_TYPE_VOID(CPPTYPE_BOOL);
-        msg->GetReflection()->SetBool(msg, field, value);
+        msg->GetReflection()->SetBool(msg, field, bValue);
     }
 
-    void NetworkMessagesManager::SetRepeatedBool(void* pmsg, const char* fieldName, int index, bool value)
+    void NetworkMessagesManager::SetRepeatedBool(void* pMsg, const char* fieldName, int index, bool bValue)
     {
-        google::protobuf::Message* msg = (google::protobuf::Message*)pmsg;
+        google::protobuf::Message* msg = (google::protobuf::Message*)pMsg;
         GETCHECK_FIELD_VOID();
         CHECK_FIELD_REPEATED_VOID();
         CHECK_REPEATED_ELEMENT_VOID(index);
         CHECK_FIELD_TYPE_VOID(CPPTYPE_BOOL);
-        msg->GetReflection()->SetRepeatedBool(msg, field, index, value);
+        msg->GetReflection()->SetRepeatedBool(msg, field, index, bValue);
     }
 
-    void NetworkMessagesManager::AddBool(void* pmsg, const char* fieldName, bool value)
+    void NetworkMessagesManager::AddBool(void* pMsg, const char* fieldName, bool bValue)
     {
-        google::protobuf::Message* msg = (google::protobuf::Message*)pmsg;
+        google::protobuf::Message* msg = (google::protobuf::Message*)pMsg;
         GETCHECK_FIELD_VOID();
         CHECK_FIELD_REPEATED_VOID();
         CHECK_FIELD_TYPE_VOID(CPPTYPE_BOOL);
-        msg->GetReflection()->AddBool(msg, field, value);
+        msg->GetReflection()->AddBool(msg, field, bValue);
     }
 
     /* =========================
     float
     ========================= */
 
-    float NetworkMessagesManager::GetFloat(void* pmsg, const char* fieldName)
+    float NetworkMessagesManager::GetFloat(void* pMsg, const char* fieldName)
     {
-        google::protobuf::Message* msg = (google::protobuf::Message*)pmsg;
+        google::protobuf::Message* msg = (google::protobuf::Message*)pMsg;
         GETCHECK_FIELD(0.0f);
         CHECK_FIELD_NOT_REPEATED(0.0f);
         CHECK_FIELD_TYPE(CPPTYPE_FLOAT, 0.0f);
         return msg->GetReflection()->GetFloat(*msg, field);
     }
 
-    float NetworkMessagesManager::GetRepeatedFloat(void* pmsg, const char* fieldName, int index)
+    float NetworkMessagesManager::GetRepeatedFloat(void* pMsg, const char* fieldName, int index)
     {
-        google::protobuf::Message* msg = (google::protobuf::Message*)pmsg;
+        google::protobuf::Message* msg = (google::protobuf::Message*)pMsg;
         GETCHECK_FIELD(0.0f);
         CHECK_FIELD_REPEATED(0.0f);
         CHECK_REPEATED_ELEMENT(index, 0.0f);
@@ -516,50 +516,50 @@ namespace networkmessages
         return msg->GetReflection()->GetRepeatedFloat(*msg, field, index);
     }
 
-    void NetworkMessagesManager::SetFloat(void* pmsg, const char* fieldName, float value)
+    void NetworkMessagesManager::SetFloat(void* pMsg, const char* fieldName, float flValue)
     {
-        google::protobuf::Message* msg = (google::protobuf::Message*)pmsg;
+        google::protobuf::Message* msg = (google::protobuf::Message*)pMsg;
         GETCHECK_FIELD_VOID();
         CHECK_FIELD_NOT_REPEATED_VOID();
         CHECK_FIELD_TYPE_VOID(CPPTYPE_FLOAT);
-        msg->GetReflection()->SetFloat(msg, field, value);
+        msg->GetReflection()->SetFloat(msg, field, flValue);
     }
 
-    void NetworkMessagesManager::SetRepeatedFloat(void* pmsg, const char* fieldName, int index, float value)
+    void NetworkMessagesManager::SetRepeatedFloat(void* pMsg, const char* fieldName, int index, float flValue)
     {
-        google::protobuf::Message* msg = (google::protobuf::Message*)pmsg;
+        google::protobuf::Message* msg = (google::protobuf::Message*)pMsg;
         GETCHECK_FIELD_VOID();
         CHECK_FIELD_REPEATED_VOID();
         CHECK_REPEATED_ELEMENT_VOID(index);
         CHECK_FIELD_TYPE_VOID(CPPTYPE_FLOAT);
-        msg->GetReflection()->SetRepeatedFloat(msg, field, index, value);
+        msg->GetReflection()->SetRepeatedFloat(msg, field, index, flValue);
     }
 
-    void NetworkMessagesManager::AddFloat(void* pmsg, const char* fieldName, float value)
+    void NetworkMessagesManager::AddFloat(void* pMsg, const char* fieldName, float flValue)
     {
-        google::protobuf::Message* msg = (google::protobuf::Message*)pmsg;
+        google::protobuf::Message* msg = (google::protobuf::Message*)pMsg;
         GETCHECK_FIELD_VOID();
         CHECK_FIELD_REPEATED_VOID();
         CHECK_FIELD_TYPE_VOID(CPPTYPE_FLOAT);
-        msg->GetReflection()->AddFloat(msg, field, value);
+        msg->GetReflection()->AddFloat(msg, field, flValue);
     }
 
     /* =========================
     double
     ========================= */
 
-    double NetworkMessagesManager::GetDouble(void* pmsg, const char* fieldName)
+    double NetworkMessagesManager::GetDouble(void* pMsg, const char* fieldName)
     {
-        google::protobuf::Message* msg = (google::protobuf::Message*)pmsg;
+        google::protobuf::Message* msg = (google::protobuf::Message*)pMsg;
         GETCHECK_FIELD(0.0);
         CHECK_FIELD_NOT_REPEATED(0.0);
         CHECK_FIELD_TYPE(CPPTYPE_DOUBLE, 0.0);
         return msg->GetReflection()->GetDouble(*msg, field);
     }
 
-    double NetworkMessagesManager::GetRepeatedDouble(void* pmsg, const char* fieldName, int index)
+    double NetworkMessagesManager::GetRepeatedDouble(void* pMsg, const char* fieldName, int index)
     {
-        google::protobuf::Message* msg = (google::protobuf::Message*)pmsg;
+        google::protobuf::Message* msg = (google::protobuf::Message*)pMsg;
         GETCHECK_FIELD(0.0);
         CHECK_FIELD_REPEATED(0.0);
         CHECK_REPEATED_ELEMENT(index, 0.0);
@@ -567,50 +567,50 @@ namespace networkmessages
         return msg->GetReflection()->GetRepeatedDouble(*msg, field, index);
     }
 
-    void NetworkMessagesManager::SetDouble(void* pmsg, const char* fieldName, double value)
+    void NetworkMessagesManager::SetDouble(void* pMsg, const char* fieldName, double flValue)
     {
-        google::protobuf::Message* msg = (google::protobuf::Message*)pmsg;
+        google::protobuf::Message* msg = (google::protobuf::Message*)pMsg;
         GETCHECK_FIELD_VOID();
         CHECK_FIELD_NOT_REPEATED_VOID();
         CHECK_FIELD_TYPE_VOID(CPPTYPE_DOUBLE);
-        msg->GetReflection()->SetDouble(msg, field, value);
+        msg->GetReflection()->SetDouble(msg, field, flValue);
     }
 
-    void NetworkMessagesManager::SetRepeatedDouble(void* pmsg, const char* fieldName, int index, double value)
+    void NetworkMessagesManager::SetRepeatedDouble(void* pMsg, const char* fieldName, int index, double flValue)
     {
-        google::protobuf::Message* msg = (google::protobuf::Message*)pmsg;
+        google::protobuf::Message* msg = (google::protobuf::Message*)pMsg;
         GETCHECK_FIELD_VOID();
         CHECK_FIELD_REPEATED_VOID();
         CHECK_REPEATED_ELEMENT_VOID(index);
         CHECK_FIELD_TYPE_VOID(CPPTYPE_DOUBLE);
-        msg->GetReflection()->SetRepeatedDouble(msg, field, index, value);
+        msg->GetReflection()->SetRepeatedDouble(msg, field, index, flValue);
     }
 
-    void NetworkMessagesManager::AddDouble(void* pmsg, const char* fieldName, double value)
+    void NetworkMessagesManager::AddDouble(void* pMsg, const char* fieldName, double flValue)
     {
-        google::protobuf::Message* msg = (google::protobuf::Message*)pmsg;
+        google::protobuf::Message* msg = (google::protobuf::Message*)pMsg;
         GETCHECK_FIELD_VOID();
         CHECK_FIELD_REPEATED_VOID();
         CHECK_FIELD_TYPE_VOID(CPPTYPE_DOUBLE);
-        msg->GetReflection()->AddDouble(msg, field, value);
+        msg->GetReflection()->AddDouble(msg, field, flValue);
     }
 
     /* =========================
     string
     ========================= */
 
-    std::string NetworkMessagesManager::GetString(void* pmsg, const char* fieldName)
+    std::string NetworkMessagesManager::GetString(void* pMsg, const char* fieldName)
     {
-        google::protobuf::Message* msg = (google::protobuf::Message*)pmsg;
+        google::protobuf::Message* msg = (google::protobuf::Message*)pMsg;
         GETCHECK_FIELD({});
         CHECK_FIELD_NOT_REPEATED({});
         CHECK_FIELD_TYPE(CPPTYPE_STRING, {});
         return msg->GetReflection()->GetString(*msg, field);
     }
 
-    std::string NetworkMessagesManager::GetRepeatedString(void* pmsg, const char* fieldName, int index)
+    std::string NetworkMessagesManager::GetRepeatedString(void* pMsg, const char* fieldName, int index)
     {
-        google::protobuf::Message* msg = (google::protobuf::Message*)pmsg;
+        google::protobuf::Message* msg = (google::protobuf::Message*)pMsg;
         GETCHECK_FIELD({});
         CHECK_FIELD_REPEATED({});
         CHECK_REPEATED_ELEMENT(index, {});
@@ -618,41 +618,41 @@ namespace networkmessages
         return msg->GetReflection()->GetRepeatedString(*msg, field, index);
     }
 
-    void NetworkMessagesManager::SetString(void* pmsg, const char* fieldName, const char* value)
+    void NetworkMessagesManager::SetString(void* pMsg, const char* fieldName, const char* pszValue)
     {
-        google::protobuf::Message* msg = (google::protobuf::Message*)pmsg;
+        google::protobuf::Message* msg = (google::protobuf::Message*)pMsg;
         GETCHECK_FIELD_VOID();
         CHECK_FIELD_NOT_REPEATED_VOID();
         CHECK_FIELD_TYPE_VOID(CPPTYPE_STRING);
-        msg->GetReflection()->SetString(msg, field, value);
+        msg->GetReflection()->SetString(msg, field, pszValue);
     }
 
-    void NetworkMessagesManager::SetRepeatedString(void* pmsg, const char* fieldName, int index, const char* value)
+    void NetworkMessagesManager::SetRepeatedString(void* pMsg, const char* fieldName, int index, const char* pszValue)
     {
-        google::protobuf::Message* msg = (google::protobuf::Message*)pmsg;
+        google::protobuf::Message* msg = (google::protobuf::Message*)pMsg;
         GETCHECK_FIELD_VOID();
         CHECK_FIELD_REPEATED_VOID();
         CHECK_REPEATED_ELEMENT_VOID(index);
         CHECK_FIELD_TYPE_VOID(CPPTYPE_STRING);
-        msg->GetReflection()->SetRepeatedString(msg, field, index, value);
+        msg->GetReflection()->SetRepeatedString(msg, field, index, pszValue);
     }
 
-    void NetworkMessagesManager::AddString(void* pmsg, const char* fieldName, const char* value)
+    void NetworkMessagesManager::AddString(void* pMsg, const char* fieldName, const char* pszValue)
     {
-        google::protobuf::Message* msg = (google::protobuf::Message*)pmsg;
+        google::protobuf::Message* msg = (google::protobuf::Message*)pMsg;
         GETCHECK_FIELD_VOID();
         CHECK_FIELD_REPEATED_VOID();
         CHECK_FIELD_TYPE_VOID(CPPTYPE_STRING);
-        msg->GetReflection()->AddString(msg, field, value);
+        msg->GetReflection()->AddString(msg, field, pszValue);
     }
 
     /* =========================
     Vector2D
     ========================= */
 
-    Vector2D NetworkMessagesManager::GetVector2D(void* pmsg, const char* fieldName)
+    Vector2D NetworkMessagesManager::GetVector2D(void* pMsg, const char* fieldName)
     {
-        google::protobuf::Message* msg = (google::protobuf::Message*)pmsg;
+        google::protobuf::Message* msg = (google::protobuf::Message*)pMsg;
         Vector2D vec{0.0f, 0.0f};
         GETCHECK_FIELD(vec);
         CHECK_FIELD_NOT_REPEATED(vec);
@@ -664,9 +664,9 @@ namespace networkmessages
         return vec;
     }
 
-    Vector2D NetworkMessagesManager::GetRepeatedVector2D(void* pmsg, const char* fieldName, int index)
+    Vector2D NetworkMessagesManager::GetRepeatedVector2D(void* pMsg, const char* fieldName, int index)
     {
-        google::protobuf::Message* msg = (google::protobuf::Message*)pmsg;
+        google::protobuf::Message* msg = (google::protobuf::Message*)pMsg;
         Vector2D vec{0.0f, 0.0f};
         GETCHECK_FIELD(vec);
         CHECK_FIELD_REPEATED(vec);
@@ -680,50 +680,50 @@ namespace networkmessages
         return vec;
     }
 
-    void NetworkMessagesManager::SetVector2D(void* pmsg, const char* fieldName, Vector2D value)
+    void NetworkMessagesManager::SetVector2D(void* pMsg, const char* fieldName, Vector2D vecValue)
     {
-        google::protobuf::Message* msg = (google::protobuf::Message*)pmsg;
+        google::protobuf::Message* msg = (google::protobuf::Message*)pMsg;
         GETCHECK_FIELD_VOID();
         CHECK_FIELD_NOT_REPEATED_VOID();
         CHECK_FIELD_MESSAGE_VOID("CMsgVector2D");
 
         CMsgVector2D* msgVec2d = (CMsgVector2D*)msg->GetReflection()->MutableMessage(msg, field);
-        msgVec2d->set_x(value.x);
-        msgVec2d->set_y(value.y);
+        msgVec2d->set_x(vecValue.x);
+        msgVec2d->set_y(vecValue.y);
     }
 
-    void NetworkMessagesManager::SetRepeatedVector2D(void* pmsg, const char* fieldName, int index, Vector2D value)
+    void NetworkMessagesManager::SetRepeatedVector2D(void* pMsg, const char* fieldName, int index, Vector2D vecValue)
     {
-        google::protobuf::Message* msg = (google::protobuf::Message*)pmsg;
+        google::protobuf::Message* msg = (google::protobuf::Message*)pMsg;
         GETCHECK_FIELD_VOID();
         CHECK_FIELD_REPEATED_VOID();
         CHECK_REPEATED_ELEMENT_VOID(index);
         CHECK_FIELD_MESSAGE_VOID("CMsgVector2D");
 
         CMsgVector2D* msgVec2d = (CMsgVector2D*)msg->GetReflection()->MutableRepeatedMessage(msg, field, index);
-        msgVec2d->set_x(value.x);
-        msgVec2d->set_y(value.y);
+        msgVec2d->set_x(vecValue.x);
+        msgVec2d->set_y(vecValue.y);
     }
 
-    void NetworkMessagesManager::AddVector2D(void* pmsg, const char* fieldName, Vector2D value)
+    void NetworkMessagesManager::AddVector2D(void* pMsg, const char* fieldName, Vector2D vecValue)
     {
-        google::protobuf::Message* msg = (google::protobuf::Message*)pmsg;
+        google::protobuf::Message* msg = (google::protobuf::Message*)pMsg;
         GETCHECK_FIELD_VOID();
         CHECK_FIELD_REPEATED_VOID();
         CHECK_FIELD_MESSAGE_VOID("CMsgVector2D");
 
         CMsgVector2D* msgVec2d = (CMsgVector2D*)msg->GetReflection()->AddMessage(msg, field);
-        msgVec2d->set_x(value.x);
-        msgVec2d->set_y(value.y);
+        msgVec2d->set_x(vecValue.x);
+        msgVec2d->set_y(vecValue.y);
     }
 
     /* =========================
     Vector
     ========================= */
 
-    Vector NetworkMessagesManager::GetVector(void* pmsg, const char* fieldName)
+    Vector NetworkMessagesManager::GetVector(void* pMsg, const char* fieldName)
     {
-        google::protobuf::Message* msg = (google::protobuf::Message*)pmsg;
+        google::protobuf::Message* msg = (google::protobuf::Message*)pMsg;
         Vector vec{0.0f, 0.0f, 0.0f};
         GETCHECK_FIELD(vec);
         CHECK_FIELD_NOT_REPEATED(vec);
@@ -736,9 +736,9 @@ namespace networkmessages
         return vec;
     }
 
-    Vector NetworkMessagesManager::GetRepeatedVector(void* pmsg, const char* fieldName, int index)
+    Vector NetworkMessagesManager::GetRepeatedVector(void* pMsg, const char* fieldName, int index)
     {
-        google::protobuf::Message* msg = (google::protobuf::Message*)pmsg;
+        google::protobuf::Message* msg = (google::protobuf::Message*)pMsg;
         Vector vec{0.0f, 0.0f, 0.0f};
         GETCHECK_FIELD(vec);
         CHECK_FIELD_REPEATED(vec);
@@ -752,53 +752,53 @@ namespace networkmessages
         return vec;
     }
 
-    void NetworkMessagesManager::SetVector(void* pmsg, const char* fieldName, Vector value)
+    void NetworkMessagesManager::SetVector(void* pMsg, const char* fieldName, Vector vecValue)
     {
-        google::protobuf::Message* msg = (google::protobuf::Message*)pmsg;
+        google::protobuf::Message* msg = (google::protobuf::Message*)pMsg;
         GETCHECK_FIELD_VOID();
         CHECK_FIELD_NOT_REPEATED_VOID();
         CHECK_FIELD_MESSAGE_VOID("CMsgVector");
 
         CMsgVector* msgVec = (CMsgVector*)msg->GetReflection()->MutableMessage(msg, field);
-        msgVec->set_x(value.x);
-        msgVec->set_y(value.y);
-        msgVec->set_z(value.z);
+        msgVec->set_x(vecValue.x);
+        msgVec->set_y(vecValue.y);
+        msgVec->set_z(vecValue.z);
     }
 
-    void NetworkMessagesManager::SetRepeatedVector(void* pmsg, const char* fieldName, int index, Vector value)
+    void NetworkMessagesManager::SetRepeatedVector(void* pMsg, const char* fieldName, int index, Vector vecValue)
     {
-        google::protobuf::Message* msg = (google::protobuf::Message*)pmsg;
+        google::protobuf::Message* msg = (google::protobuf::Message*)pMsg;
         GETCHECK_FIELD_VOID();
         CHECK_FIELD_REPEATED_VOID();
         CHECK_REPEATED_ELEMENT_VOID(index);
         CHECK_FIELD_MESSAGE_VOID("CMsgVector");
 
         CMsgVector* msgVec = (CMsgVector*)msg->GetReflection()->MutableRepeatedMessage(msg, field, index);
-        msgVec->set_x(value.x);
-        msgVec->set_y(value.y);
-        msgVec->set_z(value.z);
+        msgVec->set_x(vecValue.x);
+        msgVec->set_y(vecValue.y);
+        msgVec->set_z(vecValue.z);
     }
 
-    void NetworkMessagesManager::AddVector(void* pmsg, const char* fieldName, Vector value)
+    void NetworkMessagesManager::AddVector(void* pMsg, const char* fieldName, Vector vecValue)
     {
-        google::protobuf::Message* msg = (google::protobuf::Message*)pmsg;
+        google::protobuf::Message* msg = (google::protobuf::Message*)pMsg;
         GETCHECK_FIELD_VOID();
         CHECK_FIELD_REPEATED_VOID();
         CHECK_FIELD_MESSAGE_VOID("CMsgVector");
 
         CMsgVector* msgVec = (CMsgVector*)msg->GetReflection()->AddMessage(msg, field);
-        msgVec->set_x(value.x);
-        msgVec->set_y(value.y);
-        msgVec->set_z(value.z);
+        msgVec->set_x(vecValue.x);
+        msgVec->set_y(vecValue.y);
+        msgVec->set_z(vecValue.z);
     }
 
     /* =========================
     Color
     ========================= */
 
-    Color NetworkMessagesManager::GetColor(void* pmsg, const char* fieldName)
+    Color NetworkMessagesManager::GetColor(void* pMsg, const char* fieldName)
     {
-        google::protobuf::Message* msg = (google::protobuf::Message*)pmsg;
+        google::protobuf::Message* msg = (google::protobuf::Message*)pMsg;
         Color color{255, 255, 255, 255};
         GETCHECK_FIELD(color);
         CHECK_FIELD_NOT_REPEATED(color);
@@ -809,9 +809,9 @@ namespace networkmessages
         return color;
     }
 
-    Color NetworkMessagesManager::GetRepeatedColor(void* pmsg, const char* fieldName, int index)
+    Color NetworkMessagesManager::GetRepeatedColor(void* pMsg, const char* fieldName, int index)
     {
-        google::protobuf::Message* msg = (google::protobuf::Message*)pmsg;
+        google::protobuf::Message* msg = (google::protobuf::Message*)pMsg;
         Color color{255, 255, 255, 255};
         GETCHECK_FIELD(color);
         CHECK_FIELD_REPEATED(color);
@@ -823,56 +823,56 @@ namespace networkmessages
         return color;
     }
 
-    void NetworkMessagesManager::SetColor(void* pmsg, const char* fieldName, Color value)
+    void NetworkMessagesManager::SetColor(void* pMsg, const char* fieldName, Color clrValue)
     {
-        google::protobuf::Message* msg = (google::protobuf::Message*)pmsg;
+        google::protobuf::Message* msg = (google::protobuf::Message*)pMsg;
         GETCHECK_FIELD_VOID();
         CHECK_FIELD_NOT_REPEATED_VOID();
         CHECK_FIELD_MESSAGE_VOID("CMsgRGBA");
 
         CMsgRGBA* msgColor = (CMsgRGBA*)msg->GetReflection()->MutableMessage(msg, field);
-        msgColor->set_r(value.r());
-        msgColor->set_g(value.g());
-        msgColor->set_b(value.b());
-        msgColor->set_a(value.a());
+        msgColor->set_r(clrValue.r());
+        msgColor->set_g(clrValue.g());
+        msgColor->set_b(clrValue.b());
+        msgColor->set_a(clrValue.a());
     }
 
-    void NetworkMessagesManager::SetRepeatedColor(void* pmsg, const char* fieldName, int index, Color value)
+    void NetworkMessagesManager::SetRepeatedColor(void* pMsg, const char* fieldName, int index, Color clrValue)
     {
-        google::protobuf::Message* msg = (google::protobuf::Message*)pmsg;
+        google::protobuf::Message* msg = (google::protobuf::Message*)pMsg;
         GETCHECK_FIELD_VOID();
         CHECK_FIELD_REPEATED_VOID();
         CHECK_REPEATED_ELEMENT_VOID(index);
         CHECK_FIELD_MESSAGE_VOID("CMsgRGBA");
 
         CMsgRGBA* msgColor = (CMsgRGBA*)msg->GetReflection()->MutableRepeatedMessage(msg, field, index);
-        msgColor->set_r(value.r());
-        msgColor->set_g(value.g());
-        msgColor->set_b(value.b());
-        msgColor->set_a(value.a());
+        msgColor->set_r(clrValue.r());
+        msgColor->set_g(clrValue.g());
+        msgColor->set_b(clrValue.b());
+        msgColor->set_a(clrValue.a());
     }
 
-    void NetworkMessagesManager::AddColor(void* pmsg, const char* fieldName, Color value)
+    void NetworkMessagesManager::AddColor(void* pMsg, const char* fieldName, Color clrValue)
     {
-        google::protobuf::Message* msg = (google::protobuf::Message*)pmsg;
+        google::protobuf::Message* msg = (google::protobuf::Message*)pMsg;
         GETCHECK_FIELD_VOID();
         CHECK_FIELD_REPEATED_VOID();
         CHECK_FIELD_MESSAGE_VOID("CMsgRGBA");
 
         CMsgRGBA* msgColor = (CMsgRGBA*)msg->GetReflection()->AddMessage(msg, field);
-        msgColor->set_r(value.r());
-        msgColor->set_g(value.g());
-        msgColor->set_b(value.b());
-        msgColor->set_a(value.a());
+        msgColor->set_r(clrValue.r());
+        msgColor->set_g(clrValue.g());
+        msgColor->set_b(clrValue.b());
+        msgColor->set_a(clrValue.a());
     }
 
     /* =========================
     QAngle
     ========================= */
 
-    QAngle NetworkMessagesManager::GetQAngle(void* pmsg, const char* fieldName)
+    QAngle NetworkMessagesManager::GetQAngle(void* pMsg, const char* fieldName)
     {
-        google::protobuf::Message* msg = (google::protobuf::Message*)pmsg;
+        google::protobuf::Message* msg = (google::protobuf::Message*)pMsg;
         QAngle angle{0.0f, 0.0f, 0.0f};
         GETCHECK_FIELD(angle);
         CHECK_FIELD_NOT_REPEATED(angle);
@@ -885,9 +885,9 @@ namespace networkmessages
         return angle;
     }
 
-    QAngle NetworkMessagesManager::GetRepeatedQAngle(void* pmsg, const char* fieldName, int index)
+    QAngle NetworkMessagesManager::GetRepeatedQAngle(void* pMsg, const char* fieldName, int index)
     {
-        google::protobuf::Message* msg = (google::protobuf::Message*)pmsg;
+        google::protobuf::Message* msg = (google::protobuf::Message*)pMsg;
         QAngle angle{0.0f, 0.0f, 0.0f};
         GETCHECK_FIELD(angle);
         CHECK_FIELD_REPEATED(angle);
@@ -901,122 +901,122 @@ namespace networkmessages
         return angle;
     }
 
-    void NetworkMessagesManager::SetQAngle(void* pmsg, const char* fieldName, QAngle value)
+    void NetworkMessagesManager::SetQAngle(void* pMsg, const char* fieldName, QAngle angValue)
     {
-        google::protobuf::Message* msg = (google::protobuf::Message*)pmsg;
+        google::protobuf::Message* msg = (google::protobuf::Message*)pMsg;
         GETCHECK_FIELD_VOID();
         CHECK_FIELD_NOT_REPEATED_VOID();
         CHECK_FIELD_MESSAGE_VOID("CMsgQAngle");
 
         CMsgQAngle* msgAngle = (CMsgQAngle*)msg->GetReflection()->MutableMessage(msg, field);
-        msgAngle->set_x(value.x);
-        msgAngle->set_y(value.y);
-        msgAngle->set_z(value.z);
+        msgAngle->set_x(angValue.x);
+        msgAngle->set_y(angValue.y);
+        msgAngle->set_z(angValue.z);
     }
 
-    void NetworkMessagesManager::SetRepeatedQAngle(void* pmsg, const char* fieldName, int index, QAngle value)
+    void NetworkMessagesManager::SetRepeatedQAngle(void* pMsg, const char* fieldName, int index, QAngle angValue)
     {
-        google::protobuf::Message* msg = (google::protobuf::Message*)pmsg;
+        google::protobuf::Message* msg = (google::protobuf::Message*)pMsg;
         GETCHECK_FIELD_VOID();
         CHECK_FIELD_REPEATED_VOID();
         CHECK_REPEATED_ELEMENT_VOID(index);
         CHECK_FIELD_MESSAGE_VOID("CMsgQAngle");
 
         CMsgQAngle* msgAngle = (CMsgQAngle*)msg->GetReflection()->MutableRepeatedMessage(msg, field, index);
-        msgAngle->set_x(value.x);
-        msgAngle->set_y(value.y);
-        msgAngle->set_z(value.z);
+        msgAngle->set_x(angValue.x);
+        msgAngle->set_y(angValue.y);
+        msgAngle->set_z(angValue.z);
     }
 
-    void NetworkMessagesManager::AddQAngle(void* pmsg, const char* fieldName, QAngle value)
+    void NetworkMessagesManager::AddQAngle(void* pMsg, const char* fieldName, QAngle angValue)
     {
-        google::protobuf::Message* msg = (google::protobuf::Message*)pmsg;
+        google::protobuf::Message* msg = (google::protobuf::Message*)pMsg;
         GETCHECK_FIELD_VOID();
         CHECK_FIELD_REPEATED_VOID();
         CHECK_FIELD_MESSAGE_VOID("CMsgQAngle");
 
         CMsgQAngle* msgAngle = (CMsgQAngle*)msg->GetReflection()->AddMessage(msg, field);
-        msgAngle->set_x(value.x);
-        msgAngle->set_y(value.y);
-        msgAngle->set_z(value.z);
+        msgAngle->set_x(angValue.x);
+        msgAngle->set_y(angValue.y);
+        msgAngle->set_z(angValue.z);
     }
 
     /* =========================
     bytes
     ========================= */
 
-    int NetworkMessagesManager::GetBytes(uint8_t* out, void* pmsg, const char* fieldName)
+    int NetworkMessagesManager::GetBytes(uint8_t* pOut, void* pMsg, const char* fieldName)
     {
-        google::protobuf::Message* msg = (google::protobuf::Message*)pmsg;
+        google::protobuf::Message* msg = (google::protobuf::Message*)pMsg;
         GETCHECK_FIELD(0);
         CHECK_FIELD_NOT_REPEATED(0);
         CHECK_FIELD_TYPE(CPPTYPE_STRING, 0);
 
         std::string s = msg->GetReflection()->GetString(*msg, field);
-        if (out)
-            std::memcpy(out, s.data(), s.size());
+        if (pOut)
+            std::memcpy(pOut, s.data(), s.size());
         return (int)s.size();
     }
 
-    int NetworkMessagesManager::GetRepeatedBytes(uint8_t* out, void* pmsg, const char* fieldName, int index)
+    int NetworkMessagesManager::GetRepeatedBytes(uint8_t* pOut, void* pMsg, const char* fieldName, int index)
     {
-        google::protobuf::Message* msg = (google::protobuf::Message*)pmsg;
+        google::protobuf::Message* msg = (google::protobuf::Message*)pMsg;
         GETCHECK_FIELD(0);
         CHECK_FIELD_REPEATED(0);
         CHECK_REPEATED_ELEMENT(index, 0);
         CHECK_FIELD_TYPE(CPPTYPE_STRING, 0);
 
         std::string s = msg->GetReflection()->GetRepeatedString(*msg, field, index);
-        if (out)
-            std::memcpy(out, s.data(), s.size());
+        if (pOut)
+            std::memcpy(pOut, s.data(), s.size());
         return (int)s.size();
     }
 
-    void NetworkMessagesManager::SetBytes(void* pmsg, const char* fieldName, const char* value, int valueLength)
+    void NetworkMessagesManager::SetBytes(void* pMsg, const char* fieldName, const char* pszValue, int nValueLength)
     {
-        google::protobuf::Message* msg = (google::protobuf::Message*)pmsg;
+        google::protobuf::Message* msg = (google::protobuf::Message*)pMsg;
         GETCHECK_FIELD_VOID();
         CHECK_FIELD_NOT_REPEATED_VOID();
         CHECK_FIELD_TYPE_VOID(CPPTYPE_STRING);
-        msg->GetReflection()->SetString(msg, field, std::string(value, (size_t)valueLength));
+        msg->GetReflection()->SetString(msg, field, std::string(pszValue, (size_t)nValueLength));
     }
 
-    void NetworkMessagesManager::SetRepeatedBytes(void* pmsg, const char* fieldName, int index, const char* value,
-                                                  int valueLength)
+    void NetworkMessagesManager::SetRepeatedBytes(void* pMsg, const char* fieldName, int index, const char* pszValue,
+                                                  int nValueLength)
     {
-        google::protobuf::Message* msg = (google::protobuf::Message*)pmsg;
+        google::protobuf::Message* msg = (google::protobuf::Message*)pMsg;
         GETCHECK_FIELD_VOID();
         CHECK_FIELD_REPEATED_VOID();
         CHECK_REPEATED_ELEMENT_VOID(index);
         CHECK_FIELD_TYPE_VOID(CPPTYPE_STRING);
-        msg->GetReflection()->SetRepeatedString(msg, field, index, std::string(value, (size_t)valueLength));
+        msg->GetReflection()->SetRepeatedString(msg, field, index, std::string(pszValue, (size_t)nValueLength));
     }
 
-    void NetworkMessagesManager::AddBytes(void* pmsg, const char* fieldName, const char* value, int valueLength)
+    void NetworkMessagesManager::AddBytes(void* pMsg, const char* fieldName, const char* pszValue, int nValueLength)
     {
-        google::protobuf::Message* msg = (google::protobuf::Message*)pmsg;
+        google::protobuf::Message* msg = (google::protobuf::Message*)pMsg;
         GETCHECK_FIELD_VOID();
         CHECK_FIELD_REPEATED_VOID();
         CHECK_FIELD_TYPE_VOID(CPPTYPE_STRING);
-        msg->GetReflection()->AddString(msg, field, std::string(value, (size_t)valueLength));
+        msg->GetReflection()->AddString(msg, field, std::string(pszValue, (size_t)nValueLength));
     }
 
     /* =========================
     Nested messages
     ========================= */
 
-    void* NetworkMessagesManager::GetNestedMessage(void* pmsg, const char* fieldName)
+    void* NetworkMessagesManager::GetNestedMessage(void* pMsg, const char* fieldName)
     {
-        google::protobuf::Message* msg = (google::protobuf::Message*)pmsg;
+        google::protobuf::Message* msg = (google::protobuf::Message*)pMsg;
         GETCHECK_FIELD(nullptr);
         CHECK_FIELD_NOT_REPEATED(nullptr);
         CHECK_FIELD_TYPE(CPPTYPE_MESSAGE, nullptr);
         return (void*)msg->GetReflection()->MutableMessage(msg, field);
     }
 
-    void* NetworkMessagesManager::GetRepeatedNestedMessage(void* pmsg, const char* fieldName, int index)
+    void* NetworkMessagesManager::GetRepeatedNestedMessage(void* pMsg, const char* fieldName, int index)
     {
-        google::protobuf::Message* msg = (google::protobuf::Message*)pmsg;
+        google::protobuf::Message* msg = (google::protobuf::Message*)pMsg;
         GETCHECK_FIELD(nullptr);
         CHECK_FIELD_REPEATED(nullptr);
         CHECK_REPEATED_ELEMENT(index, nullptr);
@@ -1024,9 +1024,9 @@ namespace networkmessages
         return (void*)msg->GetReflection()->MutableRepeatedMessage(msg, field, index);
     }
 
-    void* NetworkMessagesManager::AddNestedMessage(void* pmsg, const char* fieldName)
+    void* NetworkMessagesManager::AddNestedMessage(void* pMsg, const char* fieldName)
     {
-        google::protobuf::Message* msg = (google::protobuf::Message*)pmsg;
+        google::protobuf::Message* msg = (google::protobuf::Message*)pMsg;
         GETCHECK_FIELD(nullptr);
         CHECK_FIELD_REPEATED(nullptr);
         CHECK_FIELD_TYPE(CPPTYPE_MESSAGE, nullptr);
@@ -1037,25 +1037,25 @@ namespace networkmessages
     Repeated field utilities
     ========================= */
 
-    int NetworkMessagesManager::GetRepeatedFieldSize(void* pmsg, const char* fieldName)
+    int NetworkMessagesManager::GetRepeatedFieldSize(void* pMsg, const char* fieldName)
     {
-        google::protobuf::Message* msg = (google::protobuf::Message*)pmsg;
+        google::protobuf::Message* msg = (google::protobuf::Message*)pMsg;
         GETCHECK_FIELD(0);
         CHECK_FIELD_REPEATED(0);
         return msg->GetReflection()->FieldSize(*msg, field);
     }
 
-    void NetworkMessagesManager::ClearRepeatedField(void* pmsg, const char* fieldName)
+    void NetworkMessagesManager::ClearRepeatedField(void* pMsg, const char* fieldName)
     {
-        google::protobuf::Message* msg = (google::protobuf::Message*)pmsg;
+        google::protobuf::Message* msg = (google::protobuf::Message*)pMsg;
         GETCHECK_FIELD_VOID();
         CHECK_FIELD_REPEATED_VOID();
         msg->GetReflection()->ClearField(msg, field);
     }
 
-    void NetworkMessagesManager::Clear(void* pmsg)
+    void NetworkMessagesManager::Clear(void* pMsg)
     {
-        google::protobuf::Message* msg = (google::protobuf::Message*)pmsg;
+        google::protobuf::Message* msg = (google::protobuf::Message*)pMsg;
         if (msg)
             msg->Clear();
     }
@@ -1064,22 +1064,22 @@ namespace networkmessages
     Sending
     ========================= */
 
-    bool NetworkMessagesManager::SendMessageToClient(void* pmsg, CPlayerSlot slot, bool reliable)
+    bool NetworkMessagesManager::SendMessageToClient(void* pMsg, CPlayerSlot slot, bool bReliable)
     {
         CServerSideClient* client = clients::clientsManager.GetServerSideClient(slot);
-        auto* message = FromHandle(pmsg);
+        auto* message = FromHandle(pMsg);
         if (!client || !message || !client->GetNetChannel())
             return false;
-        return client->SendNetMessage(message, reliable ? BUF_RELIABLE : BUF_DEFAULT);
+        return client->SendNetMessage(message, bReliable ? BUF_RELIABLE : BUF_DEFAULT);
     }
 
-    void NetworkMessagesManager::SendMessage(void* pmsg, int msgid, CPlayerSlot slot)
+    void NetworkMessagesManager::SendMessage(void* pMsg, int nMsgid, CPlayerSlot slot)
     {
-        CNetMessagePB<google::protobuf::Message>* msg = FromHandle(pmsg);
+        CNetMessagePB<google::protobuf::Message>* msg = FromHandle(pMsg);
         if (!msg)
             return;
 
-        auto* netmsg = g_pNetworkMessages->FindNetworkMessageById(msgid);
+        auto* netmsg = g_pNetworkMessages->FindNetworkMessageById(nMsgid);
         if (!netmsg)
             return;
 
@@ -1087,19 +1087,19 @@ namespace networkmessages
         shared::g_pGameEventSystem->PostEventAbstract(-1, false, &filter, netmsg, msg, 0);
     }
 
-    void NetworkMessagesManager::SendMessageToPlayers(void* pmsg, int msgid, uint64_t playermask)
+    void NetworkMessagesManager::SendMessageToPlayers(void* pMsg, int nMsgid, uint64_t nPlayermask)
     {
-        CNetMessagePB<google::protobuf::Message>* msg = FromHandle(pmsg);
+        CNetMessagePB<google::protobuf::Message>* msg = FromHandle(pMsg);
         if (!msg)
             return;
 
-        auto* netmsg = g_pNetworkMessages->FindNetworkMessageById(msgid);
+        auto* netmsg = g_pNetworkMessages->FindNetworkMessageById(nMsgid);
         if (!netmsg)
             return;
 
         CRecipientFilter filter;
         filter.MakeReliable();
-        filter.AddPlayersFromBitMask(PlayerBitVecFromMask(playermask));
+        filter.AddPlayersFromBitMask(PlayerBitVecFromMask(nPlayermask));
 
         shared::g_pGameEventSystem->PostEventAbstract(-1, false, &filter, netmsg, msg, 0);
     }
@@ -1108,91 +1108,91 @@ namespace networkmessages
     Hooks
     ========================= */
 
-    Source2ModNetMessageHookId NetworkMessagesManager::HookServerMessage(PluginId owner, NetMessageServerHook handler)
+    Source2ModNetMessageHookId NetworkMessagesManager::HookServerMessage(PluginId nOwner, NetMessageServerHook handler)
     {
-        return m_serverHooks.Add(owner, std::move(handler));
+        return m_serverHooks.Add(nOwner, std::move(handler));
     }
 
-    bool NetworkMessagesManager::UnhookServerMessage(PluginId owner, const NetMessageServerHook& handler)
+    bool NetworkMessagesManager::UnhookServerMessage(PluginId nOwner, const NetMessageServerHook& handler)
     {
-        return m_serverHooks.RemoveHandler(owner, handler);
+        return m_serverHooks.RemoveHandler(nOwner, handler);
     }
 
-    Source2ModNetMessageHookId NetworkMessagesManager::HookClientMessage(PluginId owner, NetMessageClientHook handler)
+    Source2ModNetMessageHookId NetworkMessagesManager::HookClientMessage(PluginId nOwner, NetMessageClientHook handler)
     {
-        return m_clientHooks.Add(owner, std::move(handler));
+        return m_clientHooks.Add(nOwner, std::move(handler));
     }
 
-    bool NetworkMessagesManager::UnhookClientMessage(PluginId owner, const NetMessageClientHook& handler)
+    bool NetworkMessagesManager::UnhookClientMessage(PluginId nOwner, const NetMessageClientHook& handler)
     {
-        return m_clientHooks.RemoveHandler(owner, handler);
+        return m_clientHooks.RemoveHandler(nOwner, handler);
     }
 
-    Source2ModNetMessageHookId NetworkMessagesManager::HookServerInternalMessage(PluginId owner, NetMessageClientHook handler)
+    Source2ModNetMessageHookId NetworkMessagesManager::HookServerInternalMessage(PluginId nOwner, NetMessageClientHook handler)
     {
         virtualhooks::virtuals.WantSendNetMessage();
-        return m_serverInternalHooks.Add(owner, std::move(handler));
+        return m_serverInternalHooks.Add(nOwner, std::move(handler));
     }
 
-    bool NetworkMessagesManager::UnhookServerInternalMessage(PluginId owner, const NetMessageClientHook& handler)
+    bool NetworkMessagesManager::UnhookServerInternalMessage(PluginId nOwner, const NetMessageClientHook& handler)
     {
-        return m_serverInternalHooks.RemoveHandler(owner, handler);
+        return m_serverInternalHooks.RemoveHandler(nOwner, handler);
     }
 
-    bool NetworkMessagesManager::UnhookNetMessage(Source2ModHookId id)
+    bool NetworkMessagesManager::UnhookNetMessage(Source2ModHookId nId)
     {
-        return m_serverHooks.RemoveId(id) || m_clientHooks.RemoveId(id) || m_serverInternalHooks.RemoveId(id);
+        return m_serverHooks.RemoveId(nId) || m_clientHooks.RemoveId(nId) || m_serverInternalHooks.RemoveId(nId);
     }
 
-    void NetworkMessagesManager::RemoveAllForPlugin(PluginId id)
+    void NetworkMessagesManager::RemoveAllForPlugin(PluginId nId)
     {
         // Without this the engine would keep calling a std::function whose
         // target lives in a library that has just been closed.
-        m_serverHooks.RemoveOwner(id);
-        m_clientHooks.RemoveOwner(id);
-        m_serverInternalHooks.RemoveOwner(id);
+        m_serverHooks.RemoveOwner(nId);
+        m_clientHooks.RemoveOwner(nId);
+        m_serverInternalHooks.RemoveOwner(nId);
     }
 
     /* =========================
     Dispatch helpers (called from hook sites)
     ========================= */
 
-    Action DispatchServerHook(uint64_t* clients, int messageid, CNetMessage* netmsg)
+    Action DispatchServerHook(uint64_t* pClients, int nMessageid, CNetMessage* pNetmsg)
     {
-        void* msg = ToHandle(netmsg);
+        void* msg = ToHandle(pNetmsg);
 
         Action result = Action::Ignore;
         for (auto& cb : networkMessagesManager.m_serverHooks.Snapshot())
         {
-            Action a = cb(clients, messageid, msg);
+            Action a = cb(pClients, nMessageid, msg);
             if (a > result)
                 result = a;
         }
         return result;
     }
 
-    Action DispatchClientHook(CPlayerSlot slot, int messageid, CNetMessage* netmsg)
+    Action DispatchClientHook(CPlayerSlot slot, int nMessageid, CNetMessage* pNetmsg)
     {
-        void* msg = ToHandle(netmsg);
+        void* msg = ToHandle(pNetmsg);
 
         Action result = Action::Ignore;
         for (auto& cb : networkMessagesManager.m_clientHooks.Snapshot())
         {
-            Action a = cb(slot, messageid, msg);
+            Action a = cb(slot, nMessageid, msg);
             if (a > result)
                 result = a;
         }
         return result;
     }
 
-    Action DispatchServerInternalHook(CPlayerSlot slot, int messageid, CNetMessage* netmsg)
+    Action DispatchServerInternalHook(CPlayerSlot slot, int nMessageid, CNetMessage* pNetmsg)
     {
-        void* msg = ToHandle(netmsg);
+        void* msg = ToHandle(pNetmsg);
 
         Action result = Action::Ignore;
         for (auto& cb : networkMessagesManager.m_serverInternalHooks.Snapshot())
         {
-            Action a = cb(slot, messageid, msg);
+            Action a = cb(slot, nMessageid, msg);
             if (a > result)
                 result = a;
         }

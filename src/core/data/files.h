@@ -53,9 +53,9 @@ namespace files
     {
     public:
         const char* GetName() override { return m_name.c_str(); }
-        void SetName(const char* name) override { m_name = name ? name : ""; }
+        void SetName(const char* pszName) override { m_name = pszName ? pszName : ""; }
 
-        ISource2ModKeyValues* FindKey(const char* key, bool create = false) override;
+        ISource2ModKeyValues* FindKey(const char* pszKey, bool bCreate = false) override;
         ISource2ModKeyValues* GetFirstSubKey() override;
         ISource2ModKeyValues* GetNextKey() override;
         ISource2ModKeyValues* GetFirstTrueSubKey() override;
@@ -63,50 +63,50 @@ namespace files
         ISource2ModKeyValues* GetFirstValue() override;
         ISource2ModKeyValues* GetNextValue() override;
 
-        ESource2ModKvType GetDataType(const char* key = nullptr) override;
-        const char* GetString(const char* key = nullptr, const char* def = "") override;
-        int GetInt(const char* key = nullptr, int def = 0) override;
-        float GetFloat(const char* key = nullptr, float def = 0.0f) override;
-        uint64_t GetUint64(const char* key = nullptr, uint64_t def = 0) override;
-        uint32_t GetColor(const char* key = nullptr, uint32_t def = 0) override;
+        ESource2ModKvType GetDataType(const char* pszKey = nullptr) override;
+        const char* GetString(const char* pszKey = nullptr, const char* pszDef = "") override;
+        int GetInt(const char* pszKey = nullptr, int nDef = 0) override;
+        float GetFloat(const char* pszKey = nullptr, float flDef = 0.0f) override;
+        uint64_t GetUint64(const char* pszKey = nullptr, uint64_t nDef = 0) override;
+        uint32_t GetColor(const char* pszKey = nullptr, uint32_t nDef = 0) override;
 
-        void SetString(const char* key, const char* value) override;
-        void SetInt(const char* key, int value) override;
-        void SetFloat(const char* key, float value) override;
-        void SetUint64(const char* key, uint64_t value) override;
-        void SetColor(const char* key, uint32_t rgba) override;
+        void SetString(const char* pszKey, const char* pszValue) override;
+        void SetInt(const char* pszKey, int nValue) override;
+        void SetFloat(const char* pszKey, float flValue) override;
+        void SetUint64(const char* pszKey, uint64_t nValue) override;
+        void SetColor(const char* pszKey, uint32_t nRgba) override;
 
-        bool RemoveKey(const char* key) override;
-        void CopySubkeys(ISource2ModKeyValues* from) override;
-        void Merge(ISource2ModKeyValues* from) override;
+        bool RemoveKey(const char* pszKey) override;
+        void CopySubkeys(ISource2ModKeyValues* pFrom) override;
+        void Merge(ISource2ModKeyValues* pFrom) override;
         ISource2ModKeyValues* Clone() override;
 
-        bool LoadFromFile(const char* path, bool escapes = false) override;
-        bool LoadFromString(const char* text, bool escapes = false) override;
-        bool SaveToFile(const char* path, bool escapes = false) override;
-        size_t SaveToString(char* buffer, size_t maxlen, bool escapes = false) override;
+        bool LoadFromFile(const char* pszPath, bool bEscapes = false) override;
+        bool LoadFromString(const char* pszText, bool bEscapes = false) override;
+        bool SaveToFile(const char* pszPath, bool bEscapes = false) override;
+        size_t SaveToString(char* pszBuffer, size_t nMaxlen, bool bEscapes = false) override;
 
         void Release() override;
 
         // ---- core side ----
 
         /// A key directly under this one (no paths); nullptr when missing.
-        KeyValues* Child(const std::string& name) const;
-        KeyValues* AddChild(const std::string& name);
+        KeyValues* Child(const std::string& strName) const;
+        KeyValues* AddChild(const std::string& strName);
         bool IsSection() const { return m_type == SOURCE2MOD_KV_NONE; }
         KeyValues* Parent() const { return m_parent; }
         const std::vector<std::unique_ptr<KeyValues>>& Children() const { return m_children; }
         /// Removes a direct child; false when it is not one.
-        bool RemoveChild(KeyValues* child);
+        bool RemoveChild(KeyValues* pChild);
         /// The whole tree under this key as text.
-        std::string ToText(bool escapes) const;
+        std::string ToText(bool bEscapes) const;
         void CopyFrom(const KeyValues& other);
 
     private:
-        KeyValues* Next(bool sections, bool values) const;
-        KeyValues* First(bool sections, bool values) const;
-        void SetValue(ESource2ModKvType type);
-        void Write(std::string& out, int depth, bool escapes) const;
+        KeyValues* Next(bool bSections, bool bValues) const;
+        KeyValues* First(bool bSections, bool bValues) const;
+        void SetValue(ESource2ModKvType eType);
+        void Write(std::string& strOut, int nDepth, bool bEscapes) const;
 
         std::string m_name;
         ESource2ModKvType m_type = SOURCE2MOD_KV_NONE;
@@ -121,24 +121,24 @@ namespace files
     class FilesManager final : public ISource2ModFiles
     {
     public:
-        std::string ResolvePath(const char* path) override;
-        bool FileExists(const char* path) override;
-        bool DirExists(const char* path) override;
-        int64_t FileSize(const char* path) override;
-        int64_t FileTime(const char* path) override;
-        bool ReadFile(const char* path, std::string& contents) override;
-        bool WriteFile(const char* path, const void* data, size_t size, bool append = false) override;
-        bool DeleteFile(const char* path) override;
-        bool RenameFile(const char* from, const char* to) override;
-        bool CreateDirectory(const char* path) override;
-        bool RemoveDirectory(const char* path) override;
-        bool ListDirectory(const char* path, Source2ModDirCallback callback) override;
-        ISource2ModKeyValues* CreateKeyValues(const char* name) override;
-        ESource2ModKvError ParseKeyValues(const char* text, ISource2ModKvListener* listener,
-                                          int* line = nullptr, int* col = nullptr, bool escapes = true) override;
-        ESource2ModKvError ParseKeyValuesFile(const char* path, ISource2ModKvListener* listener,
-                                              int* line = nullptr, int* col = nullptr, bool escapes = true) override;
-        const char* KvErrorString(ESource2ModKvError error) override;
+        std::string ResolvePath(const char* pszPath) override;
+        bool FileExists(const char* pszPath) override;
+        bool DirExists(const char* pszPath) override;
+        int64_t FileSize(const char* pszPath) override;
+        int64_t FileTime(const char* pszPath) override;
+        bool ReadFile(const char* pszPath, std::string& strContents) override;
+        bool WriteFile(const char* pszPath, const void* pData, size_t nSize, bool bAppend = false) override;
+        bool DeleteFile(const char* pszPath) override;
+        bool RenameFile(const char* pszFrom, const char* pszTo) override;
+        bool CreateDirectory(const char* pszPath) override;
+        bool RemoveDirectory(const char* pszPath) override;
+        bool ListDirectory(const char* pszPath, Source2ModDirCallback callback) override;
+        ISource2ModKeyValues* CreateKeyValues(const char* pszName) override;
+        ESource2ModKvError ParseKeyValues(const char* pszText, ISource2ModKvListener* pListener,
+                                          int* pLine = nullptr, int* pCol = nullptr, bool bEscapes = true) override;
+        ESource2ModKvError ParseKeyValuesFile(const char* pszPath, ISource2ModKvListener* pListener,
+                                              int* pLine = nullptr, int* pCol = nullptr, bool bEscapes = true) override;
+        const char* KvErrorString(ESource2ModKvError eError) override;
     };
 
     extern FilesManager filesManager;

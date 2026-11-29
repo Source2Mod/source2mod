@@ -51,9 +51,9 @@ namespace sourcepawn
 {
     namespace
     {
-        ScriptPlugin* Caller(IPluginContext* ctx)
+        ScriptPlugin* Caller(IPluginContext* pCtx)
         {
-            return ScriptPlugin::FromContext(ctx);
+            return ScriptPlugin::FromContext(pCtx);
         }
 
         // ---- natives made by plugins ----------------------------------------------
@@ -91,7 +91,7 @@ namespace sourcepawn
         class DynamicNative final : public INativeCallback
         {
         public:
-            explicit DynamicNative(std::string name) : m_name(std::move(name)) {}
+            explicit DynamicNative(std::string strName) : m_name(std::move(strName)) {}
 
             void AddRef() override { ++m_refs; }
             void Release() override
@@ -100,21 +100,21 @@ namespace sourcepawn
                     delete this;
             }
 
-            cell_t Invoke(IPluginContext* ctx, const cell_t* params) override
+            cell_t Invoke(IPluginContext* pCtx, const cell_t* pParams) override
             {
                 if (!m_owner)
-                    return ctx->ThrowNativeError("Native \"%s\" is not available (its plugin unloaded)", m_name.c_str());
+                    return pCtx->ThrowNativeError("Native \"%s\" is not available (its plugin unloaded)", m_name.c_str());
 
                 if (m_hostFn)
-                    return m_hostFn(ctx, params);
+                    return m_hostFn(pCtx, pParams);
 
                 // NativeCall: any (Handle plugin, int numParams)
-                ScriptPlugin* caller = Caller(ctx);
+                ScriptPlugin* caller = Caller(pCtx);
                 sp::CallArgs args;
                 args.PushCell(caller ? caller->Handle() : 0);
-                args.PushCell(params[0]);
+                args.PushCell(pParams[0]);
 
-                g_nativeFrames.push_back({ ctx, params, m_scriptFn->GetParentRuntime()->GetDefaultContext() });
+                g_nativeFrames.push_back({ pCtx, pParams, m_scriptFn->GetParentRuntime()->GetDefaultContext() });
                 cell_t result = 0;
                 // No exception handler: an error in the native -- ThrowNativeError
                 // included -- unwinds into the script that called it, as in SourceMod.
@@ -128,43 +128,43 @@ namespace sourcepawn
 
             // From C++: the script's NativeCall with `plugin` INVALID_HANDLE;
             // an error in it stops there (reported on the console).
-            bool InvokeFromHost(const Source2ModScriptArg* hostArgs, int count, cell_t* result, std::string& error)
+            bool InvokeFromHost(const Source2ModScriptArg* pHostArgs, int nCount, cell_t* pResult, std::string& strError)
             {
                 if (!m_owner)
                 {
-                    error = "native \"" + m_name + "\" is not available (no plugin serves it)";
+                    strError = "native \"" + m_name + "\" is not available (no plugin serves it)";
                     return false;
                 }
                 if (!m_scriptFn)
                 {
-                    error = "native \"" + m_name + "\" belongs to a native plugin; call its code directly";
+                    strError = "native \"" + m_name + "\" belongs to a native plugin; call its code directly";
                     return false;
                 }
-                if (count < 0 || (count > 0 && !hostArgs) || static_cast<size_t>(count) >= SP_MAX_EXEC_PARAMS)
+                if (nCount < 0 || (nCount > 0 && !pHostArgs) || static_cast<size_t>(nCount) >= SP_MAX_EXEC_PARAMS)
                 {
-                    error = "bad argument list";
+                    strError = "bad argument list";
                     return false;
                 }
 
-                std::vector<cell_t> params(static_cast<size_t>(count) + 1);
-                params[0] = count;
-                for (int i = 0; i < count; i++)
-                    params[i + 1] = HostArgCell(hostArgs[i]);
+                std::vector<cell_t> params(static_cast<size_t>(nCount) + 1);
+                params[0] = nCount;
+                for (int i = 0; i < nCount; i++)
+                    params[i + 1] = HostArgCell(pHostArgs[i]);
 
                 sp::CallArgs args;
                 args.PushCell(0);
-                args.PushCell(count);
+                args.PushCell(nCount);
 
                 IPluginFunction* fn = m_scriptFn;
-                g_nativeFrames.push_back({ nullptr, params.data(), fn->GetParentRuntime()->GetDefaultContext(), hostArgs });
+                g_nativeFrames.push_back({ nullptr, params.data(), fn->GetParentRuntime()->GetDefaultContext(), pHostArgs });
                 cell_t res = 0;
                 const bool ok = sourcepawn::Invoke(fn, args, &res);
                 g_nativeFrames.pop_back();
 
-                if (result)
-                    *result = ok ? res : 0;
+                if (pResult)
+                    *pResult = ok ? res : 0;
                 if (!ok)
-                    error = "native \"" + m_name + "\" raised an error (see the server console)";
+                    strError = "native \"" + m_name + "\" raised an error (see the server console)";
                 return ok;
             }
 
@@ -173,18 +173,18 @@ namespace sourcepawn
             bool Alive() const { return m_owner != 0; }
             bool IsScript() const { return m_scriptFn != nullptr; }
 
-            void SetScript(PluginId owner, IPluginFunction* fn)
+            void SetScript(PluginId nOwner, IPluginFunction* pFn)
             {
-                m_owner = owner;
-                m_scriptFn = fn;
+                m_owner = nOwner;
+                m_scriptFn = pFn;
                 m_hostFn = nullptr;
             }
 
-            void SetHost(PluginId owner, SPVM_NATIVE_FUNC fn)
+            void SetHost(PluginId nOwner, SPVM_NATIVE_FUNC pfnFn)
             {
-                m_owner = owner;
+                m_owner = nOwner;
                 m_scriptFn = nullptr;
-                m_hostFn = fn;
+                m_hostFn = pfnFn;
             }
 
             void Kill()
@@ -240,82 +240,82 @@ namespace sourcepawn
             RetryWaiting();
         }
 
-        DynamicNative* NativeSlot(const std::string& name, PluginId owner, std::string& error)
+        DynamicNative* NativeSlot(const std::string& strName, PluginId nOwner, std::string& strError)
         {
-            auto it = g_dynamicNatives.find(name);
+            auto it = g_dynamicNatives.find(strName);
             if (it == g_dynamicNatives.end())
-                it = g_dynamicNatives.emplace(name, new DynamicNative(name)).first;
-            else if (it->second->Alive() && it->second->Owner() != owner)
+                it = g_dynamicNatives.emplace(strName, new DynamicNative(strName)).first;
+            else if (it->second->Alive() && it->second->Owner() != nOwner)
             {
-                error = "Native \"" + name + "\" was already registered by another plugin";
+                strError = "Native \"" + strName + "\" was already registered by another plugin";
                 return nullptr;
             }
             return it->second;
         }
 
-        bool AddHostNative(PluginId owner, const char* name, SPVM_NATIVE_FUNC fn)
+        bool AddHostNative(PluginId nOwner, const char* pszName, SPVM_NATIVE_FUNC pfnFn)
         {
             std::string error;
-            DynamicNative* native = NativeSlot(name, owner, error);
+            DynamicNative* native = NativeSlot(pszName, nOwner, error);
             if (!native)
             {
                 FP_ERROR("AddNatives: {}", error);
                 return false;
             }
-            native->SetHost(owner, fn);
+            native->SetHost(nOwner, pfnFn);
             return true;
         }
 
-        NativeFrame* CurrentNative(IPluginContext* ctx)
+        NativeFrame* CurrentNative(IPluginContext* pCtx)
         {
-            if (g_nativeFrames.empty() || g_nativeFrames.back().owner != ctx)
+            if (g_nativeFrames.empty() || g_nativeFrames.back().owner != pCtx)
             {
-                ctx->ThrowNativeError("Not called from inside a native function");
+                pCtx->ThrowNativeError("Not called from inside a native function");
                 return nullptr;
             }
             return &g_nativeFrames.back();
         }
 
-        NativeFrame* NativeParam(IPluginContext* ctx, cell_t param)
+        NativeFrame* NativeParam(IPluginContext* pCtx, cell_t nParam)
         {
-            NativeFrame* frame = CurrentNative(ctx);
+            NativeFrame* frame = CurrentNative(pCtx);
             if (!frame)
                 return nullptr;
-            if (param < 1 || param > frame->params[0])
+            if (nParam < 1 || nParam > frame->params[0])
             {
-                ctx->ThrowNativeError("Invalid parameter number: %d", param);
+                pCtx->ThrowNativeError("Invalid parameter number: %d", nParam);
                 return nullptr;
             }
             return frame;
         }
 
         // A C++ caller's argument `param` (checked by NativeParam).
-        const Source2ModScriptArg& HostArg(const NativeFrame* frame, cell_t param)
+        const Source2ModScriptArg& HostArg(const NativeFrame* pFrame, cell_t nParam)
         {
-            return frame->host[param - 1];
+            return pFrame->host[nParam - 1];
         }
 
-        cell_t WrongHostArg(IPluginContext* ctx, cell_t param, const char* wanted)
+        cell_t WrongHostArg(IPluginContext* pCtx, cell_t nParam, const char* pszWanted)
         {
-            return ctx->ThrowNativeError("Parameter %d from the C++ caller is not %s", param, wanted);
+            return pCtx->ThrowNativeError("Parameter %d from the C++ caller is not %s", nParam, pszWanted);
         }
 
         // Source2ModNatives.CreateNative(const char[] name, NativeCall func)
-        cell_t N_CreateNative(IPluginContext* ctx, const cell_t* params)
+        cell_t N_CreateNative(IPluginContext* pCtx, const cell_t* pParams)
         {
-            ScriptPlugin* plugin = Caller(ctx);
-            IPluginFunction* fn = ctx->GetFunctionById(params[2]);
+            ScriptPlugin* plugin = Caller(pCtx);
+            IPluginFunction* fn = pCtx->GetFunctionById(pParams[2]);
             if (!plugin || !fn)
-                return ctx->ThrowNativeError("Invalid function id (%X)", params[2]);
+                return pCtx->ThrowNativeError("Invalid function id (%X)", pParams[2]);
 
-            const char* name = LocalString(ctx, params[1]);
+            const char* name = LocalString(pCtx, pParams[1]);
             if (!*name)
-                return ctx->ThrowNativeError("Invalid native name");
+                return pCtx->ThrowNativeError("Invalid native name");
 
             std::string error;
             DynamicNative* native = NativeSlot(name, plugin->Id(), error);
             if (!native)
-                return ctx->ThrowNativeError("%s", error.c_str());
+                return pCtx->ThrowNativeError("%s", error.c_str());
 
             native->SetScript(plugin->Id(), fn);
             NativesAdded();
@@ -323,89 +323,89 @@ namespace sourcepawn
         }
 
         // Source2ModNatives.ThrowError(int error, const char[] fmt, any ...)
-        cell_t N_ThrowNativeError(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ThrowNativeError(IPluginContext* pCtx, const cell_t* pParams)
         {
-            if (!CurrentNative(ctx))
+            if (!CurrentNative(pCtx))
                 return 0;
             char msg[1024];
-            if (FormatParams(ctx, params, 2, msg, sizeof(msg)))
-                ctx->ReportError("%s", msg);
+            if (FormatParams(pCtx, pParams, 2, msg, sizeof(msg)))
+                pCtx->ReportError("%s", msg);
             return 0;
         }
 
         // Source2ModNatives.GetStringLength(int param, int &length)
-        cell_t N_GetNativeStringLength(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GetNativeStringLength(IPluginContext* pCtx, const cell_t* pParams)
         {
-            NativeFrame* frame = NativeParam(ctx, params[1]);
+            NativeFrame* frame = NativeParam(pCtx, pParams[1]);
             if (!frame)
                 return 0;
             const char* str = nullptr;
             if (frame->host)
             {
-                const Source2ModScriptArg& arg = HostArg(frame, params[1]);
+                const Source2ModScriptArg& arg = HostArg(frame, pParams[1]);
                 if (arg.type != Source2ModScriptArgType::String && arg.type != Source2ModScriptArgType::StringBuffer)
-                    return WrongHostArg(ctx, params[1], "a string");
+                    return WrongHostArg(pCtx, pParams[1], "a string");
                 str = arg.AsString();
             }
             else
             {
                 char* local = nullptr;
-                const int err = frame->caller->LocalToString(frame->params[params[1]], &local);
+                const int err = frame->caller->LocalToString(frame->params[pParams[1]], &local);
                 if (err != SP_ERROR_NONE)
                     return err;
                 str = local;
             }
             cell_t* out;
-            ctx->LocalToPhysAddr(params[2], &out);
+            pCtx->LocalToPhysAddr(pParams[2], &out);
             *out = static_cast<cell_t>(strlen(str));
             return SP_ERROR_NONE;
         }
 
         // Source2ModNatives.GetString(int param, char[] buffer, int maxlength, int &bytes=0)
-        cell_t N_GetNativeString(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GetNativeString(IPluginContext* pCtx, const cell_t* pParams)
         {
-            NativeFrame* frame = NativeParam(ctx, params[1]);
+            NativeFrame* frame = NativeParam(pCtx, pParams[1]);
             if (!frame)
                 return 0;
             const char* str = nullptr;
             if (frame->host)
             {
-                const Source2ModScriptArg& arg = HostArg(frame, params[1]);
+                const Source2ModScriptArg& arg = HostArg(frame, pParams[1]);
                 if (arg.type != Source2ModScriptArgType::String && arg.type != Source2ModScriptArgType::StringBuffer)
-                    return WrongHostArg(ctx, params[1], "a string");
+                    return WrongHostArg(pCtx, pParams[1], "a string");
                 str = arg.AsString();
             }
             else
             {
                 char* local = nullptr;
-                const int err = frame->caller->LocalToString(frame->params[params[1]], &local);
+                const int err = frame->caller->LocalToString(frame->params[pParams[1]], &local);
                 if (err != SP_ERROR_NONE)
                     return err;
                 str = local;
             }
             size_t written = 0;
-            ctx->StringToLocalUTF8(params[2], params[3], str, &written);
+            pCtx->StringToLocalUTF8(pParams[2], pParams[3], str, &written);
             cell_t* bytes;
-            if (params[0] >= 4 && ctx->LocalToPhysAddr(params[4], &bytes) == SP_ERROR_NONE)
+            if (pParams[0] >= 4 && pCtx->LocalToPhysAddr(pParams[4], &bytes) == SP_ERROR_NONE)
                 *bytes = static_cast<cell_t>(written);
             return SP_ERROR_NONE;
         }
 
         // Source2ModNatives.SetString(int param, const char[] source, int maxlength, bool utf8=true, int &bytes=0)
-        cell_t N_SetNativeString(IPluginContext* ctx, const cell_t* params)
+        cell_t N_SetNativeString(IPluginContext* pCtx, const cell_t* pParams)
         {
-            NativeFrame* frame = NativeParam(ctx, params[1]);
+            NativeFrame* frame = NativeParam(pCtx, pParams[1]);
             if (!frame)
                 return 0;
-            const char* source = LocalString(ctx, params[2]);
+            const char* source = LocalString(pCtx, pParams[2]);
             size_t written = 0;
             int err = SP_ERROR_NONE;
             if (frame->host)
             {
-                const Source2ModScriptArg& arg = HostArg(frame, params[1]);
+                const Source2ModScriptArg& arg = HostArg(frame, pParams[1]);
                 if (arg.type != Source2ModScriptArgType::StringBuffer || !arg.buffer || arg.size == 0)
-                    return WrongHostArg(ctx, params[1], "a string buffer");
-                const size_t room = std::min<size_t>(arg.size, params[3] > 0 ? static_cast<size_t>(params[3]) : 0);
+                    return WrongHostArg(pCtx, pParams[1], "a string buffer");
+                const size_t room = std::min<size_t>(arg.size, pParams[3] > 0 ? static_cast<size_t>(pParams[3]) : 0);
                 if (room > 0)
                 {
                     // UTF-8 safe like StringToLocalUTF8: no sequence cut in half.
@@ -416,148 +416,148 @@ namespace sourcepawn
                     arg.buffer[written] = '\0';
                 }
             }
-            else if (params[0] < 4 || params[4])
-                err = frame->caller->StringToLocalUTF8(frame->params[params[1]], params[3], source, &written);
+            else if (pParams[0] < 4 || pParams[4])
+                err = frame->caller->StringToLocalUTF8(frame->params[pParams[1]], pParams[3], source, &written);
             else
             {
-                err = frame->caller->StringToLocal(frame->params[params[1]], params[3], source);
-                written = std::min(strlen(source), params[3] > 0 ? static_cast<size_t>(params[3] - 1) : 0);
+                err = frame->caller->StringToLocal(frame->params[pParams[1]], pParams[3], source);
+                written = std::min(strlen(source), pParams[3] > 0 ? static_cast<size_t>(pParams[3] - 1) : 0);
             }
             if (err != SP_ERROR_NONE)
                 return err;
             cell_t* bytes;
-            if (params[0] >= 5 && ctx->LocalToPhysAddr(params[5], &bytes) == SP_ERROR_NONE)
+            if (pParams[0] >= 5 && pCtx->LocalToPhysAddr(pParams[5], &bytes) == SP_ERROR_NONE)
                 *bytes = static_cast<cell_t>(written);
             return SP_ERROR_NONE;
         }
 
-        cell_t N_GetNativeCell(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GetNativeCell(IPluginContext* pCtx, const cell_t* pParams)
         {
-            NativeFrame* frame = NativeParam(ctx, params[1]);
-            return frame ? frame->params[params[1]] : 0;
+            NativeFrame* frame = NativeParam(pCtx, pParams[1]);
+            return frame ? frame->params[pParams[1]] : 0;
         }
 
         // A Function is only an id; it means the same in the caller's plugin.
         // A C++ caller has no functions to pass: INVALID_FUNCTION.
-        cell_t N_GetNativeFunction(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GetNativeFunction(IPluginContext* pCtx, const cell_t* pParams)
         {
-            NativeFrame* frame = NativeParam(ctx, params[1]);
-            return frame && !frame->host ? frame->params[params[1]] : 0;
+            NativeFrame* frame = NativeParam(pCtx, pParams[1]);
+            return frame && !frame->host ? frame->params[pParams[1]] : 0;
         }
 
-        cell_t N_GetNativeCellRef(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GetNativeCellRef(IPluginContext* pCtx, const cell_t* pParams)
         {
-            NativeFrame* frame = NativeParam(ctx, params[1]);
+            NativeFrame* frame = NativeParam(pCtx, pParams[1]);
             if (!frame)
                 return 0;
             if (frame->host)
             {
-                const Source2ModScriptArg& arg = HostArg(frame, params[1]);
+                const Source2ModScriptArg& arg = HostArg(frame, pParams[1]);
                 if (arg.type == Source2ModScriptArgType::CellRef && arg.cellRef)
                     return *arg.cellRef;
                 if (arg.type == Source2ModScriptArgType::FloatRef && arg.floatRef)
                     return sp_ftoc(*arg.floatRef);
-                return WrongHostArg(ctx, params[1], "a reference");
+                return WrongHostArg(pCtx, pParams[1], "a reference");
             }
             cell_t* addr;
-            if (const int err = frame->caller->LocalToPhysAddr(frame->params[params[1]], &addr); err != SP_ERROR_NONE)
-                return ctx->ThrowNativeErrorEx(err, "Could not read argument");
+            if (const int err = frame->caller->LocalToPhysAddr(frame->params[pParams[1]], &addr); err != SP_ERROR_NONE)
+                return pCtx->ThrowNativeErrorEx(err, "Could not read argument");
             return *addr;
         }
 
-        cell_t N_SetNativeCellRef(IPluginContext* ctx, const cell_t* params)
+        cell_t N_SetNativeCellRef(IPluginContext* pCtx, const cell_t* pParams)
         {
-            NativeFrame* frame = NativeParam(ctx, params[1]);
+            NativeFrame* frame = NativeParam(pCtx, pParams[1]);
             if (!frame)
                 return 0;
             if (frame->host)
             {
-                const Source2ModScriptArg& arg = HostArg(frame, params[1]);
+                const Source2ModScriptArg& arg = HostArg(frame, pParams[1]);
                 if (arg.type == Source2ModScriptArgType::CellRef && arg.cellRef)
-                    *arg.cellRef = params[2];
+                    *arg.cellRef = pParams[2];
                 else if (arg.type == Source2ModScriptArgType::FloatRef && arg.floatRef)
-                    *arg.floatRef = sp_ctof(params[2]);
+                    *arg.floatRef = sp_ctof(pParams[2]);
                 else
-                    return WrongHostArg(ctx, params[1], "a reference");
+                    return WrongHostArg(pCtx, pParams[1], "a reference");
                 return 0;
             }
             cell_t* addr;
-            if (const int err = frame->caller->LocalToPhysAddr(frame->params[params[1]], &addr); err != SP_ERROR_NONE)
-                return ctx->ThrowNativeErrorEx(err, "Could not read argument");
-            *addr = params[2];
+            if (const int err = frame->caller->LocalToPhysAddr(frame->params[pParams[1]], &addr); err != SP_ERROR_NONE)
+                return pCtx->ThrowNativeErrorEx(err, "Could not read argument");
+            *addr = pParams[2];
             return 0;
         }
 
         // Source2ModNatives.GetArray(int param, any[] local, int size)
-        cell_t N_GetNativeArray(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GetNativeArray(IPluginContext* pCtx, const cell_t* pParams)
         {
-            NativeFrame* frame = NativeParam(ctx, params[1]);
+            NativeFrame* frame = NativeParam(pCtx, pParams[1]);
             if (!frame)
                 return 0;
             cell_t* src;
             cell_t* dest;
-            size_t count = static_cast<size_t>(std::max(params[3], 0));
+            size_t count = static_cast<size_t>(std::max(pParams[3], 0));
             if (frame->host)
             {
-                const Source2ModScriptArg& arg = HostArg(frame, params[1]);
+                const Source2ModScriptArg& arg = HostArg(frame, pParams[1]);
                 if (arg.type != Source2ModScriptArgType::Array || !arg.array)
-                    return WrongHostArg(ctx, params[1], "an array");
+                    return WrongHostArg(pCtx, pParams[1], "an array");
                 src = arg.array;
                 count = std::min<size_t>(count, arg.size);
             }
-            else if (int err = frame->caller->LocalToPhysAddr(frame->params[params[1]], &src); err != SP_ERROR_NONE)
+            else if (int err = frame->caller->LocalToPhysAddr(frame->params[pParams[1]], &src); err != SP_ERROR_NONE)
                 return err;
-            ctx->LocalToPhysAddr(params[2], &dest);
+            pCtx->LocalToPhysAddr(pParams[2], &dest);
             memcpy(dest, src, count * sizeof(cell_t));
             return SP_ERROR_NONE;
         }
 
         // Source2ModNatives.SetArray(int param, const any[] local, int size)
-        cell_t N_SetNativeArray(IPluginContext* ctx, const cell_t* params)
+        cell_t N_SetNativeArray(IPluginContext* pCtx, const cell_t* pParams)
         {
-            NativeFrame* frame = NativeParam(ctx, params[1]);
+            NativeFrame* frame = NativeParam(pCtx, pParams[1]);
             if (!frame)
                 return 0;
             cell_t* src;
             cell_t* dest;
-            size_t count = static_cast<size_t>(std::max(params[3], 0));
+            size_t count = static_cast<size_t>(std::max(pParams[3], 0));
             if (frame->host)
             {
                 // Only an array the C++ caller passed with copyback takes writes.
-                const Source2ModScriptArg& arg = HostArg(frame, params[1]);
+                const Source2ModScriptArg& arg = HostArg(frame, pParams[1]);
                 if (arg.type != Source2ModScriptArgType::Array || !arg.array || !arg.copyback)
-                    return WrongHostArg(ctx, params[1], "an array passed with copyback");
+                    return WrongHostArg(pCtx, pParams[1], "an array passed with copyback");
                 dest = arg.array;
                 count = std::min<size_t>(count, arg.size);
             }
-            else if (int err = frame->caller->LocalToPhysAddr(frame->params[params[1]], &dest); err != SP_ERROR_NONE)
+            else if (int err = frame->caller->LocalToPhysAddr(frame->params[pParams[1]], &dest); err != SP_ERROR_NONE)
                 return err;
-            ctx->LocalToPhysAddr(params[2], &src);
+            pCtx->LocalToPhysAddr(pParams[2], &src);
             memcpy(dest, src, count * sizeof(cell_t));
             return SP_ERROR_NONE;
         }
 
-        cell_t N_IsNativeParamNullVector(IPluginContext* ctx, const cell_t* params)
+        cell_t N_IsNativeParamNullVector(IPluginContext* pCtx, const cell_t* pParams)
         {
-            NativeFrame* frame = NativeParam(ctx, params[1]);
+            NativeFrame* frame = NativeParam(pCtx, pParams[1]);
             if (!frame)
                 return 0;
             if (frame->host)
-                return HostArg(frame, params[1]).type == Source2ModScriptArgType::NullVector;
+                return HostArg(frame, pParams[1]).type == Source2ModScriptArgType::NullVector;
             cell_t* addr = nullptr;
-            frame->caller->LocalToPhysAddr(frame->params[params[1]], &addr);
+            frame->caller->LocalToPhysAddr(frame->params[pParams[1]], &addr);
             return addr == frame->caller->GetNullRef(SP_NULL_VECTOR);
         }
 
-        cell_t N_IsNativeParamNullString(IPluginContext* ctx, const cell_t* params)
+        cell_t N_IsNativeParamNullString(IPluginContext* pCtx, const cell_t* pParams)
         {
-            NativeFrame* frame = NativeParam(ctx, params[1]);
+            NativeFrame* frame = NativeParam(pCtx, pParams[1]);
             if (!frame)
                 return 0;
             if (frame->host)
-                return HostArg(frame, params[1]).type == Source2ModScriptArgType::NullString;
+                return HostArg(frame, pParams[1]).type == Source2ModScriptArgType::NullString;
             char* str = nullptr;
-            frame->caller->LocalToStringNULL(frame->params[params[1]], &str);
+            frame->caller->LocalToStringNULL(frame->params[pParams[1]], &str);
             return str == nullptr;
         }
 
@@ -566,24 +566,24 @@ namespace sourcepawn
         // The format and its arguments are the caller's (fmt_param, with the
         // arguments right after it); the result goes to the caller's out_param
         // or, with out_param 0, to out_string here.
-        cell_t N_FormatNativeString(IPluginContext* ctx, const cell_t* params)
+        cell_t N_FormatNativeString(IPluginContext* pCtx, const cell_t* pParams)
         {
-            NativeFrame* frame = CurrentNative(ctx);
+            NativeFrame* frame = CurrentNative(pCtx);
             if (!frame)
                 return 0;
             if (frame->host)
-                return ctx->ThrowNativeError("Source2ModNatives.FormatString: the native was called from C++, there is no format to read");
+                return pCtx->ThrowNativeError("Source2ModNatives.FormatString: the native was called from C++, there is no format to read");
 
-            const cell_t outParam = params[1];
-            const cell_t fmtParam = params[2];
-            const cell_t varParam = params[3];
-            const cell_t outLen = params[4];
+            const cell_t outParam = pParams[1];
+            const cell_t fmtParam = pParams[2];
+            const cell_t varParam = pParams[3];
+            const cell_t outLen = pParams[4];
             if (fmtParam < 1 || fmtParam > frame->params[0])
-                return ctx->ThrowNativeError("Source2ModNatives.FormatString: a format from fmt_string is not supported, pass fmt_param");
+                return pCtx->ThrowNativeError("Source2ModNatives.FormatString: a format from fmt_string is not supported, pass fmt_param");
             if (varParam != 0 && varParam != fmtParam + 1)
-                return ctx->ThrowNativeError("Source2ModNatives.FormatString: the arguments must follow the format (vararg_param %d)", varParam);
+                return pCtx->ThrowNativeError("Source2ModNatives.FormatString: the arguments must follow the format (vararg_param %d)", varParam);
             if (outLen < 1)
-                return ctx->ThrowNativeError("Invalid output length: %d", outLen);
+                return pCtx->ThrowNativeError("Invalid output length: %d", outLen);
 
             std::string buf(static_cast<size_t>(outLen), '\0');
             size_t written = 0;
@@ -593,14 +593,14 @@ namespace sourcepawn
             if (outParam)
             {
                 if (outParam > frame->params[0])
-                    return ctx->ThrowNativeError("Invalid parameter number: %d", outParam);
+                    return pCtx->ThrowNativeError("Invalid parameter number: %d", outParam);
                 frame->caller->StringToLocalUTF8(frame->params[outParam], outLen, buf.c_str(), &written);
             }
-            else if (params[0] >= 6)
-                ctx->StringToLocalUTF8(params[6], outLen, buf.c_str(), &written);
+            else if (pParams[0] >= 6)
+                pCtx->StringToLocalUTF8(pParams[6], outLen, buf.c_str(), &written);
 
             cell_t* out;
-            if (params[0] >= 5 && ctx->LocalToPhysAddr(params[5], &out) == SP_ERROR_NONE)
+            if (pParams[0] >= 5 && pCtx->LocalToPhysAddr(pParams[5], &out) == SP_ERROR_NONE)
                 *out = static_cast<cell_t>(written);
             return SP_ERROR_NONE;
         }
@@ -619,43 +619,43 @@ namespace sourcepawn
         // C++ plugins' AddLibraryListener().
         hookid::HookList<Source2ModLibraryHandler> g_libraryListeners;
 
-        void Announce(const std::string& name, bool added)
+        void Announce(const std::string& strName, bool bAdded)
         {
             for (ScriptPlugin* script : ScriptPlugin::Running())
-                script->CallForwardString(added ? "OnLibraryAdded" : "OnLibraryRemoved", name.c_str());
+                script->CallForwardString(bAdded ? "OnLibraryAdded" : "OnLibraryRemoved", strName.c_str());
             for (const Source2ModLibraryHandler& handler : g_libraryListeners.Snapshot())
-                handler(name.c_str(), added);
+                handler(strName.c_str(), bAdded);
         }
 
         // A library's first owner announces it.
-        bool AddLibrary(PluginId owner, const std::string& name, bool announceNow)
+        bool AddLibrary(PluginId nOwner, const std::string& strName, bool bAnnounceNow)
         {
-            Library& lib = g_libraries[name];
-            if (std::find(lib.owners.begin(), lib.owners.end(), owner) != lib.owners.end())
+            Library& lib = g_libraries[strName];
+            if (std::find(lib.owners.begin(), lib.owners.end(), nOwner) != lib.owners.end())
                 return true;
-            lib.owners.push_back(owner);
+            lib.owners.push_back(nOwner);
             if (lib.owners.size() > 1)
                 return true;
 
-            if (announceNow)
-                Announce(name, true);
+            if (bAnnounceNow)
+                Announce(strName, true);
             else
-                g_unannounced[owner].push_back(name);
+                g_unannounced[nOwner].push_back(strName);
             return true;
         }
 
-        cell_t N_RegPluginLibrary(IPluginContext* ctx, const cell_t* params)
+        cell_t N_RegPluginLibrary(IPluginContext* pCtx, const cell_t* pParams)
         {
-            ScriptPlugin* plugin = Caller(ctx);
+            ScriptPlugin* plugin = Caller(pCtx);
             if (!plugin)
                 return 0;
-            AddLibrary(plugin->Id(), LocalString(ctx, params[1]), plugin->IsRunning());
+            AddLibrary(plugin->Id(), LocalString(pCtx, pParams[1]), plugin->IsRunning());
             return 0;
         }
 
-        cell_t N_LibraryExists(IPluginContext* ctx, const cell_t* params)
+        cell_t N_LibraryExists(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return pluginsys::LibraryAvailable(LocalString(ctx, params[1]));
+            return pluginsys::LibraryAvailable(LocalString(pCtx, pParams[1]));
         }
 
         // ---- forwards ---------------------------------------------------------
@@ -665,13 +665,13 @@ namespace sourcepawn
         // from a real argument by its address (IsNullString), so the argument
         // is that function's own pubvar, passed as its address. 0 for a script
         // without it.
-        cell_t NullArgAddress(IPluginFunction* fn, const char* pubvar)
+        cell_t NullArgAddress(IPluginFunction* pFn, const char* pszPubvar)
         {
-            IPluginRuntime* runtime = fn ? fn->GetParentRuntime() : nullptr;
+            IPluginRuntime* runtime = pFn ? pFn->GetParentRuntime() : nullptr;
             uint32_t index = 0;
             cell_t local = 0;
             cell_t* phys = nullptr;
-            if (!runtime || runtime->FindPubvarByName(pubvar, &index) != SP_ERROR_NONE
+            if (!runtime || runtime->FindPubvarByName(pszPubvar, &index) != SP_ERROR_NONE
                 || runtime->GetPubvarAddrs(index, &local, &phys) != SP_ERROR_NONE)
                 return 0;
             return local;
@@ -684,10 +684,10 @@ namespace sourcepawn
         // string parameter as an array reference, not an address: a slice
         // over its NULL_STRING, which IsNullString then recognises. A
         // SourcePawn 1 function takes the address itself.
-        cell_t NullStringArg(IPluginFunction* fn, NullSlices& keep)
+        cell_t NullStringArg(IPluginFunction* pFn, NullSlices& keep)
         {
-            const cell_t local = NullArgAddress(fn, "NULL_STRING");
-            auto* runtime = fn ? static_cast<sp::BaseRuntime*>(fn->GetParentRuntime()) : nullptr;
+            const cell_t local = NullArgAddress(pFn, "NULL_STRING");
+            auto* runtime = pFn ? static_cast<sp::BaseRuntime*>(pFn->GetParentRuntime()) : nullptr;
             sp::v2::Runtime* v2 = runtime ? runtime->AsV2() : nullptr;
             if (!v2 || !local)
                 return local;
@@ -759,22 +759,22 @@ namespace sourcepawn
         // A forward's result over its functions, by ExecType.
         struct ResultCombiner
         {
-            explicit ResultCombiner(cell_t type)
-                : execType(type), result(type == ET_LowEvent ? kActionSupersede : kActionIgnore)
+            explicit ResultCombiner(cell_t nType)
+                : execType(nType), result(nType == ET_LowEvent ? kActionSupersede : kActionIgnore)
             {
             }
 
             // false: ET_Hook got Action_Supersede, the rest are not called.
-            bool Add(cell_t res)
+            bool Add(cell_t nRes)
             {
                 if (execType == ET_Single || !any)
-                    result = (execType == ET_Ignore) ? 0 : res;
+                    result = (execType == ET_Ignore) ? 0 : nRes;
                 else if (execType == ET_Event || execType == ET_Hook)
-                    result = std::max(result, res);
+                    result = std::max(result, nRes);
                 else if (execType == ET_LowEvent)
-                    result = std::min(result, res);
+                    result = std::min(result, nRes);
                 any = true;
-                return !(execType == ET_Hook && res >= kActionSupersede);
+                return !(execType == ET_Hook && nRes >= kActionSupersede);
             }
 
             cell_t Result() const { return execType == ET_Ignore ? 0 : result; }
@@ -788,107 +788,107 @@ namespace sourcepawn
         std::map<std::string, hookid::HookList<Source2ModScriptForwardHandler>> g_forwardHooks;
 
         // Runs the C++ hooks of a global forward; false when one stopped it.
-        bool RunForwardHooks(const std::string& name, Source2ModScriptArg* args, int count, ResultCombiner& combiner)
+        bool RunForwardHooks(const std::string& strName, Source2ModScriptArg* pArgs, int nCount, ResultCombiner& combiner)
         {
-            auto it = g_forwardHooks.find(name);
+            auto it = g_forwardHooks.find(strName);
             if (it == g_forwardHooks.end())
                 return true;
             for (const Source2ModScriptForwardHandler& handler : it->second.Snapshot())
             {
-                if (!combiner.Add(handler(name.c_str(), args, count)))
+                if (!combiner.Add(handler(strName.c_str(), pArgs, nCount)))
                     return false;
             }
             return true;
         }
 
-        size_t ForwardHookCount(const std::string& name)
+        size_t ForwardHookCount(const std::string& strName)
         {
-            auto it = g_forwardHooks.find(name);
+            auto it = g_forwardHooks.find(strName);
             return it == g_forwardHooks.end() ? 0 : it->second.size();
         }
 
         // The ExecType of a script's GlobalForward by this name; ET_Event without one.
-        cell_t GlobalExecType(const std::string& name)
+        cell_t GlobalExecType(const std::string& strName)
         {
             for (const Forward* fwd : g_forwardObjects)
-                if (fwd->Global() && fwd->name == name)
+                if (fwd->Global() && fwd->name == strName)
                     return fwd->execType;
             return ET_Event;
         }
 
-        Forward* ForwardOf(IPluginContext* ctx, cell_t handle)
+        Forward* ForwardOf(IPluginContext* pCtx, cell_t nHandle)
         {
-            return static_cast<Forward*>(ReadHandle(ctx, handle, Types().forward));
+            return static_cast<Forward*>(ReadHandle(pCtx, nHandle, Types().forward));
         }
 
-        Forward* PrivateForwardOf(IPluginContext* ctx, cell_t handle)
+        Forward* PrivateForwardOf(IPluginContext* pCtx, cell_t nHandle)
         {
-            Forward* fwd = ForwardOf(ctx, handle);
+            Forward* fwd = ForwardOf(pCtx, nHandle);
             if (fwd && fwd->Global())
             {
-                ctx->ThrowNativeError("Handle %x is a global forward; functions are added to private forwards only", handle);
+                pCtx->ThrowNativeError("Handle %x is a global forward; functions are added to private forwards only", nHandle);
                 return nullptr;
             }
             return fwd;
         }
 
         // The `ParamType ...` of a forward's constructor: by reference, from `first` on.
-        cell_t MakeForward(IPluginContext* ctx, const cell_t* params, std::string name, cell_t execType, int first)
+        cell_t MakeForward(IPluginContext* pCtx, const cell_t* pParams, std::string strName, cell_t nExecType, int nFirst)
         {
-            if (static_cast<size_t>(std::max(params[0] - first + 1, 0)) > kMaxCallParams)
-                return ctx->ThrowNativeError("Too many parameters for a forward (max %d)", static_cast<int>(kMaxCallParams));
+            if (static_cast<size_t>(std::max(pParams[0] - nFirst + 1, 0)) > kMaxCallParams)
+                return pCtx->ThrowNativeError("Too many parameters for a forward (max %d)", static_cast<int>(kMaxCallParams));
 
             auto* fwd = new Forward();
-            fwd->name = std::move(name);
-            fwd->execType = execType;
-            for (int i = first; i <= params[0]; i++)
+            fwd->name = std::move(strName);
+            fwd->execType = nExecType;
+            for (int i = nFirst; i <= pParams[0]; i++)
             {
                 cell_t* type;
-                ctx->LocalToPhysAddr(params[i], &type);
+                pCtx->LocalToPhysAddr(pParams[i], &type);
                 fwd->paramTypes.push_back(*type);
             }
 
-            ScriptPlugin* plugin = Caller(ctx);
+            ScriptPlugin* plugin = Caller(pCtx);
             const cell_t handle = Handles().Create(Types().forward, fwd, plugin ? plugin->Id() : 0);
             if (!handle)
             {
                 delete fwd;
-                return ctx->ThrowNativeError("Handle limit reached");
+                return pCtx->ThrowNativeError("Handle limit reached");
             }
             return handle;
         }
 
         // GlobalForward(const char[] name, ExecType type, ParamType ...)
-        cell_t N_CreateGlobalForward(IPluginContext* ctx, const cell_t* params)
+        cell_t N_CreateGlobalForward(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const char* name = LocalString(ctx, params[1]);
+            const char* name = LocalString(pCtx, pParams[1]);
             if (!*name)
-                return ctx->ThrowNativeError("A global forward needs a name");
-            return MakeForward(ctx, params, name, params[2], 3);
+                return pCtx->ThrowNativeError("A global forward needs a name");
+            return MakeForward(pCtx, pParams, name, pParams[2], 3);
         }
 
         // PrivateForward(ExecType type, ParamType ...)
-        cell_t N_CreateForward(IPluginContext* ctx, const cell_t* params)
+        cell_t N_CreateForward(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return MakeForward(ctx, params, "", params[1], 2);
+            return MakeForward(pCtx, pParams, "", pParams[1], 2);
         }
 
-        cell_t N_GetForwardFunctionCount(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GetForwardFunctionCount(IPluginContext* pCtx, const cell_t* pParams)
         {
-            Forward* fwd = ForwardOf(ctx, params[1]);
+            Forward* fwd = ForwardOf(pCtx, pParams[1]);
             return fwd ? static_cast<cell_t>(fwd->Targets().size()) : 0;
         }
 
         // PrivateForward.AddFunction(Handle plugin, Function func)
-        cell_t N_AddToForward(IPluginContext* ctx, const cell_t* params)
+        cell_t N_AddToForward(IPluginContext* pCtx, const cell_t* pParams)
         {
-            Forward* fwd = PrivateForwardOf(ctx, params[1]);
-            ScriptPlugin* plugin = fwd ? ScriptPlugin::FromHandle(ctx, params[2]) : nullptr;
+            Forward* fwd = PrivateForwardOf(pCtx, pParams[1]);
+            ScriptPlugin* plugin = fwd ? ScriptPlugin::FromHandle(pCtx, pParams[2]) : nullptr;
             if (!plugin)
                 return 0;
-            IPluginFunction* fn = plugin->Runtime()->GetFunctionById(static_cast<funcid_t>(params[3]));
+            IPluginFunction* fn = plugin->Runtime()->GetFunctionById(static_cast<funcid_t>(pParams[3]));
             if (!fn)
-                return ctx->ThrowNativeError("Invalid function id (%X)", params[3]);
+                return pCtx->ThrowNativeError("Invalid function id (%X)", pParams[3]);
 
             for (const Forward::Fn& f : fwd->functions)
                 if (f.fn == fn)
@@ -898,21 +898,21 @@ namespace sourcepawn
         }
 
         // PrivateForward.RemoveFunction(Handle plugin, Function func)
-        cell_t N_RemoveFromForward(IPluginContext* ctx, const cell_t* params)
+        cell_t N_RemoveFromForward(IPluginContext* pCtx, const cell_t* pParams)
         {
-            Forward* fwd = PrivateForwardOf(ctx, params[1]);
-            ScriptPlugin* plugin = fwd ? ScriptPlugin::FromHandle(ctx, params[2]) : nullptr;
+            Forward* fwd = PrivateForwardOf(pCtx, pParams[1]);
+            ScriptPlugin* plugin = fwd ? ScriptPlugin::FromHandle(pCtx, pParams[2]) : nullptr;
             if (!plugin)
                 return 0;
-            IPluginFunction* fn = plugin->Runtime()->GetFunctionById(static_cast<funcid_t>(params[3]));
+            IPluginFunction* fn = plugin->Runtime()->GetFunctionById(static_cast<funcid_t>(pParams[3]));
             return std::erase_if(fwd->functions, [fn](const Forward::Fn& f) { return f.fn == fn; }) > 0;
         }
 
         // PrivateForward.RemoveAllFunctions(Handle plugin)
-        cell_t N_RemoveAllFromForward(IPluginContext* ctx, const cell_t* params)
+        cell_t N_RemoveAllFromForward(IPluginContext* pCtx, const cell_t* pParams)
         {
-            Forward* fwd = PrivateForwardOf(ctx, params[1]);
-            ScriptPlugin* plugin = fwd ? ScriptPlugin::FromHandle(ctx, params[2]) : nullptr;
+            Forward* fwd = PrivateForwardOf(pCtx, pParams[1]);
+            ScriptPlugin* plugin = fwd ? ScriptPlugin::FromHandle(pCtx, pParams[2]) : nullptr;
             if (!plugin)
                 return 0;
             const PluginId id = plugin->Id();
@@ -920,12 +920,12 @@ namespace sourcepawn
         }
 
         // Source2ModCall.GetFunctionByName(Handle plugin, const char[] name)
-        cell_t N_GetFunctionByName(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GetFunctionByName(IPluginContext* pCtx, const cell_t* pParams)
         {
-            ScriptPlugin* plugin = ScriptPlugin::FromHandle(ctx, params[1]);
+            ScriptPlugin* plugin = ScriptPlugin::FromHandle(pCtx, pParams[1]);
             if (!plugin)
                 return kInvalidFunction;
-            IPluginFunction* fn = plugin->Runtime()->GetFunctionByName(LocalString(ctx, params[2]));
+            IPluginFunction* fn = plugin->Runtime()->GetFunctionByName(LocalString(pCtx, pParams[2]));
             return fn ? static_cast<cell_t>(fn->GetFunctionID()) : kInvalidFunction;
         }
 
@@ -955,118 +955,118 @@ namespace sourcepawn
         };
         CallState g_call;
 
-        bool CheckCanStart(IPluginContext* ctx)
+        bool CheckCanStart(IPluginContext* pCtx)
         {
             if (g_call.active)
             {
-                ctx->ThrowNativeError("Cannot call another function or forward while a call is in progress");
+                pCtx->ThrowNativeError("Cannot call another function or forward while a call is in progress");
                 return false;
             }
             return true;
         }
 
-        CallParam* NewParam(IPluginContext* ctx)
+        CallParam* NewParam(IPluginContext* pCtx)
         {
             if (!g_call.active)
             {
-                ctx->ThrowNativeError("Cannot push parameters when there is no call in progress");
+                pCtx->ThrowNativeError("Cannot push parameters when there is no call in progress");
                 return nullptr;
             }
             if (g_call.params.size() >= kMaxCallParams)
             {
-                ctx->ThrowNativeError("Cannot push more than %d parameters", static_cast<int>(kMaxCallParams));
+                pCtx->ThrowNativeError("Cannot push more than %d parameters", static_cast<int>(kMaxCallParams));
                 return nullptr;
             }
             return &g_call.params.emplace_back();
         }
 
-        cell_t N_Call_StartForward(IPluginContext* ctx, const cell_t* params)
+        cell_t N_Call_StartForward(IPluginContext* pCtx, const cell_t* pParams)
         {
-            if (!CheckCanStart(ctx))
+            if (!CheckCanStart(pCtx))
                 return 0;
-            Forward* fwd = ForwardOf(ctx, params[1]);
+            Forward* fwd = ForwardOf(pCtx, pParams[1]);
             if (!fwd)
                 return 0;
             g_call = CallState{};
             g_call.active = true;
-            g_call.ctx = ctx;
+            g_call.ctx = pCtx;
             g_call.fwd = fwd;
-            g_call.fwdHandle = params[1];
+            g_call.fwdHandle = pParams[1];
             return 0;
         }
 
         // Source2ModCall.StartFunction(Handle plugin, Function func)
-        cell_t N_Call_StartFunction(IPluginContext* ctx, const cell_t* params)
+        cell_t N_Call_StartFunction(IPluginContext* pCtx, const cell_t* pParams)
         {
-            if (!CheckCanStart(ctx))
+            if (!CheckCanStart(pCtx))
                 return 0;
-            ScriptPlugin* plugin = ScriptPlugin::FromHandle(ctx, params[1]);
+            ScriptPlugin* plugin = ScriptPlugin::FromHandle(pCtx, pParams[1]);
             if (!plugin)
                 return 0;
-            IPluginFunction* fn = plugin->Runtime()->GetFunctionById(static_cast<funcid_t>(params[2]));
+            IPluginFunction* fn = plugin->Runtime()->GetFunctionById(static_cast<funcid_t>(pParams[2]));
             if (!fn)
-                return ctx->ThrowNativeError("Invalid function id (%X)", params[2]);
+                return pCtx->ThrowNativeError("Invalid function id (%X)", pParams[2]);
             g_call = CallState{};
             g_call.active = true;
-            g_call.ctx = ctx;
+            g_call.ctx = pCtx;
             g_call.fn = fn;
             return 0;
         }
 
-        cell_t N_Call_PushCell(IPluginContext* ctx, const cell_t* params)
+        cell_t N_Call_PushCell(IPluginContext* pCtx, const cell_t* pParams)
         {
-            if (CallParam* p = NewParam(ctx))
-                p->value = params[1];
+            if (CallParam* p = NewParam(pCtx))
+                p->value = pParams[1];
             return 0;
         }
 
-        cell_t N_Call_PushCellRef(IPluginContext* ctx, const cell_t* params)
+        cell_t N_Call_PushCellRef(IPluginContext* pCtx, const cell_t* pParams)
         {
-            CallParam* p = NewParam(ctx);
+            CallParam* p = NewParam(pCtx);
             if (!p)
                 return 0;
             cell_t* addr;
-            ctx->LocalToPhysAddr(params[1], &addr);
+            pCtx->LocalToPhysAddr(pParams[1], &addr);
             p->kind = CallParam::Ref;
             p->cells.assign(1, *addr);
-            p->callerAddr = params[1];
+            p->callerAddr = pParams[1];
             p->copyback = true;
             return 0;
         }
 
         // Source2ModCall.PushArray(const any[] value, int size) / Source2ModCall.PushArrayEx(any[] value, int size, int cpflags)
-        cell_t PushArray(IPluginContext* ctx, const cell_t* params, bool copyback)
+        cell_t PushArray(IPluginContext* pCtx, const cell_t* pParams, bool bCopyback)
         {
-            CallParam* p = NewParam(ctx);
+            CallParam* p = NewParam(pCtx);
             if (!p)
                 return 0;
-            if (params[2] < 0)
-                return ctx->ThrowNativeError("Invalid array size: %d", params[2]);
+            if (pParams[2] < 0)
+                return pCtx->ThrowNativeError("Invalid array size: %d", pParams[2]);
             cell_t* addr;
-            ctx->LocalToPhysAddr(params[1], &addr);
+            pCtx->LocalToPhysAddr(pParams[1], &addr);
             p->kind = CallParam::Array;
-            p->cells.assign(addr, addr + params[2]);
-            p->callerAddr = params[1];
-            p->copyback = copyback;
+            p->cells.assign(addr, addr + pParams[2]);
+            p->callerAddr = pParams[1];
+            p->copyback = bCopyback;
             return 0;
         }
 
-        cell_t N_Call_PushArray(IPluginContext* ctx, const cell_t* params) { return PushArray(ctx, params, false); }
-        cell_t N_Call_PushArrayEx(IPluginContext* ctx, const cell_t* params) { return PushArray(ctx, params, (params[3] & SM_PARAM_COPYBACK) != 0); }
+        cell_t N_Call_PushArray(IPluginContext* pCtx, const cell_t* pParams) { return PushArray(pCtx, pParams, false); }
+        cell_t N_Call_PushArrayEx(IPluginContext* pCtx, const cell_t* pParams) { return PushArray(pCtx, pParams, (pParams[3] & SM_PARAM_COPYBACK) != 0); }
 
-        cell_t N_Call_PushNullVector(IPluginContext* ctx, const cell_t*)
+        cell_t N_Call_PushNullVector(IPluginContext* pCtx, const cell_t*)
         {
-            if (CallParam* p = NewParam(ctx))
+            if (CallParam* p = NewParam(pCtx))
                 p->kind = CallParam::NullVector;
             return 0;
         }
 
-        cell_t N_Call_PushString(IPluginContext* ctx, const cell_t* params)
+        cell_t N_Call_PushString(IPluginContext* pCtx, const cell_t* pParams)
         {
-            CallParam* p = NewParam(ctx);
+            CallParam* p = NewParam(pCtx);
             if (!p)
                 return 0;
-            const char* str = LocalString(ctx, params[1]);
+            const char* str = LocalString(pCtx, pParams[1]);
             p->kind = CallParam::String;
             p->chars.assign(str, str + strlen(str) + 1);
             p->stringFlags = SM_PARAM_STRING_COPY | SM_PARAM_STRING_UTF8;
@@ -1075,45 +1075,45 @@ namespace sourcepawn
 
         // Source2ModCall.PushStringEx(char[] value, int length, int szflags, int cpflags). The
         // script's SM_PARAM_STRING_* are the C++ ones shifted down a bit.
-        cell_t N_Call_PushStringEx(IPluginContext* ctx, const cell_t* params)
+        cell_t N_Call_PushStringEx(IPluginContext* pCtx, const cell_t* pParams)
         {
-            CallParam* p = NewParam(ctx);
+            CallParam* p = NewParam(pCtx);
             if (!p)
                 return 0;
-            if (params[2] < 1)
-                return ctx->ThrowNativeError("Invalid string length: %d", params[2]);
+            if (pParams[2] < 1)
+                return pCtx->ThrowNativeError("Invalid string length: %d", pParams[2]);
             char* str;
-            ctx->LocalToString(params[1], &str);
+            pCtx->LocalToString(pParams[1], &str);
             p->kind = CallParam::String;
-            p->chars.assign(static_cast<size_t>(params[2]), '\0');
+            p->chars.assign(static_cast<size_t>(pParams[2]), '\0');
             memcpy(p->chars.data(), str, std::min(strlen(str) + 1, p->chars.size()));
             p->chars.back() = '\0';
-            p->stringFlags = params[3] << 1;
-            p->callerAddr = params[1];
-            p->copyback = (params[4] & SM_PARAM_COPYBACK) != 0;
+            p->stringFlags = pParams[3] << 1;
+            p->callerAddr = pParams[1];
+            p->copyback = (pParams[4] & SM_PARAM_COPYBACK) != 0;
             return 0;
         }
 
-        cell_t N_Call_PushNullString(IPluginContext* ctx, const cell_t*)
+        cell_t N_Call_PushNullString(IPluginContext* pCtx, const cell_t*)
         {
-            if (CallParam* p = NewParam(ctx))
+            if (CallParam* p = NewParam(pCtx))
                 p->kind = CallParam::NullString;
             return 0;
         }
 
-        cell_t N_Call_Cancel(IPluginContext* ctx, const cell_t*)
+        cell_t N_Call_Cancel(IPluginContext* pCtx, const cell_t*)
         {
             if (!g_call.active)
-                return ctx->ThrowNativeError("No call is in progress");
+                return pCtx->ThrowNativeError("No call is in progress");
             g_call = CallState{};
             return 0;
         }
 
         // Source2ModCall.Finish(any &result=0): the error code, SP_ERROR_NONE when every call went through.
-        cell_t N_Call_Finish(IPluginContext* ctx, const cell_t* params)
+        cell_t N_Call_Finish(IPluginContext* pCtx, const cell_t* pParams)
         {
             if (!g_call.active)
-                return ctx->ThrowNativeError("No call is in progress");
+                return pCtx->ThrowNativeError("No call is in progress");
 
             // Taken out first: a function in the forward may start a call of its own.
             CallState call = std::move(g_call);
@@ -1125,7 +1125,7 @@ namespace sourcepawn
             {
                 // The forward may have been closed by now.
                 if (!Handles().Read(call.fwdHandle, Types().forward))
-                    return ctx->ThrowNativeError("Invalid Handle %x (error %d)", call.fwdHandle, static_cast<int>(HandleError::Freed));
+                    return pCtx->ThrowNativeError("Invalid Handle %x (error %d)", call.fwdHandle, static_cast<int>(HandleError::Freed));
                 targets = call.fwd->Targets();
                 execType = call.fwd->execType;
             }
@@ -1219,19 +1219,19 @@ namespace sourcepawn
                 if (p.kind == CallParam::String)
                 {
                     char* dest;
-                    if (ctx->LocalToString(p.callerAddr, &dest) == SP_ERROR_NONE)
+                    if (pCtx->LocalToString(p.callerAddr, &dest) == SP_ERROR_NONE)
                         memcpy(dest, p.chars.data(), p.chars.size());
                 }
                 else
                 {
                     cell_t* dest;
-                    if (ctx->LocalToPhysAddr(p.callerAddr, &dest) == SP_ERROR_NONE)
+                    if (pCtx->LocalToPhysAddr(p.callerAddr, &dest) == SP_ERROR_NONE)
                         memcpy(dest, p.cells.data(), p.cells.size() * sizeof(cell_t));
                 }
             }
 
             cell_t* out;
-            if (params[0] >= 1 && ctx->LocalToPhysAddr(params[1], &out) == SP_ERROR_NONE)
+            if (pParams[0] >= 1 && pCtx->LocalToPhysAddr(pParams[1], &out) == SP_ERROR_NONE)
                 *out = result;
             return error;
         }
@@ -1287,7 +1287,7 @@ namespace sourcepawn
         class ScriptNativeRef final : public ISource2ModScriptNative
         {
         public:
-            explicit ScriptNativeRef(std::string name) : m_name(std::move(name)) {}
+            explicit ScriptNativeRef(std::string strName) : m_name(std::move(strName)) {}
 
             const char* GetName() const override { return m_name.c_str(); }
 
@@ -1303,23 +1303,23 @@ namespace sourcepawn
                 return native ? native->Owner() : 0;
             }
 
-            bool Invoke(const Source2ModScriptArg* args, int count, cell_t* result) override
+            bool Invoke(const Source2ModScriptArg* pArgs, int nCount, cell_t* pResult) override
             {
                 m_error.clear();
-                if (result)
-                    *result = 0;
+                if (pResult)
+                    *pResult = 0;
                 DynamicNative* native = Slot();
                 if (!native)
                 {
                     m_error = "native \"" + m_name + "\" was never registered";
                     return false;
                 }
-                return native->InvokeFromHost(args, count, result, m_error);
+                return native->InvokeFromHost(pArgs, nCount, pResult, m_error);
             }
 
             const char* GetLastError() const override { return m_error.c_str(); }
 
-            CEntityInstance* EntityFromCell(cell_t value) const override { return sourcepawn::EntityFromCell(value); }
+            CEntityInstance* EntityFromCell(cell_t nValue) const override { return sourcepawn::EntityFromCell(nValue); }
 
         private:
             DynamicNative* Slot() const
@@ -1336,7 +1336,7 @@ namespace sourcepawn
         class ScriptForwardRef final : public ISource2ModScriptForward
         {
         public:
-            explicit ScriptForwardRef(std::string name) : m_name(std::move(name)) {}
+            explicit ScriptForwardRef(std::string strName) : m_name(std::move(strName)) {}
 
             const char* GetName() const override { return m_name.c_str(); }
 
@@ -1351,12 +1351,12 @@ namespace sourcepawn
                 return static_cast<int>(count);
             }
 
-            bool Invoke(const Source2ModScriptArg* args, int count, cell_t* result) override
+            bool Invoke(const Source2ModScriptArg* pArgs, int nCount, cell_t* pResult) override
             {
                 m_error.clear();
-                if (result)
-                    *result = 0;
-                if (count < 0 || (count > 0 && !args) || static_cast<size_t>(count) > kMaxCallParams)
+                if (pResult)
+                    *pResult = 0;
+                if (nCount < 0 || (nCount > 0 && !pArgs) || static_cast<size_t>(nCount) > kMaxCallParams)
                 {
                     m_error = "bad argument list";
                     return false;
@@ -1364,7 +1364,7 @@ namespace sourcepawn
 
                 // The hooks get a copy that points at the same buffers, with
                 // entities as the script cells a script firing it would pass.
-                std::vector<Source2ModScriptArg> hostArgs(args, args + count);
+                std::vector<Source2ModScriptArg> hostArgs(pArgs, pArgs + nCount);
                 sp::CallArgs callArgs;
                 // Argument index -> pubvar, for the null arguments (NullArgAddress).
                 std::vector<std::pair<uint32_t, const char*>> nulls;
@@ -1436,10 +1436,10 @@ namespace sourcepawn
                         break;
                 }
                 if (go)
-                    RunForwardHooks(m_name, hostArgs.data(), count, combiner);
+                    RunForwardHooks(m_name, hostArgs.data(), nCount, combiner);
 
-                if (result)
-                    *result = combiner.Result();
+                if (pResult)
+                    *pResult = combiner.Result();
                 if (failed)
                     m_error = "a script function of forward \"" + m_name + "\" raised an error (see the server console)";
                 return !failed;
@@ -1447,7 +1447,7 @@ namespace sourcepawn
 
             const char* GetLastError() const override { return m_error.c_str(); }
 
-            CEntityInstance* EntityFromCell(cell_t value) const override { return sourcepawn::EntityFromCell(value); }
+            CEntityInstance* EntityFromCell(cell_t nValue) const override { return sourcepawn::EntityFromCell(nValue); }
 
         private:
             std::string m_name;
@@ -1463,110 +1463,110 @@ namespace sourcepawn
         class NativesApi final : public ISource2ModNatives
         {
         public:
-            bool AddNatives(const sp_nativeinfo_t* natives) override { return AddNatives(PluginId(0), natives); }
-            bool AddNatives(PluginId owner, const sp_nativeinfo_t* natives)
+            bool AddNatives(const sp_nativeinfo_t* pNatives) override { return AddNatives(PluginId(0), pNatives); }
+            bool AddNatives(PluginId nOwner, const sp_nativeinfo_t* pNatives)
             {
-                if (!natives)
+                if (!pNatives)
                     return false;
                 bool all = true;
-                for (const sp_nativeinfo_t* n = natives; n->name; ++n)
-                    all &= n->func && AddHostNative(owner, n->name, n->func);
+                for (const sp_nativeinfo_t* n = pNatives; n->name; ++n)
+                    all &= n->func && AddHostNative(nOwner, n->name, n->func);
                 NativesAdded();
                 return all;
             }
 
-            bool RegisterLibrary(const char* name) override { return RegisterLibrary(PluginId(0), name); }
-            bool RegisterLibrary(PluginId owner, const char* name)
+            bool RegisterLibrary(const char* pszName) override { return RegisterLibrary(PluginId(0), pszName); }
+            bool RegisterLibrary(PluginId nOwner, const char* pszName)
             {
-                if (!name || !*name)
+                if (!pszName || !*pszName)
                     return false;
-                return AddLibrary(owner, name, true);
+                return AddLibrary(nOwner, pszName, true);
             }
 
-            bool LibraryExists(const char* name) override
+            bool LibraryExists(const char* pszName) override
             {
-                return pluginsys::LibraryAvailable(name);
+                return pluginsys::LibraryAvailable(pszName);
             }
 
-            PluginId GetScriptPlugin(IPluginContext* ctx) override
+            PluginId GetScriptPlugin(IPluginContext* pCtx) override
             {
-                ScriptPlugin* plugin = ScriptPlugin::FromContext(ctx);
+                ScriptPlugin* plugin = ScriptPlugin::FromContext(pCtx);
                 return plugin ? plugin->Id() : 0;
             }
 
-            bool FormatString(IPluginContext* ctx, const cell_t* params, int fmtParam, char* buffer, size_t maxlen, size_t* written) override
+            bool FormatString(IPluginContext* pCtx, const cell_t* pParams, int nFmtParam, char* pszBuffer, size_t nMaxlen, size_t* pWritten) override
             {
-                return FormatParams(ctx, params, fmtParam, buffer, maxlen, written);
+                return FormatParams(pCtx, pParams, nFmtParam, pszBuffer, nMaxlen, pWritten);
             }
 
-            Source2ModHandleType CreateHandleType(const char* name, Source2ModHandleDestructor destroy) override { return CreateHandleType(PluginId(0), name, destroy); }
-            Source2ModHandleType CreateHandleType(PluginId owner, const char* name, Source2ModHandleDestructor destroy)
+            Source2ModHandleType CreateHandleType(const char* pszName, Source2ModHandleDestructor pfnDestroy) override { return CreateHandleType(PluginId(0), pszName, pfnDestroy); }
+            Source2ModHandleType CreateHandleType(PluginId nOwner, const char* pszName, Source2ModHandleDestructor pfnDestroy)
             {
                 std::function<void(void*)> fn;
-                if (destroy)
-                    fn = [destroy](void* object) { destroy(object); };
-                return Handles().CreateType(name, std::move(fn), 0, true, owner);
+                if (pfnDestroy)
+                    fn = [pfnDestroy](void* pObject) { pfnDestroy(pObject); };
+                return Handles().CreateType(pszName, std::move(fn), 0, true, nOwner);
             }
 
-            cell_t CreateHandle(Source2ModHandleType type, void* object, IPluginContext* ctx) override
+            cell_t CreateHandle(Source2ModHandleType nType, void* pObject, IPluginContext* pCtx) override
             {
-                return Handles().Create(type, object, GetScriptPlugin(ctx));
+                return Handles().Create(nType, pObject, GetScriptPlugin(pCtx));
             }
 
-            void* ReadHandle(IPluginContext* ctx, cell_t handle, Source2ModHandleType type) override
+            void* ReadHandle(IPluginContext* pCtx, cell_t nHandle, Source2ModHandleType nType) override
             {
-                return sourcepawn::ReadHandle(ctx, handle, type);
+                return sourcepawn::ReadHandle(pCtx, nHandle, nType);
             }
 
-            bool CloseHandle(cell_t handle) override
+            bool CloseHandle(cell_t nHandle) override
             {
-                return Handles().Free(handle, 0, true) == HandleError::None;
+                return Handles().Free(nHandle, 0, true) == HandleError::None;
             }
 
-            ISource2ModScriptNative* FindScriptNative(const char* name) override
+            ISource2ModScriptNative* FindScriptNative(const char* pszName) override
             {
-                if (!name || !*name)
+                if (!pszName || !*pszName)
                     return nullptr;
-                auto& ref = g_scriptNativeRefs[name];
+                auto& ref = g_scriptNativeRefs[pszName];
                 if (!ref)
-                    ref = std::make_unique<ScriptNativeRef>(name);
+                    ref = std::make_unique<ScriptNativeRef>(pszName);
                 return ref.get();
             }
 
-            ISource2ModScriptForward* FindScriptForward(const char* name) override
+            ISource2ModScriptForward* FindScriptForward(const char* pszName) override
             {
-                if (!name || !*name)
+                if (!pszName || !*pszName)
                     return nullptr;
-                auto& ref = g_scriptForwardRefs[name];
+                auto& ref = g_scriptForwardRefs[pszName];
                 if (!ref)
-                    ref = std::make_unique<ScriptForwardRef>(name);
+                    ref = std::make_unique<ScriptForwardRef>(pszName);
                 return ref.get();
             }
 
-            Source2ModHookId HookScriptForward(const char* name, Source2ModScriptForwardHandler handler) override { return HookScriptForward(PluginId(0), name, std::move(handler)); }
-            Source2ModHookId HookScriptForward(PluginId owner, const char* name, Source2ModScriptForwardHandler handler)
+            Source2ModHookId HookScriptForward(const char* pszName, Source2ModScriptForwardHandler handler) override { return HookScriptForward(PluginId(0), pszName, std::move(handler)); }
+            Source2ModHookId HookScriptForward(PluginId nOwner, const char* pszName, Source2ModScriptForwardHandler handler)
             {
-                if (!name || !*name || !handler)
+                if (!pszName || !*pszName || !handler)
                     return 0;
-                return g_forwardHooks[name].Add(owner, std::move(handler));
+                return g_forwardHooks[pszName].Add(nOwner, std::move(handler));
             }
 
-            bool UnhookScriptForward(Source2ModHookId id) override
+            bool UnhookScriptForward(Source2ModHookId nId) override
             {
                 for (auto& [name, hooks] : g_forwardHooks)
-                    if (hooks.RemoveId(id))
+                    if (hooks.RemoveId(nId))
                         return true;
                 return false;
             }
 
-            Source2ModHookId AddLibraryListener(Source2ModLibraryHandler handler, bool replay) override { return AddLibraryListener(PluginId(0), std::move(handler), replay); }
-            Source2ModHookId AddLibraryListener(PluginId owner, Source2ModLibraryHandler handler, bool replay)
+            Source2ModHookId AddLibraryListener(Source2ModLibraryHandler handler, bool bReplay) override { return AddLibraryListener(PluginId(0), std::move(handler), bReplay); }
+            Source2ModHookId AddLibraryListener(PluginId nOwner, Source2ModLibraryHandler handler, bool bReplay)
             {
                 if (!handler)
                     return 0;
                 const Source2ModLibraryHandler first = handler;
-                const Source2ModHookId id = g_libraryListeners.Add(owner, std::move(handler));
-                if (replay)
+                const Source2ModHookId id = g_libraryListeners.Add(nOwner, std::move(handler));
+                if (bReplay)
                 {
                     std::vector<std::string> names;
                     for (const auto& [name, lib] : g_libraries)
@@ -1578,19 +1578,19 @@ namespace sourcepawn
                 return id;
             }
 
-            bool RemoveLibraryListener(Source2ModHookId id) override
+            bool RemoveLibraryListener(Source2ModHookId nId) override
             {
-                return g_libraryListeners.RemoveId(id);
+                return g_libraryListeners.RemoveId(nId);
             }
 
-            CEntityInstance* EntityFromScriptCell(cell_t value) override
+            CEntityInstance* EntityFromScriptCell(cell_t nValue) override
             {
-                return sourcepawn::EntityFromCell(value);
+                return sourcepawn::EntityFromCell(nValue);
             }
 
-            cell_t ScriptCellFromEntity(CEntityInstance* entity) override
+            cell_t ScriptCellFromEntity(CEntityInstance* pEntity) override
             {
-                return EntityCell(entity);
+                return EntityCell(pEntity);
             }
         };
 
@@ -1609,51 +1609,51 @@ namespace sourcepawn
         return &g_nativesApi;
     }
 
-    ISource2ModNatives* CreateNativesForPlugin(PluginId owner)
+    ISource2ModNatives* CreateNativesForPlugin(PluginId nOwner)
     {
-        return new NativesForPlugin(owner);
+        return new NativesForPlugin(nOwner);
     }
 
     namespace pluginsys
     {
-        int NativeStatus(const char* name)
+        int NativeStatus(const char* pszName)
         {
-            auto it = g_dynamicNatives.find(name ? name : "");
+            auto it = g_dynamicNatives.find(pszName ? pszName : "");
             if (it == g_dynamicNatives.end())
                 return -1;
             return it->second->Alive() ? 1 : 0;
         }
 
-        bool LibraryAvailable(const char* name)
+        bool LibraryAvailable(const char* pszName)
         {
-            if (!name)
+            if (!pszName)
                 return false;
             // SourceMod's CanTestFeatures(): GetFeatureStatus is there.
-            if (!strcmp(name, "__CanTestFeatures__"))
+            if (!strcmp(pszName, "__CanTestFeatures__"))
                 return true;
-            auto it = g_libraries.find(name);
+            auto it = g_libraries.find(pszName);
             return it != g_libraries.end() && !it->second.owners.empty();
         }
 
-        bool BindNative(sp::BaseRuntime* runtime, uint32_t index, const char* name)
+        bool BindNative(sp::BaseRuntime* pRuntime, uint32_t nIndex, const char* pszName)
         {
-            auto it = g_dynamicNatives.find(name);
+            auto it = g_dynamicNatives.find(pszName);
             if (it == g_dynamicNatives.end() || !it->second->Alive())
                 return false;
-            const sp_native_t* native = runtime->GetNative(index);
+            const sp_native_t* native = pRuntime->GetNative(nIndex);
             const uint32_t flags = (native ? native->flags : 0) | SP_NTVFLAG_EPHEMERAL;
-            return runtime->UpdateNativeBindingObject(index, it->second, flags, nullptr) == SP_ERROR_NONE;
+            return pRuntime->UpdateNativeBindingObject(nIndex, it->second, flags, nullptr) == SP_ERROR_NONE;
         }
 
-        void NoteWaiting(const std::string& path)
+        void NoteWaiting(const std::string& strPath)
         {
-            g_waiting.insert(path);
+            g_waiting.insert(strPath);
         }
 
-        void OnPluginLoaded(PluginId id)
+        void OnPluginLoaded(PluginId nId)
         {
             // Its own libraries, to everyone running (itself included)...
-            if (auto it = g_unannounced.find(id); it != g_unannounced.end())
+            if (auto it = g_unannounced.find(nId); it != g_unannounced.end())
             {
                 const std::vector<std::string> names = std::move(it->second);
                 g_unannounced.erase(it);
@@ -1664,38 +1664,38 @@ namespace sourcepawn
             // ...and, as SourceMod does, the libraries already there to it.
             for (ScriptPlugin* script : ScriptPlugin::Running())
             {
-                if (script->Id() != id)
+                if (script->Id() != nId)
                     continue;
                 for (const auto& [name, lib] : g_libraries)
                 {
-                    const bool own = std::find(lib.owners.begin(), lib.owners.end(), id) != lib.owners.end();
+                    const bool own = std::find(lib.owners.begin(), lib.owners.end(), nId) != lib.owners.end();
                     if (!own && !lib.owners.empty())
                         script->CallForwardString("OnLibraryAdded", name.c_str());
                 }
             }
         }
 
-        void RemoveAllForPlugin(PluginId id)
+        void RemoveAllForPlugin(PluginId nId)
         {
             // Its own C++ listeners first: it hears nothing of its own going.
-            g_libraryListeners.RemoveOwner(id);
+            g_libraryListeners.RemoveOwner(nId);
             for (auto& [name, hooks] : g_forwardHooks)
-                hooks.RemoveOwner(id);
+                hooks.RemoveOwner(nId);
 
             for (auto& [name, native] : g_dynamicNatives)
-                if (native->Owner() == id)
+                if (native->Owner() == nId)
                     native->Kill();
 
             // What was never announced added is not announced removed either.
             std::vector<std::string> unannounced;
-            if (auto u = g_unannounced.find(id); u != g_unannounced.end())
+            if (auto u = g_unannounced.find(nId); u != g_unannounced.end())
             {
                 unannounced = std::move(u->second);
                 g_unannounced.erase(u);
             }
             for (auto it = g_libraries.begin(); it != g_libraries.end();)
             {
-                std::erase(it->second.owners, id);
+                std::erase(it->second.owners, nId);
                 if (it->second.owners.empty())
                 {
                     const std::string name = it->first;
@@ -1708,11 +1708,11 @@ namespace sourcepawn
             }
 
             for (Forward* fwd : g_forwardObjects)
-                std::erase_if(fwd->functions, [id](const Forward::Fn& f) { return f.owner == id; });
+                std::erase_if(fwd->functions, [nId](const Forward::Fn& f) { return f.owner == nId; });
 
             if (g_call.active && (g_call.fn || g_call.fwd))
             {
-                if (ScriptPlugin* caller = ScriptPlugin::FromContext(g_call.ctx); !caller || caller->Id() == id)
+                if (ScriptPlugin* caller = ScriptPlugin::FromContext(g_call.ctx); !caller || caller->Id() == nId)
                     g_call = CallState{};
             }
         }

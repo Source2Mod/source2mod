@@ -62,41 +62,41 @@ namespace clients
         bool IsInGame(CPlayerSlot slot) override;
         bool IsFakeClient(CPlayerSlot slot) override;
         bool IsAuthorized(CPlayerSlot slot) override;
-        std::string GetAuthId(CPlayerSlot slot, ESource2ModAuthId form, bool validated = true) override;
+        std::string GetAuthId(CPlayerSlot slot, ESource2ModAuthId eForm, bool bValidated = true) override;
         float GetLatency(CPlayerSlot slot) override;
         float GetConnectionTime(CPlayerSlot slot) override;
-        std::string GetClientConVar(CPlayerSlot slot, const char* name) override;
-        int QueryClientConVar(CPlayerSlot slot, const char* name, ClientConVarQueryCallback callback) override;
-        bool ReplicateConVar(CPlayerSlot slot, const char* name, const char* value) override;
+        std::string GetClientConVar(CPlayerSlot slot, const char* pszName) override;
+        int QueryClientConVar(CPlayerSlot slot, const char* pszName, ClientConVarQueryCallback callback) override;
+        bool ReplicateConVar(CPlayerSlot slot, const char* pszName, const char* pszValue) override;
         std::string GetIpAddress(CPlayerSlot slot) override;
-        void PrintToConsole(CPlayerSlot slot, const char* message) override;
-        void PrintToChat(CPlayerSlot slot, const char* message) override;
-        void PrintToCenter(CPlayerSlot slot, const char* message) override;
-        void PrintToCenterAlert(CPlayerSlot slot, const char* message) override;
-        void PrintToCenterHtml(CPlayerSlot slot, const char* message, int duration = 5, bool menu = false) override;
-        void ExecuteClientCommand(CPlayerSlot slot, const char* command) override;
-        void ExecuteClientCommandFromServer(CPlayerSlot slot, const char* command) override;
-        void FireEventToClient(CPlayerSlot slot, IGameEvent* event) override;
-        void Disconnect(CPlayerSlot slot, ENetworkDisconnectionReason reason, const char* internalReason = nullptr) override;
-        int GetClientCount(bool inGameOnly = true) override;
+        void PrintToConsole(CPlayerSlot slot, const char* pszMessage) override;
+        void PrintToChat(CPlayerSlot slot, const char* pszMessage) override;
+        void PrintToCenter(CPlayerSlot slot, const char* pszMessage) override;
+        void PrintToCenterAlert(CPlayerSlot slot, const char* pszMessage) override;
+        void PrintToCenterHtml(CPlayerSlot slot, const char* pszMessage, int nDuration = 5, bool bMenu = false) override;
+        void ExecuteClientCommand(CPlayerSlot slot, const char* pszCommand) override;
+        void ExecuteClientCommandFromServer(CPlayerSlot slot, const char* pszCommand) override;
+        void FireEventToClient(CPlayerSlot slot, IGameEvent* pEvent) override;
+        void Disconnect(CPlayerSlot slot, ENetworkDisconnectionReason eReason, const char* pszInternalReason = nullptr) override;
+        int GetClientCount(bool bInGameOnly = true) override;
 
         // ---- core side ----
 
         /// The controller of a connected (connecting or in game) slot; nullptr otherwise.
         static CCSPlayerController* Connected(CPlayerSlot slot);
         /// A SteamID64 in a form; empty for 0.
-        static std::string FormatSteamId(uint64_t steamId, ESource2ModAuthId form);
+        static std::string FormatSteamId(uint64_t nSteamId, ESource2ModAuthId eForm);
         /// Any SteamID form back to a SteamID64; 0 when the text is none.
-        static uint64_t ParseSteamId(const char* text);
+        static uint64_t ParseSteamId(const char* pszText);
 
         /// QueryClientConVar on behalf of @p owner (a script names its own).
-        int QueryClientConVar(PluginId owner, CPlayerSlot slot, const char* name, ClientConVarQueryCallback callback);
+        int QueryClientConVar(PluginId nOwner, CPlayerSlot slot, const char* pszName, ClientConVarQueryCallback callback);
         /// A CLC_RespondCvarValue off the wire (FilterMessage).
         void OnRespondCvarValue(CPlayerSlot slot, const CCLCMsg_RespondCvarValue& msg);
         /// The slot's open queries answer CANCELLED.
         void OnClientDisconnectPost(CPlayerSlot slot) override;
         /// Drops a plugin's open queries unanswered: its callbacks are about to go.
-        void RemoveAllForPlugin(PluginId id) override;
+        void RemoveAllForPlugin(PluginId nId) override;
 
     private:
         struct PendingQuery

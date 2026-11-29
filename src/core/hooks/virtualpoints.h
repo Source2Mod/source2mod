@@ -42,12 +42,12 @@
 // class, with the typed context built from the call.
 namespace virtualpoints
 {
-    bool Is(HookPointId point);
-    bool IsAvailable(HookPointId point);
-    const char* Name(HookPointId point);
+    bool Is(HookPointId ePoint);
+    bool IsAvailable(HookPointId ePoint);
+    const char* Name(HookPointId ePoint);
 
     /// Whose the handler is (a HookHandler of the point's context).
 
-    Source2ModHookId Add(HookPointId point, PluginId owner, const void* handler, bool post,
+    Source2ModHookId Add(HookPointId ePoint, PluginId nOwner, const void* pHandler, bool bPost,
                          const HookTarget& target, const HookFilter& filter);
 }

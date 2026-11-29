@@ -61,7 +61,7 @@ namespace net {
 
     /// nullopt for anything that is not one of the four schemes, has no host,
     /// or a port outside 1-65535. The port defaults to 80 or 443.
-    std::optional<Url> ParseUrl(std::string_view url);
+    std::optional<Url> ParseUrl(std::string_view strUrl);
 
     /// One HTTP(S) request for Beast: what HTTP falls back to when Steam's
     /// client cannot take it.
@@ -98,15 +98,15 @@ namespace net {
     public:
         virtual ~WebSocketHandler() = default;
         /// The handshake went through; @p reconnected for every one after the first.
-        virtual void OnWsOpen(bool reconnected) = 0;
-        virtual void OnWsMessage(std::string data, bool binary) = 0;
+        virtual void OnWsOpen(bool bReconnected) = 0;
+        virtual void OnWsMessage(std::string strData, bool bBinary) = 0;
         /// The connection is gone: closed by either side (@p code is the close
         /// code, 1006 when there was none), or lost. A reconnect follows unless
         /// it was closed from here or reconnecting is off.
-        virtual void OnWsClose(int code, std::string reason) = 0;
+        virtual void OnWsClose(int nCode, std::string strReason) = 0;
         /// Why connecting or the connection failed, for the log. OnWsClose
         /// follows for a connection that was open.
-        virtual void OnWsError(std::string error) = 0;
+        virtual void OnWsError(std::string strError) = 0;
     };
 
     struct WebSocketConfig {
@@ -134,11 +134,11 @@ namespace net {
         ~WebSocket();
 
         /// Queued for sending, in order. False while not open.
-        bool Send(std::string data, bool binary);
+        bool Send(std::string strData, bool bBinary);
 
         /// A close handshake with @p code; no reconnect after it. OnWsClose
         /// reports when it is done.
-        void Close(int code, std::string reason);
+        void Close(int nCode, std::string strReason);
 
         WebSocketState State() const;
 

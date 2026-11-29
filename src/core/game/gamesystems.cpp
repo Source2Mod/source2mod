@@ -106,21 +106,21 @@ namespace gamesystems
         class IGameSystemEventDispatcher
         {
         public:
-            virtual void RegisterListener(int id, IGameSystem* pSystem) = 0;
+            virtual void RegisterListener(int nId, IGameSystem* pSystem) = 0;
             virtual void UnregisterListener(IGameSystem* pSystem) = 0;
 
             CUtlVector<CUtlVector<IGameSystem*>>* m_funcListeners;
         };
 
-        bool IsListening(IGameSystemEventDispatcher* dispatcher, int slot, IGameSystem* system)
+        bool IsListening(IGameSystemEventDispatcher* pDispatcher, int nSlot, IGameSystem* pSystem)
         {
-            auto* lists = dispatcher->m_funcListeners;
-            if (!lists || slot >= lists->Count())
+            auto* lists = pDispatcher->m_funcListeners;
+            if (!lists || nSlot >= lists->Count())
                 return false;
-            const auto& list = lists->Element(slot);
+            const auto& list = lists->Element(nSlot);
             for (int i = 0; i < list.Count(); ++i)
             {
-                if (list.Element(i) == system)
+                if (list.Element(i) == pSystem)
                     return true;
             }
             return false;
@@ -144,9 +144,9 @@ namespace gamesystems
 #undef S2M_EVENT
         };
 
-        bool IsHookable(int slot)
+        bool IsHookable(int nSlot)
         {
-            switch (static_cast<GameSystemEvent>(slot))
+            switch (static_cast<GameSystemEvent>(nSlot))
             {
 #define S2M_CASE(name) case GameSystemEvent::name:
                 S2M_CASE(GameInit) S2M_CASE(GameShutdown) S2M_CASE(GamePostInit) S2M_CASE(GamePreShutdown)
@@ -170,10 +170,10 @@ namespace gamesystems
 
         // The global an instruction of the entry's signature addresses: the
         // entry's offset is where in the match its rip-relative disp32 is.
-        uint8* ResolveGlobal(DynLibUtils::CModule& mod, const char* key)
+        uint8* ResolveGlobal(DynLibUtils::CModule& mod, const char* pszKey)
         {
-            const std::string signature = gameconfig::gameConfig.GetSignature(key);
-            const int disp = gameconfig::gameConfig.GetOffset(key);
+            const std::string signature = gameconfig::gameConfig.GetSignature(pszKey);
+            const int disp = gameconfig::gameConfig.GetOffset(pszKey);
             if (signature.empty() || disp < 0)
                 return nullptr;
             DynLibUtils::CMemory match = mod.FindPattern(DynLibUtils::ParsePattern(signature));
@@ -238,7 +238,7 @@ namespace gamesystems
     class HostFactory final : public IGameSystemFactory
     {
     public:
-        explicit HostFactory(HostGameSystem* host) : m_pHost(host) {}
+        explicit HostFactory(HostGameSystem* pHost) : m_pHost(pHost) {}
 
         bool Init() override { return true; }
         void PostInit() override {}
@@ -413,26 +413,26 @@ namespace gamesystems
         return m_hostAttached;
     }
 
-    IGameSystem* GameSystemsManager::FindByName(const char* name)
+    IGameSystem* GameSystemsManager::FindByName(const char* pszName)
     {
-        if (!m_ppFirst || !name)
+        if (!m_ppFirst || !pszName)
             return nullptr;
-        return CBaseGameSystemFactory::GetGlobalPtrByName(name);
+        return CBaseGameSystemFactory::GetGlobalPtrByName(pszName);
     }
 
-    GameSystemsManager::System* GameSystemsManager::Find(Source2ModGameSystemId id)
+    GameSystemsManager::System* GameSystemsManager::Find(Source2ModGameSystemId nId)
     {
-        auto it = m_systems.find(id);
+        auto it = m_systems.find(nId);
         return it == m_systems.end() ? nullptr : it->second.get();
     }
 
-    bool GameSystemsManager::IsHooked(int slot) const
+    bool GameSystemsManager::IsHooked(int nSlot) const
     {
         for (const auto& [id, sys] : m_systems)
         {
             if (!sys->registered)
                 continue;
-            auto it = sys->handlers.find(slot);
+            auto it = sys->handlers.find(nSlot);
             if (it != sys->handlers.end() && !it->second.empty())
                 return true;
         }
@@ -459,40 +459,40 @@ namespace gamesystems
         }
     }
 
-    Source2ModGameSystemId GameSystemsManager::Create(PluginId owner, const char* name)
+    Source2ModGameSystemId GameSystemsManager::Create(PluginId nOwner, const char* pszName)
     {
         auto sys = std::make_unique<System>();
         sys->id = ++m_nextId;
-        sys->owner = owner;
-        sys->name = name && *name ? name : "unnamed";
+        sys->owner = nOwner;
+        sys->name = pszName && *pszName ? pszName : "unnamed";
         const Source2ModGameSystemId id = sys->id;
         m_systems.emplace(id, std::move(sys));
         return id;
     }
 
-    Source2ModHookId GameSystemsManager::Hook(Source2ModGameSystemId system, GameSystemEvent event, GameSystemHandler handler)
+    Source2ModHookId GameSystemsManager::Hook(Source2ModGameSystemId nSystem, GameSystemEvent eEvent, GameSystemHandler handler)
     {
-        return Hook(PluginId(0), system, event, std::move(handler));
+        return Hook(PluginId(0), nSystem, eEvent, std::move(handler));
     }
 
-    Source2ModHookId GameSystemsManager::Hook(PluginId owner, Source2ModGameSystemId system, GameSystemEvent event, GameSystemHandler handler)
+    Source2ModHookId GameSystemsManager::Hook(PluginId nOwner, Source2ModGameSystemId nSystem, GameSystemEvent eEvent, GameSystemHandler handler)
     {
-        System* sys = Find(system);
-        const int slot = static_cast<int>(event);
+        System* sys = Find(nSystem);
+        const int slot = static_cast<int>(eEvent);
         if (!sys || !handler || !IsHookable(slot))
             return 0;
 
         const Source2ModHookId id = hookid::Next();
-        sys->handlers[slot].push_back({ id, owner, std::move(handler) });
-        m_hooks[id] = system;
+        sys->handlers[slot].push_back({ id, nOwner, std::move(handler) });
+        m_hooks[id] = nSystem;
         if (sys->registered)
             UpdateHost();
         return id;
     }
 
-    bool GameSystemsManager::Unhook(Source2ModHookId hook)
+    bool GameSystemsManager::Unhook(Source2ModHookId nHook)
     {
-        auto it = m_hooks.find(hook);
+        auto it = m_hooks.find(nHook);
         if (it == m_hooks.end())
             return false;
 
@@ -505,7 +505,7 @@ namespace gamesystems
         {
             for (auto entry = list.begin(); entry != list.end(); ++entry)
             {
-                if (entry->id != hook)
+                if (entry->id != nHook)
                     continue;
                 list.erase(entry);
                 UpdateHost();
@@ -515,9 +515,9 @@ namespace gamesystems
         return false;
     }
 
-    bool GameSystemsManager::Register(Source2ModGameSystemId system)
+    bool GameSystemsManager::Register(Source2ModGameSystemId nSystem)
     {
-        System* sys = Find(system);
+        System* sys = Find(nSystem);
         if (!sys || !IsAvailable())
             return false;
         if (!sys->registered)
@@ -528,9 +528,9 @@ namespace gamesystems
         return true;
     }
 
-    bool GameSystemsManager::Unregister(Source2ModGameSystemId system)
+    bool GameSystemsManager::Unregister(Source2ModGameSystemId nSystem)
     {
-        System* sys = Find(system);
+        System* sys = Find(nSystem);
         if (!sys)
             return false;
         if (sys->registered)
@@ -541,15 +541,15 @@ namespace gamesystems
         return true;
     }
 
-    bool GameSystemsManager::IsRegistered(Source2ModGameSystemId system)
+    bool GameSystemsManager::IsRegistered(Source2ModGameSystemId nSystem)
     {
-        System* sys = Find(system);
+        System* sys = Find(nSystem);
         return sys && sys->registered;
     }
 
-    bool GameSystemsManager::Destroy(Source2ModGameSystemId system)
+    bool GameSystemsManager::Destroy(Source2ModGameSystemId nSystem)
     {
-        auto it = m_systems.find(system);
+        auto it = m_systems.find(nSystem);
         if (it == m_systems.end())
             return false;
 
@@ -563,9 +563,9 @@ namespace gamesystems
         return true;
     }
 
-    void GameSystemsManager::Fire(GameSystemEvent event, const void* msg)
+    void GameSystemsManager::Fire(GameSystemEvent eEvent, const void* pMsg)
     {
-        const int slot = static_cast<int>(event);
+        const int slot = static_cast<int>(eEvent);
 
         // A handler may hook, unhook or destroy while these run: copies, and
         // each one checked to still be hooked.
@@ -584,11 +584,11 @@ namespace gamesystems
         for (const auto& [id, handler] : handlers)
         {
             if (m_hooks.count(id))
-                handler(msg);
+                handler(pMsg);
         }
     }
 
-    void GameSystemsManager::RemoveAllForPlugin(PluginId owner)
+    void GameSystemsManager::RemoveAllForPlugin(PluginId nOwner)
     {
         for (auto it = m_systems.begin(); it != m_systems.end();)
         {
@@ -597,7 +597,7 @@ namespace gamesystems
             {
                 for (auto entry = list.begin(); entry != list.end();)
                 {
-                    if (sys.owner == owner || entry->owner == owner)
+                    if (sys.owner == nOwner || entry->owner == nOwner)
                     {
                         m_hooks.erase(entry->id);
                         entry = list.erase(entry);
@@ -606,7 +606,7 @@ namespace gamesystems
                         ++entry;
                 }
             }
-            it = sys.owner == owner ? m_systems.erase(it) : std::next(it);
+            it = sys.owner == nOwner ? m_systems.erase(it) : std::next(it);
         }
         UpdateHost();
     }

@@ -38,6 +38,7 @@
 
 #include "core/data/configs.h"
 #include "core/plugins/pluginmanager.h"
+#include "utils/format.h"
 
 #include <sp_callable.h>
 
@@ -51,32 +52,32 @@ namespace sourcepawn
 {
     namespace
     {
-        PluginId CallerId(IPluginContext* ctx)
+        PluginId CallerId(IPluginContext* pCtx)
         {
-            ScriptPlugin* plugin = ScriptPlugin::FromContext(ctx);
+            ScriptPlugin* plugin = ScriptPlugin::FromContext(pCtx);
             return plugin ? plugin->Id() : 0;
         }
 
-        cell_t ToBuffer(IPluginContext* ctx, cell_t addr, cell_t maxlen, const char* value)
+        cell_t ToBuffer(IPluginContext* pCtx, cell_t nAddr, cell_t nMaxlen, const char* pszValue)
         {
-            if (maxlen <= 0)
+            if (nMaxlen <= 0)
                 return 0;
             size_t written = 0;
-            ctx->StringToLocalUTF8(addr, maxlen, value ? value : "", &written);
+            pCtx->StringToLocalUTF8(nAddr, nMaxlen, pszValue ? pszValue : "", &written);
             return static_cast<cell_t>(written);
         }
 
         /// An unset function argument: INVALID_FUNCTION compiles to 0 with this spcomp, -1 with others.
-        bool IsUnset(cell_t id)
+        bool IsUnset(cell_t nId)
         {
-            return id == -1 || id == 0;
+            return nId == -1 || nId == 0;
         }
 
-        ISource2ModPlugin* PluginOf(PluginId id)
+        ISource2ModPlugin* PluginOf(PluginId nId)
         {
             for (auto& p : pluginManager.m_plugins)
             {
-                if (p && p->id == id)
+                if (p && p->id == nId)
                     return p->api;
             }
             return nullptr;
@@ -104,7 +105,7 @@ namespace sourcepawn
                     configs::configsManager.Unregister(config);
             }
 
-            bool OnConfigValidate(ISource2ModConfig* changed, const ISource2ModJSONValue* root, char* error, size_t maxlen) override
+            bool OnConfigValidate(ISource2ModConfig* pChanged, const ISource2ModJSONValue* pRoot, char* pszError, size_t nMaxlen) override
             {
                 if (!validator || !handle)
                     return true;
@@ -113,7 +114,7 @@ namespace sourcepawn
                 char reason[256] = "";
                 sp::CallArgs args;
                 args.PushCell(handle);
-                args.PushCell(lent.For(root));
+                args.PushCell(lent.For(pRoot));
                 args.PushString(reason, sizeof(reason), SM_PARAM_STRING_UTF8 | SM_PARAM_STRING_COPY | SM_PARAM_COPYBACK);
                 args.PushCell(sizeof(reason));
                 cell_t ok = 1;
@@ -121,20 +122,20 @@ namespace sourcepawn
                 lent.FreeAll();
                 if (ran && ok)
                     return true;
-                if (error && maxlen)
-                    snprintf(error, maxlen, "%s", ran ? reason : "the script's validator raised an error");
+                if (pszError && nMaxlen)
+                    utils::Format(pszError, nMaxlen, "%s", ran ? reason : "the script's validator raised an error");
                 return false;
             }
 
-            void OnConfigChanged(ISource2ModConfig* changed, ConfigChange reason) override
+            void OnConfigChanged(ISource2ModConfig* pChanged, ConfigChange eReason) override
             {
-                config = changed;
+                config = pChanged;
                 values.FreeAll();
                 if (!callback || !handle)
                     return;
                 sp::CallArgs args;
                 args.PushCell(handle);
-                args.PushCell(static_cast<cell_t>(reason));
+                args.PushCell(static_cast<cell_t>(eReason));
                 Invoke(callback, args);
             }
         };
@@ -145,33 +146,33 @@ namespace sourcepawn
             return t;
         }
 
-        Config* ConfigOf(IPluginContext* ctx, cell_t handle)
+        Config* ConfigOf(IPluginContext* pCtx, cell_t nHandle)
         {
-            auto* c = static_cast<Config*>(ReadHandle(ctx, handle, ConfigType()));
+            auto* c = static_cast<Config*>(ReadHandle(pCtx, nHandle, ConfigType()));
             return c && c->config ? c : nullptr;
         }
 
         /// What Source2ModConfig.Register and Source2ModConfigDefaults.Register share.
-        cell_t RegisterConfig(IPluginContext* ctx, const char* name, const char* defaults, cell_t callback, cell_t flags, cell_t validator = 0)
+        cell_t RegisterConfig(IPluginContext* pCtx, const char* pszName, const char* pszDefaults, cell_t nCallback, cell_t nFlags, cell_t nValidator = 0)
         {
-            const PluginId owner = CallerId(ctx);
+            const PluginId owner = CallerId(pCtx);
             ISource2ModPlugin* plugin = PluginOf(owner);
             if (!plugin)
-                return ctx->ThrowNativeError("Source2ModConfig.Register: the calling plugin is not loaded");
+                return pCtx->ThrowNativeError("Source2ModConfig.Register: the calling plugin is not loaded");
 
             IPluginFunction* fn = nullptr;
-            if (!IsUnset(callback))
+            if (!IsUnset(nCallback))
             {
-                fn = ctx->GetFunctionById(static_cast<funcid_t>(callback));
+                fn = pCtx->GetFunctionById(static_cast<funcid_t>(nCallback));
                 if (!fn)
-                    return ctx->ThrowNativeError("Invalid function id (%X)", callback);
+                    return pCtx->ThrowNativeError("Invalid function id (%X)", nCallback);
             }
 
             auto* c = new Config();
             c->owner = owner;
-            c->name = name;
+            c->name = pszName;
             c->callback = fn;
-            c->validator = IsUnset(validator) ? nullptr : ctx->GetFunctionById(static_cast<funcid_t>(validator));
+            c->validator = IsUnset(nValidator) ? nullptr : pCtx->GetFunctionById(static_cast<funcid_t>(nValidator));
             c->values.owner = owner;
             c->handle = Handles().Create(ConfigType(), c, owner);
             if (!c->handle)
@@ -181,11 +182,11 @@ namespace sourcepawn
             }
 
             char error[512] = "";
-            ISource2ModConfig* config = configs::configsManager.RegisterFor(owner, name, defaults, static_cast<uint32_t>(flags), c, error, sizeof(error));
+            ISource2ModConfig* config = configs::configsManager.RegisterFor(owner, pszName, pszDefaults, static_cast<uint32_t>(nFlags), c, error, sizeof(error));
             if (!config)
             {
                 Handles().Free(c->handle, 0, true);
-                return ctx->ThrowNativeError("Source2ModConfig.Register: %s", error);
+                return pCtx->ThrowNativeError("Source2ModConfig.Register: %s", error);
             }
 
             c->config = config;
@@ -193,9 +194,9 @@ namespace sourcepawn
         }
 
         // Register(name, defaults, callback, flags)
-        cell_t N_ConfigRegister(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ConfigRegister(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return RegisterConfig(ctx, LocalString(ctx, params[1]), LocalString(ctx, params[2]), params[3], params[4], params[0] >= 5 ? params[5] : 0);
+            return RegisterConfig(pCtx, LocalString(pCtx, pParams[1]), LocalString(pCtx, pParams[2]), pParams[3], pParams[4], pParams[0] >= 5 ? pParams[5] : 0);
         }
 
         // ---- Source2ModConfigDefaults: the SDK's builder behind a handle ----------------
@@ -211,215 +212,215 @@ namespace sourcepawn
             return t;
         }
 
-        Defaults* DefaultsOf(IPluginContext* ctx, cell_t handle)
+        Defaults* DefaultsOf(IPluginContext* pCtx, cell_t nHandle)
         {
-            return static_cast<Defaults*>(ReadHandle(ctx, handle, DefaultsType()));
+            return static_cast<Defaults*>(ReadHandle(pCtx, nHandle, DefaultsType()));
         }
 
         /// The optional comment argument; null when it is "" or absent.
-        const char* CommentArg(IPluginContext* ctx, const cell_t* params, int index)
+        const char* CommentArg(IPluginContext* pCtx, const cell_t* pParams, int nIndex)
         {
-            if (params[0] < index)
+            if (pParams[0] < nIndex)
                 return nullptr;
-            const char* comment = LocalString(ctx, params[index]);
+            const char* comment = LocalString(pCtx, pParams[nIndex]);
             return *comment ? comment : nullptr;
         }
 
-        cell_t N_DefaultsCreate(IPluginContext* ctx, const cell_t* params)
+        cell_t N_DefaultsCreate(IPluginContext* pCtx, const cell_t* pParams)
         {
             auto* d = new Defaults();
-            const cell_t h = Handles().Create(DefaultsType(), d, CallerId(ctx));
+            const cell_t h = Handles().Create(DefaultsType(), d, CallerId(pCtx));
             if (!h)
                 delete d;
             return h;
         }
 
         // AddString(key, value, comment)
-        cell_t N_DefaultsAddString(IPluginContext* ctx, const cell_t* params)
+        cell_t N_DefaultsAddString(IPluginContext* pCtx, const cell_t* pParams)
         {
-            if (Defaults* d = DefaultsOf(ctx, params[1]))
-                d->builder.Add(LocalString(ctx, params[2]), LocalString(ctx, params[3]), CommentArg(ctx, params, 4));
+            if (Defaults* d = DefaultsOf(pCtx, pParams[1]))
+                d->builder.Add(LocalString(pCtx, pParams[2]), LocalString(pCtx, pParams[3]), CommentArg(pCtx, pParams, 4));
             return 0;
         }
 
-        cell_t N_DefaultsAddInt(IPluginContext* ctx, const cell_t* params)
+        cell_t N_DefaultsAddInt(IPluginContext* pCtx, const cell_t* pParams)
         {
-            if (Defaults* d = DefaultsOf(ctx, params[1]))
-                d->builder.Add(LocalString(ctx, params[2]), static_cast<int>(params[3]), CommentArg(ctx, params, 4));
+            if (Defaults* d = DefaultsOf(pCtx, pParams[1]))
+                d->builder.Add(LocalString(pCtx, pParams[2]), static_cast<int>(pParams[3]), CommentArg(pCtx, pParams, 4));
             return 0;
         }
 
-        cell_t N_DefaultsAddFloat(IPluginContext* ctx, const cell_t* params)
+        cell_t N_DefaultsAddFloat(IPluginContext* pCtx, const cell_t* pParams)
         {
-            if (Defaults* d = DefaultsOf(ctx, params[1]))
-                d->builder.Add(LocalString(ctx, params[2]), sp_ctof(params[3]), CommentArg(ctx, params, 4));
+            if (Defaults* d = DefaultsOf(pCtx, pParams[1]))
+                d->builder.Add(LocalString(pCtx, pParams[2]), sp_ctof(pParams[3]), CommentArg(pCtx, pParams, 4));
             return 0;
         }
 
-        cell_t N_DefaultsAddBool(IPluginContext* ctx, const cell_t* params)
+        cell_t N_DefaultsAddBool(IPluginContext* pCtx, const cell_t* pParams)
         {
-            if (Defaults* d = DefaultsOf(ctx, params[1]))
-                d->builder.Add(LocalString(ctx, params[2]), params[3] != 0, CommentArg(ctx, params, 4));
+            if (Defaults* d = DefaultsOf(pCtx, pParams[1]))
+                d->builder.Add(LocalString(pCtx, pParams[2]), pParams[3] != 0, CommentArg(pCtx, pParams, 4));
             return 0;
         }
 
-        cell_t N_DefaultsAddJSON(IPluginContext* ctx, const cell_t* params)
+        cell_t N_DefaultsAddJSON(IPluginContext* pCtx, const cell_t* pParams)
         {
-            if (Defaults* d = DefaultsOf(ctx, params[1]))
-                d->builder.AddJSON(LocalString(ctx, params[2]), LocalString(ctx, params[3]), CommentArg(ctx, params, 4));
+            if (Defaults* d = DefaultsOf(pCtx, pParams[1]))
+                d->builder.AddJSON(LocalString(pCtx, pParams[2]), LocalString(pCtx, pParams[3]), CommentArg(pCtx, pParams, 4));
             return 0;
         }
 
         // ToString(buffer, maxlen)
-        cell_t N_DefaultsToString(IPluginContext* ctx, const cell_t* params)
+        cell_t N_DefaultsToString(IPluginContext* pCtx, const cell_t* pParams)
         {
-            Defaults* d = DefaultsOf(ctx, params[1]);
-            return d ? ToBuffer(ctx, params[2], params[3], d->builder.Json()) : 0;
+            Defaults* d = DefaultsOf(pCtx, pParams[1]);
+            return d ? ToBuffer(pCtx, pParams[2], pParams[3], d->builder.Json()) : 0;
         }
 
         // Register(name, callback, flags)
-        cell_t N_DefaultsRegister(IPluginContext* ctx, const cell_t* params)
+        cell_t N_DefaultsRegister(IPluginContext* pCtx, const cell_t* pParams)
         {
-            Defaults* d = DefaultsOf(ctx, params[1]);
+            Defaults* d = DefaultsOf(pCtx, pParams[1]);
             if (!d)
                 return 0;
             const std::string text = d->builder.Json();
-            return RegisterConfig(ctx, LocalString(ctx, params[2]), text.c_str(), params[3], params[4], params[0] >= 5 ? params[5] : 0);
+            return RegisterConfig(pCtx, LocalString(pCtx, pParams[2]), text.c_str(), pParams[3], pParams[4], pParams[0] >= 5 ? pParams[5] : 0);
         }
 
-        cell_t N_ConfigRoot(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ConfigRoot(IPluginContext* pCtx, const cell_t* pParams)
         {
-            Config* c = ConfigOf(ctx, params[1]);
+            Config* c = ConfigOf(pCtx, pParams[1]);
             return c ? c->values.For(c->config->Root()) : 0;
         }
 
-        cell_t N_ConfigDefaults(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ConfigDefaults(IPluginContext* pCtx, const cell_t* pParams)
         {
-            Config* c = ConfigOf(ctx, params[1]);
+            Config* c = ConfigOf(pCtx, pParams[1]);
             return c ? c->values.For(c->config->Defaults()) : 0;
         }
 
-        cell_t N_ConfigFind(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ConfigFind(IPluginContext* pCtx, const cell_t* pParams)
         {
-            Config* c = ConfigOf(ctx, params[1]);
-            return c ? c->values.For(c->config->Find(LocalString(ctx, params[2]))) : 0;
+            Config* c = ConfigOf(pCtx, pParams[1]);
+            return c ? c->values.For(c->config->Find(LocalString(pCtx, pParams[2]))) : 0;
         }
 
-        cell_t N_ConfigGetName(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ConfigGetName(IPluginContext* pCtx, const cell_t* pParams)
         {
-            Config* c = ConfigOf(ctx, params[1]);
-            return c ? ToBuffer(ctx, params[2], params[3], c->config->GetName()) : 0;
+            Config* c = ConfigOf(pCtx, pParams[1]);
+            return c ? ToBuffer(pCtx, pParams[2], pParams[3], c->config->GetName()) : 0;
         }
 
-        cell_t N_ConfigGetPath(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ConfigGetPath(IPluginContext* pCtx, const cell_t* pParams)
         {
-            Config* c = ConfigOf(ctx, params[1]);
-            return c ? ToBuffer(ctx, params[2], params[3], c->config->GetPath()) : 0;
+            Config* c = ConfigOf(pCtx, pParams[1]);
+            return c ? ToBuffer(pCtx, pParams[2], pParams[3], c->config->GetPath()) : 0;
         }
 
-        cell_t N_ConfigGetLastError(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ConfigGetLastError(IPluginContext* pCtx, const cell_t* pParams)
         {
-            Config* c = ConfigOf(ctx, params[1]);
-            return c ? ToBuffer(ctx, params[2], params[3], c->config->GetLastError()) : 0;
+            Config* c = ConfigOf(pCtx, pParams[1]);
+            return c ? ToBuffer(pCtx, pParams[2], pParams[3], c->config->GetLastError()) : 0;
         }
 
-        cell_t N_ConfigGeneration(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ConfigGeneration(IPluginContext* pCtx, const cell_t* pParams)
         {
-            Config* c = ConfigOf(ctx, params[1]);
+            Config* c = ConfigOf(pCtx, pParams[1]);
             return c ? static_cast<cell_t>(c->config->GetGeneration()) : 0;
         }
 
         // A Set* makes a new document: the lent values of the old one go.
         template <typename Fn>
-        cell_t Set(IPluginContext* ctx, const cell_t* params, Fn&& set)
+        cell_t Set(IPluginContext* pCtx, const cell_t* pParams, Fn&& set)
         {
-            Config* c = ConfigOf(ctx, params[1]);
+            Config* c = ConfigOf(pCtx, pParams[1]);
             if (!c)
                 return 0;
-            const bool ok = set(c->config, LocalString(ctx, params[2]));
+            const bool ok = set(c->config, LocalString(pCtx, pParams[2]));
             if (ok)
                 c->values.FreeAll();
             return ok;
         }
 
-        cell_t N_ConfigSetString(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ConfigSetString(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return Set(ctx, params, [&](ISource2ModConfig* c, const char* p) { return c->SetString(p, LocalString(ctx, params[3])); });
+            return Set(pCtx, pParams, [&](ISource2ModConfig* c, const char* p) { return c->SetString(p, LocalString(pCtx, pParams[3])); });
         }
 
-        cell_t N_ConfigSetInt(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ConfigSetInt(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return Set(ctx, params, [&](ISource2ModConfig* c, const char* p) { return c->SetInt64(p, params[3]); });
+            return Set(pCtx, pParams, [&](ISource2ModConfig* c, const char* p) { return c->SetInt64(p, pParams[3]); });
         }
 
-        cell_t N_ConfigSetFloat(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ConfigSetFloat(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return Set(ctx, params, [&](ISource2ModConfig* c, const char* p) { return c->SetDouble(p, sp_ctof(params[3])); });
+            return Set(pCtx, pParams, [&](ISource2ModConfig* c, const char* p) { return c->SetDouble(p, sp_ctof(pParams[3])); });
         }
 
         // SetInt64(pointer, value) / SetDouble(pointer, value): the value as
         // decimal text, for numbers a cell cannot hold (64-bit ids, doubles
         // past float precision). Text that is not one whole number fails.
-        cell_t N_ConfigSetInt64(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ConfigSetInt64(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const char* text = LocalString(ctx, params[3]);
+            const char* text = LocalString(pCtx, pParams[3]);
             char* end = nullptr;
             errno = 0;
             const long long value = strtoll(text, &end, 10);
             if (!*text || *end || errno == ERANGE)
                 return 0;
-            return Set(ctx, params, [&](ISource2ModConfig* c, const char* p) { return c->SetInt64(p, static_cast<int64_t>(value)); });
+            return Set(pCtx, pParams, [&](ISource2ModConfig* c, const char* p) { return c->SetInt64(p, static_cast<int64_t>(value)); });
         }
 
-        cell_t N_ConfigSetDouble(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ConfigSetDouble(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const char* text = LocalString(ctx, params[3]);
+            const char* text = LocalString(pCtx, pParams[3]);
             char* end = nullptr;
             errno = 0;
             const double value = strtod(text, &end);
             if (!*text || *end || errno == ERANGE)
                 return 0;
-            return Set(ctx, params, [&](ISource2ModConfig* c, const char* p) { return c->SetDouble(p, value); });
+            return Set(pCtx, pParams, [&](ISource2ModConfig* c, const char* p) { return c->SetDouble(p, value); });
         }
 
-        cell_t N_ConfigSetBool(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ConfigSetBool(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return Set(ctx, params, [&](ISource2ModConfig* c, const char* p) { return c->SetBool(p, params[3] != 0); });
+            return Set(pCtx, pParams, [&](ISource2ModConfig* c, const char* p) { return c->SetBool(p, pParams[3] != 0); });
         }
 
-        cell_t N_ConfigSetJSON(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ConfigSetJSON(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return Set(ctx, params, [&](ISource2ModConfig* c, const char* p) { return c->SetJSON(p, LocalString(ctx, params[3])); });
+            return Set(pCtx, pParams, [&](ISource2ModConfig* c, const char* p) { return c->SetJSON(p, LocalString(pCtx, pParams[3])); });
         }
 
-        cell_t N_ConfigRemove(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ConfigRemove(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return Set(ctx, params, [](ISource2ModConfig* c, const char* p) { return c->Remove(p); });
+            return Set(pCtx, pParams, [](ISource2ModConfig* c, const char* p) { return c->Remove(p); });
         }
 
         // Save(error, maxlen)
-        cell_t N_ConfigSave(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ConfigSave(IPluginContext* pCtx, const cell_t* pParams)
         {
-            Config* c = ConfigOf(ctx, params[1]);
+            Config* c = ConfigOf(pCtx, pParams[1]);
             if (!c)
                 return 0;
             char error[512] = "";
             const bool ok = c->config->Save(error, sizeof(error));
             if (!ok)
-                ToBuffer(ctx, params[2], params[3], error);
+                ToBuffer(pCtx, pParams[2], pParams[3], error);
             return ok;
         }
 
         // Reload(error, maxlen); OnConfigChanged frees the lent values.
-        cell_t N_ConfigReload(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ConfigReload(IPluginContext* pCtx, const cell_t* pParams)
         {
-            Config* c = ConfigOf(ctx, params[1]);
+            Config* c = ConfigOf(pCtx, pParams[1]);
             if (!c)
                 return 0;
             char error[512] = "";
             const bool ok = c->config->Reload(error, sizeof(error));
             if (!ok)
-                ToBuffer(ctx, params[2], params[3], error);
+                ToBuffer(pCtx, pParams[2], pParams[3], error);
             return ok;
         }
 

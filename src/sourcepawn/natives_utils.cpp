@@ -61,9 +61,9 @@ namespace sourcepawn
 {
     namespace
     {
-        PluginId CallerId(IPluginContext* ctx)
+        PluginId CallerId(IPluginContext* pCtx)
         {
-            ScriptPlugin* plugin = ScriptPlugin::FromContext(ctx);
+            ScriptPlugin* plugin = ScriptPlugin::FromContext(pCtx);
             return plugin ? plugin->Id() : 0;
         }
 
@@ -72,10 +72,10 @@ namespace sourcepawn
             return utils::utilsManager;
         }
 
-        cell_t ToBuffer(IPluginContext* ctx, cell_t addr, cell_t maxlen, const char* value)
+        cell_t ToBuffer(IPluginContext* pCtx, cell_t nAddr, cell_t nMaxlen, const char* pszValue)
         {
             size_t written = 0;
-            ctx->StringToLocalUTF8(addr, maxlen, value ? value : "", &written);
+            pCtx->StringToLocalUTF8(nAddr, nMaxlen, pszValue ? pszValue : "", &written);
             return static_cast<cell_t>(written);
         }
 
@@ -92,49 +92,49 @@ namespace sourcepawn
         // ---- text -----------------------------------------------------------------------
 
         // Explode(text, separator, maxlen, maxParts)
-        cell_t N_Explode(IPluginContext* ctx, const cell_t* params)
+        cell_t N_Explode(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const cell_t maxlen = params[0] >= 3 ? params[3] : 256;
+            const cell_t maxlen = pParams[0] >= 3 ? pParams[3] : 256;
             if (maxlen < 1)
-                return ctx->ThrowNativeError("Invalid maxlen %d", maxlen);
-            std::vector<std::string> parts = Utils().Explode(LocalString(ctx, params[1]), LocalString(ctx, params[2]), params[0] >= 4 ? params[4] : 0);
+                return pCtx->ThrowNativeError("Invalid maxlen %d", maxlen);
+            std::vector<std::string> parts = Utils().Explode(LocalString(pCtx, pParams[1]), LocalString(pCtx, pParams[2]), pParams[0] >= 4 ? pParams[4] : 0);
             const cell_t block = static_cast<cell_t>((maxlen + sizeof(cell_t) - 1) / sizeof(cell_t));
-            return FillStringList(ctx, 0, parts, false, block, CallerId(ctx));
+            return FillStringList(pCtx, 0, parts, false, block, CallerId(pCtx));
         }
 
         // Implode(parts, separator, buffer, maxlen)
-        cell_t N_Implode(IPluginContext* ctx, const cell_t* params)
+        cell_t N_Implode(IPluginContext* pCtx, const cell_t* pParams)
         {
             std::vector<std::string> parts;
-            if (!ReadStringList(ctx, params[1], parts))
+            if (!ReadStringList(pCtx, pParams[1], parts))
                 return 0;
-            return ToBuffer(ctx, params[3], params[4], Utils().Implode(parts, LocalString(ctx, params[2])).c_str());
+            return ToBuffer(pCtx, pParams[3], pParams[4], Utils().Implode(parts, LocalString(pCtx, pParams[2])).c_str());
         }
 
         // Replace(text, maxlen, search, replace, caseSensitive)
-        cell_t N_Replace(IPluginContext* ctx, const cell_t* params)
+        cell_t N_Replace(IPluginContext* pCtx, const cell_t* pParams)
         {
-            std::string text = LocalString(ctx, params[1]);
-            const int count = Utils().Replace(text, LocalString(ctx, params[3]), LocalString(ctx, params[4]), params[0] < 5 || params[5]);
-            ToBuffer(ctx, params[1], params[2], text.c_str());
+            std::string text = LocalString(pCtx, pParams[1]);
+            const int count = Utils().Replace(text, LocalString(pCtx, pParams[3]), LocalString(pCtx, pParams[4]), pParams[0] < 5 || pParams[5]);
+            ToBuffer(pCtx, pParams[1], pParams[2], text.c_str());
             return count;
         }
 
-        cell_t N_Trim(IPluginContext* ctx, const cell_t* params)
+        cell_t N_Trim(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return ToBuffer(ctx, params[2], params[3], Utils().Trim(LocalString(ctx, params[1])).c_str());
+            return ToBuffer(pCtx, pParams[2], pParams[3], Utils().Trim(LocalString(pCtx, pParams[1])).c_str());
         }
 
-        cell_t N_Find(IPluginContext* ctx, const cell_t* params)
+        cell_t N_Find(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const std::string text = LocalString(ctx, params[1]);
-            return Utils().Find(text.c_str(), LocalString(ctx, params[2]), params[0] < 3 || params[3]);
+            const std::string text = LocalString(pCtx, pParams[1]);
+            return Utils().Find(text.c_str(), LocalString(pCtx, pParams[2]), pParams[0] < 3 || pParams[3]);
         }
 
-        cell_t N_Equal(IPluginContext* ctx, const cell_t* params)
+        cell_t N_Equal(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const std::string a = LocalString(ctx, params[1]);
-            return Utils().StrEqual(a.c_str(), LocalString(ctx, params[2]), params[0] < 3 || params[3]);
+            const std::string a = LocalString(pCtx, pParams[1]);
+            return Utils().StrEqual(a.c_str(), LocalString(pCtx, pParams[2]), pParams[0] < 3 || pParams[3]);
         }
 
         // ---- time -----------------------------------------------------------------------
@@ -145,16 +145,16 @@ namespace sourcepawn
         }
 
         // FormatTime(buffer, maxlen, format, stamp)
-        cell_t N_FormatTime(IPluginContext* ctx, const cell_t* params)
+        cell_t N_FormatTime(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const int64_t stamp = params[0] >= 4 ? params[4] : -1;
-            return ToBuffer(ctx, params[1], params[2], Utils().FormatTime(LocalString(ctx, params[3]), stamp).c_str());
+            const int64_t stamp = pParams[0] >= 4 ? pParams[4] : -1;
+            return ToBuffer(pCtx, pParams[1], pParams[2], Utils().FormatTime(LocalString(pCtx, pParams[3]), stamp).c_str());
         }
 
-        cell_t N_ParseTime(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ParseTime(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const std::string text = LocalString(ctx, params[1]);
-            return static_cast<cell_t>(Utils().ParseTime(text.c_str(), LocalString(ctx, params[2])));
+            const std::string text = LocalString(pCtx, pParams[1]);
+            return static_cast<cell_t>(Utils().ParseTime(text.c_str(), LocalString(pCtx, pParams[2])));
         }
 
         cell_t N_GetTickCount(IPluginContext*, const cell_t*)
@@ -163,84 +163,84 @@ namespace sourcepawn
         }
 
         // LogToFile(path, format, ...)
-        cell_t N_LogToFile(IPluginContext* ctx, const cell_t* params)
+        cell_t N_LogToFile(IPluginContext* pCtx, const cell_t* pParams)
         {
             std::vector<char> message(8192);
-            if (!FormatParams(ctx, params, 2, message.data(), message.size()))
+            if (!FormatParams(pCtx, pParams, 2, message.data(), message.size()))
                 return 0;
-            return Utils().LogToFile(CallerId(ctx), LocalString(ctx, params[1]), message.data());
+            return Utils().LogToFile(CallerId(pCtx), LocalString(pCtx, pParams[1]), message.data());
         }
 
         // ---- sorting --------------------------------------------------------------------
 
         template <typename Less>
-        void SortCells(cell_t* array, cell_t size, cell_t order, Less less)
+        void SortCells(cell_t* pArray, cell_t nSize, cell_t nOrder, Less less)
         {
-            if (order == kSortRandom)
-                std::shuffle(array, array + size, Rng());
-            else if (order == kSortDescending)
-                std::stable_sort(array, array + size, [&](cell_t a, cell_t b) { return less(b, a); });
+            if (nOrder == kSortRandom)
+                std::shuffle(pArray, pArray + nSize, Rng());
+            else if (nOrder == kSortDescending)
+                std::stable_sort(pArray, pArray + nSize, [&](cell_t a, cell_t b) { return less(b, a); });
             else
-                std::stable_sort(array, array + size, less);
+                std::stable_sort(pArray, pArray + nSize, less);
         }
 
         // SortInts(array, size, order)
-        cell_t N_SortInts(IPluginContext* ctx, const cell_t* params)
+        cell_t N_SortInts(IPluginContext* pCtx, const cell_t* pParams)
         {
             cell_t* array;
-            ctx->LocalToPhysAddr(params[1], &array);
-            if (params[2] < 0)
-                return ctx->ThrowNativeError("Invalid array size %d", params[2]);
-            SortCells(array, params[2], params[0] >= 3 ? params[3] : kSortAscending, [](cell_t a, cell_t b) { return a < b; });
+            pCtx->LocalToPhysAddr(pParams[1], &array);
+            if (pParams[2] < 0)
+                return pCtx->ThrowNativeError("Invalid array size %d", pParams[2]);
+            SortCells(array, pParams[2], pParams[0] >= 3 ? pParams[3] : kSortAscending, [](cell_t a, cell_t b) { return a < b; });
             return 0;
         }
 
-        cell_t N_SortFloats(IPluginContext* ctx, const cell_t* params)
+        cell_t N_SortFloats(IPluginContext* pCtx, const cell_t* pParams)
         {
             cell_t* array;
-            ctx->LocalToPhysAddr(params[1], &array);
-            if (params[2] < 0)
-                return ctx->ThrowNativeError("Invalid array size %d", params[2]);
-            SortCells(array, params[2], params[0] >= 3 ? params[3] : kSortAscending, [](cell_t a, cell_t b) { return sp_ctof(a) < sp_ctof(b); });
+            pCtx->LocalToPhysAddr(pParams[1], &array);
+            if (pParams[2] < 0)
+                return pCtx->ThrowNativeError("Invalid array size %d", pParams[2]);
+            SortCells(array, pParams[2], pParams[0] >= 3 ? pParams[3] : kSortAscending, [](cell_t a, cell_t b) { return sp_ctof(a) < sp_ctof(b); });
             return 0;
         }
 
         // SortStrings(array, count, order): reorders the rows, not their text.
-        cell_t N_SortStrings(IPluginContext* ctx, const cell_t* params)
+        cell_t N_SortStrings(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const cell_t count = params[2];
+            const cell_t count = pParams[2];
             if (count < 0)
-                return ctx->ThrowNativeError("Invalid array size %d", count);
+                return pCtx->ThrowNativeError("Invalid array size %d", count);
             cell_t* iv;
-            ctx->LocalToPhysAddr(params[1], &iv);
-            const bool direct = ctx->GetRuntime()->UsesDirectArrays();
+            pCtx->LocalToPhysAddr(pParams[1], &iv);
+            const bool direct = pCtx->GetRuntime()->UsesDirectArrays();
 
             // Each row's address: absolute with direct arrays, else relative
             // to its own slot in the indirection vector.
             std::vector<cell_t> rows(count);
             for (cell_t i = 0; i < count; i++)
-                rows[i] = direct ? iv[i] : params[1] + i * static_cast<cell_t>(sizeof(cell_t)) + iv[i];
+                rows[i] = direct ? iv[i] : pParams[1] + i * static_cast<cell_t>(sizeof(cell_t)) + iv[i];
 
-            auto less = [ctx](cell_t a, cell_t b) { return std::strcmp(LocalString(ctx, a), LocalString(ctx, b)) < 0; };
-            SortCells(rows.data(), count, params[0] >= 3 ? params[3] : kSortAscending, less);
+            auto less = [pCtx](cell_t a, cell_t b) { return std::strcmp(LocalString(pCtx, a), LocalString(pCtx, b)) < 0; };
+            SortCells(rows.data(), count, pParams[0] >= 3 ? pParams[3] : kSortAscending, less);
 
             for (cell_t i = 0; i < count; i++)
-                iv[i] = direct ? rows[i] : rows[i] - (params[1] + i * static_cast<cell_t>(sizeof(cell_t)));
+                iv[i] = direct ? rows[i] : rows[i] - (pParams[1] + i * static_cast<cell_t>(sizeof(cell_t)));
             return 0;
         }
 
         // SortCustom(array, size, func, data): func(a, b, array, data)
-        cell_t N_SortCustom(IPluginContext* ctx, const cell_t* params)
+        cell_t N_SortCustom(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const cell_t size = params[2];
+            const cell_t size = pParams[2];
             if (size < 0)
-                return ctx->ThrowNativeError("Invalid array size %d", size);
-            IPluginFunction* fn = ctx->GetFunctionById(static_cast<funcid_t>(params[3]));
+                return pCtx->ThrowNativeError("Invalid array size %d", size);
+            IPluginFunction* fn = pCtx->GetFunctionById(static_cast<funcid_t>(pParams[3]));
             if (!fn)
-                return ctx->ThrowNativeError("Invalid function id (%X)", params[3]);
+                return pCtx->ThrowNativeError("Invalid function id (%X)", pParams[3]);
             cell_t* array;
-            ctx->LocalToPhysAddr(params[1], &array);
-            const cell_t data = params[0] >= 4 ? params[4] : 0;
+            pCtx->LocalToPhysAddr(pParams[1], &array);
+            const cell_t data = pParams[0] >= 4 ? pParams[4] : 0;
 
             // The callback sees the array as it was; the sorted copy goes back after.
             std::vector<cell_t> values(array, array + size);
@@ -285,78 +285,78 @@ namespace sourcepawn
             return t;
         }
 
-        ISource2ModRegex* RegexOf(IPluginContext* ctx, cell_t handle)
+        ISource2ModRegex* RegexOf(IPluginContext* pCtx, cell_t nHandle)
         {
-            auto* obj = static_cast<RegexObj*>(ReadHandle(ctx, handle, RegexType()));
+            auto* obj = static_cast<RegexObj*>(ReadHandle(pCtx, nHandle, RegexType()));
             return obj ? obj->re : nullptr;
         }
 
         // Compile(pattern, flags, error, maxlen)
-        cell_t N_RegexCompile(IPluginContext* ctx, const cell_t* params)
+        cell_t N_RegexCompile(IPluginContext* pCtx, const cell_t* pParams)
         {
             std::string error;
-            ISource2ModRegex* re = Utils().CompileRegex(LocalString(ctx, params[1]), params[0] >= 2 ? params[2] : 0, &error);
+            ISource2ModRegex* re = Utils().CompileRegex(LocalString(pCtx, pParams[1]), pParams[0] >= 2 ? pParams[2] : 0, &error);
             if (!re)
             {
-                if (params[0] >= 4)
-                    ToBuffer(ctx, params[3], params[4], error.c_str());
+                if (pParams[0] >= 4)
+                    ToBuffer(pCtx, pParams[3], pParams[4], error.c_str());
                 return 0;
             }
             auto* obj = new RegexObj();
             obj->re = re;
-            const cell_t h = Handles().Create(RegexType(), obj, CallerId(ctx));
+            const cell_t h = Handles().Create(RegexType(), obj, CallerId(pCtx));
             if (!h)
                 delete obj;
             return h;
         }
 
-        cell_t N_RegexMatch(IPluginContext* ctx, const cell_t* params)
+        cell_t N_RegexMatch(IPluginContext* pCtx, const cell_t* pParams)
         {
-            ISource2ModRegex* re = RegexOf(ctx, params[1]);
+            ISource2ModRegex* re = RegexOf(pCtx, pParams[1]);
             if (!re)
                 return 0;
-            const std::string text = LocalString(ctx, params[2]);
-            const cell_t offset = params[0] >= 3 ? params[3] : 0;
+            const std::string text = LocalString(pCtx, pParams[2]);
+            const cell_t offset = pParams[0] >= 3 ? pParams[3] : 0;
             if (offset < 0 || static_cast<size_t>(offset) > text.size())
-                return ctx->ThrowNativeError("Offset %d is outside the text", offset);
+                return pCtx->ThrowNativeError("Offset %d is outside the text", offset);
             return re->Match(text.c_str(), static_cast<size_t>(offset));
         }
 
-        cell_t N_RegexMatchAll(IPluginContext* ctx, const cell_t* params)
+        cell_t N_RegexMatchAll(IPluginContext* pCtx, const cell_t* pParams)
         {
-            ISource2ModRegex* re = RegexOf(ctx, params[1]);
-            return re ? re->MatchAll(LocalString(ctx, params[2])) : 0;
+            ISource2ModRegex* re = RegexOf(pCtx, pParams[1]);
+            return re ? re->MatchAll(LocalString(pCtx, pParams[2])) : 0;
         }
 
-        cell_t N_RegexMatchCount(IPluginContext* ctx, const cell_t* params)
+        cell_t N_RegexMatchCount(IPluginContext* pCtx, const cell_t* pParams)
         {
-            ISource2ModRegex* re = RegexOf(ctx, params[1]);
+            ISource2ModRegex* re = RegexOf(pCtx, pParams[1]);
             return re ? re->MatchCount() : 0;
         }
 
-        cell_t N_RegexCaptureCount(IPluginContext* ctx, const cell_t* params)
+        cell_t N_RegexCaptureCount(IPluginContext* pCtx, const cell_t* pParams)
         {
-            ISource2ModRegex* re = RegexOf(ctx, params[1]);
-            return re ? re->CaptureCount(params[0] >= 2 ? params[2] : 0) : 0;
+            ISource2ModRegex* re = RegexOf(pCtx, pParams[1]);
+            return re ? re->CaptureCount(pParams[0] >= 2 ? pParams[2] : 0) : 0;
         }
 
         // GetSubString(index, buffer, maxlen, match)
-        cell_t N_RegexGetSubString(IPluginContext* ctx, const cell_t* params)
+        cell_t N_RegexGetSubString(IPluginContext* pCtx, const cell_t* pParams)
         {
-            ISource2ModRegex* re = RegexOf(ctx, params[1]);
+            ISource2ModRegex* re = RegexOf(pCtx, pParams[1]);
             if (!re)
                 return 0;
-            const char* sub = re->GetSubString(params[2], params[0] >= 5 ? params[5] : 0);
+            const char* sub = re->GetSubString(pParams[2], pParams[0] >= 5 ? pParams[5] : 0);
             if (!sub)
                 return 0;
-            ToBuffer(ctx, params[3], params[4], sub);
+            ToBuffer(pCtx, pParams[3], pParams[4], sub);
             return 1;
         }
 
-        cell_t N_RegexMatchEnd(IPluginContext* ctx, const cell_t* params)
+        cell_t N_RegexMatchEnd(IPluginContext* pCtx, const cell_t* pParams)
         {
-            ISource2ModRegex* re = RegexOf(ctx, params[1]);
-            return re ? static_cast<cell_t>(re->MatchEnd(params[0] >= 2 ? params[2] : 0)) : 0;
+            ISource2ModRegex* re = RegexOf(pCtx, pParams[1]);
+            return re ? static_cast<cell_t>(re->MatchEnd(pParams[0] >= 2 ? pParams[2] : 0)) : 0;
         }
 
         // ---- Source2ModProfiler ---------------------------------------------------------
@@ -375,23 +375,23 @@ namespace sourcepawn
             return t;
         }
 
-        ProfilerObj* ProfilerOf(IPluginContext* ctx, cell_t handle)
+        ProfilerObj* ProfilerOf(IPluginContext* pCtx, cell_t nHandle)
         {
-            return static_cast<ProfilerObj*>(ReadHandle(ctx, handle, ProfilerType()));
+            return static_cast<ProfilerObj*>(ReadHandle(pCtx, nHandle, ProfilerType()));
         }
 
-        cell_t N_ProfilerNew(IPluginContext* ctx, const cell_t*)
+        cell_t N_ProfilerNew(IPluginContext* pCtx, const cell_t*)
         {
             auto* obj = new ProfilerObj();
-            const cell_t h = Handles().Create(ProfilerType(), obj, CallerId(ctx));
+            const cell_t h = Handles().Create(ProfilerType(), obj, CallerId(pCtx));
             if (!h)
                 delete obj;
             return h;
         }
 
-        cell_t N_ProfilerStart(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ProfilerStart(IPluginContext* pCtx, const cell_t* pParams)
         {
-            if (ProfilerObj* p = ProfilerOf(ctx, params[1]))
+            if (ProfilerObj* p = ProfilerOf(pCtx, pParams[1]))
             {
                 p->start = ProfilerObj::Clock::now();
                 p->running = true;
@@ -399,9 +399,9 @@ namespace sourcepawn
             return 0;
         }
 
-        cell_t N_ProfilerStop(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ProfilerStop(IPluginContext* pCtx, const cell_t* pParams)
         {
-            if (ProfilerObj* p = ProfilerOf(ctx, params[1]))
+            if (ProfilerObj* p = ProfilerOf(pCtx, pParams[1]))
             {
                 p->stop = ProfilerObj::Clock::now();
                 p->running = false;
@@ -409,9 +409,9 @@ namespace sourcepawn
             return 0;
         }
 
-        cell_t N_ProfilerTime(IPluginContext* ctx, const cell_t* params)
+        cell_t N_ProfilerTime(IPluginContext* pCtx, const cell_t* pParams)
         {
-            ProfilerObj* p = ProfilerOf(ctx, params[1]);
+            ProfilerObj* p = ProfilerOf(pCtx, pParams[1]);
             if (!p)
                 return sp_ftoc(0.0f);
             const auto end = p->running ? ProfilerObj::Clock::now() : p->stop;

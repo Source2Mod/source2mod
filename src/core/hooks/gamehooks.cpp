@@ -158,26 +158,26 @@ namespace gamehooks
             using MakeContext = CONTEXT (*)(CLASS*, ARGS...);
             using ResultMember = typename ResultMemberOf<CONTEXT, RETURN>::type;
 
-            GameHookBase(const char* pszName, MakeContext make, ResultMember result)
-                : m_pszName(pszName), m_make(make), m_result(result)
+            GameHookBase(const char* pszName, MakeContext pfnMake, ResultMember result)
+                : m_pszName(pszName), m_make(pfnMake), m_result(result)
             {
             }
 
             const char* Name() const override { return m_pszName; }
 
-            Source2ModHookId Add(PluginId owner, const void* handler, bool post, const HookTarget& target, const HookFilter& filter) override
+            Source2ModHookId Add(PluginId nOwner, const void* pHandler, bool bPost, const HookTarget& target, const HookFilter& filter) override
             {
-                const Source2ModHookId id = m_listeners.Add(owner, *static_cast<const HookHandler<CONTEXT>*>(handler), post, target, filter);
+                const Source2ModHookId id = m_listeners.Add(nOwner, *static_cast<const HookHandler<CONTEXT>*>(pHandler), bPost, target, filter);
                 Install();
                 return id;
             }
 
 
-            bool Remove(Source2ModHookId id) override { return m_listeners.Remove(id); }
+            bool Remove(Source2ModHookId nId) override { return m_listeners.Remove(nId); }
 
-            void RemoveAll(PluginId owner) override { m_listeners.RemoveOwner(owner); }
+            void RemoveAll(PluginId nOwner) override { m_listeners.RemoveOwner(nOwner); }
 
-            void RemoveInstance(const void* instance) override { m_listeners.RemoveInstance(instance); }
+            void RemoveInstance(const void* pInstance) override { m_listeners.RemoveInstance(pInstance); }
 
             bool Empty() const override { return m_listeners.Empty(); }
 
@@ -292,9 +292,9 @@ namespace gamehooks
 
             using ContextReturn = decltype(std::declval<const CONTEXT&>().CallOriginal());
 
-            static ContextReturn CallOriginalThunk(const void* data)
+            static ContextReturn CallOriginalThunk(const void* pData)
             {
-                const auto* call = static_cast<const CallData*>(data);
+                const auto* call = static_cast<const CallData*>(pData);
                 if constexpr (std::is_void_v<RETURN>)
                 {
                     std::apply([call](ARGS... a) { call->hook->CallOriginalRaw(call->pThis, a...); }, call->args);
@@ -492,7 +492,7 @@ namespace gamehooks
 
         // The movement functions that take the move data alone share a context.
         using MoveServices = CCSPlayer_MovementServices;
-        MovementContext MakeMovement(MoveServices* s, CMoveData* mv) { return MovementContext{ s, mv, false }; }
+        MovementContext MakeMovement(MoveServices* s, CMoveData* pMv) { return MovementContext{ s, pMv, false }; }
     }
 
     // ---- the table: prototypes as the game has them -------------
@@ -531,80 +531,80 @@ namespace gamehooks
     GameHooksManager::GameHooksManager()
     {
         m_hooks.resize(kGameHookCount);
-        auto slot = [this](HookPointId h, IGameHook* hook) { m_hooks[static_cast<size_t>(h)].reset(hook); };
+        auto slot = [this](HookPointId h, IGameHook* pHook) { m_hooks[static_cast<size_t>(h)].reset(pHook); };
 
         slot(HookPointId::TakeDamage, new TakeDamageHook("CBaseEntity::TakeDamageOld",
-            [](CBaseEntity* e, CTakeDamageInfo* info, CTakeDamageResult* result) { return TakeDamageContext{ e, info, result, 0 }; },
+            [](CBaseEntity* e, CTakeDamageInfo* pInfo, CTakeDamageResult* pResult) { return TakeDamageContext{ e, pInfo, pResult, 0 }; },
             &TakeDamageContext::result));
         slot(HookPointId::CanAcquire, new CanAcquireHook("CCSPlayer_ItemServices::CanAcquire",
-            [](CCSPlayer_ItemServices* s, CEconItemView* item, AcquireMethod method, void* unk) { return CanAcquireContext{ s, item, method, unk, AcquireResult::Allowed }; },
+            [](CCSPlayer_ItemServices* s, CEconItemView* pItem, AcquireMethod eMethod, void* pUnk) { return CanAcquireContext{ s, pItem, eMethod, pUnk, AcquireResult::Allowed }; },
             &CanAcquireContext::result));
         slot(HookPointId::CanMove, new CanMoveHook("CCSPlayerPawnBase::CanMove",
-            [](CCSPlayerPawnBase* pawn) { return CanMoveContext{ pawn, false }; }, &CanMoveContext::result));
+            [](CCSPlayerPawnBase* pPawn) { return CanMoveContext{ pPawn, false }; }, &CanMoveContext::result));
         slot(HookPointId::CanUse, new CanUseHook("CCSPlayer_WeaponServices::CanUse", "CCSPlayer_WeaponServices",
             [](CCSPlayer_WeaponServices* s, CBasePlayerWeapon* w) { return CanUseContext{ s, w, false }; }, &CanUseContext::result));
         slot(HookPointId::PostThink, new PostThinkHook("CCSPlayerPawn::PostThink",
-            [](CCSPlayerPawnBase* pawn) { return PostThinkContext{ pawn }; }, nullptr));
+            [](CCSPlayerPawnBase* pPawn) { return PostThinkContext{ pPawn }; }, nullptr));
         slot(HookPointId::ProcessUsercmds, new ProcessUsercmdsHook("CCSPlayerController::ProcessUserCmd",
-            [](CCSPlayerController* c, void* cmds, int count, bool paused, float margin) { return ProcessUsercmdsContext{ c, cmds, count, paused, margin, nullptr }; },
+            [](CCSPlayerController* c, void* pCmds, int nCount, bool bPaused, float flMargin) { return ProcessUsercmdsContext{ c, pCmds, nCount, bPaused, flMargin, nullptr }; },
             &ProcessUsercmdsContext::result));
         slot(HookPointId::SimulateUserCommands, new SimulateUserCommandsHook("CBasePlayerController::OnSimulateUserCommands",
             [](CBasePlayerController* c) { return SimulateUserCommandsContext{ c }; }, nullptr));
         slot(HookPointId::RunCommand, new RunCommandHook("CPlayer_MovementServices::RunCommand", "CCSPlayer_MovementServices",
-            [](MoveServices* s, void* cmd) { return RunCommandContext{ s, cmd }; }, nullptr));
+            [](MoveServices* s, void* pCmd) { return RunCommandContext{ s, pCmd }; }, nullptr));
         slot(HookPointId::AcceptInput, new AcceptInputHook("CEntityIdentity::AcceptInput",
-            [](CEntityIdentity* i, CUtlSymbolLarge* name, CEntityInstance* activator, CEntityInstance* caller, variant_t* value, void*, void*) { return AcceptInputContext{ i, name, activator, caller, value, false }; },
+            [](CEntityIdentity* i, CUtlSymbolLarge* pName, CEntityInstance* pActivator, CEntityInstance* pCaller, variant_t* pValue, void*, void*) { return AcceptInputContext{ i, pName, pActivator, pCaller, pValue, false }; },
             &AcceptInputContext::result));
         slot(HookPointId::Touch, new TouchHook("CBaseEntity::Touch", "CBaseEntity",
-            [](CBaseEntity* e, CBaseEntity* other) { return TouchContext{ e, other }; }, nullptr));
+            [](CBaseEntity* e, CBaseEntity* pOther) { return TouchContext{ e, pOther }; }, nullptr));
         slot(HookPointId::DropWeapon, new DropWeaponHook("CCSPlayer_WeaponServices::DropWeapon", "CCSPlayer_WeaponServices",
-            [](CCSPlayer_WeaponServices* s, CBasePlayerWeapon* w, Vector* target, Vector* velocity) { return DropWeaponContext{ s, w, target, velocity }; }, nullptr));
+            [](CCSPlayer_WeaponServices* s, CBasePlayerWeapon* w, Vector* pTarget, Vector* pVelocity) { return DropWeaponContext{ s, w, pTarget, pVelocity }; }, nullptr));
         slot(HookPointId::AirAccelerate, new AirAccelerateHook("CCSPlayer_MovementServices::AirAccelerate",
-            [](MoveServices* s, CMoveData* mv, Vector* dir, float speed, float accel) { return AirAccelerateContext{ s, mv, dir, speed, accel }; }, nullptr));
+            [](MoveServices* s, CMoveData* pMv, Vector* pDir, float flSpeed, float flAccel) { return AirAccelerateContext{ s, pMv, pDir, flSpeed, flAccel }; }, nullptr));
         slot(HookPointId::AirMove, new MoveVoidHook("CCSPlayer_MovementServices::AirMove", &MakeMovement, nullptr));
         slot(HookPointId::CanUnduck, new MoveBoolHook("CCSPlayer_MovementServices::CanUnduck", &MakeMovement, &MovementContext::result));
         slot(HookPointId::CategorizePosition, new CategorizePositionHook("CCSPlayer_MovementServices::CategorizePosition",
-            [](MoveServices* s, CMoveData* mv, bool stayOnGround) { return CategorizePositionContext{ s, mv, stayOnGround }; }, nullptr));
+            [](MoveServices* s, CMoveData* pMv, bool bStayOnGround) { return CategorizePositionContext{ s, pMv, bStayOnGround }; }, nullptr));
         slot(HookPointId::CheckFalling, new MoveVoidHook("CCSPlayer_MovementServices::CheckFalling", &MakeMovement, nullptr));
         slot(HookPointId::CheckParameters, new MoveVoidHook("CCSPlayer_MovementServices::CheckParameters", &MakeMovement, nullptr));
         slot(HookPointId::CheckVelocity, new CheckVelocityHook("CCSPlayer_MovementServices::CheckVelocity",
-            [](MoveServices* s, CMoveData* mv, void* unk) { return CheckVelocityContext{ s, mv, unk }; }, nullptr));
+            [](MoveServices* s, CMoveData* pMv, void* pUnk) { return CheckVelocityContext{ s, pMv, pUnk }; }, nullptr));
         slot(HookPointId::CheckWater, new MoveBoolHook("CCSPlayer_MovementServices::CheckWater", &MakeMovement, &MovementContext::result));
         slot(HookPointId::Duck, new MoveVoidHook("CCSPlayer_MovementServices::Duck", &MakeMovement, nullptr));
         slot(HookPointId::Friction, new MoveVoidHook("CCSPlayer_MovementServices::Friction", &MakeMovement, nullptr));
         slot(HookPointId::FullWalkMove, new FullWalkMoveHook("CCSPlayer_MovementServices::FullWalkMove",
-            [](MoveServices* s, CMoveData* mv, bool onGround) { return FullWalkMoveContext{ s, mv, onGround }; }, nullptr));
+            [](MoveServices* s, CMoveData* pMv, bool bOnGround) { return FullWalkMoveContext{ s, pMv, bOnGround }; }, nullptr));
 #ifdef _WIN32
         slot(HookPointId::GroundAccelerate, new GroundAccelerateHook("CCSPlayer_MovementServices::GroundAccelerate",
             [](MoveServices* s, CMoveData* mv, float frameTime, Vector* dir, float speed, float accel) { return GroundAccelerateContext{ s, mv, dir, frameTime, speed, accel }; }, nullptr));
 #else
         slot(HookPointId::GroundAccelerate, new GroundAccelerateHook("CCSPlayer_MovementServices::GroundAccelerate",
-            [](MoveServices* s, CMoveData* mv, Vector* dir, float frameTime, float speed, float accel) { return GroundAccelerateContext{ s, mv, dir, frameTime, speed, accel }; }, nullptr));
+            [](MoveServices* s, CMoveData* pMv, Vector* pDir, float flFrameTime, float flSpeed, float flAccel) { return GroundAccelerateContext{ s, pMv, pDir, flFrameTime, flSpeed, flAccel }; }, nullptr));
 #endif
         slot(HookPointId::LadderMove, new MoveBoolHook("CCSPlayer_MovementServices::LadderMove", &MakeMovement, &MovementContext::result));
         slot(HookPointId::MoveInit, new MoveBoolHook("CCSPlayer_MovementServices::MoveInit", &MakeMovement, &MovementContext::result));
         slot(HookPointId::PlayerMove, new MoveVoidHook("CCSPlayer_MovementServices::PlayerMove", &MakeMovement, nullptr));
         slot(HookPointId::ProcessMovement, new MoveVoidHook("CCSPlayer_MovementServices::ProcessMovement", &MakeMovement, nullptr));
         slot(HookPointId::SetupMove, new SetupMoveHook("CCSPlayer_MovementServices::SetupMove",
-            [](MoveServices* s, CUserCmd* cmd, CMoveData* mv) { return SetupMoveContext{ s, cmd, mv }; }, nullptr));
+            [](MoveServices* s, CUserCmd* pCmd, CMoveData* pMv) { return SetupMoveContext{ s, pCmd, pMv }; }, nullptr));
         slot(HookPointId::TryPlayerMove, new TryPlayerMoveHook("CCSPlayer_MovementServices::TryPlayerMove",
-            [](MoveServices* s, CMoveData* mv, Vector* dest, CGameTrace* trace, bool* surfing) { return TryPlayerMoveContext{ s, mv, dest, trace, surfing }; }, nullptr));
+            [](MoveServices* s, CMoveData* pMv, Vector* pDest, CGameTrace* pTrace, bool* pSurfing) { return TryPlayerMoveContext{ s, pMv, pDest, pTrace, pSurfing }; }, nullptr));
         slot(HookPointId::WalkMove, new MoveVoidHook("CCSPlayer_MovementServices::WalkMove", &MakeMovement, nullptr));
         slot(HookPointId::WaterMove, new MoveVoidHook("CCSPlayer_MovementServices::WaterMove", &MakeMovement, nullptr));
         slot(HookPointId::OnJumpLegacy, new LegacyJumpHook("CCSPlayerLegacyJump::OnJump",
-            [](CCSPlayerLegacyJump* j, CMoveData* mv) { return LegacyJumpContext{ j, mv }; }, nullptr));
+            [](CCSPlayerLegacyJump* j, CMoveData* pMv) { return LegacyJumpContext{ j, pMv }; }, nullptr));
         slot(HookPointId::OnJumpModern, new ModernJumpHook("CCSPlayerModernJump::OnJump",
-            [](CCSPlayerModernJump* j, CMoveData* mv) { return ModernJumpContext{ j, mv }; }, nullptr));
+            [](CCSPlayerModernJump* j, CMoveData* pMv) { return ModernJumpContext{ j, pMv }; }, nullptr));
         slot(HookPointId::CheckJumpButtonLegacy, new LegacyJumpHook("CCSPlayerLegacyJump::CheckJumpButton",
-            [](CCSPlayerLegacyJump* j, CMoveData* mv) { return LegacyJumpContext{ j, mv }; }, nullptr));
+            [](CCSPlayerLegacyJump* j, CMoveData* pMv) { return LegacyJumpContext{ j, pMv }; }, nullptr));
         slot(HookPointId::CheckJumpButtonModern, new ModernJumpHook("CCSPlayerModernJump::CheckJumpButton",
-            [](CCSPlayerModernJump* j, CMoveData* mv) { return ModernJumpContext{ j, mv }; }, nullptr));
+            [](CCSPlayerModernJump* j, CMoveData* pMv) { return ModernJumpContext{ j, pMv }; }, nullptr));
         slot(HookPointId::PlayerChat, new PlayerChatHook("Host_Say",
-            [](CEntityInstance* controller, CCommand* args, bool teamOnly, int unk1, const char* unk2) {
+            [](CEntityInstance* pController, CCommand* pArgs, bool bTeamOnly, int nUnk1, const char* pszUnk2) {
                 // A client sends its line quoted (one argument); "say a b c" typed
                 // without quotes is the whole argument string.
-                const char* message = !args || args->ArgC() < 2 ? "" : args->ArgC() == 2 ? args->Arg(1) : args->ArgS();
-                return PlayerChatContext{ static_cast<CCSPlayerController*>(controller), args, message, teamOnly, unk1, unk2 };
+                const char* message = !pArgs || pArgs->ArgC() < 2 ? "" : pArgs->ArgC() == 2 ? pArgs->Arg(1) : pArgs->ArgS();
+                return PlayerChatContext{ static_cast<CCSPlayerController*>(pController), pArgs, message, bTeamOnly, nUnk1, pszUnk2 };
             }, nullptr));
     }
 
@@ -616,54 +616,54 @@ namespace gamehooks
             hook->Uninstall();
     }
 
-    void GameHooksManager::RemoveAllForPlugin(PluginId id)
+    void GameHooksManager::RemoveAllForPlugin(PluginId nId)
     {
         // Only the handlers go; the detour stays (gamehooks.h).
         for (auto& hook : m_hooks)
-            hook->RemoveAll(id);
+            hook->RemoveAll(nId);
     }
 
     namespace
     {
-        bool InTable(HookPointId point)
+        bool InTable(HookPointId ePoint)
         {
-            return static_cast<int>(point) >= 0 && static_cast<size_t>(point) < kGameHookCount;
+            return static_cast<int>(ePoint) >= 0 && static_cast<size_t>(ePoint) < kGameHookCount;
         }
     }
 
-    Source2ModHookId GameHooksManager::Add(HookPointId point, PluginId owner, const void* handler, bool post,
+    Source2ModHookId GameHooksManager::Add(HookPointId ePoint, PluginId nOwner, const void* pHandler, bool bPost,
                                            const HookTarget& target, const HookFilter& filter)
     {
-        if (!InTable(point))
+        if (!InTable(ePoint))
             return 0;
-        return m_hooks[static_cast<size_t>(point)]->Add(owner, handler, post, target, filter);
+        return m_hooks[static_cast<size_t>(ePoint)]->Add(nOwner, pHandler, bPost, target, filter);
     }
 
 
     // The detour stays (gamehooks.h); an Unhook() may come from inside the
     // hook's own dispatch, which iterates a copy of the list.
-    void GameHooksManager::Install(HookPointId point)
+    void GameHooksManager::Install(HookPointId ePoint)
     {
-        if (InTable(point))
-            m_hooks[static_cast<size_t>(point)]->InstallNow();
+        if (InTable(ePoint))
+            m_hooks[static_cast<size_t>(ePoint)]->InstallNow();
     }
 
-    bool GameHooksManager::Remove(Source2ModHookId id)
+    bool GameHooksManager::Remove(Source2ModHookId nId)
     {
         for (auto& hook : m_hooks)
-            if (hook->Remove(id))
+            if (hook->Remove(nId))
                 return true;
         return false;
     }
 
-    void GameHooksManager::RemoveInstance(const void* instance)
+    void GameHooksManager::RemoveInstance(const void* pInstance)
     {
         for (auto& hook : m_hooks)
-            hook->RemoveInstance(instance);
+            hook->RemoveInstance(pInstance);
     }
 
-    bool GameHooksManager::IsAvailable(HookPointId point)
+    bool GameHooksManager::IsAvailable(HookPointId ePoint)
     {
-        return InTable(point) && m_hooks[static_cast<size_t>(point)]->IsAvailable();
+        return InTable(ePoint) && m_hooks[static_cast<size_t>(ePoint)]->IsAvailable();
     }
 }

@@ -46,6 +46,7 @@
 
 #include "core/game/events.h"
 #include "core/runtime/shared.h"
+#include "utils/format.h"
 
 #include <source2mod/sdk/schema/classes/CBasePlayerController.h>
 #include <source2mod/sdk/schema/classes/CBasePlayerPawn.h>
@@ -64,227 +65,227 @@ namespace sourcepawn
 {
     namespace
     {
-        PluginId CallerId(IPluginContext* ctx)
+        PluginId CallerId(IPluginContext* pCtx)
         {
-            ScriptPlugin* plugin = ScriptPlugin::FromContext(ctx);
+            ScriptPlugin* plugin = ScriptPlugin::FromContext(pCtx);
             return plugin ? plugin->Id() : 0;
         }
 
-        IGameEventManager2* Manager(IPluginContext* ctx)
+        IGameEventManager2* Manager(IPluginContext* pCtx)
         {
             if (!shared::g_pGameEventManager)
-                ctx->ThrowNativeError("The game event manager is not available yet");
+                pCtx->ThrowNativeError("The game event manager is not available yet");
             return shared::g_pGameEventManager;
         }
 
         // An entity argument: NULL_ENTITY (-1) is null; anything else must exist.
-        bool EntityArg(IPluginContext* ctx, cell_t entity, CEntityInstance** out)
+        bool EntityArg(IPluginContext* pCtx, cell_t nEntity, CEntityInstance** ppOut)
         {
             bool ok;
-            *out = OptionalEntityArg(ctx, entity, &ok);
+            *ppOut = OptionalEntityArg(pCtx, nEntity, &ok);
             return ok;
         }
 
-        cell_t WriteString(IPluginContext* ctx, cell_t addr, cell_t maxlen, const char* value)
+        cell_t WriteString(IPluginContext* pCtx, cell_t nAddr, cell_t nMaxlen, const char* pszValue)
         {
             size_t written = 0;
-            ctx->StringToLocalUTF8(addr, maxlen, value ? value : "", &written);
+            pCtx->StringToLocalUTF8(nAddr, nMaxlen, pszValue ? pszValue : "", &written);
             return static_cast<cell_t>(written);
         }
 
         // ---- IGameEvent ------------------------------------------------------------
 
-        cell_t N_GetID(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GetID(IPluginContext* pCtx, const cell_t* pParams)
         {
-            IGameEvent* ev = ScriptEvent(ctx, params[1]);
+            IGameEvent* ev = ScriptEvent(pCtx, pParams[1]);
             return ev ? ev->GetID() : -1;
         }
 
-        cell_t N_IsReliable(IPluginContext* ctx, const cell_t* params)
+        cell_t N_IsReliable(IPluginContext* pCtx, const cell_t* pParams)
         {
-            IGameEvent* ev = ScriptEvent(ctx, params[1]);
+            IGameEvent* ev = ScriptEvent(pCtx, pParams[1]);
             return ev && ev->IsReliable();
         }
 
-        cell_t N_IsLocal(IPluginContext* ctx, const cell_t* params)
+        cell_t N_IsLocal(IPluginContext* pCtx, const cell_t* pParams)
         {
-            IGameEvent* ev = ScriptEvent(ctx, params[1]);
+            IGameEvent* ev = ScriptEvent(pCtx, pParams[1]);
             return ev && ev->IsLocal();
         }
 
-        cell_t N_IsEmpty(IPluginContext* ctx, const cell_t* params)
+        cell_t N_IsEmpty(IPluginContext* pCtx, const cell_t* pParams)
         {
-            IGameEvent* ev = ScriptEvent(ctx, params[1]);
-            return !ev || ev->IsEmpty(LocalString(ctx, params[2]));
+            IGameEvent* ev = ScriptEvent(pCtx, pParams[1]);
+            return !ev || ev->IsEmpty(LocalString(pCtx, pParams[2]));
         }
 
-        cell_t N_HasKey(IPluginContext* ctx, const cell_t* params)
+        cell_t N_HasKey(IPluginContext* pCtx, const cell_t* pParams)
         {
-            IGameEvent* ev = ScriptEvent(ctx, params[1]);
-            return ev && ev->HasKey(LocalString(ctx, params[2]));
+            IGameEvent* ev = ScriptEvent(pCtx, pParams[1]);
+            return ev && ev->HasKey(LocalString(pCtx, pParams[2]));
         }
 
         // GetUint64(key, char[] buffer, int maxlen, const char[] defValue = "0")
-        cell_t N_GetUint64(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GetUint64(IPluginContext* pCtx, const cell_t* pParams)
         {
-            IGameEvent* ev = ScriptEvent(ctx, params[1]);
+            IGameEvent* ev = ScriptEvent(pCtx, pParams[1]);
             if (!ev)
                 return 0;
-            const uint64 def = std::strtoull(LocalString(ctx, params[5]), nullptr, 10);
+            const uint64 def = std::strtoull(LocalString(pCtx, pParams[5]), nullptr, 10);
             char text[24];
-            std::snprintf(text, sizeof(text), "%llu", static_cast<unsigned long long>(ev->GetUint64(LocalString(ctx, params[2]), def)));
-            WriteString(ctx, params[3], params[4], text);
+            utils::Format(text, sizeof(text), "%llu", static_cast<unsigned long long>(ev->GetUint64(LocalString(pCtx, pParams[2]), def)));
+            WriteString(pCtx, pParams[3], pParams[4], text);
             return 0;
         }
 
-        cell_t N_SetUint64(IPluginContext* ctx, const cell_t* params)
+        cell_t N_SetUint64(IPluginContext* pCtx, const cell_t* pParams)
         {
-            if (IGameEvent* ev = ScriptEvent(ctx, params[1]))
-                ev->SetUint64(LocalString(ctx, params[2]), std::strtoull(LocalString(ctx, params[3]), nullptr, 10));
+            if (IGameEvent* ev = ScriptEvent(pCtx, pParams[1]))
+                ev->SetUint64(LocalString(pCtx, pParams[2]), std::strtoull(LocalString(pCtx, pParams[3]), nullptr, 10));
             return 0;
         }
 
-        cell_t N_GetEHandle(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GetEHandle(IPluginContext* pCtx, const cell_t* pParams)
         {
-            IGameEvent* ev = ScriptEvent(ctx, params[1]);
-            return ev ? EntityCell(ev->GetEHandle(LocalString(ctx, params[2]), HandleFromCell(params[3]))) : -1;
+            IGameEvent* ev = ScriptEvent(pCtx, pParams[1]);
+            return ev ? EntityCell(ev->GetEHandle(LocalString(pCtx, pParams[2]), HandleFromCell(pParams[3]))) : -1;
         }
 
-        cell_t N_GetEntity(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GetEntity(IPluginContext* pCtx, const cell_t* pParams)
         {
-            IGameEvent* ev = ScriptEvent(ctx, params[1]);
+            IGameEvent* ev = ScriptEvent(pCtx, pParams[1]);
             CEntityInstance* fallback;
-            if (!ev || !EntityArg(ctx, params[3], &fallback))
+            if (!ev || !EntityArg(pCtx, pParams[3], &fallback))
                 return -1;
-            return EntityCell(ev->GetEntity(LocalString(ctx, params[2]), fallback));
+            return EntityCell(ev->GetEntity(LocalString(pCtx, pParams[2]), fallback));
         }
 
-        cell_t N_GetEntityIndex(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GetEntityIndex(IPluginContext* pCtx, const cell_t* pParams)
         {
-            IGameEvent* ev = ScriptEvent(ctx, params[1]);
-            return ev ? ev->GetEntityIndex(LocalString(ctx, params[2]), CEntityIndex(params[3])).Get() : params[3];
+            IGameEvent* ev = ScriptEvent(pCtx, pParams[1]);
+            return ev ? ev->GetEntityIndex(LocalString(pCtx, pParams[2]), CEntityIndex(pParams[3])).Get() : pParams[3];
         }
 
-        cell_t N_GetPawnEHandle(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GetPawnEHandle(IPluginContext* pCtx, const cell_t* pParams)
         {
-            IGameEvent* ev = ScriptEvent(ctx, params[1]);
-            return ev ? EntityCell(ev->GetPawnEHandle(LocalString(ctx, params[2]))) : -1;
+            IGameEvent* ev = ScriptEvent(pCtx, pParams[1]);
+            return ev ? EntityCell(ev->GetPawnEHandle(LocalString(pCtx, pParams[2]))) : -1;
         }
 
-        cell_t N_GetPawnEntityIndex(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GetPawnEntityIndex(IPluginContext* pCtx, const cell_t* pParams)
         {
-            IGameEvent* ev = ScriptEvent(ctx, params[1]);
-            return ev ? ev->GetPawnEntityIndex(LocalString(ctx, params[2])).Get() : -1;
+            IGameEvent* ev = ScriptEvent(pCtx, pParams[1]);
+            return ev ? ev->GetPawnEntityIndex(LocalString(pCtx, pParams[2])).Get() : -1;
         }
 
-        cell_t N_SetEntity(IPluginContext* ctx, const cell_t* params)
+        cell_t N_SetEntity(IPluginContext* pCtx, const cell_t* pParams)
         {
-            IGameEvent* ev = ScriptEvent(ctx, params[1]);
+            IGameEvent* ev = ScriptEvent(pCtx, pParams[1]);
             CEntityInstance* entity;
-            if (ev && EntityArg(ctx, params[3], &entity))
-                ev->SetEntity(LocalString(ctx, params[2]), entity);
+            if (ev && EntityArg(pCtx, pParams[3], &entity))
+                ev->SetEntity(LocalString(pCtx, pParams[2]), entity);
             return 0;
         }
 
-        cell_t N_SetEntityHandle(IPluginContext* ctx, const cell_t* params)
+        cell_t N_SetEntityHandle(IPluginContext* pCtx, const cell_t* pParams)
         {
-            if (IGameEvent* ev = ScriptEvent(ctx, params[1]))
-                ev->SetEntity(LocalString(ctx, params[2]), HandleFromCell(params[3]));
+            if (IGameEvent* ev = ScriptEvent(pCtx, pParams[1]))
+                ev->SetEntity(LocalString(pCtx, pParams[2]), HandleFromCell(pParams[3]));
             return 0;
         }
 
-        cell_t N_SetPlayerPawn(IPluginContext* ctx, const cell_t* params)
+        cell_t N_SetPlayerPawn(IPluginContext* pCtx, const cell_t* pParams)
         {
-            IGameEvent* ev = ScriptEvent(ctx, params[1]);
+            IGameEvent* ev = ScriptEvent(pCtx, pParams[1]);
             CEntityInstance* pawn;
-            if (ev && EntityArg(ctx, params[3], &pawn))
-                ev->SetPlayer(LocalString(ctx, params[2]), pawn);
+            if (ev && EntityArg(pCtx, pParams[3], &pawn))
+                ev->SetPlayer(LocalString(pCtx, pParams[2]), pawn);
             return 0;
         }
 
-        cell_t N_SetPlayerRaw(IPluginContext* ctx, const cell_t* params)
+        cell_t N_SetPlayerRaw(IPluginContext* pCtx, const cell_t* pParams)
         {
-            IGameEvent* ev = ScriptEvent(ctx, params[1]);
+            IGameEvent* ev = ScriptEvent(pCtx, pParams[1]);
             CEntityInstance* pawn;
-            if (ev && EntityArg(ctx, params[4], &pawn))
-                ev->SetPlayerRaw(LocalString(ctx, params[2]), LocalString(ctx, params[3]), pawn);
+            if (ev && EntityArg(pCtx, pParams[4], &pawn))
+                ev->SetPlayerRaw(LocalString(pCtx, pParams[2]), LocalString(pCtx, pParams[3]), pawn);
             return 0;
         }
 
-        cell_t N_GetDataKeyCount(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GetDataKeyCount(IPluginContext* pCtx, const cell_t* pParams)
         {
-            IGameEvent* ev = ScriptEvent(ctx, params[1]);
+            IGameEvent* ev = ScriptEvent(pCtx, pParams[1]);
             const KeyValues3* keys = ev ? ev->GetDataKeys() : nullptr;
             return keys ? keys->GetMemberCount() : 0;
         }
 
-        cell_t N_GetDataKeyName(IPluginContext* ctx, const cell_t* params)
+        cell_t N_GetDataKeyName(IPluginContext* pCtx, const cell_t* pParams)
         {
-            IGameEvent* ev = ScriptEvent(ctx, params[1]);
+            IGameEvent* ev = ScriptEvent(pCtx, pParams[1]);
             const KeyValues3* keys = ev ? ev->GetDataKeys() : nullptr;
             if (!keys)
-                return WriteString(ctx, params[3], params[4], "");
-            if (params[2] < 0 || params[2] >= keys->GetMemberCount())
-                return ctx->ThrowNativeError("Key %d is out of range (%d keys)", params[2], keys->GetMemberCount());
-            return WriteString(ctx, params[3], params[4], keys->GetMemberName(params[2]));
+                return WriteString(pCtx, pParams[3], pParams[4], "");
+            if (pParams[2] < 0 || pParams[2] >= keys->GetMemberCount())
+                return pCtx->ThrowNativeError("Key %d is out of range (%d keys)", pParams[2], keys->GetMemberCount());
+            return WriteString(pCtx, pParams[3], pParams[4], keys->GetMemberName(pParams[2]));
         }
 
         // ---- IGameEventManager2 ----------------------------------------------------
 
-        cell_t N_FireEventClientSide(IPluginContext* ctx, const cell_t* params)
+        cell_t N_FireEventClientSide(IPluginContext* pCtx, const cell_t* pParams)
         {
-            IGameEventManager2* manager = Manager(ctx);
-            IGameEvent* ev = manager ? TakeScriptEvent(ctx, params[1]) : nullptr;
+            IGameEventManager2* manager = Manager(pCtx);
+            IGameEvent* ev = manager ? TakeScriptEvent(pCtx, pParams[1]) : nullptr;
             return ev && manager->FireEventClientSide(ev);
         }
 
-        cell_t N_DuplicateEvent(IPluginContext* ctx, const cell_t* params)
+        cell_t N_DuplicateEvent(IPluginContext* pCtx, const cell_t* pParams)
         {
-            IGameEventManager2* manager = Manager(ctx);
-            IGameEvent* ev = manager ? ScriptEvent(ctx, params[1]) : nullptr;
+            IGameEventManager2* manager = Manager(pCtx);
+            IGameEvent* ev = manager ? ScriptEvent(pCtx, pParams[1]) : nullptr;
             IGameEvent* copy = ev ? manager->DuplicateEvent(ev) : nullptr;
-            return copy ? NewScriptEvent(copy, CallerId(ctx)) : 0;
+            return copy ? NewScriptEvent(copy, CallerId(pCtx)) : 0;
         }
 
-        cell_t N_LoadEventsFromFile(IPluginContext* ctx, const cell_t* params)
+        cell_t N_LoadEventsFromFile(IPluginContext* pCtx, const cell_t* pParams)
         {
-            IGameEventManager2* manager = Manager(ctx);
-            return manager ? manager->LoadEventsFromFile(LocalString(ctx, params[1]), params[2] != 0) : 0;
+            IGameEventManager2* manager = Manager(pCtx);
+            return manager ? manager->LoadEventsFromFile(LocalString(pCtx, pParams[1]), pParams[2] != 0) : 0;
         }
 
-        cell_t N_LookupEventId(IPluginContext* ctx, const cell_t* params)
+        cell_t N_LookupEventId(IPluginContext* pCtx, const cell_t* pParams)
         {
-            IGameEventManager2* manager = Manager(ctx);
-            return manager ? manager->LookupEventId(LocalString(ctx, params[1])) : -1;
+            IGameEventManager2* manager = Manager(pCtx);
+            return manager ? manager->LookupEventId(LocalString(pCtx, pParams[1])) : -1;
         }
 
-        cell_t N_HasEventDescriptor(IPluginContext* ctx, const cell_t* params)
+        cell_t N_HasEventDescriptor(IPluginContext* pCtx, const cell_t* pParams)
         {
-            IGameEventManager2* manager = Manager(ctx);
-            return manager && manager->HasEventDescriptor(LocalString(ctx, params[1]));
+            IGameEventManager2* manager = Manager(pCtx);
+            return manager && manager->HasEventDescriptor(LocalString(pCtx, pParams[1]));
         }
 
-        cell_t N_PrintEventToString(IPluginContext* ctx, const cell_t* params)
+        cell_t N_PrintEventToString(IPluginContext* pCtx, const cell_t* pParams)
         {
-            IGameEventManager2* manager = Manager(ctx);
-            IGameEvent* ev = manager ? ScriptEvent(ctx, params[1]) : nullptr;
+            IGameEventManager2* manager = Manager(pCtx);
+            IGameEvent* ev = manager ? ScriptEvent(pCtx, pParams[1]) : nullptr;
             if (!ev)
                 return 0;
             CUtlString out;
             manager->PrintEventToString(ev, out);
-            WriteString(ctx, params[2], params[3], out.Get());
+            WriteString(pCtx, pParams[2], pParams[3], out.Get());
             return 0;
         }
 
         // The message behind a NetMessage handle, when it is a CMsgSource1LegacyGameEvent.
-        CNetMessagePB<CMsgSource1LegacyGameEvent>* LegacyEventMessage(IPluginContext* ctx, cell_t handle)
+        CNetMessagePB<CMsgSource1LegacyGameEvent>* LegacyEventMessage(IPluginContext* pCtx, cell_t nHandle)
         {
-            auto* pb = static_cast<google::protobuf::Message*>(NetMessagePointer(ctx, handle));
+            auto* pb = static_cast<google::protobuf::Message*>(NetMessagePointer(pCtx, nHandle));
             if (!pb)
                 return nullptr;
             if (pb->GetTypeName() != "CMsgSource1LegacyGameEvent")
             {
-                ctx->ThrowNativeError("NetMessage %x is a %s, not a CMsgSource1LegacyGameEvent", handle, pb->GetTypeName().c_str());
+                pCtx->ThrowNativeError("NetMessage %x is a %s, not a CMsgSource1LegacyGameEvent", nHandle, pb->GetTypeName().c_str());
                 return nullptr;
             }
             // A NetMessage handle holds the protobuf part of a CNetMessagePB<T>
@@ -294,20 +295,20 @@ namespace sourcepawn
                 static_cast<CNetMessagePB<google::protobuf::Message>*>(pb));
         }
 
-        cell_t N_SerializeEvent(IPluginContext* ctx, const cell_t* params)
+        cell_t N_SerializeEvent(IPluginContext* pCtx, const cell_t* pParams)
         {
-            IGameEventManager2* manager = Manager(ctx);
-            IGameEvent* ev = manager ? ScriptEvent(ctx, params[1]) : nullptr;
-            auto* msg = ev ? LegacyEventMessage(ctx, params[2]) : nullptr;
+            IGameEventManager2* manager = Manager(pCtx);
+            IGameEvent* ev = manager ? ScriptEvent(pCtx, pParams[1]) : nullptr;
+            auto* msg = ev ? LegacyEventMessage(pCtx, pParams[2]) : nullptr;
             return msg && manager->SerializeEvent(ev, msg);
         }
 
-        cell_t N_UnserializeEvent(IPluginContext* ctx, const cell_t* params)
+        cell_t N_UnserializeEvent(IPluginContext* pCtx, const cell_t* pParams)
         {
-            IGameEventManager2* manager = Manager(ctx);
-            auto* msg = manager ? LegacyEventMessage(ctx, params[1]) : nullptr;
+            IGameEventManager2* manager = Manager(pCtx);
+            auto* msg = manager ? LegacyEventMessage(pCtx, pParams[1]) : nullptr;
             IGameEvent* ev = msg ? manager->UnserializeEvent(*msg) : nullptr;
-            return ev ? NewScriptEvent(ev, CallerId(ctx)) : 0;
+            return ev ? NewScriptEvent(ev, CallerId(pCtx)) : 0;
         }
 
         // ---- Source2ModEvents: the event table (ISource2ModEvents004) --------------
@@ -323,47 +324,47 @@ namespace sourcepawn
         }
 
         // GetEventName(int eventId, char[] buffer, int maxlen): false for an id the game does not have
-        cell_t N_S2MGetEventName(IPluginContext* ctx, const cell_t* params)
+        cell_t N_S2MGetEventName(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const char* name = Events().GetEventName(params[1]);
-            WriteString(ctx, params[2], params[3], name);
+            const char* name = Events().GetEventName(pParams[1]);
+            WriteString(pCtx, pParams[2], pParams[3], name);
             return name != nullptr;
         }
 
         // GetEventID(const char[] name): -1 for an event the game does not have
-        cell_t N_S2MGetEventID(IPluginContext* ctx, const cell_t* params)
+        cell_t N_S2MGetEventID(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return Events().GetEventID(LocalString(ctx, params[1]));
+            return Events().GetEventID(LocalString(pCtx, pParams[1]));
         }
 
         // GetEventListenerCount(const char[] name, Source2ModEventListenerType type = Listener_Any)
-        cell_t N_S2MGetEventListenerCount(IPluginContext* ctx, const cell_t* params)
+        cell_t N_S2MGetEventListenerCount(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return Events().GetEventListenerCount(LocalString(ctx, params[1]), static_cast<Source2ModEventListenerType>(params[2]));
+            return Events().GetEventListenerCount(LocalString(pCtx, pParams[1]), static_cast<Source2ModEventListenerType>(pParams[2]));
         }
 
         // IsClientListening(CPlayerSlot slot, const char[] name)
-        cell_t N_S2MIsClientListening(IPluginContext* ctx, const cell_t* params)
+        cell_t N_S2MIsClientListening(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return Events().IsClientListening(CPlayerSlot(params[1]), LocalString(ctx, params[2]));
+            return Events().IsClientListening(CPlayerSlot(pParams[1]), LocalString(pCtx, pParams[2]));
         }
 
         // GetEventFile(const char[] name, char[] buffer, int maxlen): false for an event the game does not have
-        cell_t N_S2MGetEventFile(IPluginContext* ctx, const cell_t* params)
+        cell_t N_S2MGetEventFile(IPluginContext* pCtx, const cell_t* pParams)
         {
-            const char* file = Events().GetEventFile(LocalString(ctx, params[1]));
-            WriteString(ctx, params[2], params[3], file);
+            const char* file = Events().GetEventFile(LocalString(pCtx, pParams[1]));
+            WriteString(pCtx, pParams[2], pParams[3], file);
             return file != nullptr;
         }
 
-        cell_t N_S2MIsEventLocal(IPluginContext* ctx, const cell_t* params)
+        cell_t N_S2MIsEventLocal(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return Events().IsEventLocal(LocalString(ctx, params[1]));
+            return Events().IsEventLocal(LocalString(pCtx, pParams[1]));
         }
 
-        cell_t N_S2MIsEventReliable(IPluginContext* ctx, const cell_t* params)
+        cell_t N_S2MIsEventReliable(IPluginContext* pCtx, const cell_t* pParams)
         {
-            return Events().IsEventReliable(LocalString(ctx, params[1]));
+            return Events().IsEventReliable(LocalString(pCtx, pParams[1]));
         }
 
         // ---- SourceMod events.inc --------------------------------------------------

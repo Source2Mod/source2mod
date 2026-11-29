@@ -55,21 +55,21 @@ namespace smc
         class Parser
         {
         public:
-            Parser(Listener& listener, bool escapes) : m_listener(listener), m_escapes(escapes) {}
+            Parser(Listener& listener, bool bEscapes) : m_listener(listener), m_escapes(bEscapes) {}
 
-            Error Run(const std::string& text, States* states)
+            Error Run(const std::string& strText, States* pStates)
             {
                 m_listener.Start();
                 Error err = Error::Okay;
                 bool halted = false;
 
                 size_t pos = 0;
-                while (pos <= text.size() && err == Error::Okay && !halted)
+                while (pos <= strText.size() && err == Error::Okay && !halted)
                 {
-                    size_t end = text.find('\n', pos);
+                    size_t end = strText.find('\n', pos);
                     if (end == std::string::npos)
-                        end = text.size();
-                    std::string line = text.substr(pos, end - pos);
+                        end = strText.size();
+                    std::string line = strText.substr(pos, end - pos);
                     if (!line.empty() && line.back() == '\r')
                         line.pop_back();
                     ++m_line;
@@ -78,7 +78,7 @@ namespace smc
                         break;
                     err = Line(line, halted);
 
-                    if (end == text.size())
+                    if (end == strText.size())
                         break;
                     pos = end + 1;
                 }
@@ -91,10 +91,10 @@ namespace smc
                         err = Error::InvalidSection5;
                 }
 
-                if (states)
+                if (pStates)
                 {
-                    states->line = m_line;
-                    states->col = m_col;
+                    pStates->line = m_line;
+                    pStates->col = m_col;
                 }
                 m_listener.End(halted, err != Error::Okay);
                 return err;
@@ -102,27 +102,27 @@ namespace smc
 
         private:
             /// Applies a listener result; false when parsing stops.
-            bool Handle(Result r, Error& err, bool& halted)
+            bool Handle(Result r, Error& eErr, bool& bHalted)
             {
                 if (r == Result::Continue)
                     return true;
-                halted = true;
+                bHalted = true;
                 if (r == Result::HaltFail)
-                    err = Error::Custom;
+                    eErr = Error::Custom;
                 return false;
             }
 
-            Error Line(const std::string& line, bool& halted)
+            Error Line(const std::string& strLine, bool& bHalted)
             {
                 Error err = Error::Okay;
                 size_t i = 0;
-                const size_t n = line.size();
+                const size_t n = strLine.size();
                 while (i < n)
                 {
                     m_col = static_cast<int>(i) + 1;
                     if (m_inComment)
                     {
-                        const size_t close = line.find("*/", i);
+                        const size_t close = strLine.find("*/", i);
                         if (close == std::string::npos)
                             return Error::Okay;
                         m_inComment = false;
@@ -130,15 +130,15 @@ namespace smc
                         continue;
                     }
 
-                    const char c = line[i];
+                    const char c = strLine[i];
                     if (c == ' ' || c == '\t' || c == '\v' || c == '\f')
                     {
                         ++i;
                         continue;
                     }
-                    if (c == '/' && i + 1 < n && line[i + 1] == '/')
+                    if (c == '/' && i + 1 < n && strLine[i + 1] == '/')
                         return Error::Okay;
-                    if (c == '/' && i + 1 < n && line[i + 1] == '*')
+                    if (c == '/' && i + 1 < n && strLine[i + 1] == '*')
                     {
                         m_inComment = true;
                         i += 2;
@@ -151,7 +151,7 @@ namespace smc
                             return Error::InvalidSection2;
                         m_pending = false;
                         ++m_depth;
-                        if (!Handle(m_listener.EnterSection(m_key.text.c_str(), m_key.quoted), err, halted))
+                        if (!Handle(m_listener.EnterSection(m_key.text.c_str(), m_key.quoted), err, bHalted))
                             return err;
                         ++i;
                         continue;
@@ -163,7 +163,7 @@ namespace smc
                         if (m_depth == 0)
                             return Error::InvalidSection4;
                         --m_depth;
-                        if (!Handle(m_listener.LeaveSection(), err, halted))
+                        if (!Handle(m_listener.LeaveSection(), err, bHalted))
                             return err;
                         ++i;
                         continue;
@@ -177,7 +177,7 @@ namespace smc
                         bool closed = false;
                         while (i < n)
                         {
-                            char ch = line[i];
+                            char ch = strLine[i];
                             if (ch == '"')
                             {
                                 closed = true;
@@ -186,7 +186,7 @@ namespace smc
                             }
                             if (m_escapes && ch == '\\' && i + 1 < n)
                             {
-                                const char e = line[i + 1];
+                                const char e = strLine[i + 1];
                                 switch (e)
                                 {
                                 case 'n': tok.text += '\n'; break;
@@ -209,9 +209,9 @@ namespace smc
                     {
                         while (i < n)
                         {
-                            const char ch = line[i];
+                            const char ch = strLine[i];
                             if (ch == ' ' || ch == '\t' || ch == '{' || ch == '}' || ch == '"' ||
-                                (ch == '/' && i + 1 < n && (line[i + 1] == '/' || line[i + 1] == '*')))
+                                (ch == '/' && i + 1 < n && (strLine[i + 1] == '/' || strLine[i + 1] == '*')))
                                 break;
                             tok.text += ch;
                             ++i;
@@ -223,7 +223,7 @@ namespace smc
                         m_pending = false;
                         if (m_depth == 0)
                             return Error::InvalidProperty1;
-                        if (!Handle(m_listener.KeyValue(m_key.text.c_str(), tok.text.c_str(), m_key.quoted, tok.quoted), err, halted))
+                        if (!Handle(m_listener.KeyValue(m_key.text.c_str(), tok.text.c_str(), m_key.quoted, tok.quoted), err, bHalted))
                             return err;
                     }
                     else
@@ -246,19 +246,19 @@ namespace smc
         };
     }
 
-    Error ParseString(const std::string& text, Listener& listener, States* states, bool escapes)
+    Error ParseString(const std::string& strText, Listener& listener, States* pStates, bool bEscapes)
     {
-        Parser parser(listener, escapes);
-        return parser.Run(text, states);
+        Parser parser(listener, bEscapes);
+        return parser.Run(strText, pStates);
     }
 
-    Error ParseFile(const char* path, Listener& listener, States* states, bool escapes)
+    Error ParseFile(const char* pszPath, Listener& listener, States* pStates, bool bEscapes)
     {
-        std::ifstream in(path, std::ios::binary);
+        std::ifstream in(pszPath, std::ios::binary);
         if (!in)
         {
-            if (states)
-                *states = {};
+            if (pStates)
+                *pStates = {};
             return Error::StreamOpen;
         }
         std::stringstream ss;
@@ -268,12 +268,12 @@ namespace smc
         if (text.size() >= 3 && static_cast<unsigned char>(text[0]) == 0xEF && static_cast<unsigned char>(text[1]) == 0xBB &&
             static_cast<unsigned char>(text[2]) == 0xBF)
             text.erase(0, 3);
-        return ParseString(text, listener, states, escapes);
+        return ParseString(text, listener, pStates, bEscapes);
     }
 
-    const char* ErrorString(Error error)
+    const char* ErrorString(Error eError)
     {
-        switch (error)
+        switch (eError)
         {
         case Error::Okay: return "No error";
         case Error::StreamOpen: return "Stream failed to open";

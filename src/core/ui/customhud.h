@@ -63,13 +63,13 @@ namespace customhud {
 
         Source2ModCustomHudHookId HookCustomHudClick(CCSCustomHudLayout* pLayout, CustomHudClickHandler handler) override { const PluginId owner = PluginId(0); return HookCustomHudClick(owner, pLayout, std::move(handler)); }
         bool UnhookCustomHudClick(CCSCustomHudLayout* pLayout, const CustomHudClickHandler& handler) override { return UnhookCustomHudClick(PluginId(0), pLayout, handler); }
-        bool UnhookCustomHudClick(Source2ModCustomHudHookId id) override { return UnhookCustomHudClickId(id); }
+        bool UnhookCustomHudClick(Source2ModCustomHudHookId nId) override { return UnhookCustomHudClickId(nId); }
 
         // The same with the owner spelled out: what the calls above resolve
         // to, and what the core itself calls.
-        Source2ModCustomHudHookId HookCustomHudClick(PluginId owner, CCSCustomHudLayout* pLayout, CustomHudClickHandler handler);
-        bool UnhookCustomHudClick(PluginId owner, CCSCustomHudLayout* pLayout, const CustomHudClickHandler& handler);
-        bool UnhookCustomHudClickId(Source2ModHookId id);
+        Source2ModCustomHudHookId HookCustomHudClick(PluginId nOwner, CCSCustomHudLayout* pLayout, CustomHudClickHandler handler);
+        bool UnhookCustomHudClick(PluginId nOwner, CCSCustomHudLayout* pLayout, const CustomHudClickHandler& handler);
+        bool UnhookCustomHudClickId(Source2ModHookId nId);
         void UnhookCustomHudClick(CCSCustomHudLayout* pLayout) override;
     public:
         /// Routes one CS_UM_CustomHudClicked payload to the callbacks of the
@@ -79,7 +79,7 @@ namespace customhud {
         /// A callback outlives neither its plugin nor the entity it points at:
         /// the handler is a std::function holding code inside the plugin's
         /// library, so it has to go before that library is closed.
-        void RemoveAllForPlugin(PluginId id) override;
+        void RemoveAllForPlugin(PluginId nId) override;
         void Clear();
     protected:
         std::vector<ClickCallbackEntry> m_callbacks;

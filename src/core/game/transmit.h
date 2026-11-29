@@ -67,11 +67,11 @@ namespace transmit
         CPlayerSlot GetPlayerSlot() const override { return m_pInfo->m_nPlayerSlot; }
         bool IsFullUpdate() const override { return m_pInfo->m_bFullUpdate; }
 
-        bool IsTransmitting(int entityIndex) const override;
-        void BlockTransmit(int entityIndex) override;
-        void BlockTransmit(CEntityInstance* entity) override;
-        void AllowTransmit(int entityIndex) override;
-        void AllowTransmit(CEntityInstance* entity) override;
+        bool IsTransmitting(int nEntityIndex) const override;
+        void BlockTransmit(int nEntityIndex) override;
+        void BlockTransmit(CEntityInstance* pEntity) override;
+        void AllowTransmit(int nEntityIndex) override;
+        void AllowTransmit(CEntityInstance* pEntity) override;
 
         CBitVec<MAX_EDICTS>* GetTransmitEntity() override { return m_pInfo->m_pTransmitEntity; }
         CBitVec<MAX_EDICTS>* GetTransmitNonPlayers() override { return m_pInfo->m_pNonTransmitEntity; }
@@ -98,16 +98,16 @@ namespace transmit
         /// Per viewer slot: allowed although hidden by default.
         std::array<bool, ABSOLUTE_PLAYER_LIMIT> shown{};
 
-        bool IsVisible(int slot) const
+        bool IsVisible(int nSlot) const
         {
-            return !blockAll && hidden[slot] == 0 && (defaultVisible || shown[slot]);
+            return !blockAll && hidden[nSlot] == 0 && (defaultVisible || shown[nSlot]);
         }
 
-        void SetVisible(int slot, bool visible, int channel);
-        void Reset(int slot)
+        void SetVisible(int nSlot, bool bVisible, int nChannel);
+        void Reset(int nSlot)
         {
-            hidden[slot] = 0;
-            shown[slot] = false;
+            hidden[nSlot] = 0;
+            shown[nSlot] = false;
         }
     };
 
@@ -121,52 +121,52 @@ namespace transmit
         appsystem::SystemId GetSystemId() const override { return appsystem::SystemId::Transmit; }
         void OnLevelShutdown() override { Clear(); }
 
-        bool HookEntity(CEntityInstance* entity, bool defaultVisible) override { return HookEntity(PluginId(0), entity, defaultVisible); }
-        bool HookEntity(PluginId owner, CEntityInstance* entity, bool defaultVisible);
-        void UnhookEntity(CEntityInstance* entity) override;
-        bool IsEntityHooked(CEntityInstance* entity) override;
+        bool HookEntity(CEntityInstance* pEntity, bool bDefaultVisible) override { return HookEntity(PluginId(0), pEntity, bDefaultVisible); }
+        bool HookEntity(PluginId nOwner, CEntityInstance* entity, bool bDefaultVisible);
+        void UnhookEntity(CEntityInstance* pEntity) override;
+        bool IsEntityHooked(CEntityInstance* pEntity) override;
 
-        bool SetVisible(CEntityInstance* entity, CPlayerSlot viewer, bool visible, int channel) override;
-        bool SetVisibleToAll(CEntityInstance* entity, bool visible, int channel) override;
-        bool IsVisible(CEntityInstance* entity, CPlayerSlot viewer) override;
-        bool IsHiddenOnChannel(CEntityInstance* entity, CPlayerSlot viewer, int channel) override;
+        bool SetVisible(CEntityInstance* pEntity, CPlayerSlot viewer, bool bVisible, int nChannel) override;
+        bool SetVisibleToAll(CEntityInstance* pEntity, bool bVisible, int nChannel) override;
+        bool IsVisible(CEntityInstance* pEntity, CPlayerSlot viewer) override;
+        bool IsHiddenOnChannel(CEntityInstance* pEntity, CPlayerSlot viewer, int nChannel) override;
 
-        bool SetBlockAll(CEntityInstance* entity, bool block) override;
-        bool GetBlockAll(CEntityInstance* entity) override;
+        bool SetBlockAll(CEntityInstance* pEntity, bool bBlock) override;
+        bool GetBlockAll(CEntityInstance* pEntity) override;
 
-        bool SetOwner(CEntityInstance* entity, CEntityInstance* owner) override;
-        CEntityInstance* GetOwner(CEntityInstance* entity) override;
+        bool SetOwner(CEntityInstance* pEntity, CEntityInstance* pOwner) override;
+        CEntityInstance* GetOwner(CEntityInstance* pEntity) override;
 
         void ResetViewer(CPlayerSlot viewer) override;
 
 
         Source2ModTransmitHookId HookCheckTransmit(CheckTransmitHook handler) override { const PluginId owner = PluginId(0); return HookCheckTransmit(owner, std::move(handler)); }
         bool UnhookCheckTransmit(const CheckTransmitHook& handler) override { return UnhookCheckTransmit(PluginId(0), handler); }
-        bool UnhookCheckTransmit(Source2ModTransmitHookId id) override { return UnhookCheckTransmitId(id); }
+        bool UnhookCheckTransmit(Source2ModTransmitHookId nId) override { return UnhookCheckTransmitId(nId); }
 
         // The same with the owner spelled out: what the calls above resolve
         // to, and what the core itself calls.
-        Source2ModTransmitHookId HookCheckTransmit(PluginId owner, CheckTransmitHook handler);
-        bool UnhookCheckTransmit(PluginId owner, const CheckTransmitHook& handler);
-        bool UnhookCheckTransmitId(Source2ModHookId id);
+        Source2ModTransmitHookId HookCheckTransmit(PluginId nOwner, CheckTransmitHook handler);
+        bool UnhookCheckTransmit(PluginId nOwner, const CheckTransmitHook& handler);
+        bool UnhookCheckTransmitId(Source2ModHookId nId);
 
     public:
         /// Post hook of ISource2GameEntities::CheckTransmit: the engine has
         /// filled the sets, this takes the hidden entities back out and then
         /// runs the plugins' handlers.
-        void OnCheckTransmit(CCheckTransmitInfo** ppInfoList, int infoCount, const uint16_t* pEntityIndices, int nEntities);
+        void OnCheckTransmit(CCheckTransmitInfo** ppInfoList, int nInfoCount, const uint16_t* pEntityIndices, int nEntities);
 
         void OnClientDisconnect(CPlayerSlot slot) override;
-        void OnEntityDeleted(CEntityInstance* entity) override;
+        void OnEntityDeleted(CEntityInstance* pEntity) override;
 
-        void RemoveAllForPlugin(PluginId id) override;
+        void RemoveAllForPlugin(PluginId nId) override;
         void Clear();
 
     private:
         /// The hook of a live entity, nullptr otherwise. A stale hook (the
         /// index was reused before OnEntityDeleted got to it) is dropped here.
-        EntityHook* Find(CEntityInstance* entity);
-        EntityHook* FindByIndex(int index);
+        EntityHook* Find(CEntityInstance* pEntity);
+        EntityHook* FindByIndex(int nIndex);
 
 
         std::array<std::unique_ptr<EntityHook>, MAX_EDICTS> m_hooks{};
