@@ -72,3 +72,4 @@ A command name several plugins share answers to its sm_/s2m_ alias in all of the
 Schema setters do what the engine does (SetAbsOrigin, SetAbsVelocity, SetMoveType, SetCollisionGroup, rotation, eye position, bodygroups), through the hooks; SetClan, HandleDropWeapon and IsValidObserverTarget are typed in the core gamedata.
 CModel in the SDK (sdk/game/shared/model.h): CBaseModelEntity::GetModel returns it, with the model's body groups and their choices; GetBodygroupByName is GetBodyGroupByName now and reads the model itself (plugins built on the old name need a rebuild).
 CBaseModelEntity::SetBodyGroup is SetBodyGroupByName now, in C++ and SourcePawn (CBaseModelEntity.SetBodyGroupByName); plugins built on the old name need a rebuild.
+Console tables (s2m list, ...) line up in the CS2 console on rows with the author's nick: its U+0660 takes no column there.
