@@ -69,3 +69,4 @@ Chat listeners (RegisterChatListener) answer chat triggers only: a listener on a
 core.json is grouped like the source (Plugins, Data, Game, Net, Runtime; core.example.json shows it); an older flat core.json keeps working unchanged, and one log line names its old keys.
 Commands answer to sm_ and s2m_ as SourceMod admins type them: a bare command also as sm_<name> / s2m_<name> on the console, an sm_-prefixed one as !<name> in chat; one registered both ways runs once.
 A command name several plugins share answers to its sm_/s2m_ alias in all of them; two different handlers on one name both run again.
+Schema setters do what the engine does (SetAbsOrigin, SetAbsVelocity, SetMoveType, SetCollisionGroup, rotation, eye position, bodygroups), through the hooks; SetClan, HandleDropWeapon and IsValidObserverTarget are typed in the core gamedata.
