@@ -71,3 +71,4 @@ Commands answer to sm_ and s2m_ as SourceMod admins type them: a bare command al
 A command name several plugins share answers to its sm_/s2m_ alias in all of them; two different handlers on one name both run again.
 Schema setters do what the engine does (SetAbsOrigin, SetAbsVelocity, SetMoveType, SetCollisionGroup, rotation, eye position, bodygroups), through the hooks; SetClan, HandleDropWeapon and IsValidObserverTarget are typed in the core gamedata.
 CModel in the SDK (sdk/game/shared/model.h): CBaseModelEntity::GetModel returns it, with the model's body groups and their choices; GetBodygroupByName is GetBodyGroupByName now and reads the model itself (plugins built on the old name need a rebuild).
+CBaseModelEntity::SetBodyGroup is SetBodyGroupByName now, in C++ and SourcePawn (CBaseModelEntity.SetBodyGroupByName); plugins built on the old name need a rebuild.
