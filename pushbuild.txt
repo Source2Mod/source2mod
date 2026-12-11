@@ -73,3 +73,4 @@ Schema setters do what the engine does (SetAbsOrigin, SetAbsVelocity, SetMoveTyp
 CModel in the SDK (sdk/game/shared/model.h): CBaseModelEntity::GetModel returns it, with the model's body groups and their choices; GetBodygroupByName is GetBodyGroupByName now and reads the model itself (plugins built on the old name need a rebuild).
 CBaseModelEntity::SetBodyGroup is SetBodyGroupByName now, in C++ and SourcePawn (CBaseModelEntity.SetBodyGroupByName); plugins built on the old name need a rebuild.
 Console tables (s2m list, ...) line up in the CS2 console on rows with the author's nick: its U+0660 takes no column there.
+Correction: the s2m / sm tables print to the server console (and rcon), not the CS2 client console, where U+0660 is one column wide -- counting it as zero was overflowing the box to the right on the author-nick rows. It is now counted normally there. The status table, shown in the CS2 client console, keeps the zero-width handling.
