@@ -43,7 +43,10 @@
 #include <source2mod/sdk/schema/classes/CCSPlayerController.h>
 #include <source2mod/sdk/schemasystem_helper.h>
 
+#include "core/runtime/shared.h"
+
 #include <entity2/globalvars_base.h>
+#include <interfaces/interfaces.h>
 
 #include <algorithm>
 #include <cstdlib>
@@ -71,7 +74,10 @@ namespace menus
         /// menu's own timeout should.
         float Now()
         {
-            CGlobalVars* globals = GetGlobalVars();
+            // Re-fetched from the engine (not shared::g_pGlobalVars, which is
+            // only refreshed on the API call): the engine hands out a new one
+            // each time the server is created, so a stale pointer is never used.
+            CGlobalVars* globals = g_pEngineServer ? g_pEngineServer->GetServerGlobals() : nullptr;
             return globals ? globals->curtime : 0.0f;
         }
 

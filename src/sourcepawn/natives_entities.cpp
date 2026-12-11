@@ -180,7 +180,7 @@ namespace sourcepawn
 
         CSchemaClassInfo* FindClass(const char* pszName)
         {
-            CSchemaSystem* system = GetSchemaSystem();
+            CSchemaSystem* system = shared::g_pSchemaSystem;
             CSchemaSystemTypeScope* scope = system ? system->FindTypeScopeForModule(MODULE_PREFIX "server" MODULE_EXT) : nullptr;
             return scope ? scope->FindDeclaredClass(pszName).Get() : nullptr;
         }
@@ -358,7 +358,7 @@ namespace sourcepawn
             switch (ref.root)
             {
             case Root::Entity:
-                base = ref.entity.IsValid() ? GetEntitySystem()->GetEntityInstance(ref.entity) : nullptr;
+                base = ref.entity.IsValid() ? GameEntitySystem()->GetEntityInstance(ref.entity) : nullptr;
                 break;
             case Root::GameRules:
                 base = entities::entitiesManager.GetGameRules();
@@ -398,7 +398,7 @@ namespace sourcepawn
                 for (auto i = g_refsByKey.begin(); i != g_refsByKey.end();)
                 {
                     auto* r = static_cast<SchemaRef*>(Handles().Read(i->second, Types().schemaObject));
-                    if (!r || (r->root == Root::Entity && !GetEntitySystem()->GetEntityInstance(r->entity)))
+                    if (!r || (r->root == Root::Entity && !GameEntitySystem()->GetEntityInstance(r->entity)))
                     {
                         if (r)
                             Handles().Free(i->second, 0, true);
@@ -847,7 +847,7 @@ namespace sourcepawn
             if (!LookupElement(pCtx, pParams, a, extra, Kind::Handle, "entity handles"))
                 return -1;
             const CEntityHandle h = *reinterpret_cast<CEntityHandle*>(a.addr);
-            return EntityCell(h.IsValid() ? GetEntitySystem()->GetEntityInstance(h) : nullptr);
+            return EntityCell(h.IsValid() ? GameEntitySystem()->GetEntityInstance(h) : nullptr);
         }
 
         cell_t N_SetArrayHandle(IPluginContext* pCtx, const cell_t* pParams)
@@ -922,7 +922,7 @@ namespace sourcepawn
             if (!Lookup(pCtx, pParams, a, Kind::Handle, "an entity handle"))
                 return -1;
             const CEntityHandle h = *reinterpret_cast<CEntityHandle*>(a.addr);
-            return EntityCell(h.IsValid() ? GetEntitySystem()->GetEntityInstance(h) : nullptr);
+            return EntityCell(h.IsValid() ? GameEntitySystem()->GetEntityInstance(h) : nullptr);
         }
 
         cell_t N_SetHandle(IPluginContext* pCtx, const cell_t* pParams)
@@ -1074,7 +1074,7 @@ namespace sourcepawn
         std::vector<CSchemaClassInfo*> AllServerClasses()
         {
             std::vector<CSchemaClassInfo*> out;
-            CSchemaSystem* system = GetSchemaSystem();
+            CSchemaSystem* system = shared::g_pSchemaSystem;
             CSchemaSystemTypeScope* scope = system ? system->FindTypeScopeForModule(MODULE_PREFIX "server" MODULE_EXT) : nullptr;
             if (!scope)
                 return out;
@@ -1519,7 +1519,7 @@ namespace sourcepawn
             if (!p)
                 return -1;
             const CEntityHandle h = *reinterpret_cast<const CEntityHandle*>(p);
-            return EntityCell(h.IsValid() ? GetEntitySystem()->GetEntityInstance(h) : nullptr);
+            return EntityCell(h.IsValid() ? GameEntitySystem()->GetEntityInstance(h) : nullptr);
         }
 
         cell_t N_SetEntityAt(IPluginContext* pCtx, const cell_t* pParams)
