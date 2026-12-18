@@ -59,6 +59,7 @@
 #include "utils/log.h"
 
 #include <tier0/memalloc.h>
+#include <tier0/utlstring.h>
 #include <source2mod/ISource2ModEntities.h>
 #include <recipientfilter.h>
 #include "source2mod/utils/playermask.h"
@@ -1053,8 +1054,16 @@ namespace sourcepawn
                 Changed(a);
                 return 0;
             }
+            // tier0's own CUtlString::Set: the old text is freed and the new one
+            // allocated by the allocator the game frees it with.
+            if (a.field->typeName == "CUtlString")
+            {
+                reinterpret_cast<CUtlString*>(a.addr)->Set(src);
+                Changed(a);
+                return 0;
+            }
             if (a.field->kind != Kind::CharArray)
-                return pCtx->ThrowNativeError("Field %s::%s (%s) cannot be set from a script; only char arrays and CGlobalSymbol can",
+                return pCtx->ThrowNativeError("Field %s::%s (%s) cannot be set from a script; only char arrays, CUtlString and CGlobalSymbol can",
                                              a.field->declClass.c_str(), a.field->name.c_str(), a.field->typeName.c_str());
             const size_t len = std::min(strlen(src), static_cast<size_t>(a.field->size) - 1);
             memcpy(a.addr, src, len);
